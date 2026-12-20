@@ -21,7 +21,7 @@
 ## English
 
 ### Purpose
-This file defines the identity and presentation metadata for the assistant Karina Hitori. It is loaded during application initialization by `src/config/assistant-config.js`.
+This file defines the identity and presentation metadata for the assistant Karina Khitory. It is loaded during application initialization by `src/config/assistant-config.js`.
 
 ### Fields
 - `name` — the assistant's display name.
