@@ -110,3 +110,13 @@ Historical test counts above describe their own checkpoints and must not be inte
 - Added a bilingual release and security process describing GitHub Releases, SHA-256 checksums, and Security Advisories when available.
 - Updated README, CONTRIBUTING, and SECURITY with links and clarifications. Distinguished unsupervised use of the assistant by children from young people's participation as contributors.
 - LICENSE.txt, source code, and configuration were not changed as part of this documentation update.
+
+
+## 2026-12-20 — Public documentation refresh
+
+- Updated the READMEs and status documents: CI for commit `469027f` confirmed 569/569 tests on Ubuntu and Windows.
+- Replaced the checkpoint manifest and public-repository checklist so they no longer describe the repository as private or current CI as pending.
+- Clarified the difference between the LLM Ready infrastructure milestone and actual connection of a real model.
+- Strengthened bilingual statements on child safety and future accessibility for older adults: these remain design goals, not implemented features.
+- Removed the obsolete root `README.txt`, which described an unrelated old patch archive.
+- These changes affect documentation only; source code and configuration were not changed.
