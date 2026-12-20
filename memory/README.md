@@ -1,13 +1,29 @@
-# Runtime memory
+# Runtime Memory / Рабочая память
+
+## English
 
 This directory is reserved for local runtime memory data.
 
-Typical runtime-generated files may include:
-- `store.json` — the active memory store.
+Typical files:
+- `store.json` — the persistent MemoryStore data.
 - `store.json.backup` — a backup created by the application.
-- temporary analysis and recovery files.
+- `working-memory.json` — short-lived tasks, promises, reminders, and temporary context managed by WorkingMemoryStore.
+- Temporary analysis and recovery files.
 
-These files are local application state, not source files. They are intentionally excluded from Git to protect user data and prevent machine-specific state from entering the repository. The empty `.gitkeep` file keeps this directory visible.
+These files are local application state, not source files. They are intentionally excluded from Git to protect user data and prevent machine-specific state from entering the repository. Working-memory records use a separate history/hash-chain and write-lock mechanism. Expired records are hidden from ordinary listings but are not automatically deleted. See `src/memory/WorkingMemoryStore_info.txt` and `src/memory/memory-store_info.txt`.
 
+Do not manually edit runtime memory while the application is running. Do not publish real memory files, backups, or temporary recovery data.
 
-`working-memory.json` — отдельное локальное хранилище краткосрочных задач, обещаний и напоминаний. Оно создаётся при штатном запуске приложения, исключено из Git, имеет собственную hash-chain историю и блокировку записи. Истёкшие записи скрываются из обычного списка, но не удаляются автоматически. См. `src/memory/WorkingMemoryStore_info.txt`.
+## Русский
+
+Эта директория предназначена для локальных данных памяти, создаваемых во время работы приложения.
+
+Типичные файлы:
+- `store.json` — постоянные данные MemoryStore.
+- `store.json.backup` — резервная копия, создаваемая приложением.
+- `working-memory.json` — краткосрочные задачи, обещания, напоминания и временный контекст, которыми управляет WorkingMemoryStore.
+- Временные файлы анализа и восстановления.
+
+Эти файлы являются локальным состоянием приложения, а не исходным кодом. Они намеренно исключены из Git для защиты пользовательских данных и предотвращения попадания данных конкретного компьютера в репозиторий. Записи рабочей памяти используют отдельную историю/hash-chain и механизм блокировки записи. Истёкшие записи скрываются из обычного списка, но автоматически не удаляются. См. `src/memory/WorkingMemoryStore_info.txt` и `src/memory/memory-store_info.txt`.
+
+Не редактируйте рабочие файлы памяти вручную во время работы приложения. Не публикуйте реальные файлы памяти, резервные копии или временные данные восстановления.
