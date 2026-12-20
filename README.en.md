@@ -52,6 +52,7 @@ The project is still experimental. It is **not certified or intended for unsuper
 - [Public project policy](PUBLIC_PROJECT_POLICY.md)
 - [Public release checklist](PUBLIC_RELEASE_CHECKLIST.md)
 - [Accessibility and assistive use](ACCESSIBILITY_AND_ASSISTIVE_USE.md)
+- [Assistant behaviour guidelines](ASSISTANT_BEHAVIOUR_GUIDELINES.md)
 - [Preparation changelog](CHANGELOG_PREP.en.md) / [Русская версия](CHANGELOG_PREP.md)
 - [Development roadmap](PROJECT_ROADMAP.md)
 - [Checkpoint manifest](CHECKPOINT_MANIFEST.md)
