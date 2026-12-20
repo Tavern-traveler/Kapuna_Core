@@ -10,12 +10,12 @@ Date / Дата: 2026-12-20
 - Working branch / Рабочая ветка: `work/llm-readiness-2026-12-20`
 - Pull request / Запрос на слияние: https://github.com/Tavern-traveler/Kapuna_Core/pull/10
 - PR state / Состояние PR: open, not merged / открыт, не слит.
-- Current PR head at this checkpoint / Текущий коммит PR на этой контрольной точке: `26e84bb8fb83b59eb76083ca73d3a35214e60b9c`.
+- Current PR head at this checkpoint / Текущий коммит PR на этой контрольной точке: `b414f59cc2e04fdcf7cb0c158b37a80da87a9e2e`.
 - Original baseline commit / Исходный базовый коммит: `bc74e020b623e7d623320e53c9b426a3305cc544`
 - Current `main` head / Текущий коммит `main`: `d8b661ce3fc2e66d5fc80c9a569d3219d1706499`
 - The working branch now includes the latest `main` history through merge commit `26e84bb`; its reviewed tree keeps the bilingual, research-reference-free documentation. / Рабочая ветка включает последнюю историю `main` через merge-коммит `26e84bb`; в её проверенном дереве сохранена двуязычная документация без внутренних исследовательских упоминаний.
 - The PR branch contains the prepared LLM-readiness work. The old statement that no work had been published is obsolete. / Ветка PR содержит подготовленные изменения этапа LLM Ready. Прежнее утверждение об отсутствии опубликованных изменений устарело.
-- The canonical `main` branch has not been changed by this preparation work. / Основная ветка `main` не изменялась в рамках этой подготовки.
+- This preparation did not modify `main`; two independent maintainer documentation commits moved it from the original baseline to `d8b661c`. / В рамках этой подготовки `main` не изменялась; два независимых коммита сопровождающего с правками документации передвинули её с исходной базовой точки на `d8b661c`.
 
 ## Verification / Проверки
 
@@ -35,7 +35,7 @@ Date / Дата: 2026-12-20
 ## Public release gate / Условия публичного открытия
 
 - The repository remains private. Do not change visibility until all branches, tags, and reachable Git history have been reviewed for private archives, historical user-data references, credentials, and obsolete internal research references. / Репозиторий остаётся приватным. Не открывать его публично до проверки всех веток, тегов и доступной Git-истории на наличие приватных архивов, исторических ссылок на пользовательские данные, секретов и устаревших внутренних исследовательских упоминаний.
-- `main` and `backup/pre-work-2026-12-20` still point to the original baseline commit. Their historical documentation predates the current cleanup. A clean public-history strategy (for example, a reviewed clean export/new public repository or an explicitly approved history rewrite) is required before public visibility. / `main` и `backup/pre-work-2026-12-20` всё ещё указывают на исходный базовый коммит. Их историческая документация предшествует текущей очистке. До публичного открытия необходима стратегия чистой истории (например, проверенный чистый экспорт/новый публичный репозиторий или отдельно согласованная перепись истории).
+- `main` now points to `d8b661c`; `backup/pre-work-2026-12-20` still points to the original baseline commit. Both refs retain historical documentation and internal research references in their reachable history. A clean public-history strategy (for example, a reviewed clean export/new public repository or an explicitly approved history rewrite) is required before public visibility. / `main` теперь указывает на `d8b661c`; `backup/pre-work-2026-12-20` всё ещё указывает на исходный базовый коммит. В истории обеих ссылок остаются старая документация и внутренние исследовательские упоминания. До публичного открытия необходима стратегия чистой истории (например, проверенный чистый экспорт/новый публичный репозиторий или отдельно согласованная перепись истории).
 
 ## Data handling / Обращение с данными
 
