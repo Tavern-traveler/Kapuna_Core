@@ -5,7 +5,6 @@
 ## Принципы
 
 - `Kapuna_Core` остаётся независимым проектом; данные `Mukku_Core` не смешиваются с ним.
-- Доноры используются для архитектурных идей, а не для слепого копирования.
 - Исходные ZIP, память, журналы и пользовательские данные не переписываются без отдельного согласования и проверяемой резервной копии.
 - LLM подключается только после подготовки и проверки не-LLM фундамента.
 - Тесты подтверждают проверенные сценарии, но число тестов не является процентом покрытия.
@@ -13,10 +12,8 @@
 
 ## Этап 0. Инвентаризация и исходный аудит — выполнен
 
-- Проверены `Kapuna_Core(3).zip` и `AI_Donors.zip`.
 - Среда: Node.js 22.16.0, npm 10.9.2.
 - Исходный набор Kapuna: 408/408 тестов.
-- Проверены структура, конфигурация, реестры, разрешения, память, журналы и четыре донора.
 - Основной GitHub-репозиторий доступен; ключевые исходники совпадают с архивом.
 - Созданы ветки `backup/pre-work-2026-12-20` и `work/llm-readiness-2026-12-20`; обе пока указывают на исходный commit `main`. Рабочие изменения в GitHub ещё не опубликованы; `main` не изменялась.
 - `Kapuna_Core_Dublicate_for_GTP` повторно проверен: репозиторий всё ещё пуст (`size: 0`); исследовательские отчёты и исходники туда не загружены. Не считать его резервной копией до фактической загрузки и проверки.
@@ -45,7 +42,7 @@
   - `store.json.backup`: валиден, 20 записей, 22 современных события;
   - `store.json.temp`: отклонён из-за неверного хеша события 23.
 - Исходные файлы не изменены; backup не выбирался автоматически.
-- Полный набор после проверки специальных имён провайдеров: 446/446; после межпроцессной защиты памяти: 447/447; после проверки tool proposals, CLI approval bridge и actor-context hardening: 470/470; после безопасной text-only conversation session: 481/481; после Kuni/Mara lexical recall и trusted tool request orchestration: 520/520.
+- Полный набор после проверки специальных имён провайдеров: 446/446; после межпроцессной защиты памяти: 447/447; после проверки tool proposals, CLI approval bridge и actor-context hardening: 470/470; после безопасной text-only conversation session: 481/481; после lexical memory recall и trusted tool request orchestration: 520/520.
 
 Осталось:
 - Workflow GitHub Actions подготовлен для Node.js 22 на Ubuntu и Windows; требуется подтвердить успешный Windows run после публикации рабочей ветки.
@@ -87,7 +84,6 @@
 
 - Multi-task planner не реализуется в рамках первого LLM Ready.
 - В будущем: разделять независимые задачи и последовательности с зависимостями; проверять результаты и противоречия; использовать dry-run, отмену, тайм-ауты, лимиты и аудит.
-- Идеи Chandra/Svoi сохранены в `research/donors/Reusable_Architecture_Ideas.md`.
 
 ## Этап 6. LLM-контракты без подключения провайдера — выполнен v1; первый mock-диалог проверен
 
@@ -104,13 +100,11 @@
 - CLI-команда `диалог <сообщение>` направляет текст только в безопасную сессию; `диалог очистить` очищает её оперативную историю. При штатном `enabled: false` команда сообщает, что LLM отключена.
 - Интеграционные тесты успешно провели первый диалог через mock provider и проверили CLI-путь; это не реальная LLM-интеграция.
 - API-ключи и реальные сетевые вызовы отсутствуют.
-- Полный набор после межпроцессной защиты памяти: 447/447; после проверки tool proposals, CLI approval bridge и actor-context hardening: 470/470; после безопасной text-only conversation session: 481/481; после Kuni/Mara lexical recall и trusted tool request orchestration: 520/520.
+- Полный набор после межпроцессной защиты памяти: 447/447; после проверки tool proposals, CLI approval bridge и actor-context hardening: 470/470; после безопасной text-only conversation session: 481/481; после lexical memory recall и trusted tool request orchestration: 520/520.
 
 Документы:
 - `LLM_PROVIDER_GUIDE.md`
 - `LLM_READINESS_REPORT.md`
-- `research/donors/Donor_Comparison.md`
-- `research/donors/Reusable_Architecture_Ideas.md`
 
 Дополнительная проверка конфигурации (2026-12-20): специальные имена `__proto__`, `prototype` и `constructor` запрещены для provider ID; добавлены негативные тесты.
 
@@ -129,16 +123,18 @@ Mock-сценарий текстового диалога уже провере�
 Vision, hearing, speech, video, web tools, proxy, Telegram, мониторинг и сетевые серверы рассматриваются как отдельные адаптеры с самостоятельной моделью угроз, аутентификацией и тестами.
 
 
-## Kuni/Mara research adaptation
-
-The Kuni/Mara research archive is preserved under `research/donors/Kuni/original/`. Its supplied archive contains no project-wide license file, so no donor source is copied. The independently implemented lexical `MemoryRecallEngine` is read-only and excludes rejected memories. Short-term `WorkingMemoryStore` is now implemented as a separate expiring, audited layer. Embedding retrieval and consolidation remain planned; consolidation must be proposal-only with owner approval and rollback. See `research/donors/Kuni/Kuni_Architecture_Audit.md` and `Kuni_Adaptation_Plan.md`.
-
-
 ## Trusted tool request path
 
 The initial tool-capable request path now binds the exact immutable read-only ActionRegistry allowlist to the outbound LLM request and reuses that same declaration list for proposal validation. The CLI can request read-only tools, list proposals, and require explicit one-time human confirmation. Write/delete actions are not advertised to the model.
 
 
-## Kuni/Mara memory-layer adaptation
 
-The independently implemented `WorkingMemoryStore` now separates short-term tasks/promises/reminders from long-term MemoryStore. Items expire deterministically (default 3 days), are retained for audit after expiry/completion/cancellation, and are protected by a hash-chained event log and file revision lock. Model writes are forbidden; only the read-only list action is exposed in the LLM tool allowlist. Automatic memory consolidation and embeddings remain deferred.
+## English roadmap summary
+
+Kapuna_Core is an independent assistant core. The non-LLM foundation is being prepared before any real provider is connected. The roadmap prioritizes configuration and identity validation, memory integrity and migration safety, knowledge/context retrieval, explicit action permissions, and a provider-independent LLM boundary.
+
+Completed preparation includes the core lifecycle and registries, persistent and working memory, knowledge context building, read-only memory recall, validated action execution, a mock-only LLM boundary, text-only mock dialogue, and a trusted tool-proposal/approval path. The current default keeps LLM disabled.
+
+Multi-task planning, real LLM provider integration, multimodal features, and external services remain future stages. Real provider integration must wait until the current preparation has been reviewed and verified. Windows-specific file replacement and locking behaviour must be tested before relying on cross-platform guarantees.
+
+The project must preserve data isolation, safe defaults, explicit human approval for consequential actions, and honest status reporting. See `GETTING_STARTED.md`, `SAFETY.md`, and `DOCUMENTATION_STANDARD.md`.
