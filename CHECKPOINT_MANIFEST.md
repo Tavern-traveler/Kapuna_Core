@@ -10,7 +10,7 @@ Date / Дата: 2026-12-20
 - Working branch / Рабочая ветка: `work/llm-readiness-2026-12-20`
 - Pull request / Запрос на слияние: https://github.com/Tavern-traveler/Kapuna_Core/pull/10
 - PR state / Состояние PR: open, not merged / открыт, не слит.
-- Current PR head at this checkpoint / Текущий коммит PR на этой контрольной точке: `b414f59cc2e04fdcf7cb0c158b37a80da87a9e2e`.
+- Current PR head / Текущий коммит PR: see the [PR page](https://github.com/Tavern-traveler/Kapuna_Core/pull/10); this reference is intentionally dynamic. / см. [страницу PR](https://github.com/Tavern-traveler/Kapuna_Core/pull/10); ссылка намеренно динамическая.
 - Original baseline commit / Исходный базовый коммит: `bc74e020b623e7d623320e53c9b426a3305cc544`
 - Current `main` head / Текущий коммит `main`: `d8b661ce3fc2e66d5fc80c9a569d3219d1706499`
 - The working branch now includes the latest `main` history through merge commit `26e84bb`; its reviewed tree keeps the bilingual, research-reference-free documentation. / Рабочая ветка включает последнюю историю `main` через merge-коммит `26e84bb`; в её проверенном дереве сохранена двуязычная документация без внутренних исследовательских упоминаний.
