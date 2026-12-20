@@ -1,12 +1,14 @@
-# LLMToolRequestOrchestrator — доверенный запрос с ограниченными инструментами
+# LLMToolRequestOrchestrator — доверенный запрос с ограниченными инструментами / Trusted Tool Request
 
-Файл реализации: `src/llm/tool-request-orchestrator.js`.
+Implementation file / Файл реализации: `src/llm/tool-request-orchestrator.js`.
 
-## Назначение
+## Русский
+
+### Назначение
 
 Оркестратор связывает один исходящий запрос LLM с точным набором инструментов, которые были объявлены именно в этом запросе. Он закрывает прежнюю проблему, когда список `declaredTools` мог передаваться отдельно от запроса.
 
-## Контракт
+### Контракт
 
 - Принимает только текст пользователя и ограниченные параметры транспорта (`provider`, `timeoutMs`, `signal`).
 - Сам добавляет фиксированную системную инструкцию; вызывающий код не может подменить system prompt или передать собственный список сообщений/инструментов.
@@ -18,18 +20,50 @@
 - Оркестратор никогда не выполняет действие самостоятельно и не предоставляет методы approve/reject.
 - Gate остаётся приватным; подтверждение возможно только через CLI-мост с одноразовым permit.
 
-## Команды
+### Команды
 
-`инструменты <сообщение>` — отправить одно сообщение с ограниченным read-only каталогом.
+- `инструменты <сообщение>` — отправить одно сообщение с ограниченным read-only каталогом.
+- `предложения` — посмотреть точные аргументы и ID подготовленных предложений.
+- `подтвердить ID` — явно подтвердить одно предложение.
+- `отклонить ID` — отклонить предложение без выполнения.
 
-`предложения` — посмотреть точные аргументы и ID подготовленных предложений.
-
-`подтвердить ID` — явно подтвердить одно предложение. `отклонить ID` — отклонить его.
-
-## Границы
+### Границы
 
 - Сценарий не подключает MemoryStore напрямую к текстовому контексту. Модель может запросить чтение через один из объявленных read-only инструментов.
 - Все чтения также проходят через ActionRegistry и `memory.read`.
 - Ни один write/delete action не объявляется модели.
 - Наличие предложения не означает выполнение. После подтверждения ActionRegistry повторно проверяет схему и разрешение.
 - По умолчанию LLM остаётся выключенной; для работы требуется явно включённая конфигурация Mock/провайдера.
+
+## English
+
+### Purpose
+
+The orchestrator binds one outgoing LLM request to the exact set of tools declared in that request. It closes the earlier gap in which the `declaredTools` list could be supplied separately from the request.
+
+### Contract
+
+- Accepts only user text and a limited set of transport options (`provider`, `timeoutMs`, `signal`).
+- Adds its own fixed system instruction; callers cannot replace the system prompt or provide their own message/tool lists.
+- Obtains tool definitions from ActionRegistry's private catalog using a fixed allowlist.
+- The same immutable definitions array is passed to LLMClient and then to LLMToolApprovalGate for validating returned tool calls.
+- The current allowlist contains read-only actions only: `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, and `knowledge.context`.
+- If the model returns ordinary text, the proposals list is empty.
+- If the model returns tool calls, they are validated and staged in the Gate as proposals.
+- The orchestrator never executes an action itself and exposes no approve/reject methods.
+- The Gate remains private; approval is possible only through the CLI bridge using a one-use permit.
+
+### Commands
+
+- `инструменты <message>` — send one message with the limited read-only tool catalog.
+- `предложения` — inspect the exact arguments and IDs of staged proposals.
+- `подтвердить ID` — explicitly approve one proposal.
+- `отклонить ID` — reject a proposal without execution.
+
+### Boundaries
+
+- This flow does not inject MemoryStore directly into the text context. The model can request reads through one of the declared read-only tools.
+- All reads also pass through ActionRegistry and the `memory.read` permission.
+- No write/delete action is declared to the model.
+- A proposal does not mean execution. After approval, ActionRegistry validates the schema and permission again.
+- LLM remains disabled by default; operation requires an explicitly enabled Mock/provider configuration.
