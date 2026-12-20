@@ -43,8 +43,10 @@ See the [beginner setup guide](GETTING_STARTED.md) for requirements, dependency 
 - [Contribution guide](CONTRIBUTING.md)
 - [Security policy and vulnerability reporting](SECURITY.md)
 - [Configuration and secret handling](config/README.md)
+- [Contributor process and DCO](CONTRIBUTOR_DCO_RU_EN.md)
+- [Young contributors policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md)
 
-The project is still experimental. It is **not certified or intended for unsupervised use by children**. Any experimentation with minors should take place under adult supervision.
+The project is still experimental and **is not intended for independent use by children**. This limitation concerns use of the assistant itself, not the value of young contributors: participation by minors in development is covered by the separate [Young Contributors Policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md) and the platform's rules.
 
 ## Documentation
 
@@ -63,6 +65,12 @@ The project is still experimental. It is **not certified or intended for unsuper
 - [Licence guide](LICENSE_GUIDE.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [Attribution notice](NOTICE.md)
+- [Licensing policy](LICENSING_POLICY_RU_EN.md)
+- [Third-party materials policy](THIRD_PARTY_MATERIALS_POLICY_RU_EN.md)
+- [Release and security process](RELEASE_AND_SECURITY_PROCESS_RU_EN.md)
+- [FOC × THHO community charter](02_COMMUNITY_CHARTER_RU_EN.md)
+- [Names and identity policy](03_NAME_BRAND_POLICY_RU_EN.md)
+- [FOC × THHO background and philosophy](FOC_THHO_OVERVIEW_RU_EN.md)
 
 ## Related project
 
