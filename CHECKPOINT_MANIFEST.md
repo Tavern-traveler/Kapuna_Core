@@ -1,46 +1,45 @@
 # Checkpoint manifest / Манифест контрольной точки
 
-Date / Дата: 2026-12-20
+**Date / Дата:** 2026-12-20  
+**Repository visibility / Видимость репозитория:** Public / Публичный  
+**Default branch / Основная ветка:** `main`
 
-## Verified base / Проверенная основа
+## Verified code checkpoint / Проверенная контрольная точка кода
 
-- Repository / Репозиторий: `Tavern-traveler/Kapuna_Core` (private / приватный).
-- Base branch / Основная ветка: `main`.
-- Current `main` commit checked during this work / Коммит `main`, проверенный в ходе работы: `1f5a72ff7bfe96f9b9b6b5ffcdfc636ea205e4f9`.
-- The current `main` pointer still resolves to this exact commit. / Указатель текущего `main` по-прежнему указывает на этот коммит.
-- Base GitHub Actions run #224 succeeded with 521/521 tests on Ubuntu and 521/521 on Windows. This is evidence for the base commit only, not for this preparation overlay. / Базовый запуск GitHub Actions №224 завершился успешно: 521/521 на Ubuntu и 521/521 на Windows. Это подтверждает только базовый коммит, но не текущий подготовительный набор.
+- Repository / Репозиторий: [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core).
+- Verified code commit / Проверенный коммит кода: `469027fe5f7d5756fc62485e9adc34d33d456825`.
+- GitHub Actions / Запуск GitHub Actions: [#50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427).
+- Ubuntu: **569/569 passed**, 0 failures, 0 skipped. / Ubuntu: **569/569 пройдено**, 0 ошибок, 0 пропусков.
+- Windows: **569/569 passed**, 0 failures, 0 skipped. / Windows: **569/569 пройдено**, 0 ошибок, 0 пропусков.
+- Workflow uses Node.js 22, runs `npm ci` and `npm test`. / Workflow использует Node.js 22, выполняет `npm ci` и `npm test`.
+- Evidence applies to commit `469027f`; later documentation or source commits need their own CI. / Эти данные относятся к коммиту `469027f`; для последующих коммитов документации или кода нужен собственный CI.
 
-## Preparation overlay / Подготовительный набор
+## Prepared capabilities / Подготовленные возможности
 
-This is an overlay to apply to the exact base commit above; it is not a full repository export and must never be copied over `main` from the r7 recovery archive. / Это набор файлов для наложения на точный базовый коммит выше; он не является полным экспортом репозитория и не должен переноситься поверх `main` из восстановленного архива r7.
-
-Prepared changes / Подготовленные изменения:
-- Local Ollama `/api/chat` adapter accepts any installed compatible text model by trusted model tag; loopback HTTP only. / Локальный адаптер Ollama `/api/chat` принимает любую установленную совместимую текстовую модель по доверенному тегу; только loopback HTTP.
-- OpenAI-compatible `/v1/chat/completions` adapter supports compatible local servers and HTTPS endpoints, with environment-only API key lookup and bounded response-body reading. / OpenAI-compatible адаптер `/v1/chat/completions` поддерживает совместимые локальные серверы и HTTPS endpoint, получает ключ только из переменной окружения и ограничивает чтение тела ответа.
-- Both network adapters declare `toolCalling: false`; no streaming, vision, or embeddings are claimed. / Оба сетевых адаптера объявляют `toolCalling: false`; streaming, vision и embeddings не заявляются как поддерживаемые.
-- Provider-neutral model selection and configuration remain outside the model-generated output. / Выбор модели и провайдера остаётся вне ответа, сгенерированного моделью.
-- Default configuration leaves global LLM and all real providers disabled. / Стандартная конфигурация оставляет LLM и все реальные провайдеры выключенными.
-- Added provider compatibility matrix, updated Ollama guide, provider guides, tests, and bilingual `_info.txt` files. / Добавлены матрица совместимости, обновлённое руководство Ollama, руководства провайдеров, тесты и двуязычные `_info.txt`.
-
-## Verification evidence / Данные проверки
-
-**Superseded status / Актуализация:** this manifest records the earlier 565-test preparation checkpoint. The complete `Kapuna_Core_Last` snapshot subsequently passed 569/569 on Windows and Linux; fresh GitHub Actions for that snapshot is pending. / Этот манифест описывает более раннюю контрольную точку подготовки на 565 тестах. Последующий полный снимок `Kapuna_Core_Last` прошёл 569/569 на Windows и Linux; новый GitHub Actions для этого снимка ещё ожидается.
-
-
-- `node --check` passed for all JavaScript files in the reconstructed working copy. / `node --check` пройден для всех JavaScript-файлов восстановленной рабочей копии.
-- 565/565 tests passed on the reconstructed recovery working copy after applying the overlay and synchronizing `config/permissions.json` from current `main`. / 565/565 тестов пройдено на восстановленной рабочей копии после наложения правки и синхронизации `config/permissions.json` с текущим `main`.
-- The recovery archive is not an exact checkout of `main`; this local test result is therefore not a substitute for testing the overlay on a byte-for-byte checkout of the base. / Архив восстановления не является точной копией `main`; поэтому локальный результат не заменяет тестирование набора на побайтно точной копии базы.
-- `npm ci` could not complete because outbound network/DNS access was unavailable. No dependencies were added. / `npm ci` не завершился из-за недоступности внешней сети/DNS. Новые зависимости не добавлялись.
-- Fresh full test run, current-main bilingual documentation guard, and Ubuntu/Windows CI on the final overlay remain required before publication. / До публикации необходимы полный тестовый запуск на точной копии `main`, проверка двуязычной документации и CI на Ubuntu/Windows.
+- Provider-independent LLM client boundary and private provider registry. / Независимая от провайдера граница LLM-клиента и приватный реестр провайдеров.
+- Local Mock, Ollama, and OpenAI-compatible adapters. / Локальные адаптеры Mock, Ollama и OpenAI-compatible.
+- Default configuration keeps global LLM and real network providers disabled. / Стандартная конфигурация оставляет LLM и реальные сетевые провайдеры выключенными.
+- MemoryStore v4, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder, and read-only memory recall. / MemoryStore v4, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder и чтение памяти без изменения данных.
+- Model-originated tool calls remain untrusted proposals; execution requires separate trusted approval. / Вызовы инструментов от модели остаются недоверенными предложениями; выполнение требует отдельного доверенного подтверждения.
 
 ## LLM boundary / Граница LLM
 
-- No real model has been connected, imported, or invoked through Kapuna_Core. / Реальная модель не подключалась, не импортировалась и не вызывалась через Kapuna_Core.
-- No API key, credential, or provider secret is included. / API-ключи, учётные данные и секреты провайдеров не включены.
-- Adapter registration makes no network request. / Регистрация адаптеров не отправляет сетевых запросов.
-- Tool calling remains disabled in network adapters; model output remains untrusted. / Вызов инструментов сетевыми адаптерами выключен; ответ модели остаётся недоверенным.
-- Multi-task planner remains deferred. / Планировщик составных задач остаётся отложенным.
+- No real model has been connected, imported, or invoked through Kapuna_Core. / Реальная модель через Kapuna_Core не подключалась, не импортировалась и не запускалась.
+- No API key or provider credential is included in the repository. / API-ключи и учётные секреты провайдеров в репозитории отсутствуют.
+- Network-provider tool calling, streaming, vision, and embeddings are not enabled. / Вызов инструментов сетевыми провайдерами, streaming, vision и embeddings не включены.
+- Multi-task planning and multi-agent orchestration remain deferred. / Планировщик составных задач и мультиагентная оркестрация отложены.
+
+## Children, older adults, and accessibility / Дети, пожилые люди и доступность
+
+- The project is experimental and not designed or evaluated for independent child use; no child mode is implemented. / Проект экспериментальный, не разработан и не проверен для самостоятельного использования детьми; детский режим не реализован.
+- Any future child-facing mode requires age-appropriate design, guardian/teacher safeguards, data minimisation, and a dedicated safety/privacy review. / Для будущего детского режима потребуются адаптация по возрасту, контроль родителей/учителей, минимизация данных и отдельная проверка безопасности и конфиденциальности.
+- Older adults and veterans are intended audiences for future accessible interaction, but no dedicated mode has been implemented or user-tested. / Пожилые люди и ветераны входят в предполагаемую аудиторию будущих доступных режимов, но специальный режим пока не реализован и не проверен с пользователями.
+- The assistant is not a substitute for medical, legal, financial, emergency, or other professional services. / Помощник не заменяет медицинские, юридические, финансовые, экстренные и другие профессиональные службы.
 
 ## Data handling / Обращение с данными
 
-Keep memory stores, logs, local model weights, archives, credentials, and local provider configuration outside Git. The repository remains private. / Не добавляйте в Git хранилища памяти, журналы, локальные веса моделей, архивы, секреты и локальные конфигурации провайдеров. Репозиторий остаётся приватным.
+Keep runtime memory, logs, local model weights, archives, credentials, and private provider configuration outside Git. The repository is public; never place personal runtime data or secrets in tracked files. / Не добавляйте в Git рабочую память, журналы, локальные веса моделей, архивы, учётные секреты и приватные конфигурации провайдеров. Репозиторий публичный; не помещайте личные рабочие данные и секреты в отслеживаемые файлы.
+
+## Documentation state / Состояние документации
+
+This manifest describes the verified code checkpoint above. Documentation refresh changes must receive CI on their exact commit. / Этот манифест описывает указанную проверенную контрольную точку кода. Изменения документации должны получить CI на точном коммите, в который они включены.

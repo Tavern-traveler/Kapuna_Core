@@ -1,99 +1,98 @@
-# Public Release Checklist / Контрольный список публичного выпуска
+# Public project review and maintenance checklist / Проверка и сопровождение публичного проекта
+
+**Repository status / Статус репозитория:** Public / Публичный  
+**Default branch / Основная ветка:** `main`  
+**Verified code checkpoint / Проверенная контрольная точка кода:** `469027f`  
+**Last reviewed / Последняя проверка:** 2026-12-20
+
+This is a continuing maintenance checklist, not a claim that every security, legal, accessibility, or release review is complete. Checked items are limited to facts verified for the stated checkpoint. Revisit it whenever source code, dependencies, repository settings, or public-facing features change.
+
+Это постоянный список сопровождения, а не утверждение, что завершены все проверки безопасности, лицензий, доступности или выпуска. Отмечены только факты, подтверждённые для указанной контрольной точки. Пересматривайте список при изменении кода, зависимостей, настроек репозитория или публичных функций.
 
 ## English
 
-This checklist is a release gate, not a statement that the repository is already public. The repository must remain private until every applicable item is reviewed and approved by the maintainer.
+### 1. Confirmed repository and CI facts
+- [x] Repository visibility is public; `main` is the default branch.
+- [x] The reviewed remote repository had only the `main` branch at the time of the check.
+- [x] Branch protection is enabled for `main`.
+- [x] GitHub Actions [#50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) for commit `469027f` passed 569/569 tests on Ubuntu and 569/569 on Windows, with zero failures and zero skipped tests.
+- [ ] Run and review CI for each later documentation or source commit before calling that exact commit verified.
 
-### 1. Source and Git history
+### 2. Security and privacy — continuing review
+- [ ] Re-run secret scanning on the current tree and the complete Git history reachable from public refs.
+- [ ] Review deleted historical files and reachable tags/refs for credentials, personal data, private archives, runtime memory, and logs.
+- [ ] Reconfirm repository permissions, branch-protection details, Actions permissions, Dependabot, and vulnerability-reporting settings.
+- [ ] Confirm runtime memory, logs, backups, archives, local model weights, and provider credentials remain excluded from Git.
+- [ ] Review provider data flows and consent before enabling any external service.
 
-- [ ] Review the current source tree for credentials, tokens, private keys, personal data, runtime memory, logs, local archives, and workstation-specific paths.
-- [ ] Review every branch, tag, release, and commit reachable from refs that will remain in the public repository.
-- [ ] Review deleted files in history, not only the current working tree.
-- [ ] Decide whether to publish a clean export/new public repository or perform an explicitly approved history rewrite.
-- [ ] Do not force-push, delete backup refs, or change repository visibility without the maintainer's explicit approval.
-- [ ] Confirm that no private research material or internal-only notes remain in public history.
+### 3. Licensing and provenance
+- [ ] Reconcile `THIRD_PARTY_NOTICES.md` with the current lockfile whenever dependencies change.
+- [ ] Review direct and transitive dependency licences after dependency updates.
+- [ ] Review provenance and licence terms before adding model weights, datasets, voices, images, fonts, or media.
+- [ ] Preserve upstream notices and distinguish project-authored material from third-party material.
 
-### 2. Licensing and provenance
+### 4. Children, older adults, and accessibility
+- [x] Documentation distinguishes independent use of the experimental assistant by children from minors' participation as contributors.
+- [x] Documentation states that no child-facing mode is implemented or approved for unsupervised use.
+- [x] Older adults and veterans are described as future accessibility audiences, not as users of an existing dedicated mode.
+- [ ] Before any child-facing release, complete age-appropriate design, child-safety, privacy, data-minimisation, and guardian/teacher-control reviews.
+- [ ] Before claiming older-adult accessibility, conduct usability testing with older adults and review readability, contrast, navigation, speech controls, error recovery, and respectful non-infantilising interaction.
+- [ ] Test learning and accessibility features with representative users; document limitations and escalation to trusted human support.
+- [ ] Do not present the assistant as a substitute for medical, legal, financial, emergency, care, or other professional services.
 
-- [ ] Confirm the project licence and copyright notices.
-- [ ] Review `THIRD_PARTY_NOTICES.md` against the exact lockfile.
-- [ ] Check direct and transitive dependency licences.
-- [ ] Review model, dataset, voice, image, font, and media licences before adding them.
-- [ ] Preserve upstream notices and clearly distinguish original project work from third-party material.
-- [ ] Confirm that contributor terms are clear and do not claim copyright assignment.
+### 5. Bilingual documentation
+- [ ] Review Russian/English semantic parity for every human-facing document changed in a pull request.
+- [ ] Run the bilingual `*_info.txt` documentation test and review files it does not cover.
+- [ ] Check internal links, command examples, paths, and platform-specific instructions in both languages.
+- [ ] Keep implemented, experimental, planned, and unavailable features clearly separated in both languages.
 
-### 3. Security and privacy
-
-- [ ] Run secret scanning on the current tree and the full history intended for publication.
-- [ ] Verify that runtime memory, logs, backups, archives, and credentials are ignored and absent from history.
-- [ ] Enable GitHub private vulnerability reporting or configure a reliable private reporting channel.
-- [ ] Review repository permissions, branch protection, Actions permissions, and Dependabot settings.
-- [ ] Verify that optional remote providers are disabled by default and disclose the data they receive.
-- [ ] Check that no hidden telemetry, forced cloud account, subscription gate, or artificial feature lock has been introduced.
-
-### 4. Documentation and accessibility
-
-- [ ] Verify Russian/English semantic parity in human-facing documentation.
-- [ ] Run the bilingual `*_info.txt` documentation test.
-- [ ] Verify installation instructions on supported platforms.
-- [ ] Clearly separate implemented, experimental, planned, and unavailable features.
-- [ ] Explain hardware requirements, external provider costs, model licences, and privacy boundaries.
-- [ ] Keep child-safety statements accurate; do not describe an experimental mode as suitable for unsupervised child use without dedicated evaluation.
-
-### 5. Verification and publication
-
+### 6. Release and change management
 - [ ] Run `npm ci` and `npm test` on the exact candidate commit.
 - [ ] Require green CI on Ubuntu and Windows for that exact commit.
 - [ ] Review warnings, skipped tests, dependency changes, and known limitations.
-- [ ] Update the changelog and checkpoint manifest.
-- [ ] Publish a tagged release only after the release requirements are met.
-- [ ] Make repository visibility public only after the history and privacy review is complete.
+- [ ] Update changelog, checkpoint manifest, roadmap, and file index when their facts change.
+- [ ] Publish a tagged stable release only after release-specific checks and user-facing documentation are complete.
 
 ## Русский
 
-Этот список является обязательным шлюзом выпуска, а не утверждением, что репозиторий уже открыт. Репозиторий должен оставаться приватным, пока сопровождающий не проверит и не подтвердит все применимые пункты.
+### 1. Подтверждённые сведения о репозитории и CI
+- [x] Репозиторий публичный; основная ветка — `main`.
+- [x] На момент проверки в удалённом репозитории существовала только ветка `main`.
+- [x] Для `main` включена защита ветки.
+- [x] GitHub Actions [№50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) для коммита `469027f` прошёл успешно: 569/569 тестов на Ubuntu и 569/569 на Windows, ошибок и пропусков — ноль.
+- [ ] Запускать и проверять CI для каждого последующего коммита с документацией или кодом, прежде чем называть именно этот коммит проверенным.
 
-### 1. Исходный код и Git-история
+### 2. Безопасность и конфиденциальность — постоянная проверка
+- [ ] Повторно выполнить поиск секретов в текущем дереве и во всей Git-истории, доступной через публичные ссылки.
+- [ ] Проверить удалённые исторические файлы и все доступные теги/ссылки на учётные секреты, личные данные, приватные архивы, рабочую память и журналы.
+- [ ] Повторно проверить права доступа к репозиторию, параметры защиты ветки, разрешения Actions, Dependabot и настройки сообщений об уязвимостях.
+- [ ] Подтвердить, что рабочая память, журналы, резервные копии, архивы, локальные веса моделей и секреты провайдеров по-прежнему исключены из Git.
+- [ ] Проверять потоки данных и согласие пользователя до включения любого внешнего сервиса.
 
-- [ ] Проверить текущее дерево исходников на наличие секретов, токенов, закрытых ключей, персональных данных, рабочей памяти, журналов, локальных архивов и путей конкретного компьютера.
-- [ ] Проверить каждую ветку, тег, релиз и коммит, доступный через ссылки, которые останутся в публичном репозитории.
-- [ ] Проверить удалённые файлы в истории, а не только текущее рабочее дерево.
-- [ ] Выбрать между публикацией чистого экспорта/нового публичного репозитория и отдельно согласованной переписью истории.
-- [ ] Не выполнять force-push, не удалять резервные ссылки и не менять видимость репозитория без явного согласия сопровождающего.
-- [ ] Убедиться, что в публичной истории не осталось приватных исследовательских материалов и внутренних заметок.
+### 3. Лицензии и происхождение материалов
+- [ ] Сверять `THIRD_PARTY_NOTICES.md` с текущим lockfile при каждом изменении зависимостей.
+- [ ] Проверять лицензии прямых и транзитивных зависимостей после обновления пакетов.
+- [ ] Проверять происхождение и лицензии весов моделей, наборов данных, голосов, изображений, шрифтов и медиа до их добавления.
+- [ ] Сохранять уведомления исходных авторов и отделять материалы проекта от сторонних.
 
-### 2. Лицензии и происхождение материалов
+### 4. Дети, пожилые люди и доступность
+- [x] Документация различает самостоятельное использование экспериментального помощника детьми и участие несовершеннолетних в разработке.
+- [x] Указано, что детский режим пока не реализован и не одобрен для самостоятельного использования.
+- [x] Пожилые люди и ветераны обозначены как будущая аудитория доступных функций, а не как пользователи готового специального режима.
+- [ ] До выпуска функций для детей провести адаптацию по возрасту и отдельные проверки детской безопасности, конфиденциальности, минимизации данных и контроля родителей/учителей.
+- [ ] До заявления о доступности для пожилых людей провести тестирование с их участием и проверить читаемость, контрастность, навигацию, голосовые элементы управления, восстановление после ошибок и уважительный стиль общения без инфантилизации.
+- [ ] Проверять учебные функции и доступность с участием подходящих пользователей; документировать ограничения и передачу сложных случаев доверенным людям.
+- [ ] Не представлять помощника как замену медицинским, юридическим, финансовым, экстренным, социальным или другим профессиональным службам.
 
-- [ ] Подтвердить лицензию проекта и уведомления об авторстве.
-- [ ] Сверить `THIRD_PARTY_NOTICES.md` с точным lockfile.
-- [ ] Проверить лицензии прямых и транзитивных зависимостей.
-- [ ] Проверять лицензии моделей, наборов данных, голосов, изображений, шрифтов и медиа до их добавления.
-- [ ] Сохранять уведомления исходных авторов и ясно отделять оригинальные материалы проекта от сторонних.
-- [ ] Убедиться, что условия участия разработчиков понятны и не подразумевают передачу авторских прав.
+### 5. Двуязычная документация
+- [ ] Проверять смысловую равнозначность русской и английской версий каждого пользовательского документа, изменённого в pull request.
+- [ ] Запускать тест двуязычности справок `*_info.txt` и отдельно проверять документы, которые этот тест не охватывает.
+- [ ] Проверять внутренние ссылки, примеры команд, пути и инструкции для платформ на обоих языках.
+- [ ] Чётко разделять реализованные, экспериментальные, планируемые и недоступные функции в обеих языковых версиях.
 
-### 3. Безопасность и конфиденциальность
-
-- [ ] Выполнить поиск секретов в текущем дереве и во всей истории, предназначенной для публикации.
-- [ ] Убедиться, что рабочая память, журналы, резервные копии, архивы и учётные секреты исключены из Git и отсутствуют в истории.
-- [ ] Включить GitHub Private Vulnerability Reporting или настроить надёжный приватный канал сообщений.
-- [ ] Проверить права доступа к репозиторию, защиту веток, разрешения GitHub Actions и настройки Dependabot.
-- [ ] Убедиться, что необязательные внешние провайдеры по умолчанию отключены и понятно описано, какие данные они получают.
-- [ ] Проверить отсутствие скрытой телеметрии, принудительных облачных аккаунтов, обязательных подписок и искусственных блокировок функций.
-
-### 4. Документация и доступность
-
-- [ ] Проверить смысловую равнозначность русской и английской документации для пользователей.
-- [ ] Запустить тест двуязычности справок `*_info.txt`.
-- [ ] Проверить инструкции установки на поддерживаемых платформах.
-- [ ] Чётко разделить реализованные, экспериментальные, планируемые и недоступные функции.
-- [ ] Объяснить требования к оборудованию, стоимость внешних провайдеров, лицензии моделей и границы конфиденциальности.
-- [ ] Сохранять точные предупреждения о безопасности детей; не объявлять экспериментальный режим пригодным для самостоятельного использования ребёнком без отдельной проверки.
-
-### 5. Проверки и публикация
-
-- [ ] Выполнить `npm ci` и `npm test` на точном коммите-кандидате.
+### 6. Выпуски и управление изменениями
+- [ ] Выполнять `npm ci` и `npm test` на точном коммите-кандидате.
 - [ ] Требовать успешный CI на Ubuntu и Windows именно для этого коммита.
-- [ ] Проверить предупреждения, пропущенные тесты, изменения зависимостей и известные ограничения.
-- [ ] Обновить журнал изменений и манифест контрольной точки.
-- [ ] Публиковать релиз с тегом только после выполнения требований выпуска.
-- [ ] Открывать репозиторий публично только после завершения проверки истории и конфиденциальности.
+- [ ] Проверять предупреждения, пропущенные тесты, изменения зависимостей и известные ограничения.
+- [ ] Обновлять журнал изменений, манифест контрольной точки, дорожную карту и каталог файлов при изменении соответствующих сведений.
+- [ ] Публиковать стабильный релиз с тегом только после выполнения проверок конкретного релиза и подготовки пользовательской документации.

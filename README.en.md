@@ -21,7 +21,7 @@ The core must remain functional independently of the selected language model. A 
 - Provider-independent LLM boundary v1, a local mock adapter, an Ollama adapter, and an OpenAI-compatible adapter are implemented. Ollama can select any installed compatible text model by tag; OpenAI-compatible supports compatible local and HTTPS endpoints.
 - All adapters are registered without network access. LLM, Ollama, and OpenAI-compatible providers remain disabled in the default configuration; tool calling, streaming, and vision are not enabled.
 - Model tool calls are validated and remain proposals. A separate explicit user approval is required before execution.
-- The current prepared snapshot passed **569/569 tests locally on Windows** and **569/569 in the Linux environment**. Fresh GitHub CI for this snapshot has not yet run; the workflow tests Ubuntu and Windows.
+- GitHub Actions for published commit `469027f` completed successfully: **569/569 tests on Ubuntu and 569/569 on Windows**, with no failures or skipped tests ([CI run](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427)). This verifies that exact commit; subsequent documentation changes receive their own CI run.
 
 **No real model has been connected or run through Kapuna_Core.** `config/llm.json` keeps the overall `enabled` flag false, both network providers disabled, and their model names unset. `npm run start:mock` starts the local Mock profile for testing; ordinary `npm start` leaves the LLM disabled.
 
@@ -47,7 +47,9 @@ See the [beginner setup guide](GETTING_STARTED.md) for requirements, dependency 
 - [Contributor process and DCO](CONTRIBUTOR_DCO_RU_EN.md)
 - [Young contributors policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md)
 
-The project is still experimental and **is not intended for independent use by children**. This limitation concerns use of the assistant itself, not the value of young contributors: participation by minors in development is covered by the separate [Young Contributors Policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md) and the platform's rules.
+The project is still experimental and **is not intended for independent use by children**. No dedicated child mode has been implemented or passed a separate age-appropriateness and safety review. This limitation concerns use of the assistant itself, not the value of young contributors: participation by minors in development is covered by the separate [Young Contributors Policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md) and the platform's rules.
+
+Older adults, veterans, and beginners are among the intended audiences for future accessible modes, but no dedicated interface for them has been implemented or evaluated with users. The project must not be presented as a care solution or as a substitute for medical, financial, or other professional support.
 
 ## Documentation
 

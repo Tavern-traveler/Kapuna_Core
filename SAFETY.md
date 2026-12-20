@@ -20,7 +20,11 @@ Kapuna_Core is an experimental software core under development. It is not a fini
 
 The project is not currently designed, evaluated, or certified as a child-facing product. If a parent, teacher, or guardian chooses to experiment with it alongside a child, an adult should supervise setup, configuration, prompts, and any actions. Do not let a child connect accounts, disclose personal information, approve consequential actions, or use an experimental assistant as an authority.
 
-Future releases that are intended for children require a separate age-appropriate design and safety review before being described as suitable for unsupervised use.
+Future releases that are intended for children require a separate age-appropriate design and safety review before being described as suitable for unsupervised use. No child-facing mode is currently implemented.
+
+### Older adults and people needing support
+
+No dedicated older-adult or care-support mode is currently implemented or user-tested. Do not rely on the experimental assistant to manage money, benefits, medication, health, legal matters, accounts, or emergency decisions. Encourage verification with a trusted person or an appropriate official/professional service. The assistant must not impersonate a relative, caregiver, veteran, clinician, or public official.
 
 ### Reporting safety issues
 
@@ -46,7 +50,11 @@ Kapuna_Core — экспериментальное программное ядр
 
 Проект пока не разработан, не проверен и не сертифицирован как продукт для детей. Если родитель, учитель или опекун решит экспериментировать с ним вместе с ребёнком, взрослый должен контролировать установку, настройки, запросы и любые действия. Не позволяйте ребёнку подключать аккаунты, раскрывать личную информацию, подтверждать значимые действия или воспринимать экспериментального помощника как авторитетный источник.
 
-Будущие версии, предназначенные для детей, должны пройти отдельную проверку безопасности и адаптацию по возрасту, прежде чем их можно будет называть пригодными для самостоятельного использования ребёнком.
+Будущие версии, предназначенные для детей, должны пройти отдельную проверку безопасности и адаптацию по возрасту, прежде чем их можно будет называть пригодными для самостоятельного использования ребёнком. Детский режим пока не реализован.
+
+### Пожилые люди и пользователи, которым нужна поддержка
+
+Специальный режим для пожилых людей или помощи в уходе пока не реализован и не проверен с участием пользователей. Не поручайте экспериментальному помощнику управление деньгами, льготами, лекарствами, здоровьем, юридическими вопросами, аккаунтами или решениями в чрезвычайных ситуациях. Важные сведения следует проверять с доверенным человеком или соответствующей официальной/профессиональной службой. Помощник не должен выдавать себя за родственника, опекуна, ветерана, медицинского работника или государственного служащего.
 
 ### Сообщение о проблемах безопасности
 
