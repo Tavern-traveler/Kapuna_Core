@@ -1,0 +1,43 @@
+src/index.js — INFO
+
+Назначение:
+Composition root проекта Kapuna_Core. Здесь собираются основные компоненты приложения и связываются их зависимости.
+
+initializeComponents(options):
+- загружает конфигурацию помощника;
+- создаёт безопасный logger и security logger;
+- загружает разрешения и создаёт PermissionManager;
+- создаёт MemoryStore, отдельный WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder и read-only MemoryRecallEngine;
+- загружает config/llm.json (или явно переданный llmConfigPath);
+- создаёт LLMProviderRegistry и регистрирует только локальный MockLLMProvider;
+- создаёт LLMClient, безопасную text-only LLMConversationSession и ограниченный LLMToolRequestOrchestrator;
+- создаёт ActionRegistry и регистрирует базовые действия, включая memory.recall;
+- создаёт закрытый CLI approval bridge и внутренний LLMToolApprovalGate;
+- создаёт CommandRegistry и CLI; регистрирует `диалог`, `инструменты`, `предложения`, `подтвердить` и `отклонить`;
+- возвращает собранные компоненты для приложения и тестов.
+
+LLM boundary:
+- штатный config/llm.json содержит enabled=false;
+- config/llm.mock.json — отдельный opt-in профиль только для локального Mock;
+- `npm run start:mock` явно выбирает Mock-профиль; обычный `npm start` его не включает;
+- реальные провайдеры, API-ключи и сетевые вызовы не создаются;
+- LLMClient не получает прямые ссылки на MemoryStore, ActionRegistry, PermissionManager, Gate или CLI approval bridge;
+- llmConversationSession хранит ограниченную историю в памяти процесса, не объявляет инструменты и не имеет доступа к памяти/действиям;
+- LLMToolRequestOrchestrator принимает только текст пользователя, добавляет собственную фиксированную системную инструкцию и формирует неизменяемый read-only allowlist из ActionRegistry;
+- один и тот же список tool declarations используется в исходящем запросе и при проверке model toolCalls;
+- текущий allowlist: memory.recall, memory.search, memory.list, memory.get, working-memory.list, knowledge.context;
+- tool calls становятся предложениями и не исполняются автоматически; write/delete actions модели не объявляются;
+- Gate и approval authorizer остаются приватными; подтверждение проходит только через CLI-мост с одноразовым permit.
+
+main(argv):
+- принимает только явный `--llm-config <path>` или `--llm-config=<path>`;
+- без аргументов использует штатные конфигурации, где LLM отключена;
+- собирает компоненты, инициализирует MemoryStore, запускает Application и CLI;
+- обрабатывает ошибки и завершение приложения.
+
+Безопасность:
+- конфигурация LLM проверяется до создания клиента;
+- повреждённый llm.json приводит к ошибке инициализации, а не к автоматическому включению;
+- секреты провайдеров не хранятся в llm.json;
+- чтение памяти через инструменты требует memory.read;
+- все действия повторно валидируются ActionRegistry и PermissionManager при подтверждённом выполнении.

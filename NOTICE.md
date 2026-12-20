@@ -3,6 +3,6 @@
 Copyright 2026 Fullundrianec
 
 This project is licensed under the Apache License, Version 2.0.
-You may obtain a copy of the License in the LICENSE file or at:
+You may obtain a copy of the License in the LICENSE.txt file or at:
 
 https://www.apache.org/licenses/LICENSE-2.0

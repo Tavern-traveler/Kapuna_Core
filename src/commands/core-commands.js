@@ -53,7 +53,99 @@ function parseJsonArguments(rawArguments) {
     return parsed;
 }
 
-function registerCoreCommands(registry, permissions, actionRegistry) {
+function registerCoreCommands(registry, permissions, actionRegistry, approvalControl = null, llmConversationSession = null, llmToolRequestOrchestrator = null) {
+    if (llmConversationSession) {
+        registry.register(
+            'диалог',
+            'Отправляет текстовое сообщение в безопасную LLM-сессию без доступа к инструментам.',
+            async ({ arguments: rawMessage = '' }) => {
+                const message = typeof rawMessage === 'string' ? rawMessage.trim() : '';
+                if (!message) {
+                    return 'Использование: диалог <сообщение>\nОчистить историю: диалог очистить';
+                }
+                if (message.toLowerCase() === 'очистить') {
+                    const cleared = llmConversationSession.clear();
+                    return cleared.success
+                        ? 'История текущего диалога очищена.'
+                        : `Не удалось очистить диалог (${cleared.code}): ${cleared.message}`;
+                }
+
+                const response = await llmConversationSession.send(message);
+                if (!response.success) {
+                    return `Диалог не выполнен (${response.code}): ${response.message}`;
+                }
+                return response.result.content;
+            }
+        );
+    }
+    if (llmToolRequestOrchestrator) {
+        registry.register(
+            'инструменты',
+            'Отправляет запрос Карине с ограниченным набором инструментов только для чтения; вызовы становятся предложениями и не выполняются автоматически.',
+            async ({ arguments: rawMessage = '' }) => {
+                const message = typeof rawMessage === 'string' ? rawMessage.trim() : '';
+                if (!message) return 'Использование: инструменты <сообщение>\nПроверить ожидающие предложения: предложения';
+                const response = await llmToolRequestOrchestrator.requestUserMessage(message);
+                if (!response.success) {
+                    return `Запрос не выполнен (${response.code}): ${response.message}`;
+                }
+                const proposalNotice = response.result.proposals.length > 0
+                    ? `\n\nПодготовлено предложений: ${response.result.proposals.length}. Они не выполнялись. Используй команду «предложения» для просмотра.`
+                    : '\n\nМодель не предложила действий.';
+                return `${response.result.content || 'Модель не вернула текстовый ответ.'}${proposalNotice}`;
+            }
+        );
+    }
+
+    if (approvalControl) {
+        registry.register(
+            'предложения',
+            'Показывает действия, предложенные моделью и ожидающие решения человека.',
+            () => {
+                const pending = approvalControl.listPending();
+                if (pending.length === 0) return 'Нет предложений, ожидающих подтверждения.';
+                return [
+                    'Предложения модели (ничего не выполняется без отдельного подтверждения):',
+                    ...pending.map(proposal => [
+                        `ID: ${proposal.proposalId}`,
+                        `Действие: ${proposal.name}`,
+                        `Разрешение: ${proposal.permission}`,
+                        `Аргументы: ${JSON.stringify(proposal.arguments)}`,
+                        `Истекает: ${proposal.expiresAt}`,
+                        `Для выполнения вручную введи: подтвердить ${proposal.proposalId}`,
+                        `Для отказа введи: отклонить ${proposal.proposalId}`
+                    ].join('\n'))
+                ].join('\n\n');
+            }
+        );
+
+        registry.register(
+            'подтвердить',
+            'Подтверждает ровно одно показанное предложение модели.',
+            async ({ arguments: proposalId = '' }) => {
+                const id = proposalId.trim();
+                if (!id || /\s/.test(id)) return 'Укажи один ID предложения. Сначала используй команду «предложения».';
+                const execution = await approvalControl.approveFromCli(id);
+                return execution.success
+                    ? `Подтверждённое действие «${execution.result.action}» выполнено.\n${JSON.stringify(execution.result.result, null, 2)}`
+                    : `Действие не выполнено (${execution.code}): ${execution.message}`;
+            }
+        );
+
+        registry.register(
+            'отклонить',
+            'Отклоняет одно предложение модели без выполнения.',
+            ({ arguments: proposalId = '' }) => {
+                const id = proposalId.trim();
+                if (!id || /\s/.test(id)) return 'Укажи один ID предложения.';
+                const result = approvalControl.rejectFromCli(id);
+                return result.success
+                    ? `Предложение ${id} отклонено. Действие не выполнялось.`
+                    : `Не удалось отклонить предложение (${result.code}): ${result.message}`;
+            }
+        );
+    }
+
     registry.register(
         'помощь',
         'Показывает список доступных команд.',
@@ -103,7 +195,7 @@ function registerCoreCommands(registry, permissions, actionRegistry) {
         }
     );
 
-    
+
     registry.register(
         'выполнить',
         'Запускает зарегистрированное системное действие.',

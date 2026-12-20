@@ -6,7 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "start": "node src/index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "start:mock": "node src/index.js --llm-config=config/llm.mock.json"
   },
   "engines": {
     "node": ">=22.0.0"

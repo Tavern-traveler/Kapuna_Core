@@ -4,6 +4,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const os = require('node:os');
 
 const VERSION = 4;
 const LEGACY_VERSIONS = new Set([1, 2, 3]);
@@ -46,6 +47,8 @@ const ACTORS = new Set([
 ]);
 
 const GENESIS_HASH = '0'.repeat(64);
+const FILE_LOCK_TIMEOUT_MS = 10000;
+const FILE_LOCK_RETRY_MS = 25;
 
 function isPlainObject(value) {
     if (value === null || typeof value !== 'object') {
@@ -674,6 +677,7 @@ class MemoryStore {
     #initialized = false;
     #initializationPromise = null;
     #writeQueue = Promise.resolve();
+    #fileRevision = null;
 
     constructor({
         filePath,
@@ -738,6 +742,8 @@ class MemoryStore {
 
             return;
         }
+
+        this.#fileRevision = crypto.createHash('sha256').update(raw, 'utf8').digest('hex');
 
         let document;
 
@@ -879,6 +885,88 @@ class MemoryStore {
         this.#legacyHistory = validated.legacyHistory;
     }
 
+    async #acquireFileLock() {
+        const lockPath = `${this.#filePath}.lock`;
+        const token = crypto.randomUUID();
+        const owner = {
+            token,
+            pid: process.pid,
+            hostname: os.hostname(),
+            startedAt: new Date().toISOString()
+        };
+        const startedAt = Date.now();
+
+        while (true) {
+            let handle;
+
+            try {
+                handle = await fs.open(lockPath, 'wx', 0o600);
+
+                try {
+                    await handle.writeFile(JSON.stringify(owner), 'utf8');
+                    await handle.sync();
+                } catch (error) {
+                    try {
+                        await handle.close();
+                    } catch {
+                        // Preserve the original lock creation error.
+                    }
+                    try {
+                        await fs.unlink(lockPath);
+                    } catch {
+                        // A leftover lock is safer than hiding the original error.
+                    }
+                    throw error;
+                }
+
+                await handle.close();
+
+                return async () => {
+                    try {
+                        const currentOwner = JSON.parse(
+                            await fs.readFile(lockPath, 'utf8')
+                        );
+                        if (currentOwner.token === token) {
+                            await fs.unlink(lockPath);
+                        }
+                    } catch (error) {
+                        if (error.code !== 'ENOENT') {
+                            // Do not remove a lock that cannot be proven to be ours.
+                            throw error;
+                        }
+                    }
+                };
+            } catch (error) {
+                if (error.code !== 'EEXIST') {
+                    throw error;
+                }
+            }
+
+            if (Date.now() - startedAt >= FILE_LOCK_TIMEOUT_MS) {
+                let ownerDescription = 'владелец блокировки неизвестен';
+                try {
+                    const currentOwner = JSON.parse(
+                        await fs.readFile(lockPath, 'utf8')
+                    );
+                    ownerDescription = `PID ${currentOwner.pid ?? 'неизвестен'}, ` +
+                        `host ${currentOwner.hostname ?? 'неизвестен'}, ` +
+                        `создана ${currentOwner.startedAt ?? 'в неизвестное время'}`;
+                } catch {
+                    ownerDescription = 'файл блокировки повреждён или не содержит метаданных';
+                }
+
+                const error = new Error(
+                    `Не удалось получить блокировку хранилища памяти за ${FILE_LOCK_TIMEOUT_MS} мс (${ownerDescription}). ` +
+                    `Проверьте файл блокировки: ${lockPath}. Автоматическое удаление неизвестной блокировки запрещено.`
+                );
+                error.code = 'MEMORY_LOCK_TIMEOUT';
+                throw error;
+            }
+
+            await new Promise(resolve => setTimeout(resolve, FILE_LOCK_RETRY_MS));
+        }
+    }
+
     async #persist(entries, relations, history) {
         const document = {
             version: VERSION,
@@ -888,31 +976,63 @@ class MemoryStore {
             baseline: this.#baseline,
             legacyHistory: this.#legacyHistory
         };
-
-        const temporaryPath =
-            `${this.#filePath}.${crypto.randomUUID()}.tmp`;
+        const serialized = JSON.stringify(document, null, 2);
+        const nextRevision = crypto.createHash('sha256')
+            .update(serialized, 'utf8')
+            .digest('hex');
+        const releaseLock = await this.#acquireFileLock();
 
         try {
-            await fs.writeFile(
-                temporaryPath,
-                JSON.stringify(document, null, 2),
-                {
-                    encoding: 'utf8',
-                    flag: 'wx'
-                }
-            );
-
-            await fs.rename(temporaryPath, this.#filePath);
-        } catch (error) {
+            let currentRevision = null;
             try {
-                await fs.unlink(temporaryPath);
-            } catch (cleanupError) {
-                if (cleanupError.code !== 'ENOENT') {
-                    error.cleanupError = cleanupError;
+                const current = await fs.readFile(this.#filePath, 'utf8');
+                currentRevision = crypto.createHash('sha256')
+                    .update(current, 'utf8')
+                    .digest('hex');
+            } catch (error) {
+                if (error.code !== 'ENOENT') {
+                    throw error;
                 }
             }
 
-            throw error;
+            if (currentRevision !== this.#fileRevision) {
+                const error = new Error(
+                    'Хранилище памяти изменилось другим экземпляром после загрузки. ' +
+                    'Запись остановлена, чтобы не перезаписать более новые данные. ' +
+                    'Создайте новый экземпляр MemoryStore, повторно загрузите хранилище и повторите операцию осознанно.'
+                );
+                error.code = 'MEMORY_CONFLICT';
+                throw error;
+            }
+
+            const temporaryPath =
+                `${this.#filePath}.${crypto.randomUUID()}.tmp`;
+
+            try {
+                await fs.writeFile(
+                    temporaryPath,
+                    serialized,
+                    {
+                        encoding: 'utf8',
+                        flag: 'wx'
+                    }
+                );
+
+                await fs.rename(temporaryPath, this.#filePath);
+                this.#fileRevision = nextRevision;
+            } catch (error) {
+                try {
+                    await fs.unlink(temporaryPath);
+                } catch (cleanupError) {
+                    if (cleanupError.code !== 'ENOENT') {
+                        error.cleanupError = cleanupError;
+                    }
+                }
+
+                throw error;
+            }
+        } finally {
+            await releaseLock();
         }
     }
 

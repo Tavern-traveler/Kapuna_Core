@@ -132,3 +132,32 @@ test('Ошибка аудита не позволяет отозвать раз�
 
     assert.equal(manager.isAllowed('file.read'), true);
 });
+
+
+test('Асинхронный audit logger отклоняется до изменения разрешений', () => {
+    const manager = new PermissionManager([], async () => {});
+
+    assert.throws(
+        () => manager.grant('file.read'),
+        /синхронно/
+    );
+    assert.equal(manager.isAllowed('file.read'), false);
+});
+
+test('Асинхронный audit logger не позволяет отозвать действующее разрешение', () => {
+    let asyncMode = false;
+    const manager = new PermissionManager([], () => {
+        if (asyncMode) {
+            return Promise.resolve();
+        }
+    });
+
+    manager.grant('file.read');
+    asyncMode = true;
+
+    assert.throws(
+        () => manager.revoke('file.read'),
+        /синхронно/
+    );
+    assert.equal(manager.isAllowed('file.read'), true);
+});

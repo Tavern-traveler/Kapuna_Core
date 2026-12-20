@@ -605,3 +605,19 @@ test('Внутренний каталог действий недоступен 
     assert.equal(result.success, true);
     assert.equal(result.result, 'Оригинальный обработчик');
 });
+
+
+test('execution context rejects caller-selected assistant and system identities', async () => {
+    const registry = new ActionRegistry();
+    let executions = 0;
+    registry.register('test.identity', 'Identity boundary test.', async ({ context }) => {
+        executions += 1;
+        return context.actor;
+    });
+
+    assert.equal((await registry.execute('test.identity', {}, { actor: 'assistant' })).code, 'INVALID_INPUT');
+    assert.equal((await registry.execute('test.identity', {}, { actor: 'system' })).code, 'INVALID_INPUT');
+    assert.equal(executions, 0);
+    assert.equal((await registry.execute('test.identity', {}, { actor: 'user' })).result, 'user');
+    assert.equal(executions, 1);
+});

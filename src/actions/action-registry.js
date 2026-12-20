@@ -4,12 +4,9 @@
 const { success, failure, ERROR_CODES } = require('../core/result');
 const { handleError } = require('../core/error-handler');
 
-const TRUSTED_ACTORS = new Set([
-    'user',
-    'assistant',
-    'system',
-    'unknown'
-]);
+// Only the interactive user boundary and an explicit unknown fallback are
+// accepted here. System/assistant identities must not be caller-selected.
+const ALLOWED_ACTORS = new Set(['user', 'unknown']);
 
 function isPlainObject(value) {
     if (value === null || typeof value !== 'object') {
@@ -164,6 +161,29 @@ function validateSchema(schema) {
     return schema;
 }
 
+function toJsonSchema(schema) {
+    const properties = {};
+    for (const [name, rule] of Object.entries(schema.properties ?? {})) {
+        const property = { type: rule.type };
+        if (rule.description !== undefined) property.description = rule.description;
+        if (rule.enum !== undefined) property.enum = [...rule.enum];
+        if (rule.minLength !== undefined || rule.nonEmpty === true) {
+            property.minLength = Math.max(rule.minLength ?? 0, rule.nonEmpty === true ? 1 : 0);
+        }
+        if (rule.maxLength !== undefined) property.maxLength = rule.maxLength;
+        if (rule.min !== undefined) property.minimum = rule.min;
+        if (rule.max !== undefined) property.maximum = rule.max;
+        properties[name] = property;
+    }
+
+    return {
+        type: 'object',
+        properties,
+        required: [...(schema.required ?? [])],
+        additionalProperties: schema.additionalProperties !== false
+    };
+}
+
 function validateInput(input, schema) {
     if (!isPlainObject(input)) {
         return 'Входные данные должны быть обычным объектом.';
@@ -292,7 +312,7 @@ function validateExecutionContext(context = {}) {
 
     if (
         typeof actor !== 'string' ||
-        !TRUSTED_ACTORS.has(actor)
+        !ALLOWED_ACTORS.has(actor)
     ) {
         throw new TypeError(
             'Некорректный автор выполнения действия.'
@@ -406,6 +426,36 @@ class ActionRegistry {
         });
     }
 
+    validate(name, input = {}) {
+        if (typeof name !== 'string' || !name.trim()) {
+            return failure(
+                ERROR_CODES.INVALID_INPUT,
+                'Название действия должно быть непустой строкой.'
+            );
+        }
+
+        const normalizedName = name.trim().toLowerCase();
+        const action = this.#actions.get(normalizedName);
+
+        if (!action) {
+            return failure(
+                ERROR_CODES.ACTION_NOT_FOUND,
+                `Действие "${normalizedName}" не найдено.`
+            );
+        }
+
+        const inputError = validateInput(input, action.inputSchema);
+        if (inputError) {
+            return failure(ERROR_CODES.INVALID_INPUT, inputError);
+        }
+
+        // Validation deliberately does not grant permission or execute the handler.
+        return success({
+            name: action.name,
+            permission: action.permission
+        });
+    }
+
     async execute(name, input = {}, context = {}) {
         if (typeof name !== 'string' || !name.trim()) {
             return failure(
@@ -490,6 +540,33 @@ class ActionRegistry {
             description: action.description,
             permission: action.permission
         }));
+    }
+
+    getToolDefinitions(allowedNames = []) {
+        if (!Array.isArray(allowedNames) || allowedNames.length > 64 ||
+            !allowedNames.every(name => typeof name === 'string' && name.trim())) {
+            throw new TypeError('allowedNames должен быть массивом не более 64 непустых имён действий.');
+        }
+
+        const normalizedNames = new Set(allowedNames.map(name => name.trim().toLowerCase()));
+        if (normalizedNames.size !== allowedNames.length) {
+            throw new TypeError('allowedNames содержит повторяющиеся имена действий.');
+        }
+
+        const definitions = [];
+        for (const name of normalizedNames) {
+            const action = this.#actions.get(name);
+            if (!action) throw new Error(`Неизвестное действие в allowlist LLM: "${name}".`);
+            if (!action.inputSchema) {
+                throw new Error(`Действие "${name}" нельзя объявить модели без inputSchema.`);
+            }
+            definitions.push(deepFreeze({
+                name: action.name,
+                description: action.description,
+                inputSchema: toJsonSchema(action.inputSchema)
+            }));
+        }
+        return Object.freeze(definitions);
     }
 }
 
