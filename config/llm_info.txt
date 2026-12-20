@@ -1,3 +1,7 @@
+# LLM configuration / Конфигурация LLM
+
+## Русский
+
 Назначение:
 Конфигурация независимого LLM-слоя Kapuna_Core.
 
@@ -12,3 +16,20 @@
 - Включение enabled не создаёт настоящего провайдера: для него требуется отдельный адаптер и регистрация.
 - Tool calls возвращаются как непроверенные предложения и сами по себе ничего не выполняют.
 - API-ключи будущих адаптеров должны поступать из отдельного безопасного источника, а не храниться в llm.json.
+
+## English
+
+Purpose:
+Configuration for the provider-independent LLM layer of Kapuna_Core.
+
+Safe default state:
+- enabled: false — LLM requests are disabled.
+- defaultProvider: mock — only the test adapter is selected.
+- providers.mock.enabled: true — the mock adapter is available for tests but is not started automatically.
+- The configuration contains no API keys or secrets.
+
+Limitations:
+- Real providers and network requests are not connected at this stage.
+- Setting enabled to true does not create a real provider; a separate adapter and its registration are required.
+- Tool calls are returned as untrusted proposals and do not execute anything by themselves.
+- API keys for future adapters must come from a separate secure source and must not be stored in llm.json.
