@@ -82,6 +82,7 @@ Implemented:
 Remaining:
 - Design a robust host authentication/authorization boundary before real provider integration.
 - Add a clear, accessible confirmation interface for consequential actions.
+- Add a strict permission catalogue/allowlist: the current loader validates non-empty strings but does not restrict identifiers, and PermissionManager can grant any non-empty name. Undeclared permissions must be rejected before expanding host or provider access.
 - Continue testing bypasses as new UI, plugin, and service entry points are added.
 
 ### Stage 5 — Multi-task planning and execution (deferred)
@@ -233,6 +234,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 Осталось:
 - Разработать надёжную границу аутентификации и авторизации host до подключения реального провайдера.
 - Создать понятный и доступный интерфейс подтверждения значимых действий.
+- Добавить строгий каталог/белый список разрешений: текущий загрузчик проверяет непустые строки, но не ограничивает допустимые идентификаторы, а PermissionManager может выдать любое непустое имя. Необъявленные разрешения должны отклоняться до расширения доступа host или провайдеров.
 - Продолжать проверять обходы при появлении новых точек входа UI, плагинов и сервисов.
 
 ### Этап 5 — Планирование и выполнение нескольких задач (отложено)
