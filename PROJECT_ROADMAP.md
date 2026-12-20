@@ -89,7 +89,7 @@ Remaining:
 
 A future planner may split independent tasks for parallel work, sequence dependent tasks, combine results, and check contradictions. It must include dry-run previews, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. This is deliberately outside the first LLM Ready milestone.
 
-### Stage 6 — Provider-independent LLM boundary (v1 implemented; current local tests passed, fresh CI pending)
+### Stage 6 — Provider-independent LLM boundary (v1 implemented; LLM Ready infrastructure milestone reached)
 
 Implemented:
 - Provider-independent client and private provider registry.
@@ -102,7 +102,7 @@ Implemented:
 
 Verification checkpoint:
 - The latest prepared source snapshot passed **569/569 locally on Windows** (user-provided PowerShell output) and **569/569 in the Linux environment**.
-- Fresh GitHub Actions for this snapshot have not yet run; the workflow matrix targets Ubuntu and Windows. The older 520/521 results above were historical checkpoints, not verification of the current snapshot.
+- GitHub Actions [#50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) for commit `469027f` passed 569/569 on Ubuntu and 569/569 on Windows, with no failures or skipped tests. Later documentation commits require their own CI run.
 
 ### Stage 7 — Real LLM provider integration (not started)
 
@@ -140,9 +140,9 @@ Potential directions:
 - a respectful, easy-to-use mode for older adults, including veterans;
 - clear uncertainty, source checking, and referral to trusted human or official services for medical, legal, financial, benefits, and emergency matters.
 
-No child-facing mode may be described as suitable for unsupervised use until a dedicated safety, privacy, and age-appropriateness review has been completed. Do not impersonate a relative, veteran, teacher, clinician, or public official.
+No child-facing mode is currently implemented. It must not be described as suitable for unsupervised use until a dedicated safety, privacy, and age-appropriateness review has been completed. No older-adult accessibility mode is currently implemented or user-tested. Do not impersonate a relative, veteran, teacher, clinician, or public official.
 
-### Stage 13 — Public release and community governance (ongoing preparation)
+### Stage 13 — Public repository maintenance and community governance (public; ongoing)
 
 Before making the repository public or publishing a stable release:
 - review all branches, tags, and reachable Git history for secrets, personal data, private archives, and material that should not be public;
@@ -240,7 +240,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 
 Будущий планировщик сможет разделять независимые задачи для параллельной работы, выстраивать зависимые последовательности, объединять результаты и проверять противоречия. Ему потребуются предварительный просмотр действий, отмена, тайм-ауты, ограничения ресурсов, аудит и явное подтверждение значимых операций. Этот этап намеренно не входит в первый этап LLM Ready.
 
-### Этап 6 — Независимая от провайдера граница LLM (v1 реализована; локальные тесты пройдены, новый CI ожидается)
+### Этап 6 — Независимая от провайдера граница LLM (v1 реализована; инфраструктурный рубеж LLM Ready достигнут)
 
 Реализовано:
 - Клиент и приватный реестр провайдеров, независимые от конкретной модели.
@@ -253,7 +253,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 
 Контрольная проверка:
 - Подготовленный актуальный исходный снимок прошёл **569/569 локально на Windows** (вывод PowerShell пользователя) и **569/569 в Linux-среде**.
-- Новый GitHub Actions для этого снимка ещё не запускался; workflow проверяет Ubuntu и Windows. Результаты 520/521 выше относятся к историческим контрольным точкам, а не к текущему снимку.
+- GitHub Actions [№50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) для коммита `469027f` подтвердил 569/569 на Ubuntu и 569/569 на Windows, без ошибок и пропусков. Для последующих коммитов документации требуется собственный CI.
 
 ### Этап 7 — Подключение реального LLM-провайдера (не начат)
 
@@ -291,11 +291,11 @@ Kapuna_Core задуман как доброжелательный, модуль
 - уважительный и простой режим для пожилых людей, включая ветеранов;
 - ясное обозначение неопределённости, проверка источников и направление к доверенным людям или официальным службам по медицинским, юридическим, финансовым вопросам, льготам и чрезвычайным ситуациям.
 
-Нельзя называть детский режим пригодным для самостоятельного использования, пока не проведена отдельная проверка безопасности, конфиденциальности и соответствия возрасту. Помощник не должен выдавать себя за родственника, ветерана, учителя, медицинского работника или государственного служащего.
+Детский режим пока не реализован. Его нельзя называть пригодным для самостоятельного использования, пока не проведена отдельная проверка безопасности, конфиденциальности и соответствия возрасту. Специальный режим доступности для пожилых пользователей также пока не реализован и не проверен с участием пользователей. Помощник не должен выдавать себя за родственника, ветерана, учителя, медицинского работника или государственного служащего.
 
-### Этап 13 — Публичный выпуск и управление сообществом (подготовка продолжается)
+### Этап 13 — Сопровождение публичного репозитория и управление сообществом (репозиторий открыт; работа продолжается)
 
-Перед открытием репозитория или публикацией стабильного релиза необходимо:
+Репозиторий уже открыт. Для дальнейшего сопровождения публичного проекта необходимо:
 - проверить все ветки, теги и доступную Git-историю на наличие секретов, личных данных, приватных архивов и материалов, которые не должны публиковаться;
 - проверить лицензии и происхождение компонентов, включая транзитивные зависимости и материалы моделей;
 - убедиться, что процедуры сообщений об уязвимостях и модерации действительно работают;
