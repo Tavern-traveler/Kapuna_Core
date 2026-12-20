@@ -41,3 +41,20 @@ main(argv):
 - секреты провайдеров не хранятся в llm.json;
 - чтение памяти через инструменты требует memory.read;
 - все действия повторно валидируются ActionRegistry и PermissionManager при подтверждённом выполнении.
+
+
+## English guide
+
+`src/index.js` is the application's composition root. It accepts only an explicit `--llm-config <path>` or `--llm-config=<path>` command-line option; without that option it uses the standard configuration, where LLM is disabled.
+
+During initialization it loads assistant and LLM configuration, creates the logging and permission components, initializes MemoryStore and WorkingMemoryStore, constructs the knowledge and memory-recall components, registers actions and commands, and starts Application and the CLI.
+
+Security responsibilities:
+- LLM configuration is validated before the client is created.
+- Invalid JSON or invalid configuration stops initialization instead of silently enabling an integration.
+- Provider credentials must not be stored in `llm.json`.
+- Memory-reading tools require `memory.read`.
+- ActionRegistry and PermissionManager revalidate inputs and permissions when an approved action is executed.
+- Model-generated tool calls are proposals, not direct commands. The trusted approval path remains separate from the model/provider boundary.
+
+This file is the wiring layer. The detailed behaviour belongs to the individual modules and their tests. Recheck this guide whenever initialization order or component exposure changes.
