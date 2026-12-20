@@ -9,6 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const loadPermissionConfig = require('../src/security/permission-config');
+const PermissionManager = require('../src/security/permission-manager');
 
 function createTempConfig(content) {
     const directory = fs.mkdtempSync(
@@ -134,4 +135,7 @@ test('Default permissions include every permission required by memory actions', 
             'memory.confirm'
         ])
     );
+
+    const permissionManager = new PermissionManager(permissions);
+    assert.equal(permissionManager.has('memory.confirm'), true);
 });
