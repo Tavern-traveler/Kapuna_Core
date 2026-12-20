@@ -1,6 +1,6 @@
 # Repository File Index / Каталог файлов репозитория
 
-**Base revision / Базовая ревизия:** `main` at `1f5a72ff7bfe96f9b9b6b5ffcdfc636ea205e4f9` (2026-12-20). This preparation also adds the explicitly marked local files listed below. / Эта подготовка также добавляет явно отмеченные ниже локальные файлы.
+**Reviewed code checkpoint / Проверенная контрольная точка кода:** `469027fe5f7d5756fc62485e9adc34d33d456825` (2026-12-20). This index describes the public repository tree; update it whenever tracked paths or responsibilities change. / Этот каталог описывает дерево публичного репозитория; обновляйте его при изменении отслеживаемых путей или их назначения.
 
 This index explains what each tracked file is for. It describes file purpose, not the commit that last changed it. Runtime data, local model files, and private archives are intentionally not listed.
 
@@ -46,7 +46,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `NOTICE.md` — RU: сведения об авторстве и сторонних материалах, требующих уведомления. EN: Attribution and third-party material notices.
 - `PROJECT_ROADMAP.md` — RU: этапы развития проекта, завершённые задачи и будущие контрольные точки. EN: Project development stages, completed work, and future milestones.
 - `PUBLIC_PROJECT_POLICY.md` — RU: условия и ограничения подготовки репозитория к публичному открытию. EN: Conditions and restrictions for preparing the repository for public release.
-- `PUBLIC_RELEASE_CHECKLIST.md` — RU: проверочный список перед публикацией проекта. EN: Checklist to complete before publishing the project.
+- `PUBLIC_RELEASE_CHECKLIST.md` — RU: проверочный список перед публикацией проекта. EN: Ongoing checklist for verified safeguards and outstanding reviews in the already-public repository.
 - `README.md` — RU: основное описание проекта, его назначения, возможностей и текущего статуса. EN: Main project overview, purpose, capabilities, and current status.
 - `README.en.md` — RU: английская версия основного описания проекта. EN: English version of the main project overview.
 - `RELEASE_AND_SECURITY_PROCESS_RU_EN.md` — RU: двуязычное описание выпуска версий и обработки сообщений о безопасности. EN: Bilingual release and security-report handling process.
