@@ -83,3 +83,19 @@ before и after позволяют восстановить, как меняла
 3. Не следует вручную редактировать историю или хеши.
 4. Миграция предыдущих версий сохраняет существующие записи и связи, но не выдумывает историю для старых операций.
 5. Если файл повреждён, система должна сообщить об ошибке, а не молча перезаписать данные.
+
+================================================================================
+ENGLISH GUIDE — Runtime MemoryStore data file
+================================================================================
+
+`memory/store.json` is the local persistent data file managed by `src/memory/memory-store.js`. It is runtime application state, not a configuration file or source-code file.
+
+The current MemoryStore format is v4 and contains:
+- `entries` — stored memory records;
+- `relations` — links between records;
+- baseline and integrity metadata;
+- `history` — operation history with a SHA-256 hash chain, while legacy history is preserved according to the migration rules.
+
+Do not edit the file manually while the application is running. Do not manually rewrite the history or hashes. Runtime data and backups are excluded from Git because they may contain personal information. Before any recovery or migration, make a separate backup and verify it. If the file is corrupt or validation fails, the application should report the error rather than silently overwrite the data.
+
+This file is separate from `config/permissions.json`; memory data must never be treated as permission configuration.
