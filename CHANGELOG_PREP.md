@@ -116,3 +116,12 @@ This preparation changelog records the evolution of the Karina core before real 
 The current LLM configuration remains disabled by default. The optional local Mock profile is for testing only; no real provider, API key, or live network adapter is included. Historical test counts in individual entries refer to the checkpoint at that time and must not be interpreted as the current test result.
 
 The source-tree preparation removes runtime data, local archives, generated workstation-specific artifacts, and other private material from the repository. See the current checkpoint manifest for the latest branch and verification state.
+
+## 2026-12-20 — Публичная документация и аудит разрешений
+
+- Добавлены двуязычные документы о политике открытого проекта, бесплатном использовании, самостоятельном развёртывании, сторонних моделях и конфиденциальности.
+- Расширен план развития: отдельные будущие модули для текстов, изображений, аудио и видео, а также учебного и доступного взаимодействия.
+- Переработаны устаревшие справки по MemoryStore v4, ActionRegistry, CommandRegistry, ядру, знаниям и безопасности.
+- Удалены внутренние исследовательские упоминания из текущих проектных файлов и из `.gitignore`.
+- При сверке действий обнаружено отсутствующее начальное разрешение `memory.confirm`; оно добавлено в `config/permissions.json`, добавлен регрессионный тест.
+- Последняя подтверждённая CI-контрольная точка до этих изменений: 520/520 на Ubuntu и Windows. Новый коммит с исправлением конфигурации требует повторного CI.
