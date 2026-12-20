@@ -10,7 +10,7 @@ Date / Дата: 2026-12-20
 - Working branch / Рабочая ветка: `work/llm-readiness-2026-12-20`
 - Pull request / Запрос на слияние: https://github.com/Tavern-traveler/Kapuna_Core/pull/10
 - PR state / Состояние PR: open, not merged / открыт, не слит.
-- Current PR head at this checkpoint / Текущий коммит PR на этой контрольной точке: `746e30809c487a1b5c74bbe851e2f00fb7950021`.
+- Current PR head at this checkpoint / Текущий коммит PR на этой контрольной точке: `e690268c2c91b918c65c768bee6f94365de4146a`.
 - Baseline commit / Базовый коммит: `bc74e020b623e7d623320e53c9b426a3305cc544`
 - The PR branch contains the prepared LLM-readiness work. The old statement that no work had been published is obsolete. / Ветка PR содержит подготовленные изменения этапа LLM Ready. Прежнее утверждение об отсутствии опубликованных изменений устарело.
 - The canonical `main` branch has not been changed by this preparation work. / Основная ветка `main` не изменялась в рамках этой подготовки.
@@ -18,8 +18,8 @@ Date / Дата: 2026-12-20
 ## Verification / Проверки
 
 - Local Windows verification reported by the project maintainer before the bilingual documentation guard and permission-config regression test: `npm ci` succeeded; `npm test`: **519 passed, 0 failed, 0 skipped**. / Локальная проверка Windows, выполненная сопровождающим до теста двуязычной документации и регрессионного теста конфигурации разрешений: `npm ci` завершилась успешно; `npm test`: **519 пройдено, 0 ошибок, 0 пропусков**.
-- GitHub Actions at the earlier checkpoint commit `cb33f9d` passed **520/520** on Ubuntu and Windows. The latest PR head listed above has no completed CI result yet; the recent `memory.confirm` permission/configuration change and bilingual documentation rewrites must be tested before merge. / GitHub Actions на предыдущем контрольном коммите `cb33f9d` прошёл с результатом **520/520** на Ubuntu и Windows. Для последнего коммита PR, указанного выше, завершённого результата CI пока нет; недавнее изменение разрешения `memory.confirm` и переработанные двуязычные справки необходимо проверить до слияния.
-- The current `config/permissions.json` includes `memory.confirm`, required by `memory.confirm` and `memory.reject` actions. A regression test checks the default permission set. / Текущий `config/permissions.json` включает `memory.confirm`, необходимое действиям `memory.confirm` и `memory.reject`. Регрессионный тест проверяет набор разрешений по умолчанию.
+- GitHub Actions at the earlier checkpoint commit `cb33f9d` passed **520/520** on Ubuntu and Windows. The latest PR head listed above has no completed CI result yet. The recent `memory.confirm` permission/configuration change, npm lockfile registry change, and bilingual documentation rewrites must be tested before merge. The added permission regression test means the next test count is expected to be 521, but this is not yet verified. / GitHub Actions на предыдущем контрольном коммите `cb33f9d` прошёл с результатом **520/520** на Ubuntu и Windows. Для последнего коммита PR, указанного выше, завершённого результата CI пока нет. Недавние изменения разрешения `memory.confirm`, адресов npm-реестра в lockfile и двуязычной документации необходимо проверить до слияния. Добавленный регрессионный тест разрешений означает, что следующий набор ожидается в количестве 521 теста, но это ещё не подтверждено.
+- The current `config/permissions.json` includes `memory.confirm`, required by `memory.confirm` and `memory.reject` actions. A regression test checks the default permission set and PermissionManager loading. / Текущий `config/permissions.json` включает `memory.confirm`, необходимое действиям `memory.confirm` и `memory.reject`. Регрессионный тест проверяет набор разрешений по умолчанию и загрузку PermissionManager.
 - Test count is a count of tests, not a code-coverage percentage. / Количество тестов не является процентом покрытия кода.
 
 ## LLM integration boundary / Граница интеграции LLM
