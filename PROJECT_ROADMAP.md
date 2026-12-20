@@ -312,6 +312,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - [Public Project Policy / Политика открытого проекта](PUBLIC_PROJECT_POLICY.md)
 - [Public Release Checklist / Контрольный список публичного выпуска](PUBLIC_RELEASE_CHECKLIST.md)
 - [Accessibility and Assistive Use / Доступность и помощь пользователям](ACCESSIBILITY_AND_ASSISTIVE_USE.md)
+- [Assistant Behaviour Guidelines / Принципы поведения помощника](ASSISTANT_BEHAVIOUR_GUIDELINES.md)
 - [Documentation Standard / Стандарт документации](DOCUMENTATION_STANDARD.md)
 - [Safety Notes / Правила безопасности](SAFETY.md)
 - [Getting Started / Начало работы](GETTING_STARTED.md)
