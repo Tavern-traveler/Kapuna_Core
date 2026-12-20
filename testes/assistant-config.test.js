@@ -13,7 +13,7 @@ test('Конфигурация помощника по умолчанию', asyn
 
     assert.strictEqual(config.name, 'Карина Хитори');
     assert.strictEqual(config.technicalName, 'karina-core');
-    assert.strictEqual(config.description, 'Karina Hitori Personal Assistant Core');
+    assert.strictEqual(config.description, 'Karina Khitory Personal Assistant Core');
     assert.strictEqual(config.visualFeatures.eyeColor, 'огненно-оранжевые');
     assert.strictEqual(config.version, '0.1.0');
 });
