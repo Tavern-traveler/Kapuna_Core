@@ -50,6 +50,7 @@ Kapuna_Core распространяется по лицензии [Apache Licen
 
 - [Стандарт двуязычной документации](DOCUMENTATION_STANDARD.md)
 - [Политика открытого проекта](PUBLIC_PROJECT_POLICY.md)
+- [Контрольный список публичного выпуска](PUBLIC_RELEASE_CHECKLIST.md)
 - [Доступность и помощь пользователям](ACCESSIBILITY_AND_ASSISTIVE_USE.md)
 - [Журнал подготовительных изменений](CHANGELOG_PREP.md) / [English version](CHANGELOG_PREP.en.md)
 - [План развития](PROJECT_ROADMAP.md)
