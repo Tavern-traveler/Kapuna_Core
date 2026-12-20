@@ -1,91 +1,103 @@
-# WorkingMemoryStore — краткосрочная рабочая память
+# WorkingMemoryStore — краткосрочная рабочая память / Short-term working memory
 
-Файл реализации: `src/memory/working-memory-store.js`.
+Implementation / Файл реализации: `src/memory/working-memory-store.js`.
 
-## Назначение
+## Русский
 
-Отдельный слой для краткосрочных задач, обещаний, напоминаний, обязанностей и временного контекста. Компонент разработан независимо и использует собственную структуру Karina Core.
+### Назначение и формат
+WorkingMemoryStore — отдельное локальное хранилище краткосрочных задач, обещаний, напоминаний, обязанностей и временного контекста. Оно не заменяет долгосрочный MemoryStore и не определяет истинность сведений.
 
-## Формат
+Файл данных: `memory/working-memory.json` (рабочие данные, исключённые из Git).
 
-Файл: `memory/working-memory.json`.
-
-Каждая запись содержит:
+Запись содержит:
 - `id` — уникальный идентификатор;
 - `kind` — `task`, `promise`, `reminder`, `responsibility` или `context`;
 - `content` и `source` — содержание и происхождение;
 - `status` — `active`, `completed` или `cancelled`;
 - `createdAt`, `updatedAt`, `expiresAt`.
 
-Если `expiresAt` не указан, срок по умолчанию составляет 3 дня. `expiresAt: null` означает отсутствие автоматического срока. Истёкшие записи скрываются из стандартного списка, но не удаляются и доступны через `includeExpired: true`.
+Если `expiresAt` не указан, срок по умолчанию составляет 3 дня. `expiresAt: null` означает отсутствие автоматического срока. Истёкшие записи скрываются из стандартного списка, но не удаляются; их можно запросить через `includeExpired: true`.
 
-## История и целостность
+### История и целостность
+Создание, обновление, завершение и отмена записываются в hash-chain истории с `before/after` снимками. `verifyIntegrity()` проверяет последовательность событий, хеши и совпадение восстановленного состояния с текущими записями.
 
-- Каждое создание, обновление, завершение и отмена записываются в hash-chain истории с `before/after` снимками.
-- `verifyIntegrity()` проверяет последовательность событий, хеши и совпадение восстановленного состояния с текущими записями.
-- Запись защищена lock-файлом и сравнением SHA-256 ревизии; устаревший экземпляр получает `WORKING_MEMORY_CONFLICT`.
-- Lock после аварийного завершения автоматически не удаляется. После проверки процесса его владелец должен быть устранён вручную.
-- Нет автоматического удаления истёкших или завершённых элементов; они сохраняются для аудита.
+Запись защищена lock-файлом и сравнением SHA-256 ревизии. Устаревший экземпляр получает `WORKING_MEMORY_CONFLICT`. Lock после аварийного завершения автоматически не удаляется. Истёкшие и завершённые элементы автоматически не удаляются и сохраняются для аудита.
 
-## Запись и безопасность
+### Разрешения и граница модели
+- Чтение требует `memory.read`.
+- Добавление, обновление и завершение требуют `memory.write`.
+- Отмена требует `memory.delete`.
+- Записывающие операции требуют actor `user` или `system` и непустую причину; actor `assistant` запрещён.
+- Модель получает только `working-memory.list` в фиксированном read-only allowlist. Она не может создавать, редактировать, завершать или отменять записи.
+- Механизм diff/proposal для предложений изменений от модели пока не реализован.
 
-- `add`, `update`, `complete`, `cancel` требуют метаданные с `actor: user` или `system` и непустую причину.
-- `assistant` actor запрещён: модель не может напрямую записывать, переписывать, завершать или отменять рабочие элементы.
-- Запись/завершение защищены `memory.write`; отмена — `memory.delete`; чтение — `memory.read`.
-- Модель получает только `working-memory.list` в фиксированном read-only tool allowlist. Все write/delete actions исключены.
-- Отдельный diff/proposal механизм для модельных предложений изменений пока не реализован; прямое изменение рабочей памяти моделью запрещено.
+### Ограничения
+Максимум 1000 элементов и 5000 событий истории; стандартный список возвращает до 100 активных элементов. Максимальная длина содержимого — 5000 символов. Поведение lock/rename на Windows требует CI-проверки. Хранилище независимо от схемы и истории MemoryStore v4.
 
-## Ограничения
-
-- Максимум 1000 элементов и 5000 событий истории; стандартный список возвращает до 100 активных элементов.
-- Максимальная длина содержимого 5000 символов.
-- Lock/rename на Windows требуют CI-проверки; поведение в Linux-контейнере протестировано.
-- Хранилище отдельное от долгосрочного MemoryStore, поэтому краткосрочные записи не меняют его v4-схему и историю.
-
-## Примеры через CLI
-
+### Примеры CLI
 Добавить напоминание:
-
 ```text
-выполнить working-memory.add {"kind":"reminder","content":"Проверить итоговый архив","source":"Пользователь","reason":"Пользователь попросил напомнить"}
+выполнить working-memory.add {"kind":"reminder","content":"Подготовить отчёт","source":"Пользователь","reason":"Пользователь попросил напомнить"}
 ```
 
 Посмотреть активные записи:
-
 ```text
 выполнить working-memory.list {}
 ```
 
 Завершить запись:
-
 ```text
 выполнить working-memory.complete {"id":"<ID из списка>","reason":"Задача выполнена"}
 ```
 
-Эти команды выполняются с actor `user` и требуют соответствующие разрешения. Модель не может вызывать операции изменения.
+Команды выполняются с actor `user` и требуют соответствующие разрешения. Модель не может вызывать операции изменения.
 
+## English
 
-================================================================================
-ENGLISH GUIDE — WorkingMemoryStore
-================================================================================
+### Purpose and format
+WorkingMemoryStore is a separate local store for short-lived tasks, promises, reminders, duties, and temporary context. It does not replace long-term MemoryStore and does not determine whether information is true.
 
-Implementation: `src/memory/working-memory-store.js`.
+Data file: `memory/working-memory.json` (runtime data excluded from Git).
 
-Purpose
-WorkingMemoryStore is a separate local store for short-lived tasks, promises, reminders, duties, and temporary context. It is not a replacement for the long-term MemoryStore and does not decide whether a statement is true.
+A record contains:
+- `id` — unique identifier;
+- `kind` — `task`, `promise`, `reminder`, `responsibility`, or `context`;
+- `content` and `source` — content and provenance;
+- `status` — `active`, `completed`, or `cancelled`;
+- `createdAt`, `updatedAt`, and `expiresAt`.
 
-Data and lifecycle
-- Runtime data is stored in `memory/working-memory.json` and is excluded from Git.
-- Records have an explicit status and expiry metadata. Expired records are omitted from ordinary active listings but are not automatically erased from the underlying history.
-- Changes are recorded in an integrity-oriented history/hash chain.
-- Writes use a lock/revision check to detect competing processes and fail closed on conflicts.
+If `expiresAt` is omitted, the default expiry is 3 days. `expiresAt: null` means no automatic expiry. Expired records are hidden from the standard list but are not deleted; they can be requested with `includeExpired: true`.
 
-Permissions and model boundary
-- Reading is exposed through `working-memory.list` and requires `memory.read`.
-- Creating an item requires `memory.write` and trusted user/system execution context.
-- Completing an item requires `memory.write`.
-- Cancelling an item requires `memory.delete`.
-- The LLM read-only allowlist includes only the list operation. The model cannot create, complete, or cancel working-memory records.
+### History and integrity
+Creation, update, completion, and cancellation are recorded in a hash-chain history with `before/after` snapshots. `verifyIntegrity()` checks event ordering, hashes, and consistency between replayed state and current records.
 
-Limitations
-This is local application state, not a synchronized cloud task manager. Do not edit the file manually while the application is running. Keep backups before recovery work and never publish real user records or backups.
+Writes use a lock file and SHA-256 revision comparison. A stale instance receives `WORKING_MEMORY_CONFLICT`. A lock left after a crash is not removed automatically. Expired and completed items are not automatically deleted and remain available for audit.
+
+### Permissions and model boundary
+- Reading requires `memory.read`.
+- Adding, updating, and completing require `memory.write`.
+- Cancelling requires `memory.delete`.
+- Write operations require actor `user` or `system` and a non-empty reason; actor `assistant` is rejected.
+- The model receives only `working-memory.list` in the fixed read-only allowlist. It cannot create, edit, complete, or cancel records.
+- A diff/proposal mechanism for model-suggested changes has not been implemented.
+
+### Limitations
+The store supports at most 1,000 items and 5,000 history events; the standard list returns up to 100 active items. Maximum content length is 5,000 characters. Windows lock/rename behaviour requires CI verification. This store is independent of MemoryStore v4's schema and history.
+
+### CLI examples
+Add a reminder:
+```text
+выполнить working-memory.add {"kind":"reminder","content":"Prepare a report","source":"User","reason":"The user requested a reminder"}
+```
+
+List active records:
+```text
+выполнить working-memory.list {}
+```
+
+Complete a record:
+```text
+выполнить working-memory.complete {"id":"<ID from the list>","reason":"Task completed"}
+```
+
+These commands run with actor `user` and require the corresponding permissions. The model cannot invoke mutation operations.
