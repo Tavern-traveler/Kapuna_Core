@@ -19,7 +19,7 @@ class Application {
         this.config = config || {
             name: 'Карина Хитори',
             technicalName: 'karina-core',
-            description: 'Karina Hitori Personal Assistant Core'
+            description: 'Karina Khitory Personal Assistant Core'
         };
         
         if (
