@@ -52,6 +52,7 @@ Kapuna_Core распространяется по лицензии [Apache Licen
 - [Политика открытого проекта](PUBLIC_PROJECT_POLICY.md)
 - [Контрольный список публичного выпуска](PUBLIC_RELEASE_CHECKLIST.md)
 - [Доступность и помощь пользователям](ACCESSIBILITY_AND_ASSISTIVE_USE.md)
+- [Принципы поведения помощника](ASSISTANT_BEHAVIOUR_GUIDELINES.md)
 - [Журнал подготовительных изменений](CHANGELOG_PREP.md) / [English version](CHANGELOG_PREP.en.md)
 - [План развития](PROJECT_ROADMAP.md)
 - [Манифест контрольной точки](CHECKPOINT_MANIFEST.md)
