@@ -151,3 +151,29 @@ await app.start();
 
 **Точка входа:** выполнение `main()` при загрузке модуля.
 */
+
+================================================================================
+ENGLISH GUIDE — APPLICATION ENTRY POINT
+================================================================================
+
+Purpose
+The root `src/index.js` file is the composition root and application entry point. It connects configuration, logging, permission management, memory, knowledge, actions, commands, the LLM boundary, and the CLI.
+
+Startup outline
+1. Load and validate assistant and LLM configuration.
+2. Create application and security loggers.
+3. Load permission configuration and create PermissionManager.
+4. Create MemoryStore, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder, and the read-only MemoryRecallEngine.
+5. Create ActionRegistry and register the available actions.
+6. Create the LLM provider registry and client using the configured provider boundary.
+7. Create the proposal validation, approval, and orchestration components without giving the model direct execution authority.
+8. Create CommandRegistry and CommandLine, then start the application.
+
+Safety boundaries
+- The default LLM configuration is disabled; the ordinary startup path does not connect to a real provider.
+- Tool calls returned by a model are untrusted proposals. They are validated against the declared read-only tool set and require explicit trusted approval before execution.
+- ActionRegistry and PermissionManager revalidate inputs and permissions at execution time.
+- Runtime memory and logs are local data and must not be committed.
+
+Limitations
+This file coordinates startup; it does not itself implement memory, knowledge, permission policy, or action logic. Component initialization failures and shutdown handling must be reviewed against the current source whenever the startup sequence changes. Older observations elsewhere in this historical note may no longer describe the current implementation.
