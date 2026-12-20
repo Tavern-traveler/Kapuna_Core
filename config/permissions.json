@@ -1,8 +1,8 @@
-
 {
   "permissions": [
     "memory.read",
     "memory.write",
-    "memory.delete"
+    "memory.delete",
+    "memory.confirm"
   ]
 }
