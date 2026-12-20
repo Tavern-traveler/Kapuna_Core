@@ -1,0 +1,512 @@
+
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+
+const MemoryStore = require('../src/memory/memory-store');
+
+const METADATA = {
+    actor: 'system',
+    source: 'memory-persistence-lifecycle-test',
+    reason: 'Проверка сохранения и повторной загрузки'
+};
+
+async function createDirectory(t) {
+    const directory = await fs.mkdtemp(
+        path.join(os.tmpdir(), 'karina-persist-')
+    );
+
+    t.after(() => fs.rm(directory, { recursive: true, force: true }));
+
+    return directory;
+}
+
+function isTemporaryFile(file, filePath) {
+    return file.startsWith(`${filePath}.`) && file.endsWith('.tmp');
+}
+
+async function captureState(store) {
+    const entries = await store.list();
+    const integrity = await store.verifyIntegrity();
+
+    return {
+        entryIds: entries.map(entry => entry.id).sort(),
+        statistics: integrity.statistics
+    };
+}
+
+async function assertPersistenceUnchanged(
+    store,
+    filePath,
+    originalFile,
+    originalState
+) {
+    assert.equal(
+        await fs.readFile(filePath, 'utf8'),
+        originalFile,
+        'Основной файл должен остаться неизменным'
+    );
+
+    assert.deepEqual(
+        await captureState(store),
+        originalState,
+        'Внутреннее состояние MemoryStore не должно измениться'
+    );
+}
+
+async function createInitializedStore(directory) {
+    const filePath = path.join(directory, 'store.json');
+    const store = new MemoryStore({ filePath });
+
+    await store.initialize();
+
+    return { filePath, store };
+}
+
+test(
+    'link/unlink и каскадное удаление сохраняют корректную историю после перезапуска',
+    async t => {
+        const directory = await createDirectory(t);
+        const { filePath, store } = await createInitializedStore(directory);
+
+        const a = await store.add(
+            { type: 'fact', content: 'A', source: 'test' },
+            METADATA
+        );
+
+        const b = await store.add(
+            { type: 'fact', content: 'B', source: 'test' },
+            METADATA
+        );
+
+        const c = await store.add(
+            { type: 'fact', content: 'C', source: 'test' },
+            METADATA
+        );
+
+        const ab = await store.link(
+            a.id,
+            b.id,
+            'related',
+            'test',
+            METADATA
+        );
+
+        await store.link(a.id, c.id, 'supports', 'test', METADATA);
+        await store.unlink(ab.id, METADATA);
+
+        const beforeDelete = await store.verifyIntegrity();
+
+        assert.equal(
+            beforeDelete.isValid,
+            true,
+            beforeDelete.errors.join('\n')
+        );
+
+        await store.delete(a.id, METADATA);
+
+        const reopened = new MemoryStore({ filePath });
+        await reopened.initialize();
+
+        const integrity = await reopened.verifyIntegrity();
+
+        assert.equal(
+            integrity.isValid,
+            true,
+            integrity.errors.join('\n')
+        );
+
+        assert.deepEqual(
+            (await reopened.list()).map(entry => entry.id).sort(),
+            [b.id, c.id].sort()
+        );
+
+        assert.equal(integrity.statistics.relations, 0);
+        assert.equal(integrity.statistics.historyEvents, 8);
+    }
+);
+
+test(
+    'реальная замена существующего store.json работает и сохраняется после перезапуска',
+    async t => {
+        const directory = await createDirectory(t);
+        const { filePath, store } = await createInitializedStore(directory);
+
+        await store.add(
+            { type: 'fact', content: 'Первая запись', source: 'test' },
+            METADATA
+        );
+
+        const before = await fs.readFile(filePath, 'utf8');
+
+        await store.add(
+            { type: 'note', content: 'Вторая запись', source: 'test' },
+            METADATA
+        );
+
+        const after = await fs.readFile(filePath, 'utf8');
+
+        assert.notEqual(after, before);
+
+        const reopened = new MemoryStore({ filePath });
+        await reopened.initialize();
+
+        const integrity = await reopened.verifyIntegrity();
+
+        assert.equal(integrity.isValid, true, integrity.errors.join('\n'));
+        assert.equal(integrity.statistics.entries, 2);
+    }
+);
+
+test(
+    'ошибка создания временного файла не меняет состояние, повторная запись проходит',
+    async t => {
+        const directory = await createDirectory(t);
+        const { filePath, store } = await createInitializedStore(directory);
+
+        const stable = await store.add(
+            { type: 'fact', content: 'Стабильная запись', source: 'test' },
+            METADATA
+        );
+
+        const originalFile = await fs.readFile(filePath, 'utf8');
+        const originalState = await captureState(store);
+        const originalWriteFile = fs.writeFile;
+
+        let failNextWrite = true;
+
+        t.mock.method(fs, 'writeFile', async (...args) => {
+            const [target] = args;
+
+            if (failNextWrite && isTemporaryFile(target, filePath)) {
+                failNextWrite = false;
+
+                const error = new Error(
+                    'Имитация ошибки создания временного файла'
+                );
+                error.code = 'EACCES';
+                throw error;
+            }
+
+            return originalWriteFile(...args);
+        });
+
+        await assert.rejects(
+            () => store.add(
+                { type: 'note', content: 'Не должна сохраниться', source: 'test' },
+                METADATA
+            ),
+            error => error.code === 'EACCES'
+        );
+
+        await assertPersistenceUnchanged(
+            store,
+            filePath,
+            originalFile,
+            originalState
+        );
+
+        assert.deepEqual(await fs.readdir(directory), ['store.json']);
+
+        const recovered = await store.add(
+            { type: 'note', content: 'Повторная запись', source: 'test' },
+            METADATA
+        );
+
+        assert.ok(recovered.id);
+        assert.notEqual(recovered.id, stable.id);
+    }
+);
+
+test(
+    'частичная запись временного файла очищается, повторная запись проходит',
+    async t => {
+        const directory = await createDirectory(t);
+        const { filePath, store } = await createInitializedStore(directory);
+
+        await store.add(
+            { type: 'fact', content: 'Стабильная запись', source: 'test' },
+            METADATA
+        );
+
+        const originalFile = await fs.readFile(filePath, 'utf8');
+        const originalState = await captureState(store);
+        const originalWriteFile = fs.writeFile;
+
+        let failNextWrite = true;
+
+        t.mock.method(fs, 'writeFile', async (...args) => {
+            const [target, data, options] = args;
+
+            if (failNextWrite && isTemporaryFile(target, filePath)) {
+                failNextWrite = false;
+
+                const partialData = String(data).slice(
+                    0,
+                    Math.max(1, Math.floor(String(data).length / 2))
+                );
+
+                await originalWriteFile(target, partialData, options);
+
+                const error = new Error(
+                    'Имитация ошибки после частичной записи'
+                );
+                error.code = 'EIO';
+                throw error;
+            }
+
+            return originalWriteFile(...args);
+        });
+
+        await assert.rejects(
+            () => store.add(
+                { type: 'note', content: 'Не должна сохраниться', source: 'test' },
+                METADATA
+            ),
+            error => error.code === 'EIO'
+        );
+
+        await assertPersistenceUnchanged(
+            store,
+            filePath,
+            originalFile,
+            originalState
+        );
+
+        assert.deepEqual(await fs.readdir(directory), ['store.json']);
+
+        const recovered = await store.add(
+            { type: 'note', content: 'Повторная запись', source: 'test' },
+            METADATA
+        );
+
+        assert.ok(recovered.id);
+    }
+);
+
+test(
+    'ошибка rename не меняет файл и внутреннее состояние, повторная запись проходит',
+    async t => {
+        const directory = await createDirectory(t);
+        const { filePath, store } = await createInitializedStore(directory);
+
+        await store.add(
+            { type: 'fact', content: 'Стабильная запись', source: 'test' },
+            METADATA
+        );
+
+        const originalFile = await fs.readFile(filePath, 'utf8');
+        const originalState = await captureState(store);
+
+        const originalRename = fs.rename;
+        let failNextRename = true;
+
+        t.mock.method(fs, 'rename', async (...args) => {
+            if (failNextRename) {
+                failNextRename = false;
+
+                const error = new Error('Имитация ошибки rename');
+                error.code = 'EIO';
+                throw error;
+            }
+
+            return originalRename(...args);
+        });
+
+        await assert.rejects(
+            () => store.add(
+                { type: 'note', content: 'Не должна сохраниться', source: 'test' },
+                METADATA
+            ),
+            error => error.code === 'EIO'
+        );
+
+        await assertPersistenceUnchanged(
+            store,
+            filePath,
+            originalFile,
+            originalState
+        );
+
+        assert.deepEqual(await fs.readdir(directory), ['store.json']);
+
+        const recovered = await store.add(
+            { type: 'note', content: 'Повторная запись', source: 'test' },
+            METADATA
+        );
+
+        assert.ok(recovered.id);
+
+        const reopened = new MemoryStore({ filePath });
+        await reopened.initialize();
+
+        const integrity = await reopened.verifyIntegrity();
+
+        assert.equal(integrity.isValid, true, integrity.errors.join('\n'));
+        assert.equal(integrity.statistics.entries, 2);
+    }
+);
+
+test(
+    'отсутствие временного файла перед rename не повреждает основной файл',
+    async t => {
+        const directory = await createDirectory(t);
+        const { filePath, store } = await createInitializedStore(directory);
+
+        await store.add(
+            { type: 'fact', content: 'Стабильная запись', source: 'test' },
+            METADATA
+        );
+
+        const originalFile = await fs.readFile(filePath, 'utf8');
+        const originalState = await captureState(store);
+
+        const originalRename = fs.rename;
+        const originalUnlink = fs.unlink;
+        let removeNextTemporaryFile = true;
+
+        t.mock.method(fs, 'rename', async (source, destination) => {
+            if (
+                removeNextTemporaryFile &&
+                isTemporaryFile(source, filePath)
+            ) {
+                removeNextTemporaryFile = false;
+                await originalUnlink(source);
+            }
+
+            return originalRename(source, destination);
+        });
+
+        await assert.rejects(
+            () => store.add(
+                { type: 'note', content: 'Не должна сохраниться', source: 'test' },
+                METADATA
+            ),
+            error => error.code === 'ENOENT'
+        );
+
+        await assertPersistenceUnchanged(
+            store,
+            filePath,
+            originalFile,
+            originalState
+        );
+
+        assert.deepEqual(await fs.readdir(directory), ['store.json']);
+
+        const recovered = await store.add(
+            { type: 'note', content: 'Повторная запись', source: 'test' },
+            METADATA
+        );
+
+        assert.ok(recovered.id);
+    }
+);
+
+test(
+    'ошибка очистки временного файла не маскирует исходную ошибку rename',
+    async t => {
+        const directory = await createDirectory(t);
+        const { filePath, store } = await createInitializedStore(directory);
+
+        await store.add(
+            { type: 'fact', content: 'Стабильная запись', source: 'test' },
+            METADATA
+        );
+
+        const originalFile = await fs.readFile(filePath, 'utf8');
+        const originalState = await captureState(store);
+
+        const originalRename = fs.rename;
+        const originalUnlink = fs.unlink;
+
+        let failNextRename = true;
+        let failNextCleanup = true;
+
+        t.mock.method(fs, 'rename', async (...args) => {
+            if (failNextRename) {
+                failNextRename = false;
+
+                const error = new Error('Исходная ошибка rename');
+                error.code = 'EIO';
+                throw error;
+            }
+
+            return originalRename(...args);
+        });
+
+        t.mock.method(fs, 'unlink', async target => {
+            if (
+                failNextCleanup &&
+                isTemporaryFile(target, filePath)
+            ) {
+                failNextCleanup = false;
+
+                const error = new Error('Ошибка очистки временного файла');
+                error.code = 'EACCES';
+                throw error;
+            }
+
+            return originalUnlink(target);
+        });
+
+        let caughtError;
+
+        try {
+            await store.add(
+                { type: 'note', content: 'Не должна сохраниться', source: 'test' },
+                METADATA
+            );
+
+            assert.fail('Ожидалась ошибка rename');
+        } catch (error) {
+            caughtError = error;
+        }
+
+        assert.equal(caughtError.code, 'EIO');
+        assert.equal(caughtError.cleanupError?.code, 'EACCES');
+
+        await assertPersistenceUnchanged(
+            store,
+            filePath,
+            originalFile,
+            originalState
+        );
+
+        const filesAfterFailure = await fs.readdir(directory);
+
+        const temporaryFiles = filesAfterFailure.filter(
+            file => isTemporaryFile(path.join(directory, file), filePath)
+        );
+
+        assert.equal(
+            temporaryFiles.length,
+            1,
+            'При ошибке очистки временный файл должен остаться обнаруживаемым'
+        );
+
+        const recovered = await store.add(
+            { type: 'note', content: 'Повторная запись', source: 'test' },
+            METADATA
+        );
+
+        assert.ok(recovered.id);
+
+        // Удаляем оставшийся временный файл оригинальным fs.unlink.
+        for (const file of temporaryFiles) {
+            await originalUnlink(path.join(directory, file));
+        }
+
+        const reopened = new MemoryStore({ filePath });
+        await reopened.initialize();
+
+        const integrity = await reopened.verifyIntegrity();
+
+        assert.equal(integrity.isValid, true, integrity.errors.join('\n'));
+        assert.equal(integrity.statistics.entries, 2);
+    }
+);
