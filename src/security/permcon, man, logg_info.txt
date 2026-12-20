@@ -428,3 +428,28 @@ PermissionManager использует синхронный auditLogger.
 
 Встроенный SecurityLogger выполняет синхронную запись. Добавлены тесты на отклонение асинхронного auditLogger для grant() и revoke().
 -----------------------------------------------------------------------------------------------
+
+
+================================================================================
+ENGLISH GUIDE — Permission configuration, PermissionManager, and SecurityLogger
+================================================================================
+
+This file documents the security configuration and enforcement components.
+
+Permission configuration (`src/security/permission-config.js`)
+Loads and validates the permission identifiers from `config/permissions.json`. The current configuration declares `memory.read`, `memory.write`, and `memory.delete`. Loading configuration does not itself grant a permission to an actor.
+
+PermissionManager (`src/security/permission-manager.js`)
+Evaluates whether a trusted execution context has the permission required for an operation. It is the policy enforcement layer used by the action/command infrastructure. Callers must not be allowed to invent their own trusted actor identity or bypass checks by calling a handler directly.
+
+SecurityLogger (`src/security/security-logger.js`)
+Records security-relevant events such as permission decisions and protected operations. Its audit contract is synchronous where a permission change depends on successful audit recording; an asynchronous logger must not be silently treated as a completed audit.
+
+Security boundaries
+- Permission identifiers in JSON are names, not grants.
+- Keep permission configuration and security logs free of credentials and personal data.
+- Treat audit failures as failures of the protected operation when the operation requires an audit record.
+- Revalidate permissions at the execution boundary; a UI or model proposal is not authorization.
+- The security logger and permission manager are not a substitute for OS-level account isolation or process sandboxing.
+
+Always verify this guide against the current source and tests after changing the permission schema or audit contract.
