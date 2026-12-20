@@ -51,12 +51,15 @@ The project is still experimental. It is **not certified or intended for unsuper
 - [Bilingual documentation standard](DOCUMENTATION_STANDARD.md)
 - [Public project policy](PUBLIC_PROJECT_POLICY.md)
 - [Accessibility and assistive use](ACCESSIBILITY_AND_ASSISTIVE_USE.md)
+- [Preparation changelog](CHANGELOG_PREP.en.md) / [Русская версия](CHANGELOG_PREP.md)
 - [Development roadmap](PROJECT_ROADMAP.md)
 - [Checkpoint manifest](CHECKPOINT_MANIFEST.md)
 - [LLM boundary readiness report](LLM_READINESS_REPORT.en.md) / [Русская версия](LLM_READINESS_REPORT.md)
 - [Guide to adding an LLM provider](LLM_PROVIDER_GUIDE.md) / [Русская версия](LLM_PROVIDER_GUIDE.ru.md)
 - [Release process](RELEASING.md)
 - [Apache License 2.0](LICENSE.txt)
+- [Licence guide](LICENSE_GUIDE.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [Attribution notice](NOTICE.md)
 
 ## Related project
