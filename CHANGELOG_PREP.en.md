@@ -99,3 +99,14 @@ Historical test counts above describe their own checkpoints and must not be inte
 - Removed internal research references from current project files and from `.gitignore`.
 - A cross-check of registered actions found that the initial permission set was missing `memory.confirm`; it was added to `config/permissions.json` and a regression test was added.
 - GitHub Actions at commit `5719a65` confirmed 521/521 on Ubuntu and 521/521 on Windows, with no failures or skipped tests. Only Markdown documentation was changed in the PR after that run.
+
+
+## 2026-12-20 — FOC × THHO charter and contributor policies
+
+- Added bilingual FOC × THHO Community Charter and Names and Identity Policy.
+- Added a separate FOC × THHO background and philosophy overview to preserve creative context without conflating it with the software licence.
+- Explicitly stated that FOC × THHO documents are not legal software licences and do not amend Apache License 2.0.
+- Added an explanatory licensing policy, DCO contribution process, young contributors safeguards, and third-party materials review policy.
+- Added a bilingual release and security process describing GitHub Releases, SHA-256 checksums, and Security Advisories when available.
+- Updated README, CONTRIBUTING, and SECURITY with links and clarifications. Distinguished unsupervised use of the assistant by children from young people's participation as contributors.
+- LICENSE.txt, source code, and configuration were not changed as part of this documentation update.
