@@ -1,39 +1,87 @@
 # Preparation status update / Обновление статуса подготовки
 
-**Date / Дата:** 2026-12-20
-**Base / Основа:** `main` commit `1f5a72ff7bfe96f9b9b6b5ffcdfc636ea205e4f9`
-**State / Статус:** prepared source snapshot for `Kapuna_Core_Last`; local Windows and Linux verification complete, GitHub CI pending / подготовленный исходный снимок `Kapuna_Core_Last`; локальная проверка Windows и Linux завершена, GitHub CI ожидается.
+[🇷🇺 Русский](PREPARATION_STATUS_UPDATE_RU_EN.md) | [🇬🇧 English](PREPARATION_STATUS_UPDATE_RU_EN.md)
 
-This update supersedes earlier LLM status statements that describe the project as mock-only or imply that Phi-4-mini is the only intended model. / Это обновление заменяет более ранние статусы LLM, где проект описан как mock-only или создаётся впечатление, что планируется только Phi-4-mini.
+**Date / Дата:** 2026-12-20  
+**Verified code checkpoint / Проверенная контрольная точка кода:** `469027fe5f7d5756fc62485e9adc34d33d456825`  
+**Repository / Репозиторий:** public / публичный; default branch / основная ветка: `main`.
 
-## Model-agnostic architecture / Архитектура без привязки к модели
+## English
 
-Kapuna_Core does not select or hard-code a preferred model family. The core uses a provider-independent `LLMClient`; adapters translate the normalized chat contract to a specific provider protocol. Model and provider selection remain trusted host configuration. / Kapuna_Core не выбирает и не зашивает в код предпочтительное семейство моделей. Ядро использует независимый от провайдера `LLMClient`; адаптеры преобразуют общий контракт чата в протокол конкретного провайдера. Выбор модели и провайдера остаётся доверенной конфигурацией host.
+### Current milestone
+The LLM infrastructure milestone is prepared: the core has a provider-neutral client boundary, configuration validation, Mock/Ollama/OpenAI-compatible adapters, and a guarded proposal/approval path. This does **not** mean that a real model is connected, that the project is production-ready, or that all host-authentication and safety reviews are complete.
 
-Prepared adapters / Подготовленные адаптеры:
-- `mock`: deterministic local tests, no network. / Детерминированные локальные тесты без сети.
-- `ollama`: `/api/chat`, any installed compatible text-chat model selected by its exact local tag; loopback HTTP only. / `/api/chat`, любая установленная совместимая текстовая модель по точному локальному тегу; только loopback HTTP.
-- `openai-compatible`: `/v1/chat/completions`, compatible local servers and HTTPS endpoints; remote HTTP rejected; API key values are read from an environment variable named in config. / `/v1/chat/completions`, совместимые локальные серверы и HTTPS endpoint; удалённый HTTP отклоняется; значение API-ключа читается из переменной окружения, имя которой задано в конфигурации.
+### Verification
+- GitHub Actions [run #50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) for code commit `469027f` passed **569/569 tests on Ubuntu and 569/569 on Windows**, with zero failures and zero skipped tests.
+- This verifies that exact code checkpoint. Documentation changes after it need their own CI result before that newer commit is described as CI-verified.
+- The workflow uses Node.js 22 and runs `npm ci` followed by `npm test`.
+- Test counts are discovered test cases, not code-coverage percentages.
 
-Native Anthropic/Gemini protocols require dedicated adapters. Streaming, vision, embeddings, automatic retries, and network-provider tool calling remain unsupported. / Нативные протоколы Anthropic/Gemini требуют отдельных адаптеров. Streaming, vision, embeddings, автоматические повторы и вызов инструментов через сетевые провайдеры пока не поддерживаются.
+### Implemented
+- Application lifecycle, commands, actions, permissions, and security logging.
+- MemoryStore v4, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder, and read-only memory recall.
+- Provider-independent LLM client and registry; local Mock, Ollama, and OpenAI-compatible adapters.
+- LLM and real network providers disabled in the default configuration.
+- Text-only Mock conversation and read-only tool-request orchestration. Model-originated calls remain proposals; consequential actions require separate trusted approval.
 
-## Security and activation boundary / Безопасность и граница включения
+### Not connected / not enabled
+- No real LLM provider has been connected or invoked through Kapuna_Core.
+- No API credentials are included in the repository.
+- Network-provider tool calling, streaming, vision, embeddings, and automatic retries are not enabled or supported.
+- Multi-task planning and multi-agent orchestration remain deferred.
 
-- `config/llm.json` keeps global `enabled: false`; Ollama and OpenAI-compatible providers are disabled and have no selected model. / `config/llm.json` сохраняет общий `enabled: false`; Ollama и OpenAI-compatible выключены, имена моделей не заданы.
-- Adapter construction and registration make no network request. / Создание и регистрация адаптеров не отправляют сетевых запросов.
-- Ollama accepts only numeric loopback HTTP hosts (`127.0.0.1` and `::1`); `localhost` is rejected to avoid relying on local name resolution. / Ollama принимает только числовые loopback HTTP-адреса (`127.0.0.1` и `::1`); `localhost` отклоняется, чтобы не полагаться на локальное разрешение имён.
-- OpenAI-compatible accepts loopback HTTP or HTTPS. API secrets are never accepted as JSON fields; only an environment-variable name is configured. / OpenAI-compatible принимает loopback HTTP или HTTPS. API-секреты не принимаются в JSON; задаётся только имя переменной окружения.
-- Both network adapters are text-only and reject tool calls. / Оба сетевых адаптера работают только с текстом и отклоняют вызовы инструментов.
-- No real model has been invoked through Kapuna_Core. / Реальная модель через Kapuna_Core не вызывалась.
+### Remaining gates before real-provider activation
+1. Complete trusted-host authentication review; a string actor label is not cryptographic identity proof.
+2. Decide and test the user-facing approval interface beyond the current CLI bridge before widening consequential tool access.
+3. Define backup, restore, and migration procedures for user data.
+4. Select a first real provider only through a separate explicit decision; document data flows, secret storage, provider terms, licence, costs, and network policy.
+5. Run CI on the exact documentation-updated commit and review warnings or failures.
 
-## Local verification / Локальная проверка
+### Children, older adults, and accessibility
+Kapuna_Core is intended to grow into a respectful and accessible assistant. These are design goals, not current product capabilities.
+- **Children:** the experimental core is not designed, evaluated, or certified for independent child use. No child mode is available. Any future child-facing mode requires age-appropriate design, data minimisation, guardian/teacher controls, and a dedicated safety and privacy review before unsupervised use can be considered.
+- **Older adults and veterans:** future accessibility work should consider readable text, high contrast, simple navigation, repeatable instructions, optional speech, and respectful non-infantilising interaction. No dedicated older-adult mode has been implemented or user-tested.
+- **Learning and support:** the assistant must not impersonate a teacher, relative, veteran, clinician, or public official. It is not the sole authority for medical, legal, financial, benefits, or emergency decisions. Direct users to trusted people and authoritative services when appropriate.
+- **Young contributors:** development participation is separate from using the assistant. Minors may contribute only where platform rules and applicable law permit; see [MINOR_CONTRIBUTORS_POLICY_RU_EN.md](MINOR_CONTRIBUTORS_POLICY_RU_EN.md).
 
-- All JavaScript files in `src/` and `testes/` passed `node --check`. / Все JavaScript-файлы в `src/` и `testes/` прошли `node --check`.
-- **569/569 tests passed** on the prepared source archive in the Linux environment. The user independently ran `npm ci` and `npm test` on Windows: `npm ci` completed (2 packages installed) and **569/569 tests passed**, with 0 failures and 0 skipped. / **569/569 тестов пройдено** на подготовленном исходном архиве в Linux-среде. Пользователь независимо выполнил `npm ci` и `npm test` в Windows: `npm ci` завершился (установлено 2 пакета), **569/569 тестов пройдено**, 0 ошибок и 0 пропусков.
-- The two runs verify the prepared archive, not a byte-for-byte checkout of the older `main` branch. / Оба запуска проверяют подготовленный архив, а не побайтно точную копию старой ветки `main`.
-- No new npm dependency was added by the latest WorkingMemoryStore reliability patch; `npm ci` restored the dependencies already declared in the lockfile. / Последняя правка надёжности WorkingMemoryStore не добавляла новых npm-зависимостей; `npm ci` восстановил зависимости, уже указанные в lock-файле.
-- Fresh GitHub Actions for the published snapshot have not yet run. The workflow is configured for Ubuntu and Windows and remains the next CI checkpoint. / Новый GitHub Actions для публикуемого снимка ещё не запускался. Workflow настроен на Ubuntu и Windows и остаётся следующей контрольной точкой CI.
+See [ACCESSIBILITY_AND_ASSISTIVE_USE.md](ACCESSIBILITY_AND_ASSISTIVE_USE.md), [SAFETY.md](SAFETY.md), and [MINOR_CONTRIBUTORS_POLICY_RU_EN.md](MINOR_CONTRIBUTORS_POLICY_RU_EN.md).
 
-## Deferred / Отложено
+## Русский
 
-The multi-task planner remains deferred. Real LLM activation, model benchmarking through Kapuna_Core, native Anthropic/Gemini adapters, streaming, vision, embeddings, automatic retries, and tool calling require separate explicit stages. / Планировщик составных задач остаётся отложенным. Реальное включение LLM, тестирование моделей через Kapuna_Core, нативные Anthropic/Gemini адаптеры, streaming, vision, embeddings, автоматические повторы и вызов инструментов требуют отдельных явно согласованных этапов.
+### Текущий рубеж
+Инфраструктурный этап подготовки к LLM завершён: в ядре есть независимая от провайдера граница клиента, проверка конфигурации, адаптеры Mock/Ollama/OpenAI-compatible и защищённый путь проверки предложений и подтверждения действий. Это **не означает**, что реальная модель уже подключена, что проект готов к промышленному использованию или что завершены все проверки безопасности и доверенной аутентификации host.
+
+### Проверка
+- GitHub Actions [№50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) для коммита кода `469027f` прошёл успешно: **569/569 тестов на Ubuntu и 569/569 на Windows**, ошибок и пропусков — ноль.
+- Этот запуск подтверждает указанную контрольную точку кода. Последующие изменения документации должны получить собственный результат CI, прежде чем новый коммит можно будет назвать проверенным CI.
+- Workflow использует Node.js 22 и выполняет `npm ci`, затем `npm test`.
+- Количество тестов — число обнаруженных тестов, а не процент покрытия кода.
+
+### Реализовано
+- Жизненный цикл приложения, команды, действия, разрешения и журналирование безопасности.
+- MemoryStore v4, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder и чтение памяти без изменения данных.
+- Независимый от провайдера LLM-клиент и реестр; локальные адаптеры Mock, Ollama и OpenAI-compatible.
+- По умолчанию LLM и реальные сетевые провайдеры выключены.
+- Текстовый Mock-диалог и оркестрация read-only запросов инструментов. Вызовы модели остаются предложениями; значимые действия требуют отдельного доверенного подтверждения.
+
+### Не подключено и не включено
+- Реальный LLM-провайдер через Kapuna_Core не подключался и не запускался.
+- API-учётные данные в репозитории отсутствуют.
+- Вызов инструментов сетевыми провайдерами, streaming, vision, embeddings и автоматические повторы не включены или не поддерживаются.
+- Планировщик составных задач и мультиагентная оркестрация отложены.
+
+### Оставшиеся условия перед включением реального провайдера
+1. Завершить проверку аутентификации доверенного host: строковая метка actor не является криптографическим доказательством личности.
+2. Определить и проверить пользовательский интерфейс подтверждения за пределами текущего CLI-моста, прежде чем расширять доступ к значимым действиям.
+3. Определить процедуры резервного копирования, восстановления и миграции пользовательских данных.
+4. Выбрать первый реальный провайдер отдельным явным решением; документировать потоки данных, хранение секретов, условия провайдера, лицензию, стоимость и сетевую политику.
+5. Выполнить CI для точного коммита с обновлённой документацией и проверить предупреждения и ошибки.
+
+### Дети, пожилые люди и доступность
+Kapuna_Core планируется как уважительный и доступный помощник. Пока это цели проектирования, а не готовые возможности продукта.
+- **Дети:** экспериментальное ядро не разработано, не проверено и не сертифицировано для самостоятельного использования детьми. Детского режима нет. Для будущего режима необходимы адаптация по возрасту, минимизация данных, контроль родителей/учителей и отдельная проверка безопасности и конфиденциальности до рассмотрения самостоятельного использования.
+- **Пожилые люди и ветераны:** будущая работа над доступностью должна учитывать читаемый текст, высокую контрастность, простую навигацию, возможность повторить инструкцию, необязательный голосовой ввод/вывод и уважительное общение без инфантилизации. Специальный режим для пожилых пользователей пока не реализован и не проверен с пользователями.
+- **Обучение и поддержка:** помощник не должен выдавать себя за учителя, родственника, ветерана, медицинского работника или государственного служащего. Его нельзя считать единственным авторитетом в медицинских, юридических, финансовых вопросах, вопросах льгот или чрезвычайных ситуациях. При необходимости следует обращаться к доверенным людям и официальным службам.
+- **Молодые участники:** участие в разработке — не то же самое, что использование помощника. Несовершеннолетние могут участвовать только в рамках правил платформы и применимого законодательства; см. [MINOR_CONTRIBUTORS_POLICY_RU_EN.md](MINOR_CONTRIBUTORS_POLICY_RU_EN.md).
+
+См. [ACCESSIBILITY_AND_ASSISTIVE_USE.md](ACCESSIBILITY_AND_ASSISTIVE_USE.md), [SAFETY.md](SAFETY.md) и [MINOR_CONTRIBUTORS_POLICY_RU_EN.md](MINOR_CONTRIBUTORS_POLICY_RU_EN.md).
