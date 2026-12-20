@@ -1,70 +1,51 @@
-LLM boundary — Kapuna_Core
+# LLM boundary — справка / file guide
 
-Назначение:
-Provider-independent boundary между ядром и будущими LLM-провайдерами.
+## Русский
 
-Компоненты:
-- provider-registry.js — приватный реестр адаптеров и их capabilities.
-- llm-client.js — проверка запроса, выбор разрешённого провайдера, timeout/cancellation, нормализация ответа и ошибок.
-- provider-error.js — типизированные ошибки адаптера.
-- providers/mock-provider.js — локальный детерминированный адаптер для тестирования.
-- config/llm.json — безопасная конфигурация с enabled=false.
+### Назначение
+Каталог `src/llm/` реализует границу между ядром и будущими LLM-провайдерами. Реальный сетевой провайдер пока не подключён. Штатный `config/llm.json` содержит `enabled: false`; зарегистрирован только локальный Mock-адаптер.
 
-Контракт:
-Провайдер реализует complete(request, { signal }) и объявляет capabilities.
-В версии v1 поддерживаются только chat и optional toolCalling. Streaming, vision и embeddings не заявляются как доступные возможности.
-Запрос содержит messages, необязательные tools, model, temperature и maxTokens.
-Ответ нормализуется к content, toolCalls, finishReason, usage и model.
-Неизвестные поля отклоняются.
+### Компоненты
+- `provider-registry.js` — приватный реестр адаптеров и их возможностей.
+- `llm-client.js` — проверка запроса/ответа, выбор провайдера, timeout, cancellation и нормализация ошибок.
+- `provider-error.js` — типизированные ошибки провайдера.
+- `providers/mock-provider.js` — локальный детерминированный адаптер.
+- `tool-proposal-validator.js` — проверка предложений инструментов по исходному allowlist и схемам ActionRegistry.
+- `tool-approval-gate.js` и `cli-approval-bridge.js` — отдельный доверенный путь подтверждения.
+- `conversation-session.js` — ограниченный текстовый диалог в памяти процесса без инструментов и доступа к памяти ядра.
+- `tool-request-orchestrator.js` — формирует фиксированный запрос и связывает точные read-only объявления с проверкой предложений.
 
-Границы безопасности:
-- LLMClient не получает MemoryStore, ActionRegistry или PermissionManager.
-- Tool calls не исполняются; они возвращаются вызывающему слою как предложения.
-- Провайдер не может вернуть вызов инструмента, который не был объявлен в запросе.
-- Выбор провайдера задаётся доверенным вызывающим кодом, не моделью.
-- Настоящие API-ключи не хранятся в llm.json.
-- Тайм-аут и отмена ограничивают один запрос.
-- Автоматический retry не включён.
-- При отключённой конфигурации запрос завершается LLM_DISABLED без вызова провайдера.
+### Контракт и безопасность
+Провайдер реализует `complete(request, { signal })` и объявляет возможности. В v1 поддерживаются только chat и optional toolCalling; streaming, vision и embeddings не заявлены. Выбор провайдера делает доверенный host, не модель. API-ключи нельзя хранить в `llm.json`.
 
-На этом этапе:
-Настоящие провайдеры не реализованы и не подключены.
+LLMClient не получает прямые ссылки на MemoryStore, KnowledgeEngine, ActionRegistry или PermissionManager. Вызовы инструментов модели остаются недоверенными предложениями и не исполняются LLMClient. Проверка предложения не является разрешением. Для выполнения требуется отдельное явное подтверждение через доверенный CLI-путь; ActionRegistry повторно проверяет схему и разрешение. Gate и его authorizer не передаются адаптерам провайдеров.
 
+Текущий read-only allowlist: `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`. Write/delete действия модели не объявляются. Ожидающие подтверждения хранятся только в памяти и теряются при перезапуске.
 
-## Tool proposal validation
+### Запуск и ограничения
+Обычный `npm start` использует отключённую конфигурацию. `npm run start:mock` явно выбирает локальный профиль `config/llm.mock.json` и не использует сеть. При `enabled: false` запрос завершается `LLM_DISABLED`. Автоматические повторы не реализованы. Реальные провайдеры, API-ключи, сетевые вызовы и мультимодальные функции остаются вне текущего этапа.
 
-`tool-proposal-validator.js` checks model-provided tool calls against the trusted declared-tool allowlist and ActionRegistry's input validation. It returns immutable proposals marked `requiresApproval: true`. It never executes actions, grants permissions, or performs user approval. Execution remains a separate trusted operation and ActionRegistry validates input and permission again.
+## ENGLISH GUIDE — LLM boundary
 
-## Explicit tool approval gate
+### Purpose
+The `src/llm/` directory implements the boundary between the core and future LLM providers. No real network provider is connected. The standard `config/llm.json` has `enabled: false`; only the local Mock adapter is registered.
 
-`tool-approval-gate.js` stages validated proposals in memory with a short TTL. Every proposal requires a trusted `approvalAuthorizer` callback supplied by the host; it receives an immutable snapshot of the exact action and arguments and must obtain actual user confirmation. The gate exposes `approve(proposalId)` but does not accept a caller-supplied boolean as proof of consent. The gate writes a synchronous audit event before execution, assigns `actor: 'user'` itself, and calls ActionRegistry, which revalidates the input and permission. It prevents concurrent/replayed approvals and removes a proposal after one execution attempt. Pending approvals are not persisted and are lost on restart. The gate caps pending proposals at 128 and unique proposal IDs at 10,000 per instance. The gate is not passed to any provider adapter. `cli-approval-bridge.js` keeps the gate behind a private closure and grants a one-use permit only while the human-entered `подтвердить ID` command is executing. `предложения` displays exact arguments and `отклонить ID` rejects without execution. The gate and CLI bridge remain private inside `initializeComponents()`. The returned `llmToolRequestOrchestrator` exposes only a narrow request method; it derives an immutable read-only tool allowlist from ActionRegistry and binds the exact same declarations to the outbound request and proposal validation. GUI confirmation remains future work.
+### Components
+- `provider-registry.js` — private registry of adapters and their capabilities.
+- `llm-client.js` — request/response validation, provider selection, timeout, cancellation, and normalized errors.
+- `provider-error.js` — typed provider errors.
+- `providers/mock-provider.js` — deterministic local adapter.
+- `tool-proposal-validator.js` — validates tool proposals against the originating allowlist and ActionRegistry schemas.
+- `tool-approval-gate.js` and `cli-approval-bridge.js` — separate trusted approval path.
+- `conversation-session.js` — bounded in-memory text dialogue without tools or core-memory access.
+- `tool-request-orchestrator.js` — builds a fixed request and binds the exact read-only declarations to proposal validation.
 
-## Safe text conversation session
+### Contract and security
+A provider implements `complete(request, { signal })` and declares its capabilities. v1 supports only chat and optional toolCalling; streaming, vision, and embeddings are not advertised. Provider selection is made by the trusted host, not by the model. API keys must not be stored in `llm.json`.
 
-`conversation-session.js` provides an in-memory text-only conversation session over `LLMClient`. It adds a fixed trusted system prompt, accepts bounded user text, keeps successful user/assistant turns in memory, rejects concurrent sends, and supports clearing an idle session. It sends no tool declarations and rejects any tool-call response; it has no reference to MemoryStore, ActionRegistry, PermissionManager, or approval internals. Failed requests do not change the conversation history. The session is exposed by `initializeComponents()` as `llmConversationSession` so the first mock dialogue can be exercised without exposing action execution. The session is not persistent and does not provide long-term memory.
+LLMClient has no direct references to MemoryStore, KnowledgeEngine, ActionRegistry, or PermissionManager. Model tool calls remain untrusted proposals and are not executed by LLMClient. Proposal validation is not authorization. Execution requires separate explicit approval through the trusted CLI path; ActionRegistry rechecks the schema and permission. The Gate and its authorizer are not passed to provider adapters.
 
+The current read-only allowlist is `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, and `knowledge.context`. Write/delete actions are not declared to the model. Pending approvals exist only in process memory and are lost on restart.
 
-`tool-request-orchestrator.js` provides the trusted request path for tool proposals. It accepts a user text message, creates its own fixed system message, derives an immutable tool declaration list from ActionRegistry using a fixed read-only allowlist (`memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`), sends that exact list to LLMClient, and passes the same list to the private approval gate for validation. Callers cannot supply messages, system prompts, or tool declarations. The orchestrator stages proposals only; it never executes tools and exposes no approve/reject method. CLI approval remains behind the one-use permit bridge. See `src/llm/LLMToolRequestOrchestrator_info.txt`.
-
-
-================================================================================
-ENGLISH GUIDE — LLM boundary
-================================================================================
-
-Purpose
-The `src/llm/` directory contains the provider-independent boundary between the core and a future language-model provider. The current implementation is preparation-only and does not include a real network provider.
-
-Main components
-- `provider-registry.js` — private registry of approved provider adapters and capabilities.
-- `llm-client.js` — validates requests and responses, selects an enabled provider, applies timeout/cancellation and normalizes errors.
-- `provider-error.js` — normalized provider error types.
-- `providers/mock-provider.js` — deterministic local adapter for tests and explicitly selected mock runs.
-- `tool-proposal-validator.js` — validates model tool-call proposals against the exact declared tool set and action schemas.
-- `tool-approval-gate.js` and `cli-approval-bridge.js` — keep explicit trusted approval separate from model output.
-- `conversation-session.js` — bounded text-only in-memory dialogue without tool declarations or access to core memory/actions.
-- `tool-request-orchestrator.js` — creates a trusted request and binds the exact read-only tool declarations to validation.
-
-Security boundary
-LLM is disabled by default in `config/llm.json`. The current registry contains only the local Mock provider. No API key, real provider, HTTP client, or live network integration is included. Model tool calls are untrusted proposals; they are never executed directly by LLMClient. The trusted approval path revalidates input and permissions through ActionRegistry.
-
-Do not place secrets in configuration files or logs. Do not treat the mock adapter as a real language model or as evidence that a provider integration is production-ready.
+### Startup and limitations
+Ordinary `npm start` uses the disabled configuration. `npm run start:mock` explicitly selects the local `config/llm.mock.json` profile and does not use the network. With `enabled: false`, a request returns `LLM_DISABLED`. Automatic retries are not implemented. Real providers, API keys, network calls, and multimodal capabilities remain outside the current stage.
