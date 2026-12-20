@@ -2,7 +2,7 @@
 
 [🇷🇺 Русский](README.md) | [🇬🇧 English](README.en.md)
 
-**Kapuna_Core** is the independent experimental core of the personal AI assistant **Karina Hitori**.
+**Kapuna_Core** is the independent experimental core of the personal AI assistant **Karina Khitory**.
 
 The project is developed separately from [Mukku_Core](https://github.com/Tavern-traveler/Mukku_Core). The two projects keep their code, configuration, memory, documentation, and change history separate.
 
