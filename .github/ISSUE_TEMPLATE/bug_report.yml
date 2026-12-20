@@ -1,26 +1,27 @@
-name: Bug report
-description: Report a reproducible problem in Kapuna_Core
-title: "[Bug]: "
+name: "Bug report / Сообщение об ошибке"
+description: "Report a reproducible problem / Сообщите о воспроизводимой ошибке"
+title: "[Bug / Ошибка]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Please check whether the issue has already been reported.
-        Do not include passwords, tokens, private memory, personal data, or other secrets.
+        **English:** Please check whether the issue has already been reported. Do not include passwords, tokens, private memory, personal data, or other secrets.
+
+        **Русский:** Пожалуйста, проверьте, не сообщал ли кто-то об этой проблеме раньше. Не публикуйте пароли, токены, личную память, персональные данные и другие секреты.
   - type: textarea
     id: summary
     attributes:
-      label: Problem summary
-      description: A clear and concise description of the problem.
-      placeholder: What happened?
+      label: "Problem summary / Краткое описание проблемы"
+      description: "What happened? / Что произошло?"
+      placeholder: "Describe the problem / Опишите проблему"
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Steps to reproduce
-      description: List the steps needed to reproduce the issue.
+      label: "Steps to reproduce / Шаги для воспроизведения"
+      description: "List the steps needed to reproduce the issue. / Перечислите шаги, необходимые для повторения ошибки."
       placeholder: |
         1. ...
         2. ...
@@ -30,30 +31,30 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
-      description: What did you expect to happen?
+      label: "Expected behavior / Ожидаемое поведение"
+      description: "What did you expect to happen? / Что, по вашему ожиданию, должно было произойти?"
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Actual behavior
-      description: What happened instead?
+      label: "Actual behavior / Фактическое поведение"
+      description: "What happened instead? / Что произошло на самом деле?"
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: Environment
-      description: Node.js version, operating system, and relevant runtime details.
+      label: "Environment / Среда"
+      description: "Node.js version, operating system, and relevant details. / Версия Node.js, операционная система и другие важные сведения."
       placeholder: "Node.js 22, Windows 11"
     validations:
       required: false
   - type: textarea
     id: logs
     attributes:
-      label: Relevant logs or error output
-      description: Remove secrets and personal data before sharing. Add only the relevant excerpt.
+      label: "Relevant logs or error output / Фрагменты журналов или текст ошибки"
+      description: "Remove secrets and personal data before sharing. Include only the relevant excerpt. / Перед отправкой удалите секреты и персональные данные. Приложите только нужный фрагмент."
       render: text
     validations:
       required: false
