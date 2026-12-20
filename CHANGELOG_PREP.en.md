@@ -98,4 +98,4 @@ Historical test counts above describe their own checkpoints and must not be inte
 - Replaced stale guides for MemoryStore v4, ActionRegistry, CommandRegistry, core modules, knowledge, and security.
 - Removed internal research references from current project files and from `.gitignore`.
 - A cross-check of registered actions found that the initial permission set was missing `memory.confirm`; it was added to `config/permissions.json` and a regression test was added.
-- The last confirmed CI checkpoint before these changes passed 520/520 on Ubuntu and Windows. The new configuration change requires another CI run.
+- GitHub Actions at commit `5719a65` confirmed 521/521 on Ubuntu and 521/521 on Windows, with no failures or skipped tests. Only Markdown documentation was changed in the PR after that run.
