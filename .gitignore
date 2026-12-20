@@ -58,13 +58,6 @@ Desktop.ini
 *.7z
 *.rar
 
-# External donor source is kept locally for research, not copied into this repository.
-research/donors/Kuni/original/
-research/donors/Kuni/src/
-research/donors/Kuni/tests/
-research/donors/Kuni/tools/
-research/donors/Kuni/llm/
-
 # Local-only provider credentials and certificates
 config/*.local.json
 config/*secret*
