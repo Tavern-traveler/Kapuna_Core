@@ -2,6 +2,8 @@
 
 ## English
 
+See [Assistant Behaviour Guidelines](ASSISTANT_BEHAVIOUR_GUIDELINES.md) for the intended interaction style. / См. [принципы поведения помощника](ASSISTANT_BEHAVIOUR_GUIDELINES.md) для описания желаемого стиля общения.
+
 ### Vision, not a current feature claim
 
 Kapuna_Core aims to become a friendly, adaptable assistant that can support different ages, abilities, and levels of technical experience. The following are design goals for future stages; they are not claims that the current experimental core already provides these capabilities.
