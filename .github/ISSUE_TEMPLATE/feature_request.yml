@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest an improvement for Kapuna_Core
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggestions are welcome. Please describe the need rather than assuming a particular implementation.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: What problem would this idea solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior or outcome you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Are there other approaches or workarounds?
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: Compatibility, security, and data considerations
+      description: Could this affect existing behavior, permissions, stored data, or project isolation?
+    validations:
+      required: false
