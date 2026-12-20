@@ -32,6 +32,7 @@ See the [beginner setup guide](GETTING_STARTED.md) for requirements, dependency 
 
 - [Safety notes](SAFETY.md)
 - [Community code of conduct](CODE_OF_CONDUCT.md)
+- [Contribution guide](CONTRIBUTING.md)
 - [Security policy and vulnerability reporting](SECURITY.md)
 - [Configuration and secret handling](config/README.md)
 
