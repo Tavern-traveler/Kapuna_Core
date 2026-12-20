@@ -47,7 +47,8 @@ Status: **LLM boundary v1 is implemented; the project is not yet ready to connec
 3. Verify atomic replacement and crash recovery for MemoryStore and WorkingMemoryStore on Windows.
 4. Verify inter-process lock-file behaviour on Windows and the local filesystems supported by the project.
 5. CI at `cb33f9d` passed on Windows and Ubuntu (520/520 each); rerun CI after later documentation changes.
-6. Select a first real provider only through a separate decision, including secret storage and network-access policy.
+6. Harden permission management: PermissionManager currently accepts any non-empty name and does not check it against a strict catalogue. Add a tested allowlist for configuration and grant/revoke before expanding host entry points.
+7. Select a first real provider only through a separate decision, including secret storage and network-access policy.
 
 ## Tool proposal validation and approval
 
