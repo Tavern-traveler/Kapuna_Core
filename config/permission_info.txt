@@ -3,23 +3,29 @@
 ## Русский
 
 ### Назначение
-Файл содержит перечень разрешений, которые ядро может использовать при проверке доступа. Текущая конфигурация объявляет только три разрешения:
+Файл задаёт начальный набор разрешений, который загружается при запуске приложения и передаётся в PermissionManager. Текущая конфигурация содержит четыре разрешения:
 
-- `memory.read` — чтение данных памяти.
-- `memory.write` — добавление или изменение данных памяти.
-- `memory.delete` — удаление данных памяти.
+- `memory.read` — чтение долговременной и рабочей памяти;
+- `memory.write` — добавление, изменение и завершение записей;
+- `memory.delete` — удаление и отмена записей;
+- `memory.confirm` — подтверждение или отклонение достоверности записей памяти.
 
 ### Важные ограничения
-Этот файл объявляет имена разрешений, но сам по себе не выдаёт их пользователю или компоненту. Фактическое решение о доступе принимает `PermissionManager` на основании доверенного контекста и настроенной политики. Не добавляйте разрешения только ради того, чтобы команда или тест перестали выдавать отказ: сначала проверьте необходимость и модель безопасности.
+Загрузчик проверяет структуру JSON и то, что элементы являются непустыми строками. Он не реализует белый список разрешений. PermissionManager получает начальный список и выдаёт каждое право через `grant()`; сам PermissionManager также принимает любое непустое строковое имя. Поэтому конфигурация — это начальный набор прав, а не строгий каталог допустимых разрешений.
+
+Не добавляйте права только ради обхода отказа. Изменения разрешений требуют анализа модели безопасности и тестов. При подключённом синхронном SecurityLogger ошибка аудита блокирует выдачу или отзыв права.
 
 ## English
 
 ### Purpose
-This file lists the permission identifiers that the core may use when checking access. The current configuration declares only three permissions:
+This file defines the initial permission set loaded at application startup and passed to PermissionManager. The current configuration contains four permissions:
 
-- `memory.read` — read memory data.
-- `memory.write` — add or modify memory data.
-- `memory.delete` — delete memory data.
+- `memory.read` — read long-term and working memory;
+- `memory.write` — add, update, and complete records;
+- `memory.delete` — delete or cancel records;
+- `memory.confirm` — confirm or reject the confidence status of memory records.
 
 ### Important limitations
-This file declares permission names; it does not grant them to a user or component by itself. Actual access decisions are made by `PermissionManager` using trusted context and the configured policy. Do not add permissions merely to silence a command or test failure: first review the need and the security model.
+The loader validates the JSON structure and checks that each item is a non-empty string. It does not implement a permission allowlist. PermissionManager receives the initial list and grants each item through `grant()`; PermissionManager itself also accepts any non-empty permission string. Therefore, this file is an initial permission set, not a strict catalogue of all permitted permission identifiers.
+
+Do not add permissions merely to bypass a denial. Permission changes require a security-model review and tests. When a synchronous SecurityLogger is connected, an audit failure blocks permission grants and revocations.
