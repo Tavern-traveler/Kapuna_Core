@@ -1,5 +1,7 @@
 # LLM Provider Guide
 
+[🇬🇧 English](LLM_PROVIDER_GUIDE.md) | [🇷🇺 Русский](LLM_PROVIDER_GUIDE.ru.md)
+
 ## Current state
 
 Kapuna_Core now has a provider-independent LLM boundary, but **no real network provider is implemented or connected**.
@@ -149,20 +151,18 @@ Automatic retries are intentionally not implemented. Retrying a model request ca
 - Request and response bodies are not written to logs by this layer.
 - Real providers, API keys, streaming, vision, embeddings, and task planning remain out of scope until separate tests and decisions are complete.
 
-## Первый безопасный диалог без инструментов
+## Safe text-only conversation without tools
 
-`initializeComponents()` предоставляет `llmConversationSession` — ограниченную текстовую сессию поверх `LLMClient`. Она хранит только успешные реплики текущего процесса в оперативной памяти, добавляет доверенную системную инструкцию, отклоняет параллельные отправки и не передаёт провайдеру список инструментов. Любой ответ с вызовами инструментов не превращается в действие. Ошибочные запросы и ответы не записываются в историю. История не является долговременной памятью и исчезает после очистки сессии или перезапуска приложения.
+`initializeComponents()` exposes `llmConversationSession`, a bounded text-only session built on `LLMClient`. It stores only successful turns in the current process's memory, adds a trusted system instruction, rejects parallel sends, and does not send tool declarations to the provider. A response containing tool calls is not converted into an action. Failed requests and responses are not added to history. This history is not long-term memory and disappears when the session is cleared or the application restarts.
 
-Для тестового диалога включите только `mock` в отдельной тестовой конфигурации и вызовите `components.llmConversationSession.send('Привет, Карина!')`. В штатной конфигурации `config/llm.json` интеграция остаётся выключенной (`enabled: false`). Реальный провайдер, сеть и API-ключи для этого сценария не требуются.
+For a test conversation, enable only `mock` in a separate test configuration and call `components.llmConversationSession.send('Hello, Karina!')`. The standard `config/llm.json` keeps integration disabled (`enabled: false`). This scenario does not require a real provider, network access, or API keys.
 
+### CLI dialogue test
 
-### CLI-проверка диалога
+After enabling only the mock provider in a separate test configuration, `диалог Привет, Карина!` sends text to `llmConversationSession`. The `диалог очистить` command clears the current process's history. With the standard `enabled: false` configuration, no provider is called and the command returns the clear `LLM_DISABLED` result. This command does not provide tools to the model or grant access to memory or actions.
 
-После включения только mock provider в отдельной тестовой конфигурации команда `диалог Привет, Карина!` отправляет текст в `llmConversationSession`. Команда `диалог очистить` очищает историю текущего процесса. При штатном `enabled: false` провайдер не вызывается, а команда возвращает понятное сообщение `LLM_DISABLED`. Команда не предоставляет модели инструменты и не открывает доступ к памяти или действиям.
+## Restricted tool request
 
+The first restricted scenario uses `инструменты <message>`. It calls `LLMToolRequestOrchestrator`, which supplies its own system instruction and declares only a fixed set of read-only actions. The model receives no write or delete tools. The same immutable declaration list is used for the outbound request and response validation. Returned calls become proposals and are never executed automatically. The CLI commands `предложения`, `подтвердить ID`, and `отклонить ID` are used to inspect and approve or reject proposals.
 
-## Ограниченный запрос с инструментами
-
-Для первого безопасного сценария предусмотрена команда `инструменты <сообщение>`. Она использует `LLMToolRequestOrchestrator`, который самостоятельно добавляет системную инструкцию и объявляет только фиксированный набор read-only действий. Модель не получает инструменты записи или удаления. Один и тот же неизменяемый список объявлений используется при отправке запроса и проверке ответа. Возвращённые вызовы становятся предложениями; они не исполняются автоматически. Для просмотра и подтверждения используются `предложения`, `подтвердить ID` и `отклонить ID`.
-
-По умолчанию `config/llm.json` оставляет LLM выключенной. Для локального ручного тестирования предусмотрен отдельный профиль `config/llm.mock.json`, запускаемый командой `npm run start:mock`. Он включает только встроенный Mock Provider и не использует сеть. Обычная команда `npm start` продолжает использовать отключённую конфигурацию. Реальный провайдер и сетевой адаптер в этом этапе не добавляются.
+By default, `config/llm.json` leaves LLM disabled. For local manual testing, `config/llm.mock.json` is an explicit profile started with `npm run start:mock`. It enables only the built-in Mock Provider and does not use the network. The ordinary `npm start` command continues to use the disabled configuration. A real provider and network adapter are not part of this stage.
