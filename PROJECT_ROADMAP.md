@@ -101,8 +101,7 @@ Implemented:
 - Default configuration leaves LLM disabled; no real provider, API key, or live network integration is included.
 
 Verification checkpoint:
-- GitHub Actions at commit `cb33f9d` completed successfully on Ubuntu and Windows with 520/520 tests passed on each platform.
-- Later documentation commits require a fresh CI run before merge.
+- GitHub Actions at commit `cb33f9d` passed 520/520 on Ubuntu and Windows. The later code/configuration checkpoint at `5719a65` passed **521/521 on Ubuntu and Windows**, with no failures or skipped tests. Only Markdown documentation changed in the PR after that run.
 - The earlier local Windows run before the bilingual documentation guard reported 519/519.
 
 ### Stage 7 — Real LLM provider integration (not started)
@@ -253,8 +252,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - По умолчанию LLM отключена; реальный провайдер, API-ключи и действующая сетевая интеграция отсутствуют.
 
 Контрольная проверка:
-- GitHub Actions для коммита `cb33f9d` успешно завершились на Ubuntu и Windows: на каждой платформе пройдено 520/520 тестов.
-- После последующих изменений документации перед слиянием требуется новый запуск CI.
+- GitHub Actions на коммите `cb33f9d` прошёл 520/520 на Ubuntu и Windows. Более поздняя контрольная точка кода/конфигурации `5719a65` прошла **521/521 на Ubuntu и Windows**, без ошибок и пропусков. После этого в PR менялась только Markdown-документация.
 - Предыдущий локальный запуск Windows до добавления проверки двуязычности документации показал 519/519.
 
 ### Этап 7 — Подключение реального LLM-провайдера (не начат)
