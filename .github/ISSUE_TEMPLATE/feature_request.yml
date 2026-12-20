@@ -1,37 +1,39 @@
-name: Feature request
-description: Suggest an improvement for Kapuna_Core
-title: "[Feature]: "
+name: "Feature request / Предложение"
+description: "Suggest an improvement / Предложите улучшение проекта"
+title: "[Feature / Идея]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Suggestions are welcome. Please describe the need rather than assuming a particular implementation.
+        **English:** Suggestions are welcome. Describe the need in your own words; you do not need to know how to implement it.
+
+        **Русский:** Мы рады предложениям! Опишите своими словами, что хотелось бы улучшить. Знать, как именно это программировать, необязательно.
   - type: textarea
     id: problem
     attributes:
-      label: Problem or need
-      description: What problem would this idea solve?
+      label: "Problem or need / Проблема или потребность"
+      description: "What problem would this idea solve? / Какую проблему решит эта идея?"
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed solution
-      description: Describe the behavior or outcome you would like to see.
+      label: "Proposed solution / Предлагаемое решение"
+      description: "Describe the behavior or result you would like to see. / Опишите, как должна работать функция или какой результат вы хотели бы получить."
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives considered
-      description: Are there other approaches or workarounds?
+      label: "Alternatives considered / Другие варианты"
+      description: "Are there other approaches or workarounds? / Есть ли другие способы решить эту задачу?"
     validations:
       required: false
   - type: textarea
     id: impact
     attributes:
-      label: Compatibility, security, and data considerations
-      description: Could this affect existing behavior, permissions, stored data, or project isolation?
+      label: "Compatibility, security, and data / Совместимость, безопасность и данные"
+      description: "Could this affect existing behavior, permissions, stored data, or project separation? / Может ли это повлиять на существующие функции, права доступа, сохранённые данные или разделение проектов?"
     validations:
       required: false
