@@ -1,58 +1,79 @@
-# Этап 2 — MemoryStore: целостность и совместимость
+# Stage 2 — MemoryStore Integrity and Compatibility
+# Этап 2 — целостность и совместимость MemoryStore
 
-Дата инкремента: 2026-12-19
-Статус: **в работе, промежуточный результат**.
+This document records the implementation direction and engineering checks for the memory-store stage. It intentionally excludes private user memory contents and machine-specific data.
+Документ описывает направление реализации и инженерные проверки этапа хранилища памяти. Содержимое личной памяти пользователей и данные конкретных компьютеров намеренно не публикуются.
 
-## Контрольная точка до изменений
+## English
 
-- Предыдущий инкремент: 359/359 тестов.
-- Исходные пользовательские файлы памяти внутри архива анализировались только для чтения.
-- Ни `store.json`, ни `.backup`, ни `.temp` не исправлялись и не заменялись.
+### Implemented design
 
-## Реализовано в текущем инкременте
+1. `verifyIntegrity()` replays the modern history as a sequence of state transitions for entries and relations.
+2. It validates `before` state, duplicate creation, deletion of missing relations, relation endpoints at creation time, and cascading relation deletion.
+3. It checks the hash chain, event sequence, unique event IDs, and consistency between replayed and current state.
+4. The current storage format is v4.
+5. `legacyHistory` preserves older events without inventing missing transitions.
+6. `baseline` records pre-existing entries and relations not represented in modern history and has a SHA-256 checksum.
+7. Reading v3 data does not rewrite it; migration to v4 occurs on a later actual write.
+8. Mixed legacy/current histories are rejected rather than silently merged.
+9. `getLegacyHistory()` exposes preserved legacy history; integrity verification reports legacy/baseline warnings separately.
 
-1. `verifyIntegrity()` теперь воспроизводит современную историю как журнал переходов состояний записей и связей.
-2. Проверяются совпадения `before` с предыдущим состоянием, повторное создание без удаления, удаление несуществующей связи, существование концов связи на момент её создания и каскадное удаление отношений перед удалением записи.
-3. Проверяются хеш-цепочка, последовательность, уникальность ID событий и соответствие итогового состояния текущим записям/связям.
-4. Формат хранилища повышен до v4.
-5. Введены `legacyHistory` и `baseline`:
-   - `legacyHistory` сохраняет старые события без преобразования и без выдуманного восстановления;
-   - `baseline` сохраняет исходные записи/связи, не представленные в современной истории;
-   - baseline имеет SHA-256 контрольную сумму.
-6. Для v3 чтение не переписывает файл. Переход на v4 происходит при следующей реальной операции записи.
-7. Смешанная история v3 отклоняется без автоматической попытки объединения форматов.
-8. Добавлен `getLegacyHistory()`; `verifyIntegrity()` отдельно сообщает предупреждения о legacy-истории и baseline.
-9. Добавлены регрессионные тесты на логически повреждённую, но корректно перехешированную историю, повторные события, legacy-совместимость, baseline и отсутствие изменений исходного файла при чтении.
+### Concurrent writer protection
 
-## Фактический разбор трёх файлов памяти из архива
+Two MemoryStore instances can load the same revision. Without coordination, a later write could silently overwrite an earlier one. The implementation uses:
+- an exclusive lock file created with exclusive file creation;
+- a SHA-256 revision comparison while holding the lock;
+- `MEMORY_CONFLICT` for stale writers;
+- ownership tokens so a process removes only its own lock;
+- fail-closed behaviour for unknown or stale locks.
 
-| Файл | Результат на изолированной копии |
-|---|---|
-| `memory/store.json` | 20 записей; 20 событий legacy-формата `id/sequence/type/entryId/payload/createdAt/previousHash/hash`; все наблюдавшиеся `type` — `entry.created`. Загружен как 20 baseline-записей + 20 legacy-событий. Современная история пустая. |
-| `memory/store.json.backup` | 20 записей; 22 современных события v3. Одной текущей записи нет в цепочке событий; она сохранена в baseline. Современная история прошла replay-проверку. |
-| `memory/store.json.temp` | 20 записей; 23 современных события, но событие 23 не прошло проверку хеша. Инициализация отклонена. |
+A multi-process integration test checks that one writer succeeds and a stale writer receives a conflict, then reopens the resulting store and verifies integrity. Automatic merging is not implemented. A stale instance must be replaced with a fresh one before a deliberate retry. A lock left after a crash requires manual inspection.
 
-Для всех трёх файлов сравнение до/после подтвердило, что проверка не изменила содержимое. Ни один файл не назначался основным и не использовался для автоматического восстановления.
+### Limitations and remaining work
 
-Наблюдавшаяся legacy-схема зафиксирована по имеющемуся `store.json`; другие варианты старых операций пока не считаются изученными. Legacy-события сохраняются непрозрачно именно поэтому.
+- Windows-specific replacement, locking, and durability behaviour must be tested on the target platform.
+- Recovery and migration of real user data require a separate documented procedure and backup.
+- Backups and temporary files must never be selected automatically.
+- Historical events must never be fabricated.
+- A hash chain detects certain changes but is not a digital signature against an attacker able to rewrite the complete store.
 
-## Проверки
+### Verification history
 
-- `node --check src/memory/memory-store.js` — успешно.
-- Полный `npm test`: **366/366**, 0 ошибок, 0 пропусков.
-- Проверка трёх файлов памяти на копиях: результаты указаны выше.
-- Тесты выполнялись в контейнерной среде Node.js 22.16.0 / npm 10.9.2; Windows-проверка остаётся за пользователем.
+Test counts in older entries referred to their own checkpoints and are not current totals. The later CI checkpoint at commit `cb33f9d` passed 520/520 tests on both Ubuntu and Windows. Subsequent documentation changes require a fresh CI run before merge.
 
-## Осталось в этапе 2
+## Русский
 
-1. Отдельно проверить атомарную замену файла на Windows и поведение после искусственных ошибок записи/переименования.
-2. Проверить `link/unlink/delete` после перезапуска на изолированных каталогах, включая несколько связей и сбой сохранения.
-3. Провести аудит полного диапазона старых форматов v1/v2 и legacy-вариантов событий, не ограничиваясь единственным наблюдавшимся вариантом.
-4. Согласовать отдельный план миграции реальных пользовательских данных. До такого согласования рабочие файлы памяти не изменять.
+### Реализованная конструкция
 
-## Ограничения
+1. `verifyIntegrity()` воспроизводит современную историю как последовательность переходов состояния записей и связей.
+2. Проверяются состояние `before`, повторное создание, удаление отсутствующих связей, наличие концов связи в момент создания и каскадное удаление отношений.
+3. Проверяются hash-chain, последовательность событий, уникальность ID и соответствие воспроизведённого состояния текущему.
+4. Текущий формат хранилища — v4.
+5. `legacyHistory` сохраняет старые события, не выдумывая отсутствующие переходы.
+6. `baseline` фиксирует исходные записи и связи, не представленные в современной истории, и имеет SHA-256 контрольную сумму.
+7. Чтение данных v3 не переписывает файл; переход на v4 выполняется при следующей реальной записи.
+8. Смешанная старая и современная история отклоняется вместо молчаливого объединения.
+9. `getLegacyHistory()` предоставляет доступ к сохранённой старой истории; проверка целостности отдельно сообщает предупреждения о legacy/baseline.
 
-- LLM не подключается.
-- События задним числом не создаются.
-- `backup` и `temp` не подменяют основной файл автоматически.
-- Текущий результат не означает завершение этапа 2.
+### Защита от параллельной записи
+
+Два экземпляра MemoryStore могут загрузить одну и ту же ревизию. Без координации более поздняя запись могла бы молча затереть результат предыдущей. Реализация использует:
+- эксклюзивный lock-файл, создаваемый с запретом повторного открытия;
+- сравнение SHA-256 ревизии под блокировкой;
+- ошибку `MEMORY_CONFLICT` для устаревших экземпляров;
+- токены владения, чтобы процесс удалял только собственную блокировку;
+- безопасный отказ при неизвестной или устаревшей блокировке.
+
+Межпроцессный интеграционный тест проверяет, что одна запись проходит, а устаревший писатель получает конфликт; затем хранилище открывается повторно и проверяется его целостность. Автоматического слияния нет. Перед осознанным повтором устаревший экземпляр нужно заменить новым. Блокировка, оставшаяся после сбоя, требует ручной проверки.
+
+### Ограничения и оставшаяся работа
+
+- Поведение замены файлов, блокировок и надёжности записи на Windows необходимо проверять на целевой платформе.
+- Восстановление и миграция реальных пользовательских данных требуют отдельной документированной процедуры и резервной копии.
+- Резервные и временные файлы нельзя выбирать автоматически.
+- Исторические события нельзя создавать задним числом.
+- Hash-chain обнаруживает некоторые изменения, но не является цифровой подписью против злоумышленника, способного переписать всё хранилище.
+
+### История проверок
+
+Число тестов в старых записях относится к соответствующим контрольным точкам и не является текущим итогом. Более поздняя контрольная точка CI на коммите `cb33f9d` прошла с результатом 520/520 на Ubuntu и Windows. После последующих изменений документации перед слиянием требуется новый запуск CI.

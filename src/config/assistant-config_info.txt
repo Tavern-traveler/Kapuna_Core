@@ -1,35 +1,59 @@
-src/config/assistant-config.js
-Назначение: загрузка и валидация конфигурации персонального помощника.
+# Assistant configuration — справка / file guide
 
-Основные функции:
-1. loadAssistantConfig() — загружает конфигурацию из файла assistant.json
-2. validateAssistantConfig() — проверяет корректность конфигурации
-3. DEFAULT_CONFIG — конфигурация по умолчанию
+## Русский
 
-Поддерживаемые поля конфигурации:
-- name: отображаемое имя помощника (обязательно)
-- technicalName: техническое имя проекта (обязательно)
-- description: описание проекта
-- visualFeatures.eyeColor: цвет глаз помощника
-- version: версия конфигурации
+### Назначение
+Файл реализации: `src/config/assistant-config.js`. Модуль загружает и проверяет идентичность и визуальные метаданные помощника. Он не управляет разрешениями, памятью, действиями или подключением LLM.
 
-Обработка ошибок:
-1. Если файл не найден — используется конфигурация по умолчанию
-2. Если JSON некорректен — выбрасывается ошибка
-3. Если валидация не пройдена — выбрасывается ошибка с перечнем проблем
+### Экспортируемые функции
+- `loadAssistantConfig(configPath = null)` — синхронно читает указанный JSON-файл или стандартный `config/assistant.json`. Если файл отсутствует, возвращает проверенную копию конфигурации по умолчанию.
+- `validateAssistantConfig(config)` — проверяет структуру и обязательные поля, затем возвращает нормализованную конфигурацию.
+- `DEFAULT_CONFIG` — резервная конфигурация идентичности.
 
-Использование:
-```javascript
+### Поля конфигурации
+- `name` — отображаемое имя помощника;
+- `technicalName` — техническое имя проекта;
+- `description` — описание;
+- `visualFeatures.eyeColor` — цвет глаз;
+- `version` — версия конфигурации.
+
+Поля идентичности и версии должны быть непустыми строками. `visualFeatures` должен быть обычным объектом с непустым `eyeColor`. Некорректный JSON или невалидные данные приводят к ошибке; отсутствующий файл использует DEFAULT_CONFIG.
+
+### Пример
+```js
 const { loadAssistantConfig } = require('./config/assistant-config');
 
-async function main() {
-    const config = await loadAssistantConfig();
-    console.log(`Запуск помощника: ${config.name}`);
-}
+const config = loadAssistantConfig();
+console.log(config.name);
 ```
 
-Принципы:
-1. Конфигурация отделена от логики приложения
-2. Имя помощника легко изменить без изменения кода
-3. Валидация предотвращает использование некорректной конфигурации
-4. Резервная конфигурация по умолчанию обеспечивает работу даже при отсутствии файла
+Конфигурация отделена от логики приложения: имя и описание можно менять без правки исходного кода. Это не место для секретов или политики безопасности.
+
+## English
+
+### Purpose
+Implementation: `src/config/assistant-config.js`. The module loads and validates the assistant's identity and visual metadata. It does not manage permissions, memory, actions, or LLM connectivity.
+
+### Exports
+- `loadAssistantConfig(configPath = null)` — synchronously reads the specified JSON file or the default `config/assistant.json`. If the file is missing, it returns a validated copy of the default configuration.
+- `validateAssistantConfig(config)` — validates the object shape and required fields, then returns a normalized configuration.
+- `DEFAULT_CONFIG` — fallback identity configuration.
+
+### Configuration fields
+- `name` — display name;
+- `technicalName` — technical project name;
+- `description` — description;
+- `visualFeatures.eyeColor` — eye colour;
+- `version` — configuration version.
+
+Identity and version fields must be non-empty strings. `visualFeatures` must be a plain object with a non-empty `eyeColor`. Invalid JSON or invalid data raises an error; a missing file uses DEFAULT_CONFIG.
+
+### Example
+```js
+const { loadAssistantConfig } = require('./config/assistant-config');
+
+const config = loadAssistantConfig();
+console.log(config.name);
+```
+
+Configuration is separated from application logic: the name and description can be changed without editing source code. This file is not a place for secrets or security policy.

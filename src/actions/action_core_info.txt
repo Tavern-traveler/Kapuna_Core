@@ -1,256 +1,77 @@
-ACTION_REGISTRY.js - INFO
-А вот мы добрались до одного из центральных компонентов архитектуры Микки. Это src/actions/action-registry.js — реестр действий и диспетчер их безопасного выполнения.
+# ActionRegistry and core actions — справка / file guide
 
-Он особенно важен, потому что в будущем языковая модель будет предлагать действия, но именно этот слой должен проверять входные данные и разрешения до запуска обработчика.
+## Русский
 
-Разберём его по назначению, не переписывая код.
-src/actions/action-registry.js
-1. Назначение
-ActionRegistry отвечает за:
-- регистрацию доступных действий;
-- предотвращение повторной регистрации;
-- проверку входных параметров;
-- проверку контекста выполнения;
-- проверку разрешений;
-- вызов обработчиков;
-- преобразование результатов и ошибок в единый формат.
-Упрощённая схема:
-Запрос на выполнение действия
+### Назначение
+`src/actions/action-registry.js` — приватный реестр и диспетчер системных действий. `src/actions/core-actions.js` регистрирует конкретные операции приложения. Командный интерфейс находится отдельно в CommandRegistry и CLI.
 
-Поиск действия в реестре
-
-Проверка контекста и входных данных
-
-Проверка разрешений
-
-Выполнение обработчика
-
-Унифицированный результат
-
-
-При ошибке на любом этапе выполнения обработчик не запускается.
-2. Вспомогательные функции
-Функция	Назначение
-isPlainObject()	Проверяет, является ли значение обычным объектом.
-deepFreeze()	Рекурсивно замораживает объект и вложенные значения.
-validateSchema()	Проверяет корректность схемы входных параметров.
-validateInput()	Проверяет фактические параметры действия.
-validateExecutionContext()	Проверяет автора выполнения действия.
-Поддерживаемые типы входных параметров:
-- string
-- number
-- integer
-- boolean
-Дополнительные ограничения:
-- required — обязательные поля;
-- additionalProperties — запрет неизвестных полей;
-- nonEmpty — запрет пустых строк;
-- minLength, maxLength — ограничения длины;
-- min, max — числовые границы;
-- enum — допустимые значения.
-3. Контекст выполнения
-TRUSTED_ACTORS содержит четыре допустимых значения:
-Actor	Значение
-user	Пользователь
-assistant	Ассистент
-system	Системный процесс
-unknown	Неизвестный автор
-Контекст передаётся обработчику отдельно от пользовательского ввода.
-
-Это важно: языковая модель не должна самостоятельно определять, от чьего имени выполняется действие.
-
-При этом текущая проверка обеспечивает структурную валидацию контекста, а не криптографическую аутентификацию вызывающей стороны.
-4. Класс ActionRegistry
-Метод	Назначение
-constructor()	Создаёт реестр, принимает менеджер разрешений и сервисы.
-register()	Регистрирует новое действие.
-execute()	Проверяет и выполняет действие.
-getAll()	Возвращает список зарегистрированных действий.
-Внутренние поля:
-- #actions — Map зарегистрированных действий.
-- #permissionManager — менеджер разрешений.
-- #services — доступные системные сервисы.
-Сервисы передаются обработчикам отдельно от входных данных.
-5. Обработка ошибок
-Реестр использует единый механизм результатов:
-- success() — успешное выполнение.
-- failure() — отказ или ошибка.
-- handleError() — обработка исключений обработчика.
-Основные причины отказа:
-- некорректный ввод;
-- неизвестное действие;
-- недоступный менеджер разрешений;
-- недостаточные права;
-- ошибка выполнения обработчика.
-6. Архитектурная роль и ограничения
-Есть несколько важных решений, которые стоит зафиксировать в документации:
-1. Реестр не выполняет действия самостоятельно. Он вызывает переданные обработчики.
-2. Разрешения проверяются до выполнения обработчика.
-3. Схемы входных параметров копируются и замораживаются. Это защищает зарегистрированные схемы от последующего изменения через исходный объект.
-4. Список сервисов заморожен только поверхностно. Вложенные объекты сервисов остаются изменяемыми.
-5. getAll() не раскрывает обработчики и внутренние схемы.
-6. Реестр не является полноценной песочницей. Безопасность конкретных операций зависит также от реализации самих обработчиков и переданных сервисов.
-
-/*
-src/actions/action-registry.js
-
-Центральный реестр и диспетчер системных действий.
-
-Отвечает за:
-- регистрацию действий;
-- предотвращение дублирования;
-- валидацию схем и входных параметров;
-- проверку контекста выполнения;
-- проверку разрешений через PermissionManager;
-- передачу сервисов и контекста обработчикам;
-- унифицированную обработку результатов и ошибок.
-
-Поддерживает входные типы:
-string, number, integer, boolean.
-
-Дополнительные ограничения:
-required, additionalProperties, nonEmpty,
-minLength, maxLength, min, max, enum.
-
-Допустимые авторы выполнения:
-user, assistant, system, unknown.
-
+### ActionRegistry
 Основные методы:
-register(), execute(), getAll().
+- `register()` — регистрирует действие и его схему;
+- `validate()` — проверяет входные данные без запуска обработчика и без выдачи разрешения;
+- `execute()` — повторно проверяет входные данные, проверяет разрешение и только затем запускает обработчик;
+- `getAll()` — возвращает безопасные сведения о зарегистрированных действиях без раскрытия обработчиков.
 
-Вспомогательные функции:
-isPlainObject(), deepFreeze(),
-validateSchema(), validateInput(),
-validateExecutionContext().
+Внутренние реестры действий, PermissionManager и сервисы хранятся в приватных полях. Схемы входных данных проверяются и копируются. Список сервисов заморожен поверхностно: вложенные сервисы не становятся автоматически неизменяемыми.
 
-Не реализует сами действия и не заменяет
-проверки безопасности внутри обработчиков.
-*/
+Контекст выполнения отделён от аргументов действия. Допустимые actor: `user` и `unknown`; `assistant` и `system` отклоняются. Строковая метка actor — структурная проверка, а не криптографическая аутентификация. Доверенная точка входа приложения отвечает за назначение actor.
 
+### Основные действия и разрешения
 
+| Группа | Действия | Разрешение |
+|---|---|---|
+| Состояние | `system.status` | `memory.read` |
+| Чтение памяти | `memory.search`, `memory.recall`, `memory.get`, `memory.history`, `memory.duplicates`, `memory.relations` | `memory.read` |
+| Анализ знаний | `knowledge.analyze`, `knowledge.context` | `memory.read` |
+| Изменение памяти | `memory.add`, `memory.update`, `memory.link` | `memory.write` |
+| Подтверждение достоверности | `memory.confirm`, `memory.reject` | `memory.confirm` |
+| Удаление | `memory.delete`, `memory.unlink` | `memory.delete` |
+| Рабочая память: чтение | `working-memory.list`, `working-memory.history` | `memory.read` |
+| Рабочая память: изменение | `working-memory.add`, `working-memory.update`, `working-memory.complete` | `memory.write` |
+| Рабочая память: отмена | `working-memory.cancel` | `memory.delete` |
 
+Файл `config/permissions.json` должен содержать все четыре разрешения: `memory.read`, `memory.write`, `memory.delete` и `memory.confirm`.
 
+### Граница LLM
+Модели разрешается объявлять только фиксированный read-only набор для конкретного запроса. Вызовы модели являются предложениями, а не командами. Проверка предложения не выдаёт разрешение и не запускает действие. Выполнение требует отдельного доверенного подтверждения; ActionRegistry повторно проверяет схему и разрешение.
 
------------------------------------------------------------------------------------------------
+### Ограничения
+ActionRegistry не является полноценной песочницей. Безопасность зависит также от обработчиков, внедрённых сервисов и доверенной композиции приложения. Не раскрывайте внутренние реестры, gate подтверждения или приватные callback-контракты провайдерам.
 
+## English
 
-CORE_ACTION.JS - INFO
+### Purpose
+`src/actions/action-registry.js` is the private registry and dispatcher for system actions. `src/actions/core-actions.js` registers the application's concrete operations. The user-facing command interface is separate and is implemented by CommandRegistry and the CLI.
 
-Вот теперь видна вся функциональная сторона Memory. src/actions/core-actions.js — это файл, который связывает наши внутренние модули с реестром действий.
+### ActionRegistry
+Main methods:
+- `register()` — registers an action and its schema;
+- `validate()` — validates input without running a handler or granting permission;
+- `execute()` — revalidates input, checks permission, and only then invokes the handler;
+- `getAll()` — returns safe metadata about registered actions without exposing handlers.
 
-Если предыдущий файл (action-registry.js) был диспетчером, то этот файл — каталог конкретных возможностей Микки.
+The action registry, PermissionManager, and services are held in private fields. Input schemas are validated and copied. The services object is only shallow-frozen; nested services are not automatically immutable.
 
-Причём здесь уже не просто CRUD для памяти: у нас есть подтверждение достоверности, история, поиск дубликатов, связи между знаниями и подготовка контекста для будущей языковой модели.
-src/actions/core-actions.js
-1. Назначение файла
-Файл регистрирует основные действия приложения:
-- получение состояния приложения;
-- чтение и поиск памяти;
-- создание и изменение записей;
-- подтверждение и отклонение информации;
-- удаление записей;
-- управление связями;
-- анализ знаний;
-- подготовка контекста знаний.
-Сами действия выполняются другими модулями. Здесь задаются их имена, описания, обработчики, разрешения и схемы входных параметров.
-2. Вспомогательные функции
-Функция	Назначение
-requireMemory()	Проверяет наличие подключённого сервиса памяти.
-requireKnowledge()	Проверяет наличие Knowledge Engine.
-requireKnowledgeContextBuilder()	Проверяет наличие построителя контекста.
-createEventMetadata()	Формирует метаданные операции с памятью.
-Последняя функция особенно важна.
+Execution context is separate from action arguments. Allowed actors are `user` and `unknown`; `assistant` and `system` are rejected. An actor string is structural validation, not cryptographic authentication. The trusted application entry point is responsible for assigning the actor.
 
-Она передаёт в MemoryStore:
-- actor — автора действия из доверенного контекста;
-- source — источник события из eventSource;
-- reason — причину операции.
-Таким образом, источник самой записи (source) и источник события (eventSource) не смешиваются.
-3. Зарегистрированные действия
-Системные действия
-Действие	Назначение	Разрешение
-system.status	Получение состояния приложения	Не требуется
-Чтение памяти
-Действие	Назначение	Разрешение
-memory.list	Список записей с фильтрами	memory.read
-memory.search	Поиск записей	memory.read
-memory.get	Получение записи по ID	memory.read
-memory.history	Просмотр истории изменений	memory.read
-memory.duplicates	Поиск потенциальных дубликатов	memory.read
-memory.relations	Получение связей записи	memory.read
-Анализ знаний
-Действие	Назначение	Разрешение
-knowledge.analyze	Анализ знаний, неопределённостей и противоречий	memory.read
-knowledge.context	Подготовка компактного контекста для модели	memory.read
-Изменение памяти
-Действие	Назначение	Разрешение
-memory.add	Создание записи	memory.write
-memory.update	Изменение записи	memory.write
-memory.link	Создание связи между записями	memory.write
-memory.confirm	Подтверждение записи	memory.confirm
-memory.reject	Отклонение записи	memory.confirm
-Удаление
-Действие	Назначение	Разрешение
-memory.delete	Удаление записи	memory.delete
-memory.unlink	Удаление связи	memory.delete
-Обрати внимание: подтверждение и отклонение используют отдельное разрешение memory.confirm. Оно не входит в текущий список выданных разрешений.
-4. Схемы входных данных
-Каждое действие может иметь собственную схему, которая проверяется ActionRegistry до вызова обработчика.
+### Main actions and permissions
 
-Например, memory.add требует пять полей:
-- type
-- content
-- source
-- eventSource
-- reason
-При этом неизвестные дополнительные поля запрещены.
+| Group | Actions | Permission |
+|---|---|---|
+| Status | `system.status` | `memory.read` |
+| Memory reads | `memory.search`, `memory.recall`, `memory.get`, `memory.history`, `memory.duplicates`, `memory.relations` | `memory.read` |
+| Knowledge analysis | `knowledge.analyze`, `knowledge.context` | `memory.read` |
+| Memory writes | `memory.add`, `memory.update`, `memory.link` | `memory.write` |
+| Confidence decisions | `memory.confirm`, `memory.reject` | `memory.confirm` |
+| Deletion | `memory.delete`, `memory.unlink` | `memory.delete` |
+| Working-memory reads | `working-memory.list`, `working-memory.history` | `memory.read` |
+| Working-memory changes | `working-memory.add`, `working-memory.update`, `working-memory.complete` | `memory.write` |
+| Working-memory cancellation | `working-memory.cancel` | `memory.delete` |
 
-Это особенно полезно для будущей языковой модели: она не сможет передать произвольные параметры в обработчик, если схема их не разрешает.
-5. Важные архитектурные особенности
-Зафиксируем несколько решений:
-1. Разделение ответственности. core-actions.js регистрирует действия, а MemoryStore и KnowledgeEngine реализуют их логику.
-2. Проверка разрешений. Каждое действие, кроме system.status, требует определённого разрешения.
-3. Происхождение данных. Для операций с записями сохраняются автор, источник события и причина.
-4. Разделение памяти и анализа. memory.search ищет записи, а knowledge.analyze анализирует их содержимое и связи.
-5. Подготовка контекста. knowledge.context объединяет анализ и построение компактного контекста. Это задел для подключения LLM.
-6. Отсутствие автоматического подтверждения. Анализ знаний не изменяет достоверность записей.
-Два нюанса, которые стоит помнить
-- memory.link и memory.unlink управляют связями, но сами операции со связями не записываются в историю Memory v3.
-- requireMemory() проверяет наличие метода initialize, а не всех методов сервиса. Остальные методы проверяются фактически при выполнении соответствующего действия.
-Это архитектурные особенности текущей реализации, не обязательно ошибки.
+`config/permissions.json` must include all four permissions: `memory.read`, `memory.write`, `memory.delete`, and `memory.confirm`.
 
+### LLM boundary
+The model may be offered only a fixed read-only tool set for a specific request. Model calls are proposals, not commands. Proposal validation does not grant permission or execute an action. Execution requires separate trusted approval; ActionRegistry checks the schema and permission again.
 
-
-/*
-src/actions/core-actions.js
-
-Регистрация основных системных действий приложения.
-
-Содержит:
-- system.status — состояние приложения;
-- действия чтения, поиска и управления памятью;
-- подтверждение и отклонение записей;
-- управление связями между записями;
-- поиск дубликатов;
-- анализ знаний;
-- подготовку контекста знаний.
-
-Вспомогательные функции:
-requireMemory()
-requireKnowledge()
-requireKnowledgeContextBuilder()
-createEventMetadata()
-
-Каждое действие регистрируется через ActionRegistry
-с описанием, обработчиком, схемой входных данных
-и необходимым разрешением.
-
-Основные подключаемые сервисы:
-- MemoryStore;
-- KnowledgeEngine;
-- KnowledgeContextBuilder;
-- Application.
-
-Файл связывает сервисы приложения с системой действий,
-но не реализует непосредственно хранение памяти или анализ знаний.
-*/
+### Limitations
+ActionRegistry is not a complete sandbox. Safety also depends on handlers, injected services, and trusted application composition. Do not expose private registries, the approval gate, or private callback contracts to provider adapters.

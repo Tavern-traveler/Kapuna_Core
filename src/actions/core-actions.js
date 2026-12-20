@@ -150,6 +150,184 @@ function registerCoreActions(actionRegistry) {
     );
 
     actionRegistry.register(
+        'memory.recall',
+        'Подбирает релевантные записи памяти по словам запроса и показывает причины совпадения.',
+        async ({ input, services }) => {
+            if (!services.memoryRecall || typeof services.memoryRecall.recall !== 'function') {
+                throw new Error('Сервис поиска воспоминаний не подключён.');
+            }
+            return services.memoryRecall.recall(input.query, { limit: input.limit });
+        },
+        {
+            permission: 'memory.read',
+            inputSchema: {
+                type: 'object',
+                required: ['query'],
+                properties: {
+                    query: {
+                        type: 'string',
+                        minLength: 1,
+                        nonEmpty: true
+                    },
+                    limit: {
+                        type: 'integer',
+                        min: 1,
+                        max: 50
+                    }
+                },
+                additionalProperties: false
+            }
+        }
+    );
+
+    actionRegistry.register(
+        'working-memory.list',
+        'Получение активных краткосрочных задач, обещаний и напоминаний.',
+        async ({ input, services }) => {
+            if (!services.workingMemory || typeof services.workingMemory.list !== 'function') {
+                throw new Error('Сервис краткосрочной памяти не подключён.');
+            }
+            const options = {};
+            if (input.status !== undefined) options.status = input.status;
+            if (input.includeExpired !== undefined) options.includeExpired = input.includeExpired;
+            if (input.limit !== undefined) options.limit = input.limit;
+            return services.workingMemory.list(options);
+        },
+        {
+            permission: 'memory.read',
+            inputSchema: {
+                type: 'object',
+                properties: {
+                    status: { type: 'string', enum: ['active', 'completed', 'cancelled', 'all'] },
+                    includeExpired: { type: 'boolean' },
+                    limit: { type: 'integer', min: 1, max: 100 }
+                },
+                additionalProperties: false
+            }
+        }
+    );
+
+    actionRegistry.register(
+        'working-memory.add',
+        'Добавление краткосрочной задачи, обещания, напоминания или контекста.',
+        async ({ input, services, context }) => {
+            if (!services.workingMemory || typeof services.workingMemory.add !== 'function') {
+                throw new Error('Сервис краткосрочной памяти не подключён.');
+            }
+            return services.workingMemory.add({
+                kind: input.kind,
+                content: input.content,
+                source: input.source,
+                expiresAt: input.expiresAt
+            }, { actor: context.actor, reason: input.reason });
+        },
+        {
+            permission: 'memory.write',
+            inputSchema: {
+                type: 'object',
+                required: ['kind', 'content', 'source', 'reason'],
+                properties: {
+                    kind: { type: 'string', enum: ['task', 'promise', 'reminder', 'responsibility', 'context'] },
+                    content: { type: 'string', minLength: 1, maxLength: 5000 },
+                    source: { type: 'string', minLength: 1, maxLength: 256 },
+                    reason: { type: 'string', minLength: 1, maxLength: 1000 },
+                    expiresAt: { type: 'string', minLength: 1 }
+                },
+                additionalProperties: false
+            }
+        }
+    );
+
+    actionRegistry.register(
+        'working-memory.update',
+        'Обновить содержание, источник или срок краткосрочной записи.',
+        async ({ input, services, context }) => {
+            const changes = {};
+            for (const field of ['content', 'source', 'expiresAt']) {
+                if (input[field] !== undefined) changes[field] = input[field];
+            }
+            return services.workingMemory.update(
+                input.id,
+                changes,
+                { actor: context.actor, reason: input.reason }
+            );
+        },
+        {
+            permission: 'memory.write',
+            inputSchema: {
+                type: 'object',
+                required: ['id', 'reason'],
+                properties: {
+                    id: { type: 'string', minLength: 1, maxLength: 128 },
+                    content: { type: 'string', minLength: 1, maxLength: 5000 },
+                    source: { type: 'string', minLength: 1, maxLength: 256 },
+                    expiresAt: { type: 'string', minLength: 1 },
+                    reason: { type: 'string', minLength: 1, maxLength: 1000 }
+                },
+                additionalProperties: false
+            }
+        }
+    );
+
+    actionRegistry.register(
+        'working-memory.history',
+        'Получить историю изменений краткосрочной памяти.',
+        async ({ input, services }) => services.workingMemory.getHistory(input.id ?? null),
+        {
+            permission: 'memory.read',
+            inputSchema: {
+                type: 'object',
+                properties: {
+                    id: { type: 'string', minLength: 1, maxLength: 128 }
+                },
+                additionalProperties: false
+            }
+        }
+    );
+
+    actionRegistry.register(
+        'working-memory.complete',
+        'Отметить краткосрочную запись как выполненную.',
+        async ({ input, services, context }) => services.workingMemory.complete(
+            input.id,
+            { actor: context.actor, reason: input.reason }
+        ),
+        {
+            permission: 'memory.write',
+            inputSchema: {
+                type: 'object',
+                required: ['id', 'reason'],
+                properties: {
+                    id: { type: 'string', minLength: 1, maxLength: 128 },
+                    reason: { type: 'string', minLength: 1, maxLength: 1000 }
+                },
+                additionalProperties: false
+            }
+        }
+    );
+
+    actionRegistry.register(
+        'working-memory.cancel',
+        'Отменить краткосрочную запись, сохранив её в истории.',
+        async ({ input, services, context }) => services.workingMemory.cancel(
+            input.id,
+            { actor: context.actor, reason: input.reason }
+        ),
+        {
+            permission: 'memory.delete',
+            inputSchema: {
+                type: 'object',
+                required: ['id', 'reason'],
+                properties: {
+                    id: { type: 'string', minLength: 1, maxLength: 128 },
+                    reason: { type: 'string', minLength: 1, maxLength: 1000 }
+                },
+                additionalProperties: false
+            }
+        }
+    );
+
+    actionRegistry.register(
         'knowledge.analyze',
         'Анализ знаний и связей в памяти.',
         async ({ input, services }) => {

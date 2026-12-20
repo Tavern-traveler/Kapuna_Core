@@ -1,13 +1,31 @@
-memory.add	Добавление новой записи
-memory.get	Получение записи по ID
-memory.list	Просмотр списка записей
-memory.search	Поиск по содержимому
-memory.update	Изменение существующей записи
-memory.delete	Удаление записи
-memory.confirm	Подтверждение достоверности записи
-memory.reject	Отклонение записи
-memory.history	Просмотр истории изменений
-memory.duplicates	Поиск дублирующихся записей
-memory.link	Создание связи между записями
-memory.unlink	Удаление связи
-memory.getRelations	Получение связей записи
+# config/permissions.json — справка / file guide
+
+## Русский
+
+### Назначение
+Файл задаёт начальный набор разрешений, который загружается при запуске приложения и передаётся в PermissionManager. Текущая конфигурация содержит четыре разрешения:
+
+- `memory.read` — чтение долговременной и рабочей памяти;
+- `memory.write` — добавление, изменение и завершение записей;
+- `memory.delete` — удаление и отмена записей;
+- `memory.confirm` — подтверждение или отклонение достоверности записей памяти.
+
+### Важные ограничения
+Загрузчик проверяет структуру JSON и то, что элементы являются непустыми строками. Он не реализует белый список разрешений. PermissionManager получает начальный список и выдаёт каждое право через `grant()`; сам PermissionManager также принимает любое непустое строковое имя. Поэтому конфигурация — это начальный набор прав, а не строгий каталог допустимых разрешений.
+
+Не добавляйте права только ради обхода отказа. Изменения разрешений требуют анализа модели безопасности и тестов. При подключённом синхронном SecurityLogger ошибка аудита блокирует выдачу или отзыв права.
+
+## English
+
+### Purpose
+This file defines the initial permission set loaded at application startup and passed to PermissionManager. The current configuration contains four permissions:
+
+- `memory.read` — read long-term and working memory;
+- `memory.write` — add, update, and complete records;
+- `memory.delete` — delete or cancel records;
+- `memory.confirm` — confirm or reject the confidence status of memory records.
+
+### Important limitations
+The loader validates the JSON structure and checks that each item is a non-empty string. It does not implement a permission allowlist. PermissionManager receives the initial list and grants each item through `grant()`; PermissionManager itself also accepts any non-empty permission string. Therefore, this file is an initial permission set, not a strict catalogue of all permitted permission identifiers.
+
+Do not add permissions merely to bypass a denial. Permission changes require a security-model review and tests. When a synchronous SecurityLogger is connected, an audit failure blocks permission grants and revocations.

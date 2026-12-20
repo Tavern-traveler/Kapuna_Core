@@ -1,85 +1,55 @@
-memory/store.json
+# memory/store.json — справка / file guide
 
-Постоянное JSON-хранилище Memory v3.
-Содержит:
-- entries — записи памяти;
-- relations — связи между записями;
-- history — историю изменений с SHA-256 hash chain.
+## Русский
 
-Управляется модулем src/memory/memory-store.js.
-Не редактировать вручную во время работы приложения.
+### Назначение
+`memory/store.json` — локальный файл постоянной памяти, которым управляет `src/memory/memory-store.js`. Это рабочие данные пользователя, а не конфигурация и не исходный код.
 
-Предлагаю задокументировать его назначение отдельно от permissions.json.
-memory/store.json
-Назначение: хранение записей памяти, связей между ними и истории изменений.
-1. Корневая структура
-Поле	Назначение
-version	Версия формата хранилища. Сейчас 3.
-entries	Массив записей памяти.
-relations	Связи между записями.
-history	История операций с записями.
-2. Записи entries
-Каждая запись содержит:
-Поле	Назначение
-id	Уникальный идентификатор записи.
-type	Тип информации, например fact.
-content	Содержание записи.
-source	Источник информации.
-confidence	Статус достоверности.
-createdAt	Время создания.
-updatedAt	Время последнего изменения.
-Три статуса достоверности:
-- unverified — информация ещё не подтверждена.
-- confirmed — информация подтверждена.
-- rejected — информация отклонена.
-Важный принцип: наличие записи в памяти ещё не означает, что информация считается достоверной.
-3. Связи relations
-Сейчас массив пустой, но он предназначен для связей между записями.
+### Формат v4
+Корневые данные включают:
+- `version` — версия формата хранилища (сейчас v4);
+- `entries` — записи памяти;
+- `relations` — связи между записями;
+- `history` — современная история операций с hash-chain;
+- `legacyHistory` — сохранённые события старых форматов, которые нельзя автоматически считать проверенной современной историей;
+- `baseline` — контрольное исходное состояние, если существующие записи не представлены современной историей.
 
-Поддерживаемые типы:
-Тип	Значение
-related	Записи связаны по смыслу.
-supports	Одна запись подтверждает другую.
-contradicts	Записи противоречат друг другу.
-Связи имеют собственные идентификаторы и ссылаются на записи через fromId и toId.
-4. История history
-Это одна из наиболее важных частей Memory v3.
+Записи содержат идентификатор, тип, содержание, источник, уровень достоверности и временные метки. Достоверность различает `confirmed`, `unverified` и `rejected`. Наличие записи само по себе не означает, что она подтверждена.
 
-Каждая операция сохраняет:
-Поле	Назначение
-id	ID события истории.
-entryId	ID изменяемой записи.
-operation	Тип операции.
-timestamp	Время операции.
-actor	Кто выполнил действие.
-source	Источник события.
-reason	Причина операции.
-before	Состояние до операции.
-after	Состояние после операции.
-sequence	Порядковый номер события.
-previousHash	Хеш предыдущего события.
-hash	Хеш текущего события.
-Поддерживаемые операции:
-- created
-- updated
-- confirmed
-- rejected
-- deleted
-before и after позволяют восстановить, как менялась запись. Например, при создании before равен null, а при удалении after равен null.
-5. Цепочка хешей
-В Memory v3 реализована проверка целостности истории на основе SHA-256.
-Принцип работы
-1. Первое событие использует нулевой previousHash.
-2. Каждое следующее событие содержит хеш предыдущего.
-3. Хеш вычисляется на основе содержимого события.
-4. При загрузке хранилища проверяются последовательность, предыдущие хеши и собственные хеши событий.
+### История и целостность
+Современная история содержит последовательность событий с идентификаторами, порядком, операцией, автором, источником, причиной, состояниями до/после и SHA-256 хешами. MemoryStore проверяет цепочку и воспроизводит переходы состояния. Старые события сохраняются отдельно без выдумывания отсутствующих операций.
 
-Это позволяет обнаруживать изменения истории, нарушающие цепочку.
+### Запись и восстановление
+Записи координируются lock-файлом и сравнением ревизии. Устаревший экземпляр получает `MEMORY_CONFLICT`, а не молча перезаписывает новые данные. Оставшуюся после сбоя блокировку нельзя удалять автоматически без проверки владельца.
 
-Однако есть ограничение: злоумышленник, имеющий возможность переписать весь файл и пересчитать хеши, может создать новую корректную цепочку. Поэтому это защита от незаметного изменения отдельных событий, а не абсолютная неизменяемость.
-Что важно помнить об этом файле
-1. store.json — рабочие данные, а не файл с настройками.
-2. Его содержимое управляется MemoryStore.
-3. Не следует вручную редактировать историю или хеши.
-4. Миграция предыдущих версий сохраняет существующие записи и связи, но не выдумывает историю для старых операций.
-5. Если файл повреждён, система должна сообщить об ошибке, а не молча перезаписать данные.
+Не редактируйте файл, историю или хеши вручную во время работы приложения. Перед восстановлением или миграцией создайте отдельную резервную копию. Если проверка не проходит, приложение должно сообщить об ошибке, а не молча перезаписать данные.
+
+### Конфиденциальность
+Файл может содержать личные сведения. Рабочая память и резервные копии исключены из Git. Не публикуйте реальные файлы памяти и не добавляйте их в коммиты.
+
+## English
+
+### Purpose
+`memory/store.json` is the local persistent-memory file managed by `src/memory/memory-store.js`. It is user runtime data, not configuration or source code.
+
+### Format v4
+The root data includes:
+- `version` — the storage format version (currently v4);
+- `entries` — memory records;
+- `relations` — links between records;
+- `history` — modern operation history with a hash chain;
+- `legacyHistory` — preserved events from older formats that must not automatically be treated as verified modern history;
+- `baseline` — a checksummed starting state when existing records are not represented in modern history.
+
+Entries contain an identifier, type, content, source, confidence, and timestamps. Confidence distinguishes `confirmed`, `unverified`, and `rejected`. The presence of an entry does not by itself mean that it is confirmed.
+
+### History and integrity
+Modern history contains ordered events with identifiers, operation, actor, source, reason, before/after state, and SHA-256 hashes. MemoryStore verifies the chain and replays state transitions. Older events are preserved separately without inventing missing operations.
+
+### Writes and recovery
+Writes are coordinated with a lock file and revision comparison. A stale instance receives `MEMORY_CONFLICT` instead of silently overwriting newer data. A lock left after a crash must not be deleted automatically without checking its owner.
+
+Do not edit the file, history, or hashes manually while the application is running. Create a separate backup before recovery or migration. If validation fails, the application should report the error rather than silently overwrite the data.
+
+### Privacy
+The file may contain personal information. Runtime memory and backups are excluded from Git. Do not publish real memory files or commit them to the repository.

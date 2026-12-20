@@ -29,6 +29,7 @@ A release should be published only when all applicable checks are complete:
 4. Documentation and configuration examples reflect the released behavior.
 5. No secrets, local runtime data, logs, or personal memory files are included.
 6. The release notes describe changes, compatibility considerations, and known limitations.
+7. The dependency inventory and third-party licence notices are current.
 
 1. Все запланированные изменения включены в `main`.
 2. GitHub Actions успешно завершился именно для выпускаемого коммита.
@@ -36,6 +37,7 @@ A release should be published only when all applicable checks are complete:
 4. Документация и примеры конфигурации соответствуют выпускаемому поведению.
 5. В релиз не попали секреты, локальные данные, журналы или файлы личной памяти.
 6. В описании релиза перечислены изменения, вопросы совместимости и известные ограничения.
+7. Перечень зависимостей и уведомления о сторонних лицензиях актуальны.
 
 ## Tags and GitHub Releases / Теги и релизы GitHub
 

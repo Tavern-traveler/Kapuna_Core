@@ -1,0 +1,229 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const WorkingMemoryStore = require('../src/memory/working-memory-store');
+
+const META = { actor: 'user', reason: 'Проверка working memory' };
+const START = new Date('2026-12-20T12:00:00.000Z');
+
+async function createStore(t, options = {}) {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'karina-working-memory-'));
+    t.after(() => fs.rm(directory, { recursive: true, force: true }));
+    let counter = 0;
+    const store = new WorkingMemoryStore({
+        filePath: path.join(directory, 'working-memory.json'),
+        clock: options.clock ?? (() => START),
+        idGenerator: options.idGenerator ?? (() => `working-${++counter}`)
+    });
+    await store.initialize();
+    return { store, directory };
+}
+
+test('new working memory starts empty and has a valid audit chain', async t => {
+    const { store } = await createStore(t);
+    assert.deepEqual(await store.list(), []);
+    assert.deepEqual(store.getHistory(), []);
+    assert.deepEqual(store.verifyIntegrity(), {
+        isValid: true,
+        errors: [],
+        statistics: { items: 0, events: 0 }
+    });
+});
+
+test('add creates an active short-term item with a default three-day expiry', async t => {
+    const { store } = await createStore(t);
+    const item = await store.add({
+        kind: 'reminder',
+        content: 'Напомнить о проверке проекта.',
+        source: 'Пользователь'
+    }, META);
+
+    assert.equal(item.status, 'active');
+    assert.equal(item.expiresAt, '2026-12-23T12:00:00.000Z');
+    assert.equal((await store.list())[0].id, item.id);
+    assert.equal(store.getHistory().length, 1);
+    assert.equal(store.verifyIntegrity().isValid, true);
+});
+
+test('expired items are hidden by default but retained for inspection', async t => {
+    let now = new Date(START);
+    const { store } = await createStore(t, { clock: () => now });
+    const item = await store.add({
+        kind: 'task', content: 'Временная задача', source: 'Пользователь',
+        expiresAt: '2026-12-20T13:00:00.000Z'
+    }, META);
+
+    now = new Date('2026-12-20T14:00:00.000Z');
+    assert.deepEqual(await store.list(), []);
+    const expired = await store.list({ includeExpired: true });
+    assert.equal(expired.length, 1);
+    assert.equal(expired[0].id, item.id);
+    assert.equal(expired[0].isExpired, true);
+    assert.equal((await store.get(item.id)).isExpired, true);
+    assert.equal(store.getHistory().length, 1);
+});
+
+test('an item can be updated while active and its before/after snapshots are audited', async t => {
+    const { store } = await createStore(t);
+    const item = await store.add({ kind: 'task', content: 'Старая задача', source: 'Пользователь' }, META);
+    const updated = await store.update(item.id, {
+        content: 'Уточнённая задача',
+        expiresAt: null
+    }, { actor: 'user', reason: 'Уточнение задачи' });
+
+    assert.equal(updated.content, 'Уточнённая задача');
+    assert.equal(updated.expiresAt, null);
+    assert.equal(store.getHistory().length, 2);
+    assert.equal(store.getHistory(item.id)[1].operation, 'updated');
+    assert.equal(store.verifyIntegrity().isValid, true);
+});
+
+test('completed and cancelled items remain in history and are not listed as active', async t => {
+    const { store } = await createStore(t);
+    const completed = await store.add({ kind: 'promise', content: 'Отправить отчёт', source: 'Пользователь' }, META);
+    const cancelled = await store.add({ kind: 'reminder', content: 'Проверить старый черновик', source: 'Пользователь' }, META);
+
+    await store.complete(completed.id, { actor: 'user', reason: 'Обещание выполнено' });
+    await store.cancel(cancelled.id, { actor: 'user', reason: 'Напоминание больше не нужно' });
+
+    assert.deepEqual(await store.list(), []);
+    assert.equal((await store.list({ status: 'completed' }))[0].id, completed.id);
+    assert.equal((await store.list({ status: 'cancelled' }))[0].id, cancelled.id);
+    assert.deepEqual(store.getHistory().map(event => event.operation), ['created', 'created', 'completed', 'cancelled']);
+    assert.equal(store.verifyIntegrity().isValid, true);
+});
+
+test('model/assistant actor cannot write working memory', async t => {
+    const { store } = await createStore(t);
+    await assert.rejects(() => store.add({
+        kind: 'task', content: 'Автоматическая запись', source: 'Модель'
+    }, { actor: 'assistant', reason: 'Model generated' }), /actor должен быть user или system/);
+    assert.deepEqual(await store.list(), []);
+    assert.equal(store.getHistory().length, 0);
+});
+
+test('expired or invalid expiry dates are rejected before storage changes', async t => {
+    const { store } = await createStore(t);
+    await assert.rejects(() => store.add({
+        kind: 'task', content: 'Уже истекло', source: 'Пользователь', expiresAt: '2026-12-19T00:00:00.000Z'
+    }, META), /в будущем/);
+    await assert.rejects(() => store.add({
+        kind: 'task', content: 'Неверная дата', source: 'Пользователь', expiresAt: 'не дата'
+    }, META), /некорректную дату/);
+    assert.deepEqual(await store.list(), []);
+});
+
+test('unknown fields and invalid status transitions are rejected', async t => {
+    const { store } = await createStore(t);
+    await assert.rejects(() => store.add({
+        kind: 'task', content: 'Задача', source: 'Пользователь', hidden: true
+    }, META), /Неизвестное поле/);
+    const item = await store.add({ kind: 'task', content: 'Задача', source: 'Пользователь' }, META);
+    await store.complete(item.id, { actor: 'user', reason: 'Готово' });
+    await assert.rejects(() => store.update(item.id, { content: 'Позднее изменение' }, META), /только активную/);
+    await assert.rejects(() => store.cancel(item.id, META), /уже закрыта/);
+});
+
+test('working memory detects tampering in its hash chain on reload', async t => {
+    const { store, directory } = await createStore(t);
+    await store.add({ kind: 'context', content: 'Контекстная заметка', source: 'Пользователь' }, META);
+    const filePath = path.join(directory, 'working-memory.json');
+    const document = JSON.parse(await fs.readFile(filePath, 'utf8'));
+    document.items[0].content = 'Подменённая заметка';
+    await fs.writeFile(filePath, JSON.stringify(document, null, 2), 'utf8');
+
+    const reloaded = new WorkingMemoryStore({ filePath, clock: () => START });
+    await assert.rejects(() => reloaded.initialize(), /hash-chain|не совпадает с историей/);
+});
+
+test('stale working-memory instances cannot silently overwrite a newer revision', async t => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'karina-working-memory-conflict-'));
+    t.after(() => fs.rm(directory, { recursive: true, force: true }));
+    const filePath = path.join(directory, 'working-memory.json');
+    const first = new WorkingMemoryStore({ filePath, clock: () => START, idGenerator: () => 'first' });
+    const second = new WorkingMemoryStore({ filePath, clock: () => START, idGenerator: () => 'second' });
+    await first.initialize();
+    await second.initialize();
+
+    await first.add({ kind: 'task', content: 'Первая запись', source: 'Пользователь' }, META);
+    await assert.rejects(
+        () => second.add({ kind: 'task', content: 'Устаревшая запись', source: 'Пользователь' }, META),
+        error => error.code === 'WORKING_MEMORY_CONFLICT'
+    );
+    const fresh = new WorkingMemoryStore({ filePath, clock: () => START, idGenerator: () => 'fresh' });
+    await fresh.initialize();
+    assert.deepEqual((await fresh.list()).map(item => item.id), ['first']);
+});
+
+test('two separate Node.js processes cannot overwrite the same working-memory revision', async t => {
+    const { spawn } = require('node:child_process');
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'karina-working-memory-processes-'));
+    t.after(() => fs.rm(directory, { recursive: true, force: true }));
+    const filePath = path.join(directory, 'working-memory.json');
+    const first = new WorkingMemoryStore({ filePath, clock: () => START });
+    await first.initialize();
+
+    const script = `
+        const fs = require('node:fs/promises');
+        const WorkingMemoryStore = require(process.env.WM_MODULE);
+        (async () => {
+            const store = new WorkingMemoryStore({
+                filePath: process.env.WM_FILE,
+                clock: () => new Date('2026-12-20T12:00:00.000Z'),
+                idGenerator: () => process.env.WM_ID
+            });
+            await store.initialize();
+            await fs.writeFile(process.env.WM_READY, 'ready');
+            while (true) {
+                try {
+                    await fs.access(process.env.WM_READY_A);
+                    await fs.access(process.env.WM_READY_B);
+                    break;
+                } catch { await new Promise(resolve => setTimeout(resolve, 5)); }
+            }
+            try {
+                await store.add({ kind: 'task', content: process.env.WM_ID, source: 'process test' }, {
+                    actor: 'user', reason: 'multi-process test'
+                });
+                process.stdout.write('success');
+            } catch (error) {
+                if (error.code === 'WORKING_MEMORY_CONFLICT') process.stdout.write('conflict');
+                else throw error;
+            }
+        })().catch(error => { console.error(error); process.exitCode = 1; });
+    `;
+
+    const readyA = path.join(directory, 'ready-a');
+    const readyB = path.join(directory, 'ready-b');
+    const run = (id, ready) => new Promise((resolve, reject) => {
+        const child = spawn(process.execPath, ['-e', script], {
+            env: {
+                ...process.env,
+                WM_MODULE: path.join(__dirname, '..', 'src', 'memory', 'working-memory-store.js'),
+                WM_FILE: filePath,
+                WM_ID: id,
+                WM_READY: ready,
+                WM_READY_A: readyA,
+                WM_READY_B: readyB
+            },
+            stdio: ['ignore', 'pipe', 'pipe']
+        });
+        let stdout = '';
+        let stderr = '';
+        child.stdout.on('data', chunk => { stdout += chunk; });
+        child.stderr.on('data', chunk => { stderr += chunk; });
+        child.on('error', reject);
+        child.on('close', code => code === 0 ? resolve(stdout) : reject(new Error(stderr || `child exited ${code}`)));
+    });
+
+    const results = await Promise.all([run('process-a', readyA), run('process-b', readyB)]);
+    assert.deepEqual(results.sort(), ['conflict', 'success']);
+    const fresh = new WorkingMemoryStore({ filePath, clock: () => START });
+    await fresh.initialize();
+    assert.equal((await fresh.list()).length, 1);
+    assert.equal(fresh.verifyIntegrity().isValid, true);
+});

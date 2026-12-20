@@ -1,67 +1,69 @@
-# Karina Core — отчёт первичного аудита
+# Karina Hitori / Kapuna_Core — Initial Audit Report
+# Карина Хитори / Kapuna_Core — отчёт первичного аудита
 
-## Объём
+This report is a historical engineering summary. It does not describe the current state of every module; use the current source, tests, and [roadmap](PROJECT_ROADMAP.md) for present behaviour.
+Этот отчёт — историческая инженерная сводка. Он не описывает текущее состояние каждого модуля; актуальное поведение следует проверять по исходному коду, тестам и [плану развития](PROJECT_ROADMAP.md).
 
-Проверен архив `Kapuna_Core(2).zip`, включая `src`, `testes`, `config`, `memory`, журналы и донорские материалы `research/donors/Mara`. Это статический аудит плюс запуск тестов; проект не запускался в интерактивном режиме, внешние API и устройства не проверялись.
+## English
 
-## Исходная проверка
+### Scope and method
 
-- Node.js: 22.16.0
-- npm: 10.9.2
-- Исходные тесты: 353/353 пройдены.
-- После безопасных изменений: 357/357 пройдены.
-- Это количество тестов, а не процент code coverage.
-- Архив не содержит `.git`.
+The initial review examined the application source, tests, configuration, memory-store implementation, logs, and repository hygiene. It combined static inspection with automated tests. It was not a full penetration test, external API test, hardware test, or certification.
 
-## Исправления этого пакета
+### Early findings
 
-1. `src/core/command-line.js`: приглашение CLI формируется из `application.config.name`; добавлен безопасный fallback `Помощник`.
-2. `src/commands/command-registry.js`: внутренний Map команд и ссылка на PermissionManager переведены в приватные поля; добавлена проверка имени команды перед выполнением.
-3. Добавлены тесты для имени CLI, приватности реестра и некорректного имени команды.
+The initial review identified:
+- CLI identity was hard-coded instead of using assistant configuration.
+- CommandRegistry exposed mutable internal state and a permission-manager reference.
+- Memory history formats and integrity assumptions were not sufficiently compatible or verifiable.
+- Runtime logs and memory files needed to be excluded from source control.
+- The previous LLM readiness statement overstated readiness and confused test count with code coverage.
 
-## Найденные проблемы и ограничения
+### Engineering changes recorded in later checkpoints
 
-### Память — блокирующая проблема
+Subsequent work introduced or strengthened:
+- configuration-driven assistant identity;
+- private registries and validation in command/action infrastructure;
+- MemoryStore v4 with baseline and preserved legacy history;
+- hash-chain integrity checks and concurrent-writer conflict detection;
+- a separate WorkingMemoryStore;
+- KnowledgeEngine, KnowledgeContextBuilder, and read-only MemoryRecallEngine;
+- provider-independent LLM contracts with a local Mock adapter;
+- proposal validation and a separate trusted approval path;
+- a bilingual documentation standard and automated presence check for Russian and English sections in `*_info.txt` guides.
 
-- `memory/store.json`: 20 записей и 20 событий, но события имеют старую форму (`type`, `payload`, `createdAt`) и не принимаются текущим валидатором v3 (`operation`, `timestamp`, `before`, `after`, `actor`, `source`, `reason`). `MemoryStore.initialize()` на копии файла завершился ошибкой `Неизвестное поле "type" в событиях истории`.
-- `memory/store.json.backup`: 20 записей, 22 события; файл загружается, но `verifyIntegrity()` сообщает, что запись `66e6e50a-ab3f-4114-b40a-364b70c86593` есть в состоянии, но отсутствует в истории.
-- `memory/store.json.temp`: 20 записей, 23 события; загрузка завершается ошибкой проверки хеша события 23.
-- `memory/temp_analysis_main.json` повторяет основную структуру с 20 событиями; `memory/temp_analysis_backup.json` повторяет backup с 22 событиями.
-- Ни один файл памяти не исправлялся, не заменялся и не перезаписывался.
+### Current limitations
 
-### Документация готовности
+This report is not evidence that the project is production-ready. Real LLM providers, external services, multimodal generation, GUI approval, complete platform recovery testing, and child-facing safety evaluation remain separate future work. See [LLM_READINESS_REPORT.md](LLM_READINESS_REPORT.md), [SAFETY.md](SAFETY.md), and [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md).
 
-`LLM_READINESS_REPORT.md` содержал вывод «готов к подключению LLM» и ошибочное обозначение 349/349 тестов как 100% покрытия. Эти утверждения не подтверждаются текущей проверкой. Отчёт будет заменён на статус «LLM не готова; требуется закрыть этапы памяти, безопасности, контекста и контрактов».
+## Русский
 
-### Командный интерфейс
+### Объём и метод проверки
 
-- До изменения CLI жёстко показывал `Микки>`.
-- До изменения `CommandRegistry` имел публичные `commands` и `permissionManager`, что позволяло внешнему коду напрямую менять внутреннее состояние реестра или подменять менеджер разрешений.
-- Эти два пункта исправлены и покрыты новыми тестами.
+Первичная проверка охватывала исходный код приложения, тесты, конфигурацию, реализацию хранилища памяти, журналы и чистоту репозитория. Она сочетала статический анализ и запуск автоматических тестов. Это не было полноценным тестом на проникновение, проверкой внешних API, аппаратным испытанием или сертификацией.
 
-### Журналы и репозиторий
+### Ранние замечания
 
-- В архиве присутствуют крупные runtime-журналы: `application.log` около 2.55 MB и `security.log` около 64 KB.
-- `.gitignore` отсутствовал.
-- Автоматический поиск распространённых шаблонов API-ключей в текстовых файлах не выявил совпадений; это не является полной гарантией отсутствия секретов.
+В ходе первичной проверки были выявлены следующие проблемы:
+- Идентичность CLI была жёстко задана вместо использования конфигурации помощника.
+- CommandRegistry раскрывал изменяемое внутреннее состояние и ссылку на менеджер разрешений.
+- Форматы истории памяти и предположения о её целостности были недостаточно совместимы и проверяемы.
+- Рабочие журналы и файлы памяти требовалось исключить из системы контроля версий.
+- Предыдущая формулировка о готовности LLM преувеличивала готовность и смешивала число тестов с покрытием кода.
 
-## Донор Mara: что можно адаптировать
+### Инженерные изменения, зафиксированные в последующих контрольных точках
 
-Полная копия исходников Mara присутствует в `research/donors/Mara/original/mara-master`, а также есть извлечённые подборки в `src`, `memory`, `tools`, `llm`, `tests`.
+В ходе дальнейшей работы были добавлены или усилены:
+- загрузка идентичности помощника из конфигурации;
+- приватные реестры и проверки в инфраструктуре команд и действий;
+- MemoryStore v4 с baseline и сохранением старой истории;
+- проверка целостности hash-chain и обнаружение конфликтов параллельной записи;
+- отдельный WorkingMemoryStore;
+- KnowledgeEngine, KnowledgeContextBuilder и MemoryRecallEngine только для чтения;
+- независимые от провайдера LLM-контракты с локальным Mock-адаптером;
+- проверка предложений и отдельный доверенный путь подтверждения;
+- двуязычный стандарт документации и автоматическая проверка наличия русской и английской секций в справках `*_info.txt`.
 
-Перспективные идеи для адаптации после проектирования контрактов:
-- отделение долговременной памяти от краткосрочного рабочего контекста;
-- retrieval по семантической близости с ограничением количества результатов;
-- отдельный слой инструментов с JSON-схемами;
-- независимые интерфейсы провайдера и мультимодальных адаптеров;
-- тесты cosine similarity, парсинга памяти и потоковой обработки.
+### Текущие ограничения
 
-Не переносить напрямую:
-- автоматическую консолидацию, которая может удалять исходные записи;
-- бесконечные циклы повторных запросов/tool calls;
-- сетевой proxy или серверы без аутентификации и threat-model;
-- prompt-подходы, которые дают модели право самостоятельно исполнять действия.
-
-## Итоговый статус
-
-Базовое ядро проходит тесты. Часть безопасных улучшений уже внесена. Главный блокер — несовместимая история в пользовательском файле памяти. Проект не следует считать готовым к подключению LLM до отдельного решения проблемы памяти и завершения следующих этапов плана.
+Этот отчёт не подтверждает готовность проекта к промышленному использованию. Реальные LLM-провайдеры, внешние сервисы, мультимодальная генерация, GUI-подтверждение, полные платформенные проверки восстановления и оценка безопасности для детей остаются отдельными будущими задачами. См. [LLM_READINESS_REPORT.md](LLM_READINESS_REPORT.md), [SAFETY.md](SAFETY.md) и [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md).

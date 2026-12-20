@@ -1,26 +1,37 @@
-config/assistant.json
-Назначение: конфигурация персонального помощника Карина Хитори.
+# config/assistant.json — справка / file guide
 
-Содержит настройки, связанные с идентичностью помощника:
-- name: отображаемое имя помощника
-- technicalName: техническое имя проекта
-- description: описание проекта
-- visualFeatures: визуальные особенности
-- version: версия конфигурации
+## Русский
 
-Важные принципы:
-1. Имя должно быть конфигурируемым для возможности изменения без переписывания кода
-2. Конфигурация отделена от системы разрешений и памяти
-3. Файл используется при запуске приложения для настройки сообщений и логирования
-4. Изменения не влияют на функциональность системы действий и безопасности
+### Назначение
+Файл задаёт метаданные идентичности и отображения помощника Карина Хитори. Он загружается при инициализации приложения через `src/config/assistant-config.js`.
 
-Использование:
-- При запуске ядра загружается конфигурация
-- Имя используется в логах и сообщениях
-- Техническое имя используется для внутренней идентификации
-- Визуальные особенности могут использоваться в будущих интерфейсах
+### Поля
+- `name` — отображаемое имя помощника.
+- `technicalName` — техническое имя проекта.
+- `description` — краткое описание.
+- `visualFeatures.eyeColor` — цвет глаз как визуальная характеристика.
+- `version` — версия конфигурации.
 
-Текущее состояние:
-- Поддерживается только базовая конфигурация
-- Нет механизма динамического изменения
-- Отсутствует валидация конфигурации
+### Проверка и поведение
+Конфигурация проверяется функцией `validateAssistantConfig()`. Обязательные строковые поля должны быть корректными и непустыми; `visualFeatures` должен быть обычным объектом с непустым `eyeColor`. Если файл отсутствует, используется `DEFAULT_CONFIG`. Некорректный JSON или невалидные данные приводят к ошибке; приложение не должно молча принимать испорченную конфигурацию.
+
+### Границы
+Этот файл не задаёт разрешения, не хранит память и не включает LLM. Изменение метаданных не должно менять права доступа или логику действий.
+
+## English
+
+### Purpose
+This file defines the identity and presentation metadata for the assistant Karina Hitori. It is loaded during application initialization by `src/config/assistant-config.js`.
+
+### Fields
+- `name` — the assistant's display name.
+- `technicalName` — the project's technical name.
+- `description` — a short description.
+- `visualFeatures.eyeColor` — eye colour as a visual characteristic.
+- `version` — configuration version.
+
+### Validation and behaviour
+The configuration is checked by `validateAssistantConfig()`. Required string fields must be valid and non-empty; `visualFeatures` must be a plain object with a non-empty `eyeColor`. If the file is missing, `DEFAULT_CONFIG` is used. Invalid JSON or invalid data causes an error; corrupted configuration must not be silently accepted.
+
+### Boundaries
+This file does not define permissions, store memory, or enable the LLM. Changing presentation metadata must not change access rights or action logic.
