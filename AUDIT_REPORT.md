@@ -77,7 +77,6 @@ This does not implement automatic merging. After a conflict, the stale MemorySto
 - `npm test`: **447 passed, 0 failed, 0 skipped**.
 - `node --check` across all JavaScript files under `src/`: passed.
 - Protected user files (`memory/store.json*`, analysis copies, logs, `package-lock.json`, and `config/permissions.json`) remained byte-for-byte unchanged compared with the supplied archive.
-- Original `Kapuna_Core(3).zip` and `AI_Donors.zip` remained unchanged.
 
 ### LLM tool proposal and approval boundary
 
