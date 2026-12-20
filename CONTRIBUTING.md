@@ -10,7 +10,7 @@ Thank you for your interest in Kapuna_Core. The project is experimental, so smal
 2. Check existing Issues and Pull Requests to avoid duplicating work.
 3. Keep changes focused. Explain the problem and the intended behaviour.
 4. Do not include real credentials, personal runtime memory, private logs, local archives, or machine-specific absolute paths.
-5. Check the licence and provenance of every third-party dependency, model, dataset, media asset, and code sample before adding it. Preserve required notices and do not imply that third-party work was authored by this project.
+5. Check the licence and provenance of every third-party dependency, model, dataset, media asset, and code sample before adding it. Update [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), preserve required upstream notices, and do not imply that third-party work was authored by this project.
 
 ### Free and open development
 
@@ -47,7 +47,7 @@ If you change documentation, keep Russian and English sections semantically equi
 2. Проверьте существующие Issues и Pull Requests, чтобы не дублировать работу.
 3. Делайте изменения целевыми. Объясняйте проблему и ожидаемое поведение.
 4. Не добавляйте реальные учётные секреты, личные данные рабочей памяти, приватные журналы, локальные архивы или абсолютные пути конкретного компьютера.
-5. Проверяйте лицензию и происхождение каждой сторонней зависимости, модели, выборки данных, медиаматериала и примера кода. Сохраняйте обязательные уведомления и не создавайте впечатление, будто сторонняя работа принадлежит этому проекту.
+5. Проверяйте лицензию и происхождение каждой сторонней зависимости, модели, выборки данных, медиаматериала и примера кода. Обновляйте [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), сохраняйте обязательные уведомления авторов и не создавайте впечатление, будто сторонняя работа принадлежит этому проекту.
 
 ### Свободная и открытая разработка
 
