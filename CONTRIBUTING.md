@@ -16,7 +16,7 @@ Thank you for your interest in Kapuna_Core. The project is experimental, so smal
 
 Kapuna_Core is intended to remain free to use, self-host, inspect, modify, and improve under the Apache License 2.0. The project does not require a paid subscription, account, hosted service, or feature unlock to use its own core. Optional third-party providers, models, hosting, storage, or hardware may have separate costs and terms; disclose those clearly and never present them as a mandatory Kapuna_Core payment.
 
-Contributions must not add hidden telemetry, forced cloud accounts, artificial feature locks, or undisclosed data collection. Any optional remote service must be disabled or clearly opt-in by default, documented in both languages, and accompanied by a privacy and security review.
+Contributions submitted for inclusion are offered under Apache License 2.0 as described by that licence; contributors retain their copyright. Do not submit material you do not have the right to license. Contributions must not add hidden telemetry, forced cloud accounts, artificial feature locks, or undisclosed data collection. Any optional remote service must be disabled or clearly opt-in by default, documented in both languages, and accompanied by a privacy and security review.
 
 ### Development checks
 
@@ -53,7 +53,7 @@ If you change documentation, keep Russian and English sections semantically equi
 
 Kapuna_Core задуман как бесплатный проект, который можно использовать, самостоятельно развёртывать, изучать, изменять и улучшать на условиях Apache License 2.0. Для использования самого ядра не требуется платная подписка, аккаунт, облачный сервис или покупка разблокировки функций. У сторонних провайдеров, моделей, хостинга, хранилищ и оборудования могут быть отдельные расходы и условия; их необходимо ясно описывать и никогда не выдавать за обязательную оплату Kapuna_Core.
 
-В изменения нельзя добавлять скрытую телеметрию, обязательные облачные аккаунты, искусственные блокировки функций или нераскрытый сбор данных. Любой необязательный удалённый сервис по умолчанию должен быть отключён или явно включаться пользователем, документироваться на обоих языках и проходить проверку конфиденциальности и безопасности.
+Вклады, отправленные для включения в проект, предоставляются на условиях Apache License 2.0 в соответствии с этой лицензией; авторы сохраняют свои авторские права. Не отправляйте материалы, на лицензирование которых у вас нет прав. В изменения нельзя добавлять скрытую телеметрию, обязательные облачные аккаунты, искусственные блокировки функций или нераскрытый сбор данных. Любой необязательный удалённый сервис по умолчанию должен быть отключён или явно включаться пользователем, документироваться на обоих языках и проходить проверку конфиденциальности и безопасности.
 
 ### Проверки разработки
 
