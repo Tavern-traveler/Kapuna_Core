@@ -39,7 +39,6 @@ Date / Дата: 2026-12-20
 ## Source archive fingerprints / Контрольные суммы исходных архивов
 
 - Original `Kapuna_Core(3).zip` SHA-256: `9ae2d6056b0b8187a41117a9dbeff7cbc039f688e2efea99304e01ee9be23fce`
-- Original `AI_Donors.zip` SHA-256: `6759c4e499abad174cad18e84a62af88cffecb7ab6361a6174b8f72ed96fd9cc`
 - The original archives were preserved unchanged. / Исходные архивы сохранены без изменений.
 
 ## Documentation status / Состояние документации
