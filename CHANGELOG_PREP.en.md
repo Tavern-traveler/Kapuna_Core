@@ -90,3 +90,12 @@ Runtime files under `memory/` and `logs/` were not automatically rewritten. Memo
 - GitHub Actions at checkpoint commit `cb33f9d` passed **520/520 tests on Ubuntu and Windows**. Later documentation commits require a fresh CI run before merge.
 
 Historical test counts above describe their own checkpoints and must not be interpreted as the current count.
+
+## 2026-12-20 — Public documentation and permission audit
+
+- Added bilingual public-project policy covering free use, self-hosting, third-party models, and privacy.
+- Expanded the roadmap with separate future modules for text, image, audio, and video generation, plus learning and accessible interaction.
+- Replaced stale guides for MemoryStore v4, ActionRegistry, CommandRegistry, core modules, knowledge, and security.
+- Removed internal research references from current project files and from `.gitignore`.
+- A cross-check of registered actions found that the initial permission set was missing `memory.confirm`; it was added to `config/permissions.json` and a regression test was added.
+- The last confirmed CI checkpoint before these changes passed 520/520 on Ubuntu and Windows. The new configuration change requires another CI run.
