@@ -1,19 +1,18 @@
-# MemoryStore — постоянное хранилище памяти Karina Core
+# MemoryStore — постоянное хранилище памяти / Long-term memory store
 
-Файл реализации: `src/memory/memory-store.js`
-Текущая версия формата: **v4**.
+Implementation / Файл реализации: `src/memory/memory-store.js`.
 
-## Назначение
+## Русский
 
+### Назначение
 MemoryStore хранит записи и связи, ведёт современную проверяемую историю операций и сохраняет старые исторические данные отдельно. Модуль не зависит от LLM и не определяет достоверность сведений самостоятельно.
 
-## Формат v4
-
-- `version` — номер формата (`4`).
+### Формат v4
+- `version` — номер формата (4).
 - `entries` — текущие записи памяти.
 - `relations` — текущие связи между записями.
 - `history` — события v4 с последовательностью, снимками `before/after` и SHA-256 hash-chain.
-- `baseline` — исходные записи и связи, для которых в прежнем формате не было проверяемых современных событий. Содержит собственную контрольную сумму.
+- `baseline` — исходные записи и связи, для которых в прежнем формате не было проверяемых современных событий; содержит собственную контрольную сумму.
 - `legacyHistory` — старые события, сохранённые в исходной структуре без переименования полей и пересчёта старых хешей.
 
 Запись содержит `id`, `type`, `content`, `source`, `confidence`, `createdAt`, `updatedAt`. Типы: `fact`, `preference`, `project`, `rule`, `note`. Статусы: `confirmed`, `unverified`, `rejected`.
@@ -22,71 +21,77 @@ MemoryStore хранит записи и связи, ведёт современ
 
 События v4 используют операции `created`, `updated`, `confirmed`, `rejected`, `deleted`, `relation_created`, `relation_deleted`. События отношений имеют `entryId: null`.
 
-## Совместимость и миграция
-
+### Совместимость и миграция
 - Поддерживаются входные форматы v1, v2 и v3.
 - История v3 формата `type/payload` переносится в `legacyHistory` как непрозрачные исходные объекты. Она доступна через `getLegacyHistory()`, но не считается проверенной современной hash-chain и не воспроизводится как набор достоверных переходов.
 - Современная история v3 сохраняется в `history`. Текущие записи/связи, не представленные в этой истории, попадают в `baseline`; искусственные события для них не создаются.
-- Для v3 чтение не переписывает файл. Формат v4 записывается при следующей реальной операции изменения.
+- Чтение v3 не переписывает файл. Формат v4 записывается при следующей реальной операции изменения.
 - Смешанная история v3 (legacy и modern события вместе) отклоняется без автоматического исправления.
 - Повреждённая современная hash-chain отклоняется. Резервный или временный файл автоматически не выбирается.
 
-## Основные методы
+### Основные методы
+`initialize()` загружает и проверяет хранилище. `add()`, `get()`, `list()`, `search()` создают и читают записи. `update()`, `confirm()`, `reject()`, `delete()` изменяют состояние записей. `link()`, `getRelations()`, `unlink()` управляют связями. `getHistory()` возвращает современную проверяемую историю, `getLegacyHistory()` — исходные legacy-события, `verifyIntegrity()` проверяет хеш-цепочку и воспроизводит переходы.
 
-| Метод | Назначение |
-|---|---|
-| `initialize()` | Загрузка и проверка хранилища |
-| `add()`, `get()`, `list()`, `search()` | Создание и чтение записей |
-| `update()`, `confirm()`, `reject()`, `delete()` | Изменение состояния записей |
-| `link()`, `getRelations()`, `unlink()` | Управление связями |
-| `getHistory()` | Получение проверяемой современной истории |
-| `getLegacyHistory()` | Получение исходных legacy-событий |
-| `verifyIntegrity()` | Проверка хеш-цепочки, воспроизведение переходов и сравнение итогового состояния |
+### Целостность и конкурентная запись
+`verifyIntegrity()` проверяет уникальность ID, последовательность событий, previousHash/hash, допустимые переходы, снимки `before/after`, жизненный цикл связей и соответствие результата текущим данным. Возвращает `isValid`, `errors`, `warnings` и `statistics`.
 
-## Целостность
+Записи одного экземпляра сериализуются через очередь. Между процессами используется эксклюзивный lock-файл `store.json.lock` и сравнение SHA-256 ревизии. Если другой экземпляр уже сохранил изменения, операция завершается `MEMORY_CONFLICT`; автоматического слияния нет. Lock после аварии автоматически не удаляется. Временный файл переименовывается в основной; внутреннее состояние обновляется только после успешного сохранения.
 
-`verifyIntegrity()` проверяет уникальность ID, последовательность событий, previousHash/hash, допустимые переходы состояний, снимки `before/after`, жизненный цикл связей и соответствие результата текущим данным. Возвращает `isValid`, `errors`, `warnings` и `statistics`.
-
-Предупреждения отдельно отмечают legacy-события, которые сохранены, но не проверяются современной схемой, и данные baseline, для которых не создавались исторические события.
-
-Изменения одного экземпляра сериализуются через очередь. Между процессами используется эксклюзивный lock-файл (`store.json.lock`), создаваемый через `open(..., "wx")`. Перед записью сравнивается SHA-256 текущего файла с ревизией, загруженной экземпляром. Если другой экземпляр уже сохранил изменения, операция завершается `MEMORY_CONFLICT`, а более новые данные не перезаписываются. Временный файл переименовывается в основной; внутреннее состояние обновляется только после успешного сохранения.
-
-## Ограничения
-
-- При конфликте двух экземпляров побеждает первая завершившаяся запись; второй экземпляр получает `MEMORY_CONFLICT` и должен быть создан заново для чтения актуального состояния перед повтором. Автоматического слияния изменений нет.
-- Если процесс аварийно завершится, оставив lock-файл, он не удаляется автоматически: после проверки, что владелец больше не работает, файл блокировки можно удалить вручную. Неизвестная блокировка приводит к тайм-ауту и отказу от записи.
-- Межпроцессная защита действует только для писателей, использующих этот MemoryStore. Ручное редактирование файла или сторонняя программа, игнорирующая lock-файл, не координируется с ним.
-- Нет `fsync`; атомарное переименование не гарантирует физическую сохранность при отключении питания.
-- Hash-chain обнаруживает случайные изменения, но не защищает от злоумышленника, который может переписать весь файл и пересчитать хеши.
-- Baseline имеет контрольную сумму для обнаружения повреждения, но не является внешней криптографической подписью.
-- Legacy-история намеренно не нормализуется и не считается доказательством полного жизненного цикла записей.
-- Поведение замены существующего файла через `rename()` ещё требует отдельной проверки на Windows.
+### Ограничения
+- После конфликта экземпляр нужно создать заново, чтобы прочитать актуальное состояние перед повтором.
+- Неизвестная блокировка приводит к тайм-ауту и отказу от записи.
+- Ручное редактирование и внешние писатели, игнорирующие lock, не координируются с MemoryStore.
+- Нет `fsync`; атомарное переименование не гарантирует сохранность при отключении питания.
+- Hash-chain обнаруживает некоторые изменения, но не защищает от злоумышленника, который переписывает весь файл и пересчитывает хеши.
+- Baseline checksum не является внешней криптографической подписью.
+- Legacy-история намеренно не нормализуется и не доказывает полный жизненный цикл записей.
+- Поведение замены существующего файла через `rename()` требует отдельной проверки на Windows.
 
 LLM, внешние API и автоматическая миграция пользовательских файлов в рамках этого этапа не подключаются.
 
+## English
 
-================================================================================
-ENGLISH GUIDE — MemoryStore v4
-================================================================================
+### Purpose
+MemoryStore stores entries and relations, maintains a verifiable modern operation history, and preserves older historical data separately. The module is independent of the LLM and does not determine truth by itself.
 
-Implementation: `src/memory/memory-store.js`.
+### Format v4
+- `version` — format version (4).
+- `entries` — current memory records.
+- `relations` — current links between records.
+- `history` — v4 events with ordering, `before/after` snapshots, and a SHA-256 hash chain.
+- `baseline` — starting entries and relations that had no verifiable modern events in the previous format; includes its own checksum.
+- `legacyHistory` — older events preserved in their original structure without renaming fields or recalculating old hashes.
 
-Purpose
-MemoryStore is the persistent long-term memory store. It keeps entries, relations, a baseline, and an integrity-oriented operation history. It is independent of the LLM and does not determine truth by itself.
+An entry contains `id`, `type`, `content`, `source`, `confidence`, `createdAt`, and `updatedAt`. Types are `fact`, `preference`, `project`, `rule`, and `note`. Confidence values are `confirmed`, `unverified`, and `rejected`.
 
-Format and migration
-The current format is v4. The store supports migration from earlier formats while preserving existing records and relations. Legacy history is retained as legacy data; the system must not invent historical events that were never recorded.
+A relation contains `id`, `fromId`, `toId`, `type`, `source`, and `createdAt`. Relation types are `related`, `supports`, and `contradicts`.
 
-Operations
-The module provides validated read and write operations for entries and relations, including add, get, list, search, update, delete, confirm/reject, history, duplicates, link, unlink, and relation lookup. Exact method contracts are defined in the source and tests; this guide is not a substitute for those contracts.
+v4 events use `created`, `updated`, `confirmed`, `rejected`, `deleted`, `relation_created`, and `relation_deleted` operations. Relation events use `entryId: null`.
 
-Integrity and concurrency
-The store uses a SHA-256 hash chain and baseline integrity checks. Writers coordinate through a lock file and revision check; a stale writer receives a conflict rather than silently overwriting newer data. Stale locks are not automatically deleted. Hash chains detect accidental changes but are not a cryptographic signature against an attacker able to rewrite the whole file.
+### Compatibility and migration
+- Input formats v1, v2, and v3 are supported.
+- v3 `type/payload` history is moved to `legacyHistory` as opaque original objects. It is available through `getLegacyHistory()`, but is not treated as a verified modern hash chain or replayed as a set of trusted state transitions.
+- Modern v3 history remains in `history`. Current entries/relations not represented in that history are placed in `baseline`; synthetic events are not created for them.
+- Reading v3 does not rewrite the file. v4 is written on the next actual mutation.
+- Mixed v3 histories (legacy and modern events together) are rejected without automatic repair.
+- A damaged modern hash chain is rejected. Backup or temporary files are never selected automatically.
 
-Safety and limitations
-- Runtime memory files and backups are private user data and must not be committed.
-- Do not edit the store manually while the application is running.
-- Keep an independent backup before recovery or migration.
-- A lock file does not coordinate with external programs that ignore the locking protocol.
-- Windows file replacement/rename behaviour and power-loss durability have platform-specific limitations that must not be overstated.
-- The store does not connect to an LLM or external API.
+### Main methods
+`initialize()` loads and validates the store. `add()`, `get()`, `list()`, and `search()` create and read entries. `update()`, `confirm()`, `reject()`, and `delete()` change entry state. `link()`, `getRelations()`, and `unlink()` manage relations. `getHistory()` returns the verified modern history, `getLegacyHistory()` returns original legacy events, and `verifyIntegrity()` checks the hash chain and replays transitions.
+
+### Integrity and concurrent writes
+`verifyIntegrity()` checks unique IDs, event ordering, previousHash/hash, allowed transitions, `before/after` snapshots, relation lifecycle, and consistency with current data. It returns `isValid`, `errors`, `warnings`, and `statistics`.
+
+Writes within one instance are serialized through a queue. Across processes, an exclusive `store.json.lock` file and SHA-256 revision comparison are used. If another instance has already saved changes, the operation returns `MEMORY_CONFLICT`; automatic merging is not implemented. A lock left after a crash is not removed automatically. A temporary file is renamed into place, and in-memory state is updated only after successful persistence.
+
+### Limitations
+- After a conflict, recreate the instance to load the latest state before retrying.
+- An unknown lock causes a timeout and blocks the write.
+- Manual edits and external writers that ignore the lock are not coordinated with MemoryStore.
+- There is no `fsync`; atomic rename does not guarantee durability after power loss.
+- A hash chain detects certain changes but does not protect against an attacker who rewrites the entire file and recalculates hashes.
+- The baseline checksum is not an external cryptographic signature.
+- Legacy history is intentionally not normalized and does not prove a complete record lifecycle.
+- Replacement of an existing file through `rename()` requires separate Windows verification.
+
+No LLM, external API, or automatic migration of user files is connected at this stage.
