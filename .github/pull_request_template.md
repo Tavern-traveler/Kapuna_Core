@@ -1,30 +1,34 @@
-## Summary
+## Summary / Кратко об изменениях
 
-Describe what this pull request changes and why.
+**English:** Describe what this pull request changes and why.
 
-## Change type
+**Русский:** Опишите, что именно меняет этот запрос на слияние и зачем.
 
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Refactoring
-- [ ] Tests
-- [ ] Documentation
-- [ ] Security or permission change
+## Change type / Тип изменений
 
-## Verification
+- [ ] Bug fix / Исправление ошибки
+- [ ] New feature / Новая функция
+- [ ] Refactoring / Рефакторинг
+- [ ] Tests / Тесты
+- [ ] Documentation / Документация
+- [ ] Security or permission change / Изменения безопасности или прав доступа
 
-- [ ] Tests added or updated where appropriate.
-- [ ] `npm test` passes.
-- [ ] GitHub Actions checks pass, or any failure is explained below.
-- [ ] Documentation and configuration examples are updated where needed.
+## Verification / Проверка
 
-## Safety and scope
+- [ ] Tests added or updated where appropriate. / При необходимости добавлены или обновлены тесты.
+- [ ] `npm test` passes. / Команда `npm test` завершается успешно.
+- [ ] GitHub Actions checks pass, or any failure is explained below. / Проверки GitHub Actions пройдены либо причины ошибок описаны ниже.
+- [ ] Documentation and configuration examples are updated where needed. / При необходимости обновлены документация и примеры конфигурации.
 
-- [ ] No secrets, tokens, personal data, runtime logs, or local memory files are included.
-- [ ] Changes preserve the separation between `Kapuna_Core` and `Mukku_Core`.
-- [ ] No LLM/provider integration is introduced unless it has been explicitly approved for the current development stage.
-- [ ] Permissions, data handling, and backward compatibility have been considered.
+## Safety and scope / Безопасность и границы проекта
 
-## Notes
+- [ ] No secrets, tokens, personal data, runtime logs, or local memory files are included. / Не добавлены секреты, токены, персональные данные, рабочие журналы или локальные файлы памяти.
+- [ ] Changes preserve the separation between `Kapuna_Core` and `Mukku_Core`. / Изменения сохраняют независимость `Kapuna_Core` от `Mukku_Core`.
+- [ ] No LLM/provider integration is introduced unless it has been explicitly approved for the current development stage. / Интеграция LLM или провайдера не добавляется без отдельного согласования для текущего этапа разработки.
+- [ ] Permissions, data handling, and backward compatibility have been considered. / Проверены права доступа, обработка данных и обратная совместимость.
 
-List known limitations, migration steps, or follow-up work.
+## Notes / Дополнительные замечания
+
+**English:** List known limitations, migration steps, or follow-up work.
+
+**Русский:** Укажите известные ограничения, необходимые действия при обновлении или задачи на будущее.
