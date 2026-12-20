@@ -271,3 +271,27 @@ Read-only action that calls `MemoryRecallEngine.recall(query, { limit })`. Requi
 - `working-memory.cancel` — marks an item cancelled without deleting history, requires `memory.delete`.
 
 Write/complete/cancel actions are not advertised to the model.
+
+
+================================================================================
+ENGLISH GUIDE — ActionRegistry and core actions
+================================================================================
+
+Purpose
+`src/actions/action-registry.js` registers and dispatches core actions. It validates input schemas, checks permissions, supplies trusted execution context, and invokes registered handlers. It is separate from CommandRegistry, which manages user-facing CLI commands.
+
+Core responsibilities
+- Register actions and reject invalid or duplicate definitions.
+- Keep internal action definitions private.
+- Validate input without executing a handler through the side-effect-free `validate()` method.
+- Revalidate input and permissions during `execute()` before invoking the handler.
+- Avoid treating model-supplied actor labels or booleans as proof of user identity or consent.
+
+Core action families
+The project includes memory operations, knowledge analysis/context operations, system status, and working-memory operations. Permission requirements are declared by each action and checked by PermissionManager. The exact action schemas and handler behaviour are defined by the current source and tests.
+
+LLM boundary
+The model may be offered only a fixed read-only allowlist for a specific outbound request. Model-generated calls are proposals. Write, complete, and cancel operations are not advertised to the model. A trusted approval path must revalidate the proposal and permission before execution.
+
+Limitations
+ActionRegistry is not a general-purpose sandbox. The safety of an operation also depends on the handler and injected services. A frozen top-level services object does not automatically make every nested service immutable. Never expose private registry internals or approval capabilities to a provider adapter.
