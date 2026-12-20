@@ -63,3 +63,30 @@ MemoryStore хранит записи и связи, ведёт современ
 - Поведение замены существующего файла через `rename()` ещё требует отдельной проверки на Windows.
 
 LLM, внешние API и автоматическая миграция пользовательских файлов в рамках этого этапа не подключаются.
+
+
+================================================================================
+ENGLISH GUIDE — MemoryStore v4
+================================================================================
+
+Implementation: `src/memory/memory-store.js`.
+
+Purpose
+MemoryStore is the persistent long-term memory store. It keeps entries, relations, a baseline, and an integrity-oriented operation history. It is independent of the LLM and does not determine truth by itself.
+
+Format and migration
+The current format is v4. The store supports migration from earlier formats while preserving existing records and relations. Legacy history is retained as legacy data; the system must not invent historical events that were never recorded.
+
+Operations
+The module provides validated read and write operations for entries and relations, including add, get, list, search, update, delete, confirm/reject, history, duplicates, link, unlink, and relation lookup. Exact method contracts are defined in the source and tests; this guide is not a substitute for those contracts.
+
+Integrity and concurrency
+The store uses a SHA-256 hash chain and baseline integrity checks. Writers coordinate through a lock file and revision check; a stale writer receives a conflict rather than silently overwriting newer data. Stale locks are not automatically deleted. Hash chains detect accidental changes but are not a cryptographic signature against an attacker able to rewrite the whole file.
+
+Safety and limitations
+- Runtime memory files and backups are private user data and must not be committed.
+- Do not edit the store manually while the application is running.
+- Keep an independent backup before recovery or migration.
+- A lock file does not coordinate with external programs that ignore the locking protocol.
+- Windows file replacement/rename behaviour and power-loss durability have platform-specific limitations that must not be overstated.
+- The store does not connect to an LLM or external API.
