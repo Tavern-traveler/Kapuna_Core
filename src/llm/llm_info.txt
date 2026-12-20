@@ -45,3 +45,26 @@ Provider-independent boundary между ядром и будущими LLM-пр
 
 
 `tool-request-orchestrator.js` provides the trusted request path for tool proposals. It accepts a user text message, creates its own fixed system message, derives an immutable tool declaration list from ActionRegistry using a fixed read-only allowlist (`memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`), sends that exact list to LLMClient, and passes the same list to the private approval gate for validation. Callers cannot supply messages, system prompts, or tool declarations. The orchestrator stages proposals only; it never executes tools and exposes no approve/reject method. CLI approval remains behind the one-use permit bridge. See `src/llm/LLMToolRequestOrchestrator_info.txt`.
+
+
+================================================================================
+ENGLISH GUIDE — LLM boundary
+================================================================================
+
+Purpose
+The `src/llm/` directory contains the provider-independent boundary between the core and a future language-model provider. The current implementation is preparation-only and does not include a real network provider.
+
+Main components
+- `provider-registry.js` — private registry of approved provider adapters and capabilities.
+- `llm-client.js` — validates requests and responses, selects an enabled provider, applies timeout/cancellation and normalizes errors.
+- `provider-error.js` — normalized provider error types.
+- `providers/mock-provider.js` — deterministic local adapter for tests and explicitly selected mock runs.
+- `tool-proposal-validator.js` — validates model tool-call proposals against the exact declared tool set and action schemas.
+- `tool-approval-gate.js` and `cli-approval-bridge.js` — keep explicit trusted approval separate from model output.
+- `conversation-session.js` — bounded text-only in-memory dialogue without tool declarations or access to core memory/actions.
+- `tool-request-orchestrator.js` — creates a trusted request and binds the exact read-only tool declarations to validation.
+
+Security boundary
+LLM is disabled by default in `config/llm.json`. The current registry contains only the local Mock provider. No API key, real provider, HTTP client, or live network integration is included. Model tool calls are untrusted proposals; they are never executed directly by LLMClient. The trusted approval path revalidates input and permissions through ActionRegistry.
+
+Do not place secrets in configuration files or logs. Do not treat the mock adapter as a real language model or as evidence that a provider integration is production-ready.
