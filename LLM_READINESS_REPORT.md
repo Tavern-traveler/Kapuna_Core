@@ -103,10 +103,10 @@ The project is at a preparation milestone, not a production-ready assistant rele
 
 ## Проверка конфигурации разрешений после аудита документации
 
-При полной сверке обнаружено, что действия `memory.confirm` и `memory.reject` требуют разрешение `memory.confirm`, которого не было в начальном `config/permissions.json`. Оно добавлено в начальный набор. Регрессионный тест проверяет весь набор разрешений и подтверждает, что PermissionManager действительно загружает `memory.confirm`. Этот коммит ещё требует нового запуска CI; предыдущий подтверждённый результат 520/520 относится к коммиту `cb33f9d`.
+При полной сверке обнаружено, что действия `memory.confirm` и `memory.reject` требуют разрешение `memory.confirm`, которого не было в начальном `config/permissions.json`. Оно добавлено в начальный набор. Регрессионный тест проверяет весь набор разрешений и подтверждает, что PermissionManager действительно загружает `memory.confirm`. GitHub Actions на коммите `5719a65` завершился успешно: **521/521 на Ubuntu и 521/521 на Windows**, без ошибок и пропусков. После этого в PR были внесены только изменения Markdown-документации.
 
 ## Permission configuration audit after documentation review
 
-A full cross-check found that `memory.confirm` and `memory.reject` actions require the `memory.confirm` permission, which was missing from the initial `config/permissions.json`. The permission has been added to the initial set. A regression test checks the complete default permission set and verifies that PermissionManager loads `memory.confirm`. This change still requires a fresh CI run; the previously confirmed 520/520 result applies to commit `cb33f9d`.
+A full cross-check found that `memory.confirm` and `memory.reject` actions require the `memory.confirm` permission, which was missing from the initial `config/permissions.json`. The permission has been added to the initial set. A regression test checks the complete default permission set and verifies that PermissionManager loads `memory.confirm`. GitHub Actions at commit `5719a65` completed successfully: **521/521 on Ubuntu and 521/521 on Windows**, with no failures or skipped tests. Only Markdown documentation changes were made to the PR after that tested source/configuration state.
 
 The review also confirmed that PermissionManager currently accepts any non-empty permission name and the configuration loader does not enforce a strict allowlist. This remains a security-hardening task before adding more host entry points or real provider capabilities.
