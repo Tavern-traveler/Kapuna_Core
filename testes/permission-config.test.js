@@ -12,7 +12,7 @@ const loadPermissionConfig = require('../src/security/permission-config');
 
 function createTempConfig(content) {
     const directory = fs.mkdtempSync(
-        path.join(os.tmpdir(), 'micky-permissions-')
+        path.join(os.tmpdir(), 'karina-permissions-')
     );
 
     const filePath = path.join(directory, 'permissions.json');
@@ -79,7 +79,7 @@ test('Повреждённый JSON отклоняется', () => {
 test('Отсутствующий файл отклоняется', () => {
     const missingPath = path.join(
         os.tmpdir(),
-        'micky-missing-permissions.json'
+        'karina-missing-permissions.json'
     );
 
     assert.throws(
@@ -118,4 +118,20 @@ test('Некорректные элементы списка разрешени�
     } finally {
         file.cleanup();
     }
+});
+
+
+test('Default permissions include every permission required by memory actions', () => {
+    const configPath = path.join(__dirname, '..', 'config', 'permissions.json');
+    const permissions = loadPermissionConfig(configPath);
+
+    assert.deepEqual(
+        new Set(permissions),
+        new Set([
+            'memory.read',
+            'memory.write',
+            'memory.delete',
+            'memory.confirm'
+        ])
+    );
 });
