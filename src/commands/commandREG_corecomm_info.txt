@@ -282,3 +282,24 @@ ActionRegistry, благодаря чему проверки входных
 
 Файл реализует пользовательский интерфейс команд, но не содержит основную логику сервисов.
 */
+
+================================================================================
+ENGLISH GUIDE — CommandRegistry and command handlers
+================================================================================
+
+Purpose
+`src/commands/command-registry.js` manages user-facing CLI commands. It is distinct from ActionRegistry: commands form the interface, while actions represent the underlying operations.
+
+Responsibilities
+- Register command names and handlers.
+- Reject duplicate or invalid command registrations.
+- Parse and validate command input before dispatch.
+- Check the required permission through the configured permission manager.
+- Pass a controlled execution context to the handler.
+- Handle errors without exposing private internal state.
+
+Architecture
+Command handlers should call the appropriate action/service layer rather than duplicating memory, knowledge, or security logic. ActionRegistry remains responsible for validating action input and permissions at execution time.
+
+Limitations
+CommandRegistry is not a security sandbox. The safety of a command also depends on its handler, injected services, permission configuration, and the trusted context supplied by the application. Do not expose private registries or approval internals to model/provider code.
