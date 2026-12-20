@@ -1,4 +1,6 @@
-# Configuration
+# Configuration / Конфигурация
+
+## English
 
 This directory contains non-secret application configuration:
 
@@ -8,3 +10,14 @@ This directory contains non-secret application configuration:
 - `llm.mock.json` — opt-in local mock profile for development and tests.
 
 Do not place API keys, passwords, access tokens, private certificates, or other credentials in tracked JSON files. When a real provider is added, credentials must be supplied through a dedicated secret mechanism (for example, environment variables or an OS-backed secret store) and documented without publishing their values. Local secret files must remain ignored by Git.
+
+## Русский
+
+В этой директории находятся конфигурационные файлы приложения, не содержащие секретов:
+
+- `assistant.json` — идентичность помощника и метаданные его отображения.
+- `permissions.json` — перечень разрешений, доступных ядру.
+- `llm.json` — безопасная конфигурация LLM по умолчанию: интеграция отключена, настроен только локальный mock-провайдер.
+- `llm.mock.json` — отдельный профиль локального mock-провайдера, включаемый явно для разработки и тестирования.
+
+Не помещайте API-ключи, пароли, токены доступа, закрытые сертификаты и другие учётные данные в отслеживаемые Git JSON-файлы. После добавления реального провайдера его учётные данные должны поступать через отдельный безопасный механизм (например, переменные окружения или хранилище секретов операционной системы). В документации следует описывать способ их передачи, но не публиковать сами значения. Локальные файлы с секретами должны оставаться исключёнными из Git.
