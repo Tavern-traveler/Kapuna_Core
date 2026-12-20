@@ -98,27 +98,6 @@
 - The command has no tool, memory, permission, or approval-gate access.
 
 
-## Kuni/Mara research adaptation: lexical recall and working memory
-
-- Preserved the supplied Kuni/Mara archive and recorded its SHA-256 provenance.
-- Added a source/license and architecture audit. The supplied archive has no project-wide LICENSE/COPYING/NOTICE file; no donor source code was copied.
-- Documented safe adaptations (bounded recall, provenance, separate short-term working memory, consolidation dry-run) and rejected unsafe patterns (silent tool execution, automatic model-driven memory replacement).
-- Added independent `MemoryRecallEngine`: bounded lexical ranking over confirmed/unverified records only, explicit match reasons, no embeddings/network/LLM, read-only behavior.
-- Added permission-checked `memory.recall` action under `memory.read`.
-
-- Added `LLMToolRequestOrchestrator`: derives a fixed read-only tool allowlist from ActionRegistry and sends the exact immutable declaration list to both LLMClient and the private approval gate. The caller cannot supply tools or override the system prompt. Model tool calls are staged as proposals only.
-- Added CLI command `инструменты <сообщение>` for the bounded read-only proposal workflow.
-- Added an explicit local-only Mock profile (`config/llm.mock.json`, `npm run start:mock`); the default profile remains disabled and no real provider/network adapter is present.
-- Fixed default permission-config loading in the real application startup path (`null` now falls back to the standard config path); added a regression test and successfully smoke-tested the full CLI using the opt-in Mock profile. Restored working logs from the prior checkpoint after the smoke test and verified their hashes.
-- Latest full suite after trusted tool orchestration, JSON Schema conversion, opt-in Mock startup, and default permission-path regression fix: **520/520 passed** on Node.js 22.16.0 (Linux container); all source JS files passed `node --check`.
-
-- Added `WorkingMemoryStore` as a separate short-term layer for tasks, promises, reminders, responsibilities, and temporary context. It has deterministic expiry (3 days by default), status transitions without deletion, a SHA-256 hash-chained before/after history, revision locking, and fail-closed stale-writer conflict detection.
-- Added permission-checked `working-memory.list/add/update/complete/cancel/history` actions. Only `working-memory.list` is advertised to the model; all mutations require user/system host context and memory permissions. Assistant actor writes are rejected.
-- Added 11 WorkingMemoryStore unit tests and 4 action integration tests; the separate-process conflict test passed 5/5 repeated runs.
-- Latest full suite after WorkingMemoryStore integration: **520/520 passed** on Node.js 22.16.0 (Linux container).
-- Added end-to-end integration coverage for the full Mock tool proposal path against `working-memory.list`, proving no read occurs before approval and replay cannot execute twice. Latest full suite: **520/520 passed**.
-
-
 ## Public source-tree preparation
 
 - Removed local diagnostic output, encoding-audit snapshots containing absolute workstation paths, backup copies of test files, and the diagnostic `test-actual-text.js` helper from the publishable source tree.
@@ -126,3 +105,12 @@
 - Added `config/README.md` documenting the non-secret configuration files and the rule that provider credentials must never be stored in tracked JSON.
 - Preserved `logs/README.md` and `memory/README.md` plus `.gitkeep` placeholders; runtime logs and memory state are excluded.
 - Re-ran the cleaned source tree on Node.js 22.16.0: **519/519 passed**, 0 failures, 0 skipped; all source JavaScript files passed `node --check`.
+
+
+## English summary
+
+This preparation changelog records the evolution of the Karina core before real LLM integration. Work includes safer application startup and configuration, MemoryStore integrity and concurrent-writer protection, a separate WorkingMemoryStore, knowledge context and read-only recall, ActionRegistry validation, explicit CLI approval, a text-only in-memory mock dialogue session, and a trusted read-only tool-request orchestration path.
+
+The current LLM configuration remains disabled by default. The optional local Mock profile is for testing only; no real provider, API key, or live network adapter is included. Historical test counts in individual entries refer to the checkpoint at that time and must not be interpreted as the current test result.
+
+The source-tree preparation removes runtime data, local archives, generated workstation-specific artifacts, and other private material from the repository. See the current checkpoint manifest for the latest branch and verification state.
