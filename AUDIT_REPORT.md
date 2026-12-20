@@ -2,7 +2,7 @@
 
 ## Объём
 
-Проверен архив `Kapuna_Core(2).zip`, включая `src`, `testes`, `config`, `memory`, журналы и донорские материалы `research/donors/Kuni`. Это статический аудит плюс запуск тестов; проект не запускался в интерактивном режиме, внешние API и устройства не проверялись.
+Проверен архив `Kapuna_Core(2).zip`, включая `src`, `testes`, `config`, `memory` and logs. Это статический аудит плюс запуск тестов; проект не запускался в интерактивном режиме, внешние API и устройства не проверялись.
 
 ## Исходная проверка
 
@@ -44,23 +44,6 @@
 - В архиве присутствуют крупные runtime-журналы: `application.log` около 2.55 MB и `security.log` около 64 KB.
 - `.gitignore` отсутствовал.
 - Автоматический поиск распространённых шаблонов API-ключей в текстовых файлах не выявил совпадений; это не является полной гарантией отсутствия секретов.
-
-## Донор Kuni: что можно адаптировать
-
-Полная копия исходников Kuni присутствует в `research/donors/Kuni/original/mara-master`, а также есть извлечённые подборки в `src`, `memory`, `tools`, `llm`, `tests`.
-
-Перспективные идеи для адаптации после проектирования контрактов:
-- отделение долговременной памяти от краткосрочного рабочего контекста;
-- retrieval по семантической близости с ограничением количества результатов;
-- отдельный слой инструментов с JSON-схемами;
-- независимые интерфейсы провайдера и мультимодальных адаптеров;
-- тесты cosine similarity, парсинга памяти и потоковой обработки.
-
-Не переносить напрямую:
-- автоматическую консолидацию, которая может удалять исходные записи;
-- бесконечные циклы повторных запросов/tool calls;
-- сетевой proxy или серверы без аутентификации и threat-model;
-- prompt-подходы, которые дают модели право самостоятельно исполнять действия.
 
 ## Итоговый статус
 
@@ -106,3 +89,12 @@ The LLM boundary now has two separate safety modules:
 The gate is not wired into the CLI/UI and is not passed to provider adapters. The future host interface must display the exact action and arguments and call approval only after explicit user confirmation. The former caller-supplied boolean was removed. The gate now requires a host-supplied `approvalAuthorizer` callback, which receives an immutable exact-proposal snapshot and must obtain real user consent. Callback failure or rejection blocks execution. `ActionRegistry` rejects caller-selected `assistant` and `system` actor labels; only `user` and `unknown` are accepted. This remains a process-internal trust boundary, not cryptographic authentication. Pending approvals are discarded on restart; they are not restored as approved.
 
 Latest full test suite after trusted approval and actor-context hardening: **465/465 passed**, 0 failures, 0 skipped.
+
+
+## English summary
+
+This report describes an earlier static audit of the Karina core. It covered the application source, tests, configuration, memory handling, logs, and repository hygiene. The audit was not an interactive runtime, external API, or device test.
+
+The report identified memory-integrity and migration concerns, command-interface issues, logging/repository hygiene requirements, and the need to keep LLM integration disabled until the non-LLM foundation was ready. Several findings are historical and may have been addressed by later changes; always verify the current source and automated tests before treating an item as an active defect.
+
+The current preparation milestone adds a provider-independent LLM boundary with a local Mock adapter only. No real provider, API key, or live network integration is included. Model tool calls remain untrusted proposals and require a separate trusted approval path. Refer to `CHECKPOINT_MANIFEST.md` for current verification and branch information.
