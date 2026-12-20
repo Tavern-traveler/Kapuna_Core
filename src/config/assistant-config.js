@@ -6,7 +6,7 @@ const path = require('node:path');
 const DEFAULT_CONFIG = {
     name: 'Карина Хитори',
     technicalName: 'karina-core',
-    description: 'Karina Hitori Personal Assistant Core',
+    description: 'Karina Khitory Personal Assistant Core',
     visualFeatures: {
         eyeColor: 'огненно-оранжевые'
     },
