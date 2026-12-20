@@ -10,7 +10,7 @@ Date / Дата: 2026-12-20
 - Working branch / Рабочая ветка: `work/llm-readiness-2026-12-20`
 - Pull request / Запрос на слияние: https://github.com/Tavern-traveler/Kapuna_Core/pull/10
 - PR state / Состояние PR: open, not merged / открыт, не слит.
-- Current PR head / Текущий коммит PR: `5e992d9ae003f66c608f8a0d632ff467a1aa0906`
+- Current PR head / Текущий коммит PR: see the PR page; the value changes with each push. / см. страницу PR; значение меняется при каждом push.
 - Baseline commit / Базовый коммит: `bc74e020b623e7d623320e53c9b426a3305cc544`
 - The PR branch contains the prepared LLM-readiness work. The old statement that no work had been published is obsolete. / Ветка PR содержит подготовленные изменения этапа LLM Ready. Прежнее утверждение об отсутствии опубликованных изменений устарело.
 - The canonical `main` branch has not been changed by this preparation work. / Основная ветка `main` не изменялась в рамках этой подготовки.
@@ -18,8 +18,8 @@ Date / Дата: 2026-12-20
 ## Verification / Проверки
 
 - Local Windows verification reported by the project maintainer: `npm ci` completed successfully; `npm test`: **519 passed, 0 failed, 0 skipped**. / По результатам локальной проверки сопровождающего проекта в Windows: `npm ci` завершилась успешно; `npm test`: **519 пройдено, 0 ошибок, 0 пропусков**.
-- GitHub Actions for the current PR head: the reported `Tests` workflow completed successfully. / GitHub Actions для текущего коммита PR: получен успешный результат workflow `Tests`.
-- A green workflow run does not replace a fresh local test run after subsequent documentation or code changes. / Успешный workflow не заменяет повторный локальный запуск тестов после последующих изменений документации или кода.
+- The latest documentation-only commits include a new bilingual-documentation test; CI for the newest PR head has not yet reported a result at this checkpoint. / В последние коммиты, затрагивающие только документацию и тест её двуязычности, добавлена проверка; на момент этой контрольной точки CI для последнего коммита PR ещё не сообщил результат.
+- A green workflow run does not replace a fresh local test run after subsequent code changes. / Успешный workflow не заменяет повторный локальный запуск тестов после последующих изменений кода.
 - Test count is a count of tests, not a code-coverage percentage. / Количество тестов не является процентом покрытия кода.
 
 ## LLM integration boundary / Граница интеграции LLM
