@@ -562,3 +562,31 @@ failure()
 
 Коды не означают, что реальные провайдеры уже подключены. Они нужны для стабильного контракта будущих адаптеров и mock-тестов.
 -----------------------------------------------------------------------------------------------
+
+
+================================================================================
+ENGLISH GUIDE — Core lifecycle, CLI, parser, handlers, and logging
+================================================================================
+
+This file groups explanatory notes about several core modules. It is a historical technical guide; where an older observation conflicts with the current source or tests, the current implementation and tests are authoritative. Re-check the relevant module before relying on any limitation described in earlier sections.
+
+Application (`src/core/application.js`)
+Application coordinates the core lifecycle: start, running state, stop, and safe logging. It guards concurrent start/stop operations and reports lifecycle status. It does not itself implement memory, permission policy, knowledge processing, or provider logic. Module-level initialization and shutdown responsibilities are coordinated by the application entry point.
+
+CommandLine (`src/core/command-line.js`)
+CommandLine provides the interactive terminal interface. It reads a line, passes it through the parser, dispatches the parsed command to CommandRegistry, and handles shutdown. It should not implement business logic or bypass command/action permission checks.
+
+Command parser (`src/core/command-parser.js`)
+The parser converts a text line into a command name and argument string. It validates that the input is a string, trims surrounding whitespace, and handles an empty line without inventing a command. Parsing is not authorization: the registry and action layers must still validate commands and permissions.
+
+Handlers and registries
+Command handlers translate user-facing commands into calls to the appropriate command/action services. They should not access private registry internals or bypass ActionRegistry and PermissionManager. The exact registered command list is defined by the current source.
+
+Logging
+Application and security logging are separate concerns. Logs may contain operational details and must remain local; do not commit real log files or disclose sensitive values. Logging failures must not accidentally expose secrets or bypass a security decision.
+
+LLM error codes
+The LLM boundary defines normalized error codes for disabled integration, provider availability, rate limits, timeouts, cancellation, context/input/output limits, invalid responses, and request failures. These codes describe the adapter contract; they do not mean a real provider is connected.
+
+Maintenance note
+Some numbered findings in the Russian historical analysis refer to earlier implementation snapshots. Confirm each item against current source and automated tests before treating it as an active defect. Update or remove obsolete findings during future documentation review.
