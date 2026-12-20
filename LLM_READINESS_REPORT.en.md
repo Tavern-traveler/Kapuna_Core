@@ -9,7 +9,7 @@ Status: **LLM boundary v1 is implemented; the project is not yet ready to connec
 
 - Node.js 22.16.0
 - npm 10.9.2
-- The full local Windows run on the current tree passed **569/569**, with 0 failures and 0 skipped (user-provided PowerShell/Node.js test-runner output). `npm ci` completed successfully and installed 2 packages from the lockfile. An independent run of the same prepared archive in the Linux environment also passed **569/569**. Fresh GitHub Actions for this checkpoint has not yet run.
+- The full local Windows run on the current tree passed **569/569**, with 0 failures and 0 skipped (user-provided PowerShell/Node.js test-runner output). `npm ci` completed successfully and installed 2 packages from the lockfile. An independent run of the same prepared archive in the Linux environment also passed **569/569**. GitHub Actions [#50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) for commit `469027f` passed 569/569 on Ubuntu and 569/569 on Windows; this result applies to that exact commit.
 - Test count is not code coverage.
 - Original archives and user memory files were not modified.
 
@@ -43,7 +43,7 @@ Status: **LLM boundary v1 is implemented; the project is not yet ready to connec
 1. The initial actor-context review is complete: CLI assigns `user`, model arguments cannot replace the actor, and `assistant`/`system` are rejected. Final authentication remains the responsibility of the trusted host/composition root; a string label is not cryptographic proof.
 2. The CLI approval bridge and trusted tool-request orchestration are implemented. GUI confirmation and accessible interactive dialogs remain future work.
 3. The full suite passed locally on Windows and Linux (569/569 in each environment); tests include temporary-write failures, rename failures, cleanup after lock-metadata creation failure, and process concurrency. This does not replace verification on every target filesystem.
-4. Run fresh GitHub Actions on Ubuntu and Windows for the published commit; this CI has not yet run.
+4. GitHub Actions for commit `469027f` passed 569/569 on Ubuntu and Windows. Later documentation commits require a separate CI run on their exact commit.
 5. Complete the trusted-host authentication review and define an accessible approval interface before expanding beyond the CLI bridge.
 6. Define backup, recovery, and user-data migration procedures.
 7. Select a first real provider only through a separate decision, including secret storage and network-access policy.
@@ -71,13 +71,13 @@ Two processes with a stale snapshot can no longer silently overwrite each other'
 
 ## Additional security review
 
-Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; subsequent changes brought the current suite to **569/569**. The current result is locally verified on Windows and Linux; GitHub Actions for this newer state has not yet run.
+Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; subsequent changes brought the current suite to **569/569**. The current result is locally verified on Windows and Linux; GitHub Actions for commit `469027f` confirmed 569/569 on Ubuntu and Windows; later documentation changes require their own CI run.
 
 Provider adapters receive only a frozen normalized request and an internal AbortSignal.
 
 ## Conclusion
 
-Kapuna_Core has a provider-independent LLM boundary v1, a text-only Mock session, registered Mock/Ollama/OpenAI-compatible adapters, read-only memory recall, and a trusted tool-proposal path with a fixed allowlist. The full local suite passed 569/569 on Windows and Linux. This **does not authorize connecting a real provider or automatically executing actions**: fresh GitHub CI, trusted-host authentication review, and an approval interface remain outstanding. No real provider or API credentials are connected.
+Kapuna_Core has a provider-independent LLM boundary v1, a text-only Mock session, registered Mock/Ollama/OpenAI-compatible adapters, read-only memory recall, and a trusted tool-proposal path with a fixed allowlist. The full local suite passed 569/569 on Windows and Linux. This **does not authorize connecting a real provider or automatically executing actions**: trusted-host authentication review, further approval-interface work, and a separate first-provider decision remain outstanding. No real provider or API credentials are connected.
 
 ## Public source-tree cleanup
 
