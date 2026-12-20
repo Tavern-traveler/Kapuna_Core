@@ -18,7 +18,7 @@ Kapuna_Core находится в активной разработке. Ста�
 
 **Не публикуйте подробности уязвимостей в открытых Issues или Discussions.**
 
-Пока отдельный канал для сообщений об уязвимостях не настроен, свяжитесь с владельцем репозитория через GitHub, используя приватный способ связи.
+Пока отдельный канал для сообщений об уязвимостях не настроен, свяжитесь с владельцем репозитория через GitHub, используя приватный способ связи. Дополнительный порядок описан в [процессе релизов и безопасности](RELEASE_AND_SECURITY_PROCESS_RU_EN.md).
 
 По возможности укажите:
 - Краткое и понятное описание проблемы.
@@ -60,7 +60,7 @@ If you discover a potential security vulnerability in Kapuna_Core, please report
 
 **Do not publish vulnerability details in public Issues or Discussions.**
 
-Until a dedicated vulnerability reporting channel is configured, contact the repository owner through GitHub using a private communication method.
+Until a dedicated vulnerability reporting channel is configured, contact the repository owner through GitHub using a private communication method. See the [release and security process](RELEASE_AND_SECURITY_PROCESS_RU_EN.md) for additional guidance.
 
 Where possible, include:
 - A clear description of the issue.
