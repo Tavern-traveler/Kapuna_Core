@@ -63,3 +63,29 @@
 ```
 
 Эти команды выполняются с actor `user` и требуют соответствующие разрешения. Модель не может вызывать операции изменения.
+
+
+================================================================================
+ENGLISH GUIDE — WorkingMemoryStore
+================================================================================
+
+Implementation: `src/memory/working-memory-store.js`.
+
+Purpose
+WorkingMemoryStore is a separate local store for short-lived tasks, promises, reminders, duties, and temporary context. It is not a replacement for the long-term MemoryStore and does not decide whether a statement is true.
+
+Data and lifecycle
+- Runtime data is stored in `memory/working-memory.json` and is excluded from Git.
+- Records have an explicit status and expiry metadata. Expired records are omitted from ordinary active listings but are not automatically erased from the underlying history.
+- Changes are recorded in an integrity-oriented history/hash chain.
+- Writes use a lock/revision check to detect competing processes and fail closed on conflicts.
+
+Permissions and model boundary
+- Reading is exposed through `working-memory.list` and requires `memory.read`.
+- Creating an item requires `memory.write` and trusted user/system execution context.
+- Completing an item requires `memory.write`.
+- Cancelling an item requires `memory.delete`.
+- The LLM read-only allowlist includes only the list operation. The model cannot create, complete, or cancel working-memory records.
+
+Limitations
+This is local application state, not a synchronized cloud task manager. Do not edit the file manually while the application is running. Keep backups before recovery work and never publish real user records or backups.
