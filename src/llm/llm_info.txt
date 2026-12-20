@@ -1,0 +1,47 @@
+LLM boundary — Kapuna_Core
+
+Назначение:
+Provider-independent boundary между ядром и будущими LLM-провайдерами.
+
+Компоненты:
+- provider-registry.js — приватный реестр адаптеров и их capabilities.
+- llm-client.js — проверка запроса, выбор разрешённого провайдера, timeout/cancellation, нормализация ответа и ошибок.
+- provider-error.js — типизированные ошибки адаптера.
+- providers/mock-provider.js — локальный детерминированный адаптер для тестирования.
+- config/llm.json — безопасная конфигурация с enabled=false.
+
+Контракт:
+Провайдер реализует complete(request, { signal }) и объявляет capabilities.
+В версии v1 поддерживаются только chat и optional toolCalling. Streaming, vision и embeddings не заявляются как доступные возможности.
+Запрос содержит messages, необязательные tools, model, temperature и maxTokens.
+Ответ нормализуется к content, toolCalls, finishReason, usage и model.
+Неизвестные поля отклоняются.
+
+Границы безопасности:
+- LLMClient не получает MemoryStore, ActionRegistry или PermissionManager.
+- Tool calls не исполняются; они возвращаются вызывающему слою как предложения.
+- Провайдер не может вернуть вызов инструмента, который не был объявлен в запросе.
+- Выбор провайдера задаётся доверенным вызывающим кодом, не моделью.
+- Настоящие API-ключи не хранятся в llm.json.
+- Тайм-аут и отмена ограничивают один запрос.
+- Автоматический retry не включён.
+- При отключённой конфигурации запрос завершается LLM_DISABLED без вызова провайдера.
+
+На этом этапе:
+Настоящие провайдеры не реализованы и не подключены.
+
+
+## Tool proposal validation
+
+`tool-proposal-validator.js` checks model-provided tool calls against the trusted declared-tool allowlist and ActionRegistry's input validation. It returns immutable proposals marked `requiresApproval: true`. It never executes actions, grants permissions, or performs user approval. Execution remains a separate trusted operation and ActionRegistry validates input and permission again.
+
+## Explicit tool approval gate
+
+`tool-approval-gate.js` stages validated proposals in memory with a short TTL. Every proposal requires a trusted `approvalAuthorizer` callback supplied by the host; it receives an immutable snapshot of the exact action and arguments and must obtain actual user confirmation. The gate exposes `approve(proposalId)` but does not accept a caller-supplied boolean as proof of consent. The gate writes a synchronous audit event before execution, assigns `actor: 'user'` itself, and calls ActionRegistry, which revalidates the input and permission. It prevents concurrent/replayed approvals and removes a proposal after one execution attempt. Pending approvals are not persisted and are lost on restart. The gate caps pending proposals at 128 and unique proposal IDs at 10,000 per instance. The gate is not passed to any provider adapter. `cli-approval-bridge.js` keeps the gate behind a private closure and grants a one-use permit only while the human-entered `подтвердить ID` command is executing. `предложения` displays exact arguments and `отклонить ID` rejects without execution. The gate and CLI bridge remain private inside `initializeComponents()`. The returned `llmToolRequestOrchestrator` exposes only a narrow request method; it derives an immutable read-only tool allowlist from ActionRegistry and binds the exact same declarations to the outbound request and proposal validation. GUI confirmation remains future work.
+
+## Safe text conversation session
+
+`conversation-session.js` provides an in-memory text-only conversation session over `LLMClient`. It adds a fixed trusted system prompt, accepts bounded user text, keeps successful user/assistant turns in memory, rejects concurrent sends, and supports clearing an idle session. It sends no tool declarations and rejects any tool-call response; it has no reference to MemoryStore, ActionRegistry, PermissionManager, or approval internals. Failed requests do not change the conversation history. The session is exposed by `initializeComponents()` as `llmConversationSession` so the first mock dialogue can be exercised without exposing action execution. The session is not persistent and does not provide long-term memory.
+
+
+`tool-request-orchestrator.js` provides the trusted request path for tool proposals. It accepts a user text message, creates its own fixed system message, derives an immutable tool declaration list from ActionRegistry using a fixed read-only allowlist (`memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`), sends that exact list to LLMClient, and passes the same list to the private approval gate for validation. Callers cannot supply messages, system prompts, or tool declarations. The orchestrator stages proposals only; it never executes tools and exposes no approve/reject method. CLI approval remains behind the one-use permit bridge. See `src/llm/LLMToolRequestOrchestrator_info.txt`.

@@ -1,5 +1,5 @@
 ACTION_REGISTRY.js - INFO
-А вот мы добрались до одного из центральных компонентов архитектуры Микки. Это src/actions/action-registry.js — реестр действий и диспетчер их безопасного выполнения.
+А вот мы добрались до одного из центральных компонентов архитектуры Карины. Это src/actions/action-registry.js — реестр действий и диспетчер их безопасного выполнения.
 
 Он особенно важен, потому что в будущем языковая модель будет предлагать действия, но именно этот слой должен проверять входные данные и разрешения до запуска обработчика.
 
@@ -49,22 +49,23 @@ validateExecutionContext()	Проверяет автора выполнения 
 - min, max — числовые границы;
 - enum — допустимые значения.
 3. Контекст выполнения
-TRUSTED_ACTORS содержит четыре допустимых значения:
+ALLOWED_ACTORS содержит два допустимых значения:
 Actor	Значение
-user	Пользователь
-assistant	Ассистент
-system	Системный процесс
-unknown	Неизвестный автор
+user	Пользователь, интерактивная граница приложения
+unknown	Неизвестный автор (без повышения доверия)
+
+Значения assistant и system намеренно запрещены в ActionRegistry: вызывающий код не должен сам назначать себе системную или модельную идентичность.
 Контекст передаётся обработчику отдельно от пользовательского ввода.
 
 Это важно: языковая модель не должна самостоятельно определять, от чьего имени выполняется действие.
 
-При этом текущая проверка обеспечивает структурную валидацию контекста, а не криптографическую аутентификацию вызывающей стороны.
+При этом текущая проверка обеспечивает структурную валидацию контекста, а не криптографическую аутентификацию вызывающей стороны. Метка user допустима только для доверенных точек входа приложения; она не является самостоятельным доказательством личности, если ActionRegistry напрямую доступен недоверенному коду.
 4. Класс ActionRegistry
 Метод	Назначение
 constructor()	Создаёт реестр, принимает менеджер разрешений и сервисы.
 register()	Регистрирует новое действие.
-execute()	Проверяет и выполняет действие.
+validate()	Проверяет входные данные без выполнения обработчика и без проверки/выдачи разрешения.
+execute()	Повторно проверяет вход, проверяет разрешение и выполняет действие.
 getAll()	Возвращает список зарегистрированных действий.
 Внутренние поля:
 - #actions — Map зарегистрированных действий.
@@ -116,7 +117,9 @@ minLength, maxLength, min, max, enum.
 user, assistant, system, unknown.
 
 Основные методы:
-register(), execute(), getAll().
+register(), validate(), execute(), getAll().
+
+`validate()` предназначен в том числе для предварительной проверки tool proposals. Успешная валидация не означает разрешение на действие: `execute()` повторно проверяет входные данные и PermissionManager.
 
 Вспомогательные функции:
 isPlainObject(), deepFreeze(),
@@ -138,7 +141,7 @@ CORE_ACTION.JS - INFO
 
 Вот теперь видна вся функциональная сторона Memory. src/actions/core-actions.js — это файл, который связывает наши внутренние модули с реестром действий.
 
-Если предыдущий файл (action-registry.js) был диспетчером, то этот файл — каталог конкретных возможностей Микки.
+Если предыдущий файл (action-registry.js) был диспетчером, то этот файл — каталог конкретных возможностей Карины.
 
 Причём здесь уже не просто CRUD для памяти: у нас есть подтверждение достоверности, история, поиск дубликатов, связи между знаниями и подготовка контекста для будущей языковой модели.
 src/actions/core-actions.js
@@ -254,3 +257,17 @@ createEventMetadata()
 Файл связывает сервисы приложения с системой действий,
 но не реализует непосредственно хранение памяти или анализ знаний.
 */
+
+### `memory.recall`
+
+Read-only action that calls `MemoryRecallEngine.recall(query, { limit })`. Requires `memory.read`. The recall engine searches only confirmed and unverified records, never loads rejected records, and returns a bounded ranked list with match reasons. It does not write memory or call an LLM.
+
+
+### Working-memory actions
+
+- `working-memory.list` — read-only list, requires `memory.read`; included in the LLM read-only allowlist.
+- `working-memory.add` — creates a short-term item, requires `memory.write`; actor is taken from trusted ActionRegistry context and must be `user` or `system`.
+- `working-memory.complete` — marks an item completed, requires `memory.write`.
+- `working-memory.cancel` — marks an item cancelled without deleting history, requires `memory.delete`.
+
+Write/complete/cancel actions are not advertised to the model.

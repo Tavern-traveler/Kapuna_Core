@@ -22,6 +22,19 @@ class PermissionManager {
         }
     }
 
+    #writeAudit(event, details) {
+        if (!this.#auditLogger) {
+            return;
+        }
+
+        const result = this.#auditLogger(event, details);
+
+        if (result && typeof result.then === 'function') {
+            Promise.resolve(result).catch(() => {});
+            throw new Error('Модуль аудита должен выполнять запись синхронно.');
+        }
+    }
+
     validatePermission(permission) {
         if (
             typeof permission !== 'string' ||
@@ -41,11 +54,9 @@ class PermissionManager {
         }
 
         // Сначала фиксируем событие, затем выдаём право.
-        if (this.#auditLogger) {
-            this.#auditLogger('permission.granted', {
-                permission: normalized
-            });
-        }
+        this.#writeAudit('permission.granted', {
+            permission: normalized
+        });
 
         this.#permissions.add(normalized);
 
@@ -60,11 +71,9 @@ class PermissionManager {
         }
 
         // Если журналирование не удалось, право остаётся активным.
-        if (this.#auditLogger) {
-            this.#auditLogger('permission.revoked', {
-                permission: normalized
-            });
-        }
+        this.#writeAudit('permission.revoked', {
+            permission: normalized
+        });
 
         return this.#permissions.delete(normalized);
     }

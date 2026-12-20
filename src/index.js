@@ -12,9 +12,22 @@ const registerCoreCommands = require('./commands/core-commands');
 const ActionRegistry = require('./actions/action-registry');
 const registerCoreActions = require('./actions/core-actions');
 const MemoryStore = require('./memory/memory-store');
+const WorkingMemoryStore = require('./memory/working-memory-store');
 const KnowledgeEngine = require('./knowledge/knowledge-engine');
+const MemoryRecallEngine = require('./knowledge/memory-recall-engine');
 const KnowledgeContextBuilder = require('./knowledge/knowledge-context-builder');
 const { loadAssistantConfig } = require('./config/assistant-config');
+const { loadLLMConfig } = require('./config/llm-config');
+const {
+    LLMProviderRegistry,
+    LLMClient,
+    MockLLMProvider,
+    LLMToolProposalValidator,
+    LLMToolApprovalGate,
+    LLMConversationSession
+} = require('./llm');
+const createCliApprovalBridge = require('./llm/cli-approval-bridge');
+const LLMToolRequestOrchestrator = require('./llm/tool-request-orchestrator');
 const path = require('node:path');
 
 // Ошибка журналирования не должна нарушать работу приложения.
@@ -33,24 +46,32 @@ async function initializeComponents(options = {}) {
         // Конфигурация путей для тестов
         configPath = null,
         memoryPath = null,
+        workingMemoryPath = null,
         logsDir = null,
         permissionsPath = null,
         // Функция загрузки конфигурации для подмены
         loadConfig = null,
         // Функция загрузки разрешений для подмены
-        loadPermissions = null
+        loadPermissions = null,
+        // Конфигурация LLM загружается, но реальные провайдеры не подключаются.
+        llmConfigPath = null,
+        loadLLMConfiguration = null
     } = options;
 
     // Все зависимости принадлежат только этому экземпляру компонентов.
     let assistantConfig;
     let permissionManager;
     let memoryStore;
+    let workingMemoryStore;
     let actionRegistry;
     let commandRegistry;
     let commandLine;
     let application;
     let logger;
     let securityLogger;
+    let llmToolApprovalGate;
+    let cliApprovalBridge;
+    let llmToolRequestOrchestrator;
     
     // Инициализируем логгеры с учетом logsDir
     const loggerModule = require('./core/logger');
@@ -103,7 +124,7 @@ async function initializeComponents(options = {}) {
     if (loadPermissions) {
         initialPermissions = loadPermissions();
     } else {
-        initialPermissions = loadPermissionConfig(permissionsPath);
+        initialPermissions = loadPermissionConfig(permissionsPath ?? undefined);
     }
 
     // Записываем аудит безопасности только после инициализации логгера
@@ -122,6 +143,10 @@ async function initializeComponents(options = {}) {
     memoryStore = new MemoryStore({
         filePath: memoryStorePath
     });
+    const workingMemoryStorePath = workingMemoryPath || (memoryPath
+        ? path.join(path.dirname(memoryPath), 'working-memory.json')
+        : path.join(__dirname, '..', 'memory', 'working-memory.json'));
+    workingMemoryStore = new WorkingMemoryStore({ filePath: workingMemoryStorePath });
 
     // 6. Создаём движок анализа знаний.
     const knowledgeEngine = new KnowledgeEngine({
@@ -130,23 +155,67 @@ async function initializeComponents(options = {}) {
 
     // 7. Создаём построитель контекста знаний.
     const knowledgeContextBuilder = new KnowledgeContextBuilder();
+    const memoryRecallEngine = new MemoryRecallEngine({ memory: memoryStore });
 
-    // 8. Создаём реестр системных действий.
+    // 8. Подготавливаем provider-independent LLM boundary.
+    // По умолчанию интеграция отключена; регистрируется только локальный mock.
+    const llmConfig = loadLLMConfiguration
+        ? await loadLLMConfiguration(llmConfigPath)
+        : await loadLLMConfig(llmConfigPath);
+    const llmProviderRegistry = new LLMProviderRegistry();
+    llmProviderRegistry.register('mock', new MockLLMProvider());
+    const llmClient = new LLMClient({
+        config: llmConfig,
+        registry: llmProviderRegistry
+    });
+    // Безопасная текстовая сессия: без инструментов, памяти и доступа к действиям.
+    const llmConversationSession = new LLMConversationSession({ client: llmClient });
+
+    // 9. Создаём реестр системных действий.
     actionRegistry = new ActionRegistry(
         permissionManager,
         {
             application,
             memory: memoryStore,
+            workingMemory: workingMemoryStore,
             knowledge: knowledgeEngine,
-            knowledgeContextBuilder
+            knowledgeContextBuilder,
+            memoryRecall: memoryRecallEngine
         },
         { handleError: instanceErrorHandler }
     );
 
-    // 9. Регистрируем базовые действия.
+    // 10. Регистрируем базовые действия.
     registerCoreActions(actionRegistry);
 
-    // 10. Создаём диспетчер команд.
+    // 11. Создаём закрытый мост явного CLI-подтверждения для предложений модели.
+    // Мост не передаётся LLM-клиенту или provider adapter.
+    const proposalValidator = new LLMToolProposalValidator(actionRegistry);
+    cliApprovalBridge = createCliApprovalBridge();
+    llmToolApprovalGate = new LLMToolApprovalGate({
+        validator: proposalValidator,
+        actionRegistry,
+        auditLogger: (event, details) =>
+            securityLogger.writeSecurityLog(event, details),
+        approvalAuthorizer: cliApprovalBridge.approvalAuthorizer
+    });
+    cliApprovalBridge.attach(llmToolApprovalGate);
+    llmToolRequestOrchestrator = new LLMToolRequestOrchestrator({
+        client: llmClient,
+        actionRegistry,
+        approvalGate: llmToolApprovalGate,
+        // Narrow read-only allowlist. Write/delete actions are not advertised.
+        allowedActions: [
+            'memory.recall',
+            'memory.search',
+            'memory.list',
+            'memory.get',
+            'working-memory.list',
+            'knowledge.context'
+        ]
+    });
+
+    // 12. Создаём диспетчер команд.
     commandRegistry = new CommandRegistry(permissionManager, {
         handleError: instanceErrorHandler
     });
@@ -154,17 +223,28 @@ async function initializeComponents(options = {}) {
     registerCoreCommands(
         commandRegistry,
         permissionManager,
-        actionRegistry
+        actionRegistry,
+        cliApprovalBridge,
+        llmConversationSession,
+        llmToolRequestOrchestrator
     );
 
-    // 11. Создаём интерфейс командной строки.
+    // 13. Создаём интерфейс командной строки.
     commandLine = new CommandLine(application, commandRegistry);
 
     return {
         assistantConfig,
+        llmConfig,
+        llmProviderRegistry,
+        llmClient,
+        llmConversationSession,
+        llmToolRequestOrchestrator,
+        // Gate and CLI approval bridge remain private; only the narrow
+        // read-only request orchestrator is exposed to trusted host code.
         application,
         permissionManager,
         memoryStore,
+        workingMemoryStore,
         actionRegistry,
         commandRegistry,
         commandLine,
@@ -173,19 +253,52 @@ async function initializeComponents(options = {}) {
     };
 }
 
-async function main() {
+function parseStartupOptions(args = []) {
+    if (!Array.isArray(args)) throw new TypeError('Аргументы запуска должны быть массивом.');
+    let llmConfigPath = null;
+    for (let index = 0; index < args.length; index += 1) {
+        const argument = args[index];
+        if (typeof argument !== 'string') throw new TypeError('Аргумент запуска должен быть строкой.');
+        if (argument === '--llm-config') {
+            if (llmConfigPath !== null || typeof args[index + 1] !== 'string' || args[index + 1].trim() === '') {
+                throw new Error('Использование: --llm-config <путь-к-json>');
+            }
+            llmConfigPath = path.resolve(args[index + 1]);
+            index += 1;
+            continue;
+        }
+        if (argument.startsWith('--llm-config=')) {
+            if (llmConfigPath !== null || argument.slice('--llm-config='.length).trim() === '') {
+                throw new Error('Использование: --llm-config <путь-к-json>');
+            }
+            llmConfigPath = path.resolve(argument.slice('--llm-config='.length));
+            continue;
+        }
+        throw new Error(`Неизвестный аргумент запуска: ${argument}`);
+    }
+    return { llmConfigPath };
+}
+
+async function main(argv = process.argv.slice(2)) {
     let components = null;
     try {
-        // Инициализируем все компоненты
-        components = await initializeComponents();
+        // Инициализируем все компоненты; LLM config override requires an explicit CLI argument.
+        components = await initializeComponents(parseStartupOptions(argv));
         
         // Проверяем и загружаем память до запуска ядра.
         await components.memoryStore.initialize();
+        await components.workingMemoryStore.initialize();
 
         await safeLog(
             components.logger,
             'info',
             'Хранилище памяти успешно инициализировано.'
+        );
+
+        await safeLog(
+            components.logger,
+            'info',
+            'Краткосрочная рабочая память успешно инициализирована.'
         );
 
         await safeLog(
@@ -241,7 +354,8 @@ async function main() {
 // Экспортируем компоненты для тестов
 module.exports = {
     main,
-    initializeComponents
+    initializeComponents,
+    parseStartupOptions
 };
 
 // Запускаем приложение только если файл выполняется напрямую

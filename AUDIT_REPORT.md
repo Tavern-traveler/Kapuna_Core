@@ -65,3 +65,44 @@
 ## Итоговый статус
 
 Базовое ядро проходит тесты. Часть безопасных улучшений уже внесена. Главный блокер — несовместимая история в пользовательском файле памяти. Проект не следует считать готовым к подключению LLM до отдельного решения проблемы памяти и завершения следующих этапов плана.
+
+---
+
+## Addendum — 2026-12-20: provider configuration and concurrent memory writers
+
+### Provider identifier validation
+
+The LLM configuration validator now rejects the JavaScript prototype-sensitive provider identifiers `__proto__`, `prototype`, and `constructor`. Negative tests cover all three names. This is a defensive input-validation measure; it does not add provider support or enable LLM integration.
+
+### Concurrent MemoryStore instances
+
+A two-process diagnostic reproduced a lost-update condition when two MemoryStore instances loaded the same file revision and independently attempted to persist different changes. The implementation now:
+
+- acquires an exclusive adjacent lock file using exclusive file creation;
+- checks the current file SHA-256 against the revision loaded by the instance while holding the lock;
+- rejects stale writers with `MEMORY_CONFLICT` instead of overwriting newer state;
+- removes a lock only when its ownership token matches the current writer;
+- fails closed on an unknown/stale lock instead of deleting it automatically.
+
+A dedicated integration test starts two independent Node.js processes, verifies that one write succeeds and the stale writer receives `MEMORY_CONFLICT`, then reloads the file and verifies its integrity. The test passed 10 consecutive standalone repetitions.
+
+This does not implement automatic merging. After a conflict, the stale MemoryStore instance must be replaced with a fresh instance before a deliberate retry. A lock left by a crashed process requires manual inspection. Windows lock/rename behavior remains to be confirmed by CI.
+
+### Latest verification
+
+- Node.js 22.16.0, Linux container.
+- `npm test`: **447 passed, 0 failed, 0 skipped**.
+- `node --check` across all JavaScript files under `src/`: passed.
+- Protected user files (`memory/store.json*`, analysis copies, logs, `package-lock.json`, and `config/permissions.json`) remained byte-for-byte unchanged compared with the supplied archive.
+- Original `Kapuna_Core(3).zip` and `AI_Donors.zip` remained unchanged.
+
+### LLM tool proposal and approval boundary
+
+The LLM boundary now has two separate safety modules:
+
+- `LLMToolProposalValidator` checks model-provided tool calls against the trusted request allowlist and ActionRegistry input schemas. It returns immutable proposals and does not execute or authorize them.
+- `LLMToolApprovalGate` stages short-lived in-memory proposals, requires an explicit trusted-host approval call, writes a synchronous audit event before execution, assigns `actor: 'user'` internally, and executes through ActionRegistry, which rechecks input and permission. It prevents concurrent/replayed approvals, expires pending proposals, and applies fixed capacity limits.
+
+The gate is not wired into the CLI/UI and is not passed to provider adapters. The future host interface must display the exact action and arguments and call approval only after explicit user confirmation. The former caller-supplied boolean was removed. The gate now requires a host-supplied `approvalAuthorizer` callback, which receives an immutable exact-proposal snapshot and must obtain real user consent. Callback failure or rejection blocks execution. `ActionRegistry` rejects caller-selected `assistant` and `system` actor labels; only `user` and `unknown` are accepted. This remains a process-internal trust boundary, not cryptographic authentication. Pending approvals are discarded on restart; they are not restored as approved.
+
+Latest full test suite after trusted approval and actor-context hardening: **465/465 passed**, 0 failures, 0 skipped.

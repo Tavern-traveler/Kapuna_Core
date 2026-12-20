@@ -1,0 +1,23 @@
+LLM Config — INFO
+
+Файл: src/config/llm-config.js
+
+Назначение:
+Строгая загрузка и проверка конфигурации provider-independent LLM boundary.
+
+Основная функция:
+loadLLMConfig(configPath = null)
+
+- По умолчанию читает config/llm.json.
+- Если файла нет, использует безопасные значения по умолчанию: enabled=false, defaultProvider=mock.
+- Если JSON повреждён или схема неверна, возвращает ошибку, а не включает LLM автоматически.
+- Не принимает неизвестные поля.
+- Проверяет имя провайдера, timeoutMs, maxInputChars, maxOutputChars и список providers.
+- Провайдер по умолчанию должен быть объявлен; если LLM включена, он должен быть enabled.
+- API-ключи и секреты в конфигурации не допускаются.
+
+Конфигурация по умолчанию отключает LLM. В текущем составе зарегистрирован только локальный mock adapter.
+Настоящие провайдеры, сетевые вызовы и хранение секретов находятся вне текущего этапа.
+
+
+`config/llm.mock.json` is an explicit opt-in profile for the local Mock adapter only. It enables `mock` and declares no other provider. `npm run start:mock` loads it using `--llm-config`; ordinary `npm start` continues to use `config/llm.json`, where `enabled` remains false. This profile makes no network requests and is not a real LLM.
