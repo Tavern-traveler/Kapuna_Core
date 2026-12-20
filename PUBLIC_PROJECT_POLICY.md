@@ -38,7 +38,7 @@ Features should be understandable to beginners and usable with assistive technol
 
 ### 7. Transparency
 
-Follow [PUBLIC_RELEASE_CHECKLIST.md](PUBLIC_RELEASE_CHECKLIST.md) before making the repository public. Document implemented, experimental, planned, and unavailable features separately. State known hardware requirements, provider costs, model licences, limitations, and privacy boundaries. Never describe a third-party charge as a mandatory Kapuna_Core fee.
+The repository is public. Maintain [PUBLIC_RELEASE_CHECKLIST.md](PUBLIC_RELEASE_CHECKLIST.md) as an ongoing record of verified safeguards and outstanding reviews. Document implemented, experimental, planned, and unavailable features separately. State known hardware requirements, provider costs, model licences, limitations, and privacy boundaries. Never describe a third-party charge as a mandatory Kapuna_Core fee.
 
 ## Русский
 
@@ -78,4 +78,4 @@ Kapuna_Core задуман как бесплатный проект, котор�
 
 ### 7. Прозрачность
 
-Перед открытием репозитория следуйте [PUBLIC_RELEASE_CHECKLIST.md](PUBLIC_RELEASE_CHECKLIST.md). Реализованные, экспериментальные, планируемые и недоступные функции должны описываться отдельно. Указывайте известные требования к оборудованию, стоимость провайдеров, лицензии моделей, ограничения и границы конфиденциальности. Не называйте оплату стороннего сервиса обязательным платежом Kapuna_Core.
+Репозиторий уже открыт. Ведите [PUBLIC_RELEASE_CHECKLIST.md](PUBLIC_RELEASE_CHECKLIST.md) как постоянный перечень подтверждённых мер защиты и оставшихся проверок. Реализованные, экспериментальные, планируемые и недоступные функции должны описываться отдельно. Указывайте известные требования к оборудованию, стоимость провайдеров, лицензии моделей, ограничения и границы конфиденциальности. Не называйте оплату стороннего сервиса обязательным платежом Kapuna_Core.
