@@ -1,6 +1,6 @@
 # Preparation status update / Обновление статуса подготовки
 
-[🇷🇺 Русский](PREPARATION_STATUS_UPDATE_RU_EN.md) | [🇬🇧 English](PREPARATION_STATUS_UPDATE_RU_EN.md)
+[🇷🇺 Русский](#русский) | [🇬🇧 English](#english)
 
 **Date / Дата:** 2026-12-20  
 **Verified code checkpoint / Проверенная контрольная точка кода:** `469027fe5f7d5756fc62485e9adc34d33d456825`  
