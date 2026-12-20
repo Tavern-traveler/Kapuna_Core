@@ -46,7 +46,8 @@
 3. Проверить атомарную замену существующего файла и аварийное восстановление MemoryStore и WorkingMemoryStore на Windows.
 4. Подтвердить поведение межпроцессных lock-файлов обоих хранилищ на Windows и локальных файловых системах, используемых проектом.
 5. CI для коммита `cb33f9d` подтверждён на Windows и Ubuntu (520/520 на каждой платформе); после последующих изменений документации требуется новый запуск CI.
-6. Выбрать конкретный первый provider только отдельным решением; заранее определить источник секретов и политику сетевого доступа.
+6. Укрепить модель разрешений: текущий PermissionManager принимает любое непустое имя и не проверяет его по строгому каталогу; до расширения точек входа нужен проверяемый allowlist для grant/revoke и конфигурации.
+7. Выбрать конкретный первый provider только отдельным решением; заранее определить источник секретов и политику сетевого доступа.
 
 ## Проверка и подтверждение предложений инструментов
 
@@ -107,3 +108,5 @@ The project is at a preparation milestone, not a production-ready assistant rele
 ## Permission configuration audit after documentation review
 
 A full cross-check found that `memory.confirm` and `memory.reject` actions require the `memory.confirm` permission, which was missing from the initial `config/permissions.json`. The permission has been added to the initial set. A regression test checks the complete default permission set and verifies that PermissionManager loads `memory.confirm`. This change still requires a fresh CI run; the previously confirmed 520/520 result applies to commit `cb33f9d`.
+
+The review also confirmed that PermissionManager currently accepts any non-empty permission name and the configuration loader does not enforce a strict allowlist. This remains a security-hardening task before adding more host entry points or real provider capabilities.
