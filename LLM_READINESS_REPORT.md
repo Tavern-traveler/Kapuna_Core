@@ -79,3 +79,14 @@ Kapuna_Core имеет локально проверенную provider-independ
 ## Очистка релизного дерева
 
 При подготовке публичного исходного дерева удалён диагностический `test-actual-text.js`: Node.js автоматически обнаруживал его по префиксу `test-` и учитывал как один тестовый файл, хотя он не содержал тестовых утверждений. Это не удалило проверку функциональности. Текущий набор содержит 519 реальных тестов; все 519 проходят.
+
+
+## English summary
+
+As of the documented checkpoint, the provider-independent LLM boundary v1 is implemented, but no real LLM provider is connected. The default configuration keeps LLM disabled and registers only the local Mock adapter. No API key, HTTP client, or live network integration is part of this preparation stage.
+
+The client validates bounded requests and responses, handles cancellation/timeouts, and normalizes provider errors. Model tool calls are treated as untrusted proposals, validated against the exact declared read-only tool set, and require explicit trusted approval before execution. ActionRegistry and PermissionManager revalidate inputs and permissions at execution time.
+
+The text-only conversation session stores successful turns in process memory and has no access to core memory or actions. The tool-request orchestrator creates its own fixed request structure and binds the same immutable read-only declarations to the outbound request and proposal validation.
+
+The project is at a preparation milestone, not a production-ready assistant release. Real provider integration, platform-specific verification, and further safety review remain future work. See the current checkpoint manifest for the latest test and CI status.
