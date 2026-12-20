@@ -10,16 +10,16 @@ Date / Дата: 2026-12-20
 - Working branch / Рабочая ветка: `work/llm-readiness-2026-12-20`
 - Pull request / Запрос на слияние: https://github.com/Tavern-traveler/Kapuna_Core/pull/10
 - PR state / Состояние PR: open, not merged / открыт, не слит.
-- Current PR head / Текущий коммит PR: see the PR page; the value changes with each push. / см. страницу PR; значение меняется при каждом push.
+- Current PR head at this checkpoint / Текущий коммит PR на этой контрольной точке: `746e30809c487a1b5c74bbe851e2f00fb7950021`.
 - Baseline commit / Базовый коммит: `bc74e020b623e7d623320e53c9b426a3305cc544`
 - The PR branch contains the prepared LLM-readiness work. The old statement that no work had been published is obsolete. / Ветка PR содержит подготовленные изменения этапа LLM Ready. Прежнее утверждение об отсутствии опубликованных изменений устарело.
 - The canonical `main` branch has not been changed by this preparation work. / Основная ветка `main` не изменялась в рамках этой подготовки.
 
 ## Verification / Проверки
 
-- Local Windows verification reported by the project maintainer: `npm ci` completed successfully; `npm test`: **519 passed, 0 failed, 0 skipped**. / По результатам локальной проверки сопровождающего проекта в Windows: `npm ci` завершилась успешно; `npm test`: **519 пройдено, 0 ошибок, 0 пропусков**.
-- The latest documentation-only commits include a new bilingual-documentation test; CI for the newest PR head has not yet reported a result at this checkpoint. / В последние коммиты, затрагивающие только документацию и тест её двуязычности, добавлена проверка; на момент этой контрольной точки CI для последнего коммита PR ещё не сообщил результат.
-- A green workflow run does not replace a fresh local test run after subsequent code changes. / Успешный workflow не заменяет повторный локальный запуск тестов после последующих изменений кода.
+- Local Windows verification reported by the project maintainer before the bilingual documentation guard and permission-config regression test: `npm ci` succeeded; `npm test`: **519 passed, 0 failed, 0 skipped**. / Локальная проверка Windows, выполненная сопровождающим до теста двуязычной документации и регрессионного теста конфигурации разрешений: `npm ci` завершилась успешно; `npm test`: **519 пройдено, 0 ошибок, 0 пропусков**.
+- GitHub Actions at the earlier checkpoint commit `cb33f9d` passed **520/520** on Ubuntu and Windows. The latest PR head listed above has no completed CI result yet; the recent `memory.confirm` permission/configuration change and bilingual documentation rewrites must be tested before merge. / GitHub Actions на предыдущем контрольном коммите `cb33f9d` прошёл с результатом **520/520** на Ubuntu и Windows. Для последнего коммита PR, указанного выше, завершённого результата CI пока нет; недавнее изменение разрешения `memory.confirm` и переработанные двуязычные справки необходимо проверить до слияния.
+- The current `config/permissions.json` includes `memory.confirm`, required by `memory.confirm` and `memory.reject` actions. A regression test checks the default permission set. / Текущий `config/permissions.json` включает `memory.confirm`, необходимое действиям `memory.confirm` и `memory.reject`. Регрессионный тест проверяет набор разрешений по умолчанию.
 - Test count is a count of tests, not a code-coverage percentage. / Количество тестов не является процентом покрытия кода.
 
 ## LLM integration boundary / Граница интеграции LLM
@@ -29,6 +29,11 @@ Date / Дата: 2026-12-20
 - No real provider, API key, or live network integration is included. / Реальный провайдер, API-ключи и сетевое взаимодействие не добавлены.
 - Model-generated tool requests remain proposals and require trusted explicit approval before execution. / Запросы инструментов от модели остаются предложениями и требуют явного подтверждения доверенной стороной до выполнения.
 - Real provider integration remains the next major milestone after review. / Подключение реального провайдера остаётся следующим крупным этапом после проверки.
+
+## Public release gate / Условия публичного открытия
+
+- The repository remains private. Do not change visibility until all branches, tags, and reachable Git history have been reviewed for private archives, historical user-data references, credentials, and obsolete internal research references. / Репозиторий остаётся приватным. Не открывать его публично до проверки всех веток, тегов и доступной Git-истории на наличие приватных архивов, исторических ссылок на пользовательские данные, секретов и устаревших внутренних исследовательских упоминаний.
+- `main` and `backup/pre-work-2026-12-20` still point to the original baseline commit. Their historical documentation predates the current cleanup. A clean public-history strategy (for example, a reviewed clean export/new public repository or an explicitly approved history rewrite) is required before public visibility. / `main` и `backup/pre-work-2026-12-20` всё ещё указывают на исходный базовый коммит. Их историческая документация предшествует текущей очистке. До публичного открытия необходима стратегия чистой истории (например, проверенный чистый экспорт/новый публичный репозиторий или отдельно согласованная перепись истории).
 
 ## Data handling / Обращение с данными
 
