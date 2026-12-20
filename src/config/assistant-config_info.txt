@@ -33,3 +33,18 @@ async function main() {
 2. Имя помощника легко изменить без изменения кода
 3. Валидация предотвращает использование некорректной конфигурации
 4. Резервная конфигурация по умолчанию обеспечивает работу даже при отсутствии файла
+
+## English guide
+
+File: `src/config/assistant-config.js`.
+
+Purpose: load and validate the assistant's identity and presentation configuration.
+
+Main exports:
+- `loadAssistantConfig(configPath = null)` — reads the configured JSON file; if it is missing, returns a validated copy of the default configuration.
+- `validateAssistantConfig(config)` — checks the object shape and required fields, then returns a normalized configuration.
+- `DEFAULT_CONFIG` — fallback identity configuration.
+
+Supported fields are `name`, `technicalName`, `description`, `visualFeatures.eyeColor`, and `version`. The current validator requires non-empty strings for the identity/version fields and a plain `visualFeatures` object with a non-empty eye colour. Invalid JSON and invalid configuration data raise errors.
+
+The module does not manage permissions, memory, actions, or LLM connectivity. Keep identity metadata separate from security policy. The code is CommonJS and uses Node.js filesystem APIs.
