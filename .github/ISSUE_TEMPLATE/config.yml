@@ -1,1 +1,3 @@
+# English: Keep the blank issue option available.
+# Русский: Оставляем возможность создать Issue без шаблона.
 blank_issues_enabled: true
