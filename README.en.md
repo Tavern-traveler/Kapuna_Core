@@ -20,7 +20,7 @@ The core must remain functional independently of the selected language model. A 
 - ActionRegistry and PermissionManager control action execution and permissions.
 - Provider-independent LLM boundary v1 and a local mock adapter are implemented. The text conversation session keeps history in process memory and has no access to core memory or actions.
 - Model tool calls are validated and remain proposals. A separate explicit user approval is required before execution.
-- GitHub Actions at checkpoint commit `cb33f9d`: **520/520 tests passed on Ubuntu and Windows**. Further documentation changes require a fresh CI run before merge.
+- GitHub Actions at checkpoint commit `cb33f9d`: **520/520 tests passed on Ubuntu and Windows**. Further configuration, test, and documentation changes require a fresh CI run before merge.
 
 **No real LLM provider is connected yet.** Integration is disabled by default in `config/llm.json`. `npm run start:mock` starts the local Mock profile for testing; ordinary `npm start` leaves the LLM disabled. No network calls or API keys have been added.
 
