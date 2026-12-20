@@ -20,7 +20,7 @@ The core must remain functional independently of the selected language model. A 
 - ActionRegistry and PermissionManager control action execution and permissions.
 - Provider-independent LLM boundary v1 and a local mock adapter are implemented. The text conversation session keeps history in process memory and has no access to core memory or actions.
 - Model tool calls are validated and remain proposals. A separate explicit user approval is required before execution.
-- Last verified working-copy test run before adding the documentation check: **519/519 passed**. CI must run again after the bilingual-documentation test was added.
+- GitHub Actions at checkpoint commit `cb33f9d`: **520/520 tests passed on Ubuntu and Windows**. Further documentation changes require a fresh CI run before merge.
 
 **No real LLM provider is connected yet.** Integration is disabled by default in `config/llm.json`. `npm run start:mock` starts the local Mock profile for testing; ordinary `npm start` leaves the LLM disabled. No network calls or API keys have been added.
 
@@ -49,6 +49,8 @@ The project is still experimental. It is **not certified or intended for unsuper
 ## Documentation
 
 - [Bilingual documentation standard](DOCUMENTATION_STANDARD.md)
+- [Public project policy](PUBLIC_PROJECT_POLICY.md)
+- [Accessibility and assistive use](ACCESSIBILITY_AND_ASSISTIVE_USE.md)
 - [Development roadmap](PROJECT_ROADMAP.md)
 - [Checkpoint manifest](CHECKPOINT_MANIFEST.md)
 - [LLM boundary readiness report](LLM_READINESS_REPORT.md)
