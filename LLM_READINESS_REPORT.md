@@ -69,7 +69,7 @@ Gate подключён к CLI через `src/llm/cli-approval-bridge.js`. Ко
 
 ## Последний дополнительный security-аудит
 
-При проверке конфигурации обнаружены специальные имена JavaScript-объектов, которые не следует принимать как provider ID. В `src/config/llm-config.js` добавлен отказ для `__proto__`, `prototype` и `constructor`; в `testes/llm-config.test.js` добавлены негативные тесты. Целевой набор конфигурации прошёл 9/9 тестов; после этого межпроцессная защита памяти, проверка tool proposals и approval gate расширили набор до 470/470; text-only conversation session, MemoryRecallEngine, trusted tool orchestration и WorkingMemoryStore довели набор до 520/520. Provider adapter получает только неизменяемый нормализованный запрос и внутренний AbortSignal.
+При проверке конфигурации обнаружены специальные имена JavaScript-объектов, которые не следует принимать как provider ID. В `src/config/llm-config.js` добавлен отказ для `__proto__`, `prototype` и `constructor`; в `testes/llm-config.test.js` добавлены негативные тесты. Целевой набор конфигурации прошёл 9/9 тестов; после этого межпроцессная защита памяти, проверка tool proposals и approval gate расширили набор до 470/470; text-only conversation session, MemoryRecallEngine, trusted tool orchestration и WorkingMemoryStore в проверенной локальной копии набор составлял 519/519. Provider adapter получает только неизменяемый нормализованный запрос и внутренний AbortSignal.
 
 ## Вывод
 
@@ -90,3 +90,10 @@ The client validates bounded requests and responses, handles cancellation/timeou
 The text-only conversation session stores successful turns in process memory and has no access to core memory or actions. The tool-request orchestrator creates its own fixed request structure and binds the same immutable read-only declarations to the outbound request and proposal validation.
 
 The project is at a preparation milestone, not a production-ready assistant release. Real provider integration, platform-specific verification, and further safety review remain future work. See the current checkpoint manifest for the latest test and CI status.
+
+
+## Free software, providers, and future media modules / Свободное ПО, провайдеры и будущие медиа-модули
+
+**English:** Kapuna_Core is intended to remain free to use, self-host, inspect, modify, and improve under Apache License 2.0. The core must not require a paid subscription, account, cloud service, or feature unlock. A real model provider is a separate adapter chosen by the user. Provider fees, model-weight licences, hardware requirements, and hosting costs are not controlled by Kapuna_Core and must be disclosed separately. Text, image, audio, and video generation are future optional modules, not current capabilities. Each module needs its own model/licence review, privacy controls, resource limits, safety tests, and explicit user consent before external processing.
+
+**Русский:** Kapuna_Core задуман как бесплатный проект, который можно использовать, самостоятельно развёртывать, изучать, изменять и улучшать на условиях Apache License 2.0. Для работы ядра не должны требоваться платная подписка, аккаунт, облачный сервис или разблокировка функций. Реальный провайдер модели — отдельный адаптер, который выбирает пользователь. Стоимость провайдера, лицензии весов моделей, требования к оборудованию и расходы на хостинг не контролируются Kapuna_Core и должны описываться отдельно. Генерация текста, изображений, аудио и видео — будущие необязательные модули, а не текущие возможности. Для каждого модуля потребуются отдельная проверка лицензий моделей, защита конфиденциальности, ограничения ресурсов, тесты безопасности и явное согласие пользователя перед внешней обработкой.
