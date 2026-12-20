@@ -36,11 +36,6 @@ Date / Дата: 2026-12-20
 - Keep local recovery archives private. / Локальные резервные архивы должны оставаться приватными.
 - Do not place API keys, passwords, tokens, or private certificates in tracked files. / Не размещайте API-ключи, пароли, токены и закрытые сертификаты в отслеживаемых Git файлах.
 
-## Source archive fingerprints / Контрольные суммы исходных архивов
-
-- Original `Kapuna_Core(3).zip` SHA-256: `9ae2d6056b0b8187a41117a9dbeff7cbc039f688e2efea99304e01ee9be23fce`
-- The original archives were preserved unchanged. / Исходные архивы сохранены без изменений.
-
 ## Documentation status / Состояние документации
 
 - Documentation intended for people must provide equivalent Russian and English information. / Документация для людей должна содержать равнозначную информацию на русском и английском языках.
