@@ -51,12 +51,15 @@ Kapuna_Core распространяется по лицензии [Apache Licen
 - [Стандарт двуязычной документации](DOCUMENTATION_STANDARD.md)
 - [Политика открытого проекта](PUBLIC_PROJECT_POLICY.md)
 - [Доступность и помощь пользователям](ACCESSIBILITY_AND_ASSISTIVE_USE.md)
+- [Журнал подготовительных изменений](CHANGELOG_PREP.md) / [English version](CHANGELOG_PREP.en.md)
 - [План развития](PROJECT_ROADMAP.md)
 - [Манифест контрольной точки](CHECKPOINT_MANIFEST.md)
 - [Отчёт о готовности LLM boundary](LLM_READINESS_REPORT.md) / [English version](LLM_READINESS_REPORT.en.md)
 - [Руководство по добавлению LLM-провайдера](LLM_PROVIDER_GUIDE.ru.md) / [English version](LLM_PROVIDER_GUIDE.md)
 - [Правила подготовки релиза](RELEASING.md)
 - [Лицензия Apache 2.0](LICENSE.txt)
+- [Пояснение к лицензии](LICENSE_GUIDE.md)
+- [Сторонние компоненты и лицензии](THIRD_PARTY_NOTICES.md)
 - [Уведомление об авторстве](NOTICE.md)
 
 ## Связанный проект
