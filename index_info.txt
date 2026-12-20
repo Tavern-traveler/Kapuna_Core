@@ -1,179 +1,69 @@
-INDEX INFO
+# Application entry point — справка / file guide
 
-src/index.js — точка сборки приложения. Здесь уже не реализуется отдельная функциональность памяти, безопасности или команд: этот файл связывает готовые компоненты в единую систему и запускает её.
+## Русский
 
-Разберём его внимательно. Здесь есть один нюанс запуска, который я бы не хотел пропустить.
-1. Назначение
-index.js выполняет роль точки входа приложения.
+### Назначение
+Корневой `src/index.js` — точка сборки приложения (composition root). Здесь загружаются конфигурации, создаются зависимости и связываются компоненты ядра, LLM boundary и CLI.
 
-Его обязанности:
-- импортировать необходимые модули;
-- загрузить конфигурацию разрешений;
-- создать основные экземпляры компонентов;
-- связать зависимости между ними;
-- зарегистрировать системные действия и команды;
-- инициализировать хранилище памяти;
-- запустить приложение и интерфейс командной строки;
-- корректно обработать завершение работы.
-2. Сборка архитектуры
-Последовательность создания компонентов:
-1. Application
-Жизненный цикл приложения
-2. Конфигурация и PermissionManager
-Начальные разрешения и аудит
-3. MemoryStore
-Постоянное хранилище памяти
-KnowledgeEngine
-Анализ знаний
+### initializeComponents(options)
+Функция:
+- загружает конфигурацию помощника;
+- создаёт application logger и security logger;
+- загружает начальный набор разрешений и создаёт PermissionManager;
+- создаёт MemoryStore, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder и read-only MemoryRecallEngine;
+- загружает `config/llm.json` или явно указанный `llmConfigPath`;
+- создаёт LLMProviderRegistry и регистрирует локальный MockLLMProvider;
+- создаёт LLMClient, текстовую LLMConversationSession и LLMToolRequestOrchestrator;
+- создаёт ActionRegistry и регистрирует базовые действия;
+- создаёт приватные LLMToolApprovalGate и CLI approval bridge;
+- создаёт CommandRegistry и CLI;
+- возвращает компоненты для Application и тестов.
 
-ContextBuilder
-Формирование контекста
+### LLM boundary
+Штатный `config/llm.json` содержит `enabled: false`. Профиль `config/llm.mock.json` выбирается явно командой `npm run start:mock`; обычный `npm start` оставляет LLM выключенной. Реальные провайдеры, API-ключи и сетевые вызовы не создаются.
 
+LLMClient не получает прямых ссылок на MemoryStore, ActionRegistry, PermissionManager, Gate или CLI approval bridge. Текстовая сессия хранит ограниченную историю в памяти процесса, не объявляет инструменты и не имеет доступа к памяти или действиям. Оркестратор принимает текст пользователя, добавляет фиксированную системную инструкцию и формирует неизменяемый read-only allowlist: `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`. Тот же список используется для запроса и проверки ответных tool calls. Предложения не выполняются автоматически; write/delete actions модели не объявляются. Gate и authorizer остаются приватными; подтверждение проходит через CLI-мост с одноразовым permit.
 
-ActionRegistry
-Регистрация системных действий и доступ к сервисам
-CommandRegistry
-Регистрация пользовательских команд
-CommandLine
-Интерфейс взаимодействия с пользователем
+### main(argv)
+Принимает только явный `--llm-config <path>` или `--llm-config=<path>`. Без этих аргументов используются штатные конфигурации с выключенной LLM. Затем собираются компоненты, инициализируется память, запускаются Application и CLI. Ошибки и завершение приложения обрабатываются на уровне точки входа.
 
-Важная особенность: ActionRegistry получает через services ссылки на приложение, память, Knowledge Engine и Context Builder. Поэтому обработчики действий могут использовать общие экземпляры компонентов, а не создавать собственные хранилища.
-3. Последовательность запуска
-Функция main() выполняет следующие операции:
-1. Инициализирует MemoryStore.
-2. Записывает сообщение об успешной инициализации памяти.
-3. Записывает количество зарегистрированных действий.
-4. Запускает Application.
-5. Запускает CommandLine.
-Если возникает ошибка:
-- записывается сообщение о критической ошибке;
-- устанавливается process.exitCode = 1;
-- в блоке finally предпринимается остановка приложения;
-- затем вызывается logger.flush().
-Обработка ошибок журналирования
-safeLog() оборачивает обычный логгер и подавляет ошибки его записи.
+### Безопасность и ограничения
+- Конфигурация LLM проверяется до создания клиента; некорректный файл останавливает инициализацию.
+- Секреты провайдеров не хранятся в JSON-конфигурации.
+- Чтение памяти через инструменты требует `memory.read`.
+- Подтверждённое выполнение повторно проверяется ActionRegistry и PermissionManager.
+- Точка сборки является доверенной границей приложения; не передавайте её внутренние объекты адаптерам модели.
 
-Это означает, что отказ обычного логирования сам по себе не должен прерывать работу приложения.
+## English
 
-При этом securityLogger используется отдельно и синхронно, без safeLog().
-4. Обнаруженные особенности и потенциальные проблемы
-Здесь есть несколько моментов, которые важно разделить.
-4.1. Критическая запись аудита выполняется до main()
-Вот этот участок:
-securityLogger.writeSecurityLog('permissions.config_loaded', {
-    count: initialPermissions.length
-});
+### Purpose
+The root `src/index.js` is the application composition root. It loads configuration, creates dependencies, and wires the core, LLM boundary, and CLI components together.
 
+### initializeComponents(options)
+The function:
+- loads assistant configuration;
+- creates the application logger and security logger;
+- loads the initial permission set and creates PermissionManager;
+- creates MemoryStore, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder, and read-only MemoryRecallEngine;
+- loads `config/llm.json` or an explicitly supplied `llmConfigPath`;
+- creates LLMProviderRegistry and registers the local MockLLMProvider;
+- creates LLMClient, the text-only LLMConversationSession, and LLMToolRequestOrchestrator;
+- creates ActionRegistry and registers core actions;
+- creates private LLMToolApprovalGate and CLI approval bridge instances;
+- creates CommandRegistry and the CLI;
+- returns components for Application and tests.
 
-выполняется непосредственно при загрузке модуля.
+### LLM boundary
+The standard `config/llm.json` has `enabled: false`. The `config/llm.mock.json` profile is selected explicitly with `npm run start:mock`; ordinary `npm start` leaves LLM disabled. No real provider, API key, or network call is created.
 
-Следом конструктор PermissionManager также вызывает аудит для каждого начального разрешения.
+LLMClient receives no direct references to MemoryStore, ActionRegistry, PermissionManager, the Gate, or the CLI approval bridge. The text session keeps bounded history in process memory, declares no tools, and has no access to memory or actions. The orchestrator accepts user text, adds a fixed system instruction, and builds an immutable read-only allowlist: `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, and `knowledge.context`. The same list is used for the request and validation of returned tool calls. Proposals are not executed automatically; write/delete actions are not declared to the model. The Gate and authorizer remain private; approval goes through the CLI bridge using a one-use permit.
 
-Если запись в security.log завершится ошибкой, исключение возникнет ещё до вызова main().
+### main(argv)
+Accepts only an explicit `--llm-config <path>` or `--llm-config=<path>`. Without either option, the standard configuration is used and LLM remains disabled. The entry point then assembles components, initializes memory, and starts Application and the CLI. Errors and shutdown are handled at the entry-point level.
 
-Следовательно, внутренний try/catch функции main() эту ошибку не поймает.
-Стоит проверить
-Это реальный нюанс обработки ошибок запуска. Не обязательно менять политику отказа при проблемах аудита, но стоит решить, где должны обрабатываться такие ошибки.
-4.2. Инициализация памяти происходит до запуска ядра
-await memory.initialize();
-await app.start();
-
-
-Это хорошее решение: приложение не переходит в рабочее состояние, пока хранилище памяти не прошло проверку и загрузку.
-
-Если JSON повреждён или миграция завершилась ошибкой, обычный запуск не продолжается.
-4.3. Создание компонентов происходит вне main()
-Все экземпляры создаются при загрузке index.js.
-
-Это означает, что ошибки конструкторов, загрузки конфигурации и регистрации действий не попадают в try/catch внутри main().
-
-Сейчас это не обязательно мешает работе, но важно учитывать при проектировании более сложного запуска.
-4.4. Нет отдельного закрытия всех будущих сервисов
-Сейчас finally останавливает Application и ожидает logger.flush().
-
-Когда появятся голосовой движок, фоновые задачи, сетевые подключения и другие сервисы, потребуется организовать их согласованную остановку.
-
-Это задача будущего этапа, а не недостаток текущего ядра.
-4.5. Отдельно о process.exitCode
-Используется именно process.exitCode, а не process.exit().
-
-Это правильнее для штатного завершения: Node.js может завершить оставшиеся операции ввода-вывода, не обрывая процесс принудительно.
-
-
-/*
-### Application Entry Point — точка входа приложения
-
-**Файл:** `src/index.js`
-
-**Назначение:** создание, конфигурирование и запуск основных компонентов приложения Micky Core.
-
-Модуль связывает подсистемы приложения, передаёт зависимости между компонентами, регистрирует базовые команды и действия и управляет последовательностью запуска и завершения работы.
-
-**Основные компоненты:**
-- `Application` — управление жизненным циклом;
-- `PermissionManager` — управление разрешениями;
-- `CommandRegistry` — реестр пользовательских команд;
-- `ActionRegistry` — реестр системных действий;
-- `MemoryStore` — постоянное хранилище памяти;
-- `KnowledgeEngine` — анализ сохранённых знаний;
-- `KnowledgeContextBuilder` — формирование контекста знаний;
-- `CommandLine` — интерфейс командной строки;
-- `logger` — обычное журналирование;
-- `securityLogger` — журналирование событий безопасности.
-
-**Функция main():**
-
-1. Инициализирует хранилище памяти.
-2. Записывает информацию об успешной инициализации.
-3. Фиксирует количество зарегистрированных системных действий.
-4. Запускает ядро приложения.
-5. Запускает интерфейс командной строки.
-6. Обрабатывает критические ошибки.
-7. В блоке `finally` предпринимает остановку приложения и ожидает завершения очереди обычного логгера.
-
-**Обработка ошибок:**
-
-Функция `safeLog()` предотвращает распространение ошибок обычного журналирования в основной поток выполнения.
-
-Критические ошибки запуска устанавливают ненулевой `process.exitCode`. Остановка приложения и завершение журналирования выполняются в блоке `finally`.
-
-**Особенности архитектуры:**
-- компоненты создаются централизованно;
-- общие экземпляры сервисов передаются в ActionRegistry;
-- хранилище памяти инициализируется до запуска ядра;
-- пользовательские команды используют ActionRegistry для выполнения системных действий;
-- конфигурация разрешений загружается при создании приложения.
-
-**Ограничения и будущие задачи:**
-- ошибки создания компонентов до вызова `main()` не обрабатываются его внутренним `try/catch`;
-- первоначальное журналирование событий безопасности также происходит до запуска `main()`;
-- для будущих фоновых и внешних сервисов потребуется расширить механизм согласованного завершения работы.
-
-**Точка входа:** выполнение `main()` при загрузке модуля.
-*/
-
-================================================================================
-ENGLISH GUIDE — APPLICATION ENTRY POINT
-================================================================================
-
-Purpose
-The root `src/index.js` file is the composition root and application entry point. It connects configuration, logging, permission management, memory, knowledge, actions, commands, the LLM boundary, and the CLI.
-
-Startup outline
-1. Load and validate assistant and LLM configuration.
-2. Create application and security loggers.
-3. Load permission configuration and create PermissionManager.
-4. Create MemoryStore, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder, and the read-only MemoryRecallEngine.
-5. Create ActionRegistry and register the available actions.
-6. Create the LLM provider registry and client using the configured provider boundary.
-7. Create the proposal validation, approval, and orchestration components without giving the model direct execution authority.
-8. Create CommandRegistry and CommandLine, then start the application.
-
-Safety boundaries
-- The default LLM configuration is disabled; the ordinary startup path does not connect to a real provider.
-- Tool calls returned by a model are untrusted proposals. They are validated against the declared read-only tool set and require explicit trusted approval before execution.
-- ActionRegistry and PermissionManager revalidate inputs and permissions at execution time.
-- Runtime memory and logs are local data and must not be committed.
-
-Limitations
-This file coordinates startup; it does not itself implement memory, knowledge, permission policy, or action logic. Component initialization failures and shutdown handling must be reviewed against the current source whenever the startup sequence changes. Older observations elsewhere in this historical note may no longer describe the current implementation.
+### Security and limitations
+- LLM configuration is validated before the client is created; invalid configuration stops initialization.
+- Provider secrets are not stored in JSON configuration.
+- Memory reads through tools require `memory.read`.
+- Approved execution is revalidated by ActionRegistry and PermissionManager.
+- The composition root is a trusted application boundary; do not expose its internal objects to model adapters.
