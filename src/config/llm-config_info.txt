@@ -1,12 +1,14 @@
-LLM Config — INFO
+# LLM Config — INFO / Справка по конфигурации LLM
 
-Файл: src/config/llm-config.js
+File / Файл: `src/config/llm-config.js`
+
+## Русский
 
 Назначение:
 Строгая загрузка и проверка конфигурации provider-independent LLM boundary.
 
 Основная функция:
-loadLLMConfig(configPath = null)
+`loadLLMConfig(configPath = null)`
 
 - По умолчанию читает config/llm.json.
 - Если файла нет, использует безопасные значения по умолчанию: enabled=false, defaultProvider=mock.
@@ -19,5 +21,25 @@ loadLLMConfig(configPath = null)
 Конфигурация по умолчанию отключает LLM. В текущем составе зарегистрирован только локальный mock adapter.
 Настоящие провайдеры, сетевые вызовы и хранение секретов находятся вне текущего этапа.
 
+`config/llm.mock.json` — отдельный профиль, явно включающий только локальный Mock adapter. Он включает mock и не объявляет других провайдеров. Команда `npm run start:mock` загружает его через `--llm-config`; обычная `npm start` продолжает использовать `config/llm.json`, где `enabled` остаётся false. Этот профиль не выполняет сетевых запросов и не является настоящей LLM.
 
-`config/llm.mock.json` is an explicit opt-in profile for the local Mock adapter only. It enables `mock` and declares no other provider. `npm run start:mock` loads it using `--llm-config`; ordinary `npm start` continues to use `config/llm.json`, where `enabled` remains false. This profile makes no network requests and is not a real LLM.
+## English
+
+Purpose:
+Strictly load and validate the provider-independent LLM boundary configuration.
+
+Main function:
+`loadLLMConfig(configPath = null)`
+
+- Reads config/llm.json by default.
+- If the file is missing, uses safe defaults: enabled=false and defaultProvider=mock.
+- If the JSON is malformed or its schema is invalid, it returns an error instead of enabling LLM automatically.
+- Rejects unknown fields.
+- Validates the provider name, timeoutMs, maxInputChars, maxOutputChars, and the providers list.
+- The default provider must be declared; when LLM is enabled, that provider must also be enabled.
+- API keys and secrets are not allowed in this configuration.
+
+The default configuration keeps LLM disabled. Only the local mock adapter is registered in the current implementation.
+Real providers, network requests, and secret storage are outside the scope of this stage.
+
+`config/llm.mock.json` is a separate opt-in profile for the local Mock adapter only. It enables `mock` and declares no other provider. `npm run start:mock` loads it through `--llm-config`; ordinary `npm start` continues to use `config/llm.json`, where `enabled` remains false. This profile makes no network requests and is not a real LLM.
