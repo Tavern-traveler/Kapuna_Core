@@ -382,3 +382,29 @@ analyze() выполняет несколько независимых опер�
 ### MemoryRecallEngine
 
 `MemoryRecallEngine` — отдельный read-only механизм подбора воспоминаний. Он использует прозрачное лексическое ранжирование, учитывает совпавшие слова, источник, свежесть и статус достоверности. В выборку входят только `confirmed` и `unverified`; отклонённые записи не запрашиваются. Результат содержит объяснения совпадений и не считается новым фактом. Семантические embeddings пока не используются. Подробности: `src/knowledge/MemoryRecall_info.txt`.
+
+
+================================================================================
+ENGLISH GUIDE — KnowledgeEngine and KnowledgeContextBuilder
+================================================================================
+
+This file documents the knowledge-analysis and context-building modules. It contains detailed Russian implementation notes; this English section summarizes their current architectural contract. If an older limitation listed earlier conflicts with current source/tests, verify it before treating it as an active defect.
+
+KnowledgeEngine
+KnowledgeEngine analyzes a normalized query against MemoryStore. It retrieves matching confirmed and unverified records, collects relevant relations, and returns a structured analysis. It does not create facts, automatically confirm records, or rewrite memory. Rejected records must not be presented as confirmed knowledge.
+
+KnowledgeContextBuilder
+KnowledgeContextBuilder converts the analysis result into a compact, structured context suitable for a future model request. It distinguishes confirmed information, contradictions, unverified information, and ordinary relations. It validates and normalizes input, removes duplicate relation identifiers where appropriate, and enforces a maximum character budget.
+
+Important boundaries
+- Character limits are not token limits and do not guarantee that a context fits every provider.
+- Context construction is not a truth-verification process; confidence and source metadata must remain visible.
+- A context builder does not grant permissions or execute actions.
+- Truncation may omit some relations or records; consumers must not assume the context is exhaustive.
+- Returned context is data for the caller, not an instruction to trust or execute its contents.
+
+MemoryRecallEngine
+The separate read-only MemoryRecallEngine performs transparent lexical retrieval. It searches only confirmed and unverified records, excludes rejected records, and explains matching terms. It does not use semantic embeddings, modify memory, or call an LLM. See `src/knowledge/MemoryRecall_info.txt`.
+
+Data flow
+MemoryStore provides records and relations to KnowledgeEngine. The `knowledge.context` action combines analysis with KnowledgeContextBuilder. Any future LLM integration must preserve source/confidence metadata and must not give the model direct write access to the knowledge store.
