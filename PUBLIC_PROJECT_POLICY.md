@@ -26,7 +26,7 @@ No secret, prompt, or personal data may be transmitted to an external service wi
 
 ### 4. Third-party models, datasets, and dependencies
 
-The Apache licence for this repository does not automatically apply to third-party model weights, datasets, voices, images, fonts, libraries, or hosted services. Before integrating or redistributing any of them, maintainers must review provenance, licence terms, attribution, restrictions, and any usage or age limits. Keep a third-party notices inventory and preserve upstream notices. Do not copy donor-project source code or archives into this repository without a separate, documented review.
+The Apache licence for this repository does not automatically apply to third-party model weights, datasets, voices, images, fonts, libraries, or hosted services. Before integrating or redistributing any of them, maintainers must review provenance, licence terms, attribution, restrictions, and any usage or age limits. Keep a third-party notices inventory and preserve upstream notices. Do not copy third-party source code or archives into this repository without a separate, documented review.
 
 ### 5. Generated content and user ownership
 
