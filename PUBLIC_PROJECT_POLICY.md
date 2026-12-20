@@ -26,7 +26,7 @@ No secret, prompt, or personal data may be transmitted to an external service wi
 
 ### 4. Third-party models, datasets, and dependencies
 
-The Apache licence for this repository does not automatically apply to third-party model weights, datasets, voices, images, fonts, libraries, or hosted services. Before integrating or redistributing any of them, maintainers must review provenance, licence terms, attribution, restrictions, and any usage or age limits. Keep a third-party notices inventory and preserve upstream notices. Do not copy third-party source code or archives into this repository without a separate, documented review.
+The Apache licence for this repository does not automatically apply to third-party model weights, datasets, voices, images, fonts, libraries, or hosted services. Before integrating or redistributing any of them, maintainers must review provenance, licence terms, attribution, restrictions, and any usage or age limits. Keep the [third-party notices inventory](THIRD_PARTY_NOTICES.md) current and preserve upstream notices. Do not copy third-party source code or archives into this repository without a separate, documented review.
 
 ### 5. Generated content and user ownership
 
@@ -66,7 +66,7 @@ Kapuna_Core задуман как бесплатный проект, котор�
 
 ### 4. Сторонние модели, наборы данных и зависимости
 
-Лицензия Apache для этого репозитория автоматически не распространяется на сторонние веса моделей, наборы данных, голоса, изображения, шрифты, библиотеки или облачные сервисы. Перед интеграцией или распространением каждого такого компонента сопровождающие должны проверить происхождение, лицензию, требования к указанию авторства, ограничения и возрастные условия использования. Необходимо вести перечень сторонних уведомлений и сохранять уведомления исходных авторов. Нельзя копировать исходный код или архивы исследовательских проектов в этот репозиторий без отдельной документированной проверки.
+Лицензия Apache для этого репозитория автоматически не распространяется на сторонние веса моделей, наборы данных, голоса, изображения, шрифты, библиотеки или облачные сервисы. Перед интеграцией или распространением каждого такого компонента сопровождающие должны проверить происхождение, лицензию, требования к указанию авторства, ограничения и возрастные условия использования. Необходимо поддерживать актуальным [перечень сторонних уведомлений](THIRD_PARTY_NOTICES.md) и сохранять уведомления исходных авторов. Нельзя копировать исходный код или архивы исследовательских проектов в этот репозиторий без отдельной документированной проверки.
 
 ### 5. Сгенерированные материалы и права пользователя
 
