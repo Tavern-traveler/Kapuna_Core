@@ -3,7 +3,7 @@
 [🇬🇧 English](LLM_READINESS_REPORT.en.md) | [🇷🇺 Русский](LLM_READINESS_REPORT.md)
 
 Checkpoint date: 2026-12-20  
-Status: **LLM boundary v1 is implemented; the project is not yet ready to connect real providers.**
+Status: **the LLM Ready infrastructure milestone has been reached; no real provider is connected, and activation requires a separate decision and remaining safety reviews.**
 
 ## Verified environment
 
