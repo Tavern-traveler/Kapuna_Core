@@ -6,7 +6,7 @@ Implementation file / Файл реализации: `src/knowledge/memory-recal
 
 ### Назначение
 
-MemoryRecallEngine независимо от LLM подбирает кандидатов из MemoryStore по словам запроса. Идея отдельного ограниченного извлечения воспоминаний исследована по архитектуре Kuni/Mara, но реализация написана для Karina Core с учётом её схемы и правил достоверности.
+MemoryRecallEngine независимо от LLM подбирает кандидатов из MemoryStore по словам запроса. Механизм разработан для Karina Core с учётом её схемы памяти и правил достоверности.
 
 ### Алгоритм
 
@@ -36,7 +36,7 @@ MemoryRecallEngine независимо от LLM подбирает кандид
 
 ### Purpose
 
-MemoryRecallEngine retrieves candidate records from MemoryStore by matching words in a query, independently of any LLM. The concept of a separate, bounded memory-retrieval component was studied in the Kuni/Mara architecture; this implementation was written for Karina Core and follows its own schema and confidence rules.
+MemoryRecallEngine retrieves candidate records from MemoryStore by matching words in a query, independently of any LLM. This bounded retrieval component was designed for Karina Core and follows its own memory schema and confidence rules.
 
 ### Algorithm
 
