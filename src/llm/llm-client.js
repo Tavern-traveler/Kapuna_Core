@@ -352,6 +352,14 @@ class LLMClient {
             );
         }
 
+        const maxTokens = normalizedRequest.maxTokens ?? this.#config.maxOutputTokens;
+        if (maxTokens > this.#config.maxOutputTokens) {
+            return failure(
+                ERROR_CODES.INVALID_INPUT,
+                `maxTokens не может превышать настроенный лимит ${this.#config.maxOutputTokens}.`
+            );
+        }
+
         const providerName = options.provider ?? this.#config.defaultProvider;
         if (
             typeof providerName !== 'string' ||
@@ -448,7 +456,7 @@ class LLMClient {
                 tools: normalizedRequest.tools,
                 model: normalizedRequest.model,
                 temperature: normalizedRequest.temperature,
-                maxTokens: normalizedRequest.maxTokens
+                maxTokens
             });
 
             const rawResponse = await Promise.race([

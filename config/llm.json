@@ -4,9 +4,22 @@
   "timeoutMs": 30000,
   "maxInputChars": 100000,
   "maxOutputChars": 20000,
+  "maxOutputTokens": 512,
   "providers": {
     "mock": {
       "enabled": true
+    },
+    "ollama": {
+      "enabled": false,
+      "model": null,
+      "baseUrl": "http://127.0.0.1:11434"
+    },
+    "openai-compatible": {
+      "enabled": false,
+      "model": null,
+      "baseUrl": "http://127.0.0.1:1234/v1",
+      "apiKeyEnv": null,
+      "maxTokensField": "max_tokens"
     }
   }
 }

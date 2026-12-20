@@ -12,12 +12,14 @@ const {
     loadLLMConfig
 } = require('../src/config/llm-config');
 
-test('LLM config defaults to disabled and mock-only', async () => {
+test('LLM config defaults to disabled with mock and optional adapters disabled', async () => {
     const config = await loadLLMConfig();
 
     assert.equal(config.enabled, false);
     assert.equal(config.defaultProvider, 'mock');
     assert.equal(config.providers.mock.enabled, true);
+    assert.equal(config.providers.ollama.enabled, false);
+    assert.equal(config.providers['openai-compatible'].enabled, false);
     assert.equal(config.timeoutMs, 30000);
     assert.equal(DEFAULT_LLM_CONFIG.enabled, false);
 });
@@ -35,6 +37,7 @@ test('valid provider configuration is normalized and frozen', () => {
         timeoutMs: 1000,
         maxInputChars: 2000,
         maxOutputChars: 3000,
+        maxOutputTokens: 512,
         providers: {
             mock: { enabled: true },
             secondary: { enabled: false }
@@ -115,4 +118,142 @@ test('malformed JSON is rejected instead of silently enabling defaults', async (
     } finally {
         await fs.rm(directory, { recursive: true, force: true });
     }
+});
+
+test('Ollama is present in the default configuration but remains disabled', async () => {
+    const config = await loadLLMConfig();
+    assert.equal(config.providers.ollama.enabled, false);
+    assert.equal(config.providers.ollama.model, null);
+    assert.equal(config.providers.ollama.baseUrl, 'http://127.0.0.1:11434');
+});
+
+test('enabled Ollama provider requires a model tag', () => {
+    assert.throws(() => validateLLMConfig({
+        enabled: true,
+        defaultProvider: 'ollama',
+        timeoutMs: 30000,
+        maxInputChars: 100000,
+        maxOutputChars: 20000,
+        maxOutputTokens: 512,
+        providers: {
+            ollama: { enabled: true, model: null }
+        }
+    }), /необходимо указать model/);
+});
+
+test('Ollama configuration rejects non-loopback endpoints', () => {
+    assert.throws(() => validateLLMConfig({
+        enabled: false,
+        defaultProvider: 'mock',
+        timeoutMs: 30000,
+        maxInputChars: 100000,
+        maxOutputChars: 20000,
+        maxOutputTokens: 512,
+        providers: {
+            mock: { enabled: true },
+            ollama: {
+                enabled: false,
+                model: null,
+                baseUrl: 'http://example.com:11434'
+            }
+        }
+    }), /только на локальный loopback/);
+
+    assert.throws(() => validateLLMConfig({
+        enabled: false,
+        defaultProvider: 'mock',
+        timeoutMs: 30000,
+        maxInputChars: 100000,
+        maxOutputChars: 20000,
+        maxOutputTokens: 512,
+        providers: {
+            mock: { enabled: true },
+            ollama: { enabled: false, model: null, baseUrl: 'http://localhost:11434' }
+        }
+    }), /только на локальный loopback/);
+});
+
+
+test('maxOutputTokens is a required bounded generation budget', () => {
+    assert.equal(DEFAULT_LLM_CONFIG.maxOutputTokens, 512);
+    assert.throws(() => validateLLMConfig({
+        ...DEFAULT_LLM_CONFIG,
+        maxOutputTokens: 0
+    }), /maxOutputTokens/);
+    assert.throws(() => validateLLMConfig({
+        ...DEFAULT_LLM_CONFIG,
+        maxOutputTokens: 200001
+    }), /maxOutputTokens/);
+});
+
+test('OpenAI-compatible provider is present but disabled in the safe defaults', async () => {
+    const config = await loadLLMConfig();
+    assert.equal(config.providers['openai-compatible'].enabled, false);
+    assert.equal(config.providers['openai-compatible'].model, null);
+    assert.equal(config.providers['openai-compatible'].apiKeyEnv, null);
+    assert.equal(config.providers['openai-compatible'].maxTokensField, 'max_tokens');
+});
+
+test('OpenAI-compatible provider accepts local HTTP and secure HTTPS endpoints', () => {
+    const base = {
+        enabled: false,
+        defaultProvider: 'mock',
+        timeoutMs: 30000,
+        maxInputChars: 100000,
+        maxOutputChars: 20000,
+        maxOutputTokens: 512
+    };
+    for (const baseUrl of ['http://127.0.0.1:1234/v1', 'https://api.example.test/v1']) {
+        const config = validateLLMConfig({
+            ...base,
+            providers: {
+                mock: { enabled: true },
+                'openai-compatible': {
+                    enabled: false,
+                    model: null,
+                    baseUrl,
+                    apiKeyEnv: 'KARINA_API_KEY',
+                    maxTokensField: 'max_completion_tokens'
+                }
+            }
+        });
+        assert.equal(config.providers['openai-compatible'].baseUrl, baseUrl);
+        assert.equal(config.providers['openai-compatible'].apiKeyEnv, 'KARINA_API_KEY');
+    }
+});
+
+test('OpenAI-compatible provider rejects insecure remote HTTP and secret values in config', () => {
+    const base = {
+        enabled: false,
+        defaultProvider: 'mock',
+        timeoutMs: 30000,
+        maxInputChars: 100000,
+        maxOutputChars: 20000,
+        maxOutputTokens: 512
+    };
+    for (const provider of [
+        { enabled: false, baseUrl: 'http://api.example.test/v1' },
+        { enabled: false, baseUrl: 'https://api.example.test/v1', apiKeyEnv: 'sk-secret-value' },
+        { enabled: false, baseUrl: 'https://api.example.test/v1', apiKey: 'secret' }
+    ]) {
+        assert.throws(() => validateLLMConfig({
+            ...base,
+            providers: { mock: { enabled: true }, 'openai-compatible': provider }
+        }));
+    }
+});
+
+test('enabled OpenAI-compatible provider requires a model name', () => {
+    assert.throws(() => validateLLMConfig({
+        enabled: true,
+        defaultProvider: 'openai-compatible',
+        timeoutMs: 30000,
+        maxInputChars: 100000,
+        maxOutputChars: 20000,
+        maxOutputTokens: 512,
+        providers: {
+            mock: { enabled: true },
+            'openai-compatible': { enabled: true, model: null }
+        }
+    }), /необходимо указать model/);
 });

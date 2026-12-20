@@ -1,0 +1,59 @@
+OpenAI-Compatible Provider — INFO / справка
+
+## Русский
+
+Файл: src/llm/providers/openai-compatible-provider.js
+
+Назначение:
+Адаптер текстового чата для серверов, реализующих совместимый endpoint /v1/chat/completions. Он преобразует общий запрос LLMClient в формат chat-completions и нормализует ответ.
+
+Основные правила:
+- Разрешён HTTPS для удалённых endpoint и HTTP только для loopback (127.0.0.1, localhost, ::1).
+- URL не может содержать userinfo, query или fragment.
+- Имя модели задаётся доверенной конфигурацией; request.model не может его переопределить.
+- API-ключ не хранится в JSON: apiKeyEnv содержит только имя переменной окружения; значение читается при вызове.
+- Незашифрованный удалённый HTTP запрещён.
+- Redirect отключён; чтение тела ответа ограничено 2 000 000 байт.
+- Tool calling выключен; неожиданные tool_calls отклоняются.
+- Конструктор не делает сетевых запросов; вызов выполняется только после явного включения общего LLM и provider в конфигурации.
+
+Настройки:
+- providers.openai-compatible.enabled по умолчанию false.
+- model по умолчанию null и должен быть задан перед включением.
+- baseUrl по умолчанию http://127.0.0.1:1234/v1.
+- apiKeyEnv по умолчанию null.
+- maxTokensField: max_tokens или max_completion_tokens.
+
+Ограничения:
+- Только текстовый chat; streaming, vision, embeddings и tool calling не поддерживаются.
+- Совместимость зависит от конкретного сервера и его реализации chat-completions.
+- Нативные протоколы Anthropic и Gemini требуют отдельных адаптеров.
+
+## English
+
+File: src/llm/providers/openai-compatible-provider.js
+
+Purpose:
+A text-chat adapter for servers implementing the compatible /v1/chat/completions endpoint. It converts the normalized LLMClient request into chat-completions format and normalizes the response.
+
+Key rules:
+- HTTPS is allowed for remote endpoints; HTTP is allowed only for loopback (127.0.0.1, localhost, ::1).
+- URLs cannot contain userinfo, query strings, or fragments.
+- The model is selected by trusted configuration; request.model cannot override it.
+- API keys are not stored in JSON: apiKeyEnv contains only an environment-variable name, whose value is read at request time.
+- Insecure remote HTTP is rejected.
+- Redirects are disabled; response-body reading is capped at 2,000,000 bytes.
+- Tool calling is disabled; unexpected tool_calls are rejected.
+- Construction makes no network requests; a request occurs only after both global LLM and provider configuration are explicitly enabled.
+
+Configuration:
+- providers.openai-compatible.enabled defaults to false.
+- model defaults to null and must be set before enabling.
+- baseUrl defaults to http://127.0.0.1:1234/v1.
+- apiKeyEnv defaults to null.
+- maxTokensField accepts max_tokens or max_completion_tokens.
+
+Limitations:
+- Text chat only; streaming, vision, embeddings, and tool calling are unsupported.
+- Compatibility depends on the specific server and its chat-completions implementation.
+- Native Anthropic and Gemini protocols require separate adapters.

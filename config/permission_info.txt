@@ -3,29 +3,29 @@
 ## Русский
 
 ### Назначение
-Файл задаёт начальный набор разрешений, который загружается при запуске приложения и передаётся в PermissionManager. Текущая конфигурация содержит четыре разрешения:
+Файл задаёт начальный набор разрешений, который загружается при запуске приложения и передаётся в `PermissionManager`. Текущая конфигурация содержит четыре разрешения из доверенного каталога `src/security/permission-catalog.js`:
 
 - `memory.read` — чтение долговременной и рабочей памяти;
 - `memory.write` — добавление, изменение и завершение записей;
 - `memory.delete` — удаление и отмена записей;
 - `memory.confirm` — подтверждение или отклонение достоверности записей памяти.
 
-### Важные ограничения
-Загрузчик проверяет структуру JSON и то, что элементы являются непустыми строками. Он не реализует белый список разрешений. PermissionManager получает начальный список и выдаёт каждое право через `grant()`; сам PermissionManager также принимает любое непустое строковое имя. Поэтому конфигурация — это начальный набор прав, а не строгий каталог допустимых разрешений.
+### Проверка и ограничения
+Загрузчик проверяет структуру JSON, обязательный массив, тип и формат идентификаторов, отсутствие дубликатов и принадлежность каждого разрешения доверенному каталогу. `PermissionManager` использует тот же каталог по умолчанию и отклоняет неизвестные разрешения при начальной загрузке, `grant()`, `revoke()` и проверке доступа. Внутренний набор разрешений, каталог и audit logger хранятся в приватных полях.
 
-Не добавляйте права только ради обхода отказа. Изменения разрешений требуют анализа модели безопасности и тестов. При подключённом синхронном SecurityLogger ошибка аудита блокирует выдачу или отзыв права.
+Если подключён синхронный `SecurityLogger`, событие аудита записывается до изменения прав; ошибка аудита блокирует выдачу или отзыв. Асинхронный audit logger не допускается. Не добавляйте права только ради обхода отказа: изменение каталога требует анализа модели безопасности и тестов.
 
 ## English
 
 ### Purpose
-This file defines the initial permission set loaded at application startup and passed to PermissionManager. The current configuration contains four permissions:
+This file defines the initial permission set loaded at application startup and passed to `PermissionManager`. The current configuration contains four permissions from the trusted catalogue in `src/security/permission-catalog.js`:
 
 - `memory.read` — read long-term and working memory;
 - `memory.write` — add, update, and complete records;
 - `memory.delete` — delete or cancel records;
 - `memory.confirm` — confirm or reject the confidence status of memory records.
 
-### Important limitations
-The loader validates the JSON structure and checks that each item is a non-empty string. It does not implement a permission allowlist. PermissionManager receives the initial list and grants each item through `grant()`; PermissionManager itself also accepts any non-empty permission string. Therefore, this file is an initial permission set, not a strict catalogue of all permitted permission identifiers.
+### Validation and limitations
+The loader validates the JSON structure, required array, identifier type and format, duplicate entries, and membership in the trusted catalogue. `PermissionManager` uses the same catalogue by default and rejects unknown permissions during initial loading, `grant()`, `revoke()`, and access checks. The permission set, catalogue, and audit logger are held in private fields.
 
-Do not add permissions merely to bypass a denial. Permission changes require a security-model review and tests. When a synchronous SecurityLogger is connected, an audit failure blocks permission grants and revocations.
+When a synchronous `SecurityLogger` is connected, the audit event is written before permissions change; an audit failure blocks a grant or revocation. Asynchronous audit loggers are rejected. Do not add permissions merely to bypass a denial: changing the catalogue requires a security-model review and tests.

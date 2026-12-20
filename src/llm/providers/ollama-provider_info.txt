@@ -1,0 +1,57 @@
+Ollama Provider — INFO / справка
+
+## Русский
+
+Файл: src/llm/providers/ollama-provider.js
+
+Назначение:
+Локальный text-only адаптер для Ollama. Он передаёт сообщения в локальный HTTP API Ollama и приводит ответ к общему контракту LLMClient.
+
+Основные правила:
+- Используется только loopback HTTP endpoint (127.0.0.1 или ::1).
+- По умолчанию endpoint: http://127.0.0.1:11434.
+- Запрос отправляется на /api/chat с stream: false.
+- Имя модели задаётся доверенной конфигурацией Ollama provider.
+- API-ключи и внешние сетевые адреса не используются.
+- Capability toolCalling выключена; предложения инструментов и их выполнение через Ollama в этой версии не поддерживаются.
+- AbortSignal передаётся fetch; отмена и ошибки приводятся к LLMProviderError.
+- Конструктор не обращается к Ollama. Сетевой запрос возникает только при вызове complete(), а LLMClient дополнительно проверяет, что LLM и provider включены.
+
+Конфигурация:
+- providers.ollama.enabled по умолчанию false.
+- providers.ollama.model по умолчанию null и должен быть задан до включения provider.
+- providers.ollama.baseUrl по умолчанию http://127.0.0.1:11434.
+- Общий config/llm.json также оставляет enabled=false.
+
+Ограничения:
+- Только текстовый чат; streaming, vision и tool calling не поддерживаются.
+- Адаптер не загружает модели, не запускает Ollama и не скачивает GGUF.
+- Поддержка модели зависит от установленной версии Ollama и конкретного GGUF.
+
+## English
+
+File: src/llm/providers/ollama-provider.js
+
+Purpose:
+A local text-only adapter for Ollama. It sends messages to Ollama's local HTTP API and normalizes the response to the LLMClient provider contract.
+
+Key rules:
+- Only a loopback HTTP endpoint is accepted (127.0.0.1 or ::1).
+- Default endpoint: http://127.0.0.1:11434.
+- Requests use /api/chat with stream: false.
+- The model name comes from trusted Ollama provider configuration.
+- No API key or external network address is used.
+- toolCalling capability is disabled; model tool proposals and execution through Ollama are not supported in this version.
+- AbortSignal is passed to fetch; cancellation and errors are normalized to LLMProviderError.
+- The constructor does not contact Ollama. A network request occurs only when complete() is called, and LLMClient additionally checks that both LLM and the provider are enabled.
+
+Configuration:
+- providers.ollama.enabled defaults to false.
+- providers.ollama.model defaults to null and must be set before enabling the provider.
+- providers.ollama.baseUrl defaults to http://127.0.0.1:11434.
+- The shared config/llm.json also keeps enabled=false.
+
+Limitations:
+- Text chat only; streaming, vision, and tool calling are unsupported.
+- The adapter does not download models, start Ollama, or download GGUF files.
+- Model support depends on the installed Ollama version and the specific GGUF.

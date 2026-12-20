@@ -4,6 +4,7 @@
   "timeoutMs": 30000,
   "maxInputChars": 100000,
   "maxOutputChars": 20000,
+  "maxOutputTokens": 512,
   "providers": {
     "mock": {
       "enabled": true

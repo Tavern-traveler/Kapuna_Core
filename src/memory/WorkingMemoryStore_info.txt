@@ -21,7 +21,7 @@ WorkingMemoryStore — отдельное локальное хранилище 
 ### История и целостность
 Создание, обновление, завершение и отмена записываются в hash-chain истории с `before/after` снимками. `verifyIntegrity()` проверяет последовательность событий, хеши и совпадение восстановленного состояния с текущими записями.
 
-Запись защищена lock-файлом и сравнением SHA-256 ревизии. Устаревший экземпляр получает `WORKING_MEMORY_CONFLICT`. Lock после аварийного завершения автоматически не удаляется. Истёкшие и завершённые элементы автоматически не удаляются и сохраняются для аудита.
+Запись защищена lock-файлом и сравнением SHA-256 ревизии. Устаревший экземпляр получает `WORKING_MEMORY_CONFLICT`. Если создание lock-файла прошло, но запись/синхронизация его метаданных завершилась ошибкой, экземпляр закрывает handle и пытается удалить только созданный им lock; исходная ошибка сохраняется. Lock, оставшийся после внезапного завершения уже работающего процесса, автоматически не удаляется, чтобы не снять чужую активную блокировку. Истёкшие и завершённые элементы автоматически не удаляются и сохраняются для аудита.
 
 ### Разрешения и граница модели
 - Чтение требует `memory.read`.
@@ -32,7 +32,7 @@ WorkingMemoryStore — отдельное локальное хранилище 
 - Механизм diff/proposal для предложений изменений от модели пока не реализован.
 
 ### Ограничения
-Максимум 1000 элементов и 5000 событий истории; стандартный список возвращает до 100 активных элементов. Максимальная длина содержимого — 5000 символов. Поведение lock/rename на Windows требует CI-проверки. Хранилище независимо от схемы и истории MemoryStore v4.
+Максимум 1000 элементов и 5000 событий истории; стандартный список возвращает до 100 активных элементов. Максимальная длина содержимого — 5000 символов. Полный локальный набор из 569 тестов прошёл на Windows; свежий GitHub CI для этого состояния ещё не запускался. Хранилище независимо от схемы и истории MemoryStore v4.
 
 ### Примеры CLI
 Добавить напоминание:
@@ -71,7 +71,7 @@ If `expiresAt` is omitted, the default expiry is 3 days. `expiresAt: null` means
 ### History and integrity
 Creation, update, completion, and cancellation are recorded in a hash-chain history with `before/after` snapshots. `verifyIntegrity()` checks event ordering, hashes, and consistency between replayed state and current records.
 
-Writes use a lock file and SHA-256 revision comparison. A stale instance receives `WORKING_MEMORY_CONFLICT`. A lock left after a crash is not removed automatically. Expired and completed items are not automatically deleted and remain available for audit.
+Writes use a lock file and SHA-256 revision comparison. A stale instance receives `WORKING_MEMORY_CONFLICT`. If lock-file creation succeeds but writing or syncing its metadata fails, the instance closes the handle and attempts to remove only the lock it created, preserving the original error. A lock left by a process that crashes after successful acquisition is not removed automatically, so an active lock is not accidentally stolen. Expired and completed items are not automatically deleted and remain available for audit.
 
 ### Permissions and model boundary
 - Reading requires `memory.read`.
@@ -82,7 +82,7 @@ Writes use a lock file and SHA-256 revision comparison. A stale instance receive
 - A diff/proposal mechanism for model-suggested changes has not been implemented.
 
 ### Limitations
-The store supports at most 1,000 items and 5,000 history events; the standard list returns up to 100 active items. Maximum content length is 5,000 characters. Windows lock/rename behaviour requires CI verification. This store is independent of MemoryStore v4's schema and history.
+The store supports at most 1,000 items and 5,000 history events; the standard list returns up to 100 active items. Maximum content length is 5,000 characters. The full 569-test suite passed locally on Windows; fresh GitHub CI for this checkpoint has not yet run. This store is independent of MemoryStore v4's schema and history.
 
 ### CLI examples
 Add a reminder:

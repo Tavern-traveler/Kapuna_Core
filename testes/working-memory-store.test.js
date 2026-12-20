@@ -227,3 +227,109 @@ test('two separate Node.js processes cannot overwrite the same working-memory re
     assert.equal((await fresh.list()).length, 1);
     assert.equal(fresh.verifyIntegrity().isValid, true);
 });
+
+
+test('failed lock metadata write removes the lock created by this instance and allows retry', async t => {
+    const { store, directory } = await createStore(t);
+    const filePath = path.join(directory, 'working-memory.json');
+    const lockPath = `${filePath}.lock`;
+    const originalOpen = fs.open;
+
+    fs.open = async (target, ...args) => {
+        const handle = await originalOpen(target, ...args);
+        if (target !== lockPath) return handle;
+        return {
+            writeFile: async () => {
+                const error = new Error('simulated lock metadata write failure');
+                error.code = 'EIO';
+                throw error;
+            },
+            sync: (...syncArgs) => handle.sync(...syncArgs),
+            close: (...closeArgs) => handle.close(...closeArgs)
+        };
+    };
+
+    try {
+        await assert.rejects(
+            () => store.add({ kind: 'task', content: 'Не должна сохраниться', source: 'Тест' }, META),
+            error => error.code === 'EIO'
+        );
+    } finally {
+        fs.open = originalOpen;
+    }
+
+    await assert.rejects(fs.access(lockPath), error => error.code === 'ENOENT');
+    assert.deepEqual(await store.list(), []);
+
+    const recovered = await store.add({ kind: 'task', content: 'Повтор после сбоя', source: 'Тест' }, META);
+    assert.equal(recovered.content, 'Повтор после сбоя');
+    assert.equal(store.verifyIntegrity().isValid, true);
+});
+
+test('working-memory temporary write failure preserves the previous file and in-memory state', async t => {
+    const { store, directory } = await createStore(t);
+    const filePath = path.join(directory, 'working-memory.json');
+    const stable = await store.add({ kind: 'task', content: 'Стабильная запись', source: 'Тест' }, META);
+    const originalRaw = await fs.readFile(filePath, 'utf8');
+    const originalWriteFile = fs.writeFile;
+    let failNextTemporaryWrite = true;
+
+    fs.writeFile = async (target, data, options) => {
+        if (failNextTemporaryWrite && String(target).startsWith(`${filePath}.`) && String(target).endsWith('.tmp')) {
+            failNextTemporaryWrite = false;
+            const error = new Error('simulated temporary write failure');
+            error.code = 'EIO';
+            throw error;
+        }
+        return originalWriteFile(target, data, options);
+    };
+
+    try {
+        await assert.rejects(
+            () => store.add({ kind: 'task', content: 'Не должна сохраниться', source: 'Тест' }, META),
+            error => error.code === 'EIO'
+        );
+    } finally {
+        fs.writeFile = originalWriteFile;
+    }
+
+    assert.equal(await fs.readFile(filePath, 'utf8'), originalRaw);
+    assert.deepEqual((await store.list()).map(item => item.id), [stable.id]);
+    const recovered = await store.add({ kind: 'task', content: 'Повтор после сбоя записи', source: 'Тест' }, META);
+    assert.equal(recovered.content, 'Повтор после сбоя записи');
+    assert.equal(store.verifyIntegrity().isValid, true);
+});
+
+test('working-memory rename failure preserves the previous file and allows a later write', async t => {
+    const { store, directory } = await createStore(t);
+    const filePath = path.join(directory, 'working-memory.json');
+    const stable = await store.add({ kind: 'task', content: 'Стабильная запись', source: 'Тест' }, META);
+    const originalRaw = await fs.readFile(filePath, 'utf8');
+    const originalRename = fs.rename;
+    let failNextRename = true;
+
+    fs.rename = async (...args) => {
+        if (failNextRename) {
+            failNextRename = false;
+            const error = new Error('simulated rename failure');
+            error.code = 'EIO';
+            throw error;
+        }
+        return originalRename(...args);
+    };
+
+    try {
+        await assert.rejects(
+            () => store.update(stable.id, { content: 'Не должна заменить' }, META),
+            error => error.code === 'EIO'
+        );
+    } finally {
+        fs.rename = originalRename;
+    }
+
+    assert.equal(await fs.readFile(filePath, 'utf8'), originalRaw);
+    assert.equal((await store.get(stable.id)).content, 'Стабильная запись');
+    const recovered = await store.update(stable.id, { content: 'Успешное повторное обновление' }, META);
+    assert.equal(recovered.content, 'Успешное повторное обновление');
+    assert.equal(store.verifyIntegrity().isValid, true);
+});

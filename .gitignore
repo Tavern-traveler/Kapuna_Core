@@ -53,10 +53,12 @@ Desktop.ini
 .vscode/
 .idea/
 
-# Local archives
+# Local archives and model weights
 *.zip
 *.7z
 *.rar
+*.gguf
+models/
 
 # Local-only provider credentials and certificates
 config/*.local.json
@@ -68,3 +70,6 @@ credentials/
 *.key
 *.p12
 *.pfx
+
+# Research material is maintained outside the distributable repository
+/research/

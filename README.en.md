@@ -17,12 +17,13 @@ The core must remain functional independently of the selected language model. A 
 - Core application components, commands, and actions are implemented.
 - MemoryStore v4 supports verifiable history, baseline state, legacy-format compatibility, and protection against silent overwrites by competing processes. WorkingMemoryStore separately stores short-term tasks, promises, and reminders.
 - KnowledgeEngine and KnowledgeContextBuilder prepare context while distinguishing confirmed and unverified information, preserving sources and contradictions.
-- ActionRegistry and PermissionManager control action execution and permissions.
-- Provider-independent LLM boundary v1 and a local mock adapter are implemented. The text conversation session keeps history in process memory and has no access to core memory or actions.
+- ActionRegistry and PermissionManager control action execution; a permission catalogue restricts valid permission identifiers.
+- Provider-independent LLM boundary v1, a local mock adapter, an Ollama adapter, and an OpenAI-compatible adapter are implemented. Ollama can select any installed compatible text model by tag; OpenAI-compatible supports compatible local and HTTPS endpoints.
+- All adapters are registered without network access. LLM, Ollama, and OpenAI-compatible providers remain disabled in the default configuration; tool calling, streaming, and vision are not enabled.
 - Model tool calls are validated and remain proposals. A separate explicit user approval is required before execution.
-- GitHub Actions at commit `5719a65`: **521/521 tests passed on Ubuntu and Windows**, with no failures or skipped tests. Only Markdown documentation changed in the PR after that run.
+- The current prepared snapshot passed **569/569 tests locally on Windows** and **569/569 in the Linux environment**. Fresh GitHub CI for this snapshot has not yet run; the workflow tests Ubuntu and Windows.
 
-**No real LLM provider is connected yet.** Integration is disabled by default in `config/llm.json`. `npm run start:mock` starts the local Mock profile for testing; ordinary `npm start` leaves the LLM disabled. No network calls or API keys have been added.
+**No real model has been connected or run through Kapuna_Core.** `config/llm.json` keeps the overall `enabled` flag false, both network providers disabled, and their model names unset. `npm run start:mock` starts the local Mock profile for testing; ordinary `npm start` leaves the LLM disabled.
 
 ## Free software and licence
 
@@ -50,6 +51,10 @@ The project is still experimental and **is not intended for independent use by c
 
 ## Documentation
 
+- [Preparation status update](PREPARATION_STATUS_UPDATE_RU_EN.md)
+- [Repository file index (RU/EN)](REPOSITORY_FILE_INDEX_RU_EN.md)
+- [LLM provider and model compatibility (RU/EN)](LLM_PROVIDER_MATRIX_RU_EN.md)
+- [Ollama and GGUF import guide (RU/EN)](LLM_OLLAMA_SETUP_RU_EN.md)
 - [Bilingual documentation standard](DOCUMENTATION_STANDARD.md)
 - [Public project policy](PUBLIC_PROJECT_POLICY.md)
 - [Public release checklist](PUBLIC_RELEASE_CHECKLIST.md)

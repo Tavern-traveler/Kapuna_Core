@@ -5,14 +5,24 @@ const assert = require('node:assert/strict');
 
 const PermissionManager = require('../src/security/permission-manager');
 
+const TEST_PERMISSION_CATALOG = Object.freeze([
+    'files.read', 'files.write', 'system.read', 'file.read'
+]);
+
+function createManager(initialPermissions = [], auditLogger = null) {
+    return new PermissionManager(initialPermissions, auditLogger, {
+        allowedPermissions: TEST_PERMISSION_CATALOG
+    });
+}
+
 test('Новые разрешения по умолчанию отсутствуют', () => {
     const manager = new PermissionManager();
 
-    assert.equal(manager.isAllowed('files.read'), false);
+    assert.equal(manager.isAllowed('memory.read'), false);
 });
 
 test('Выдача разрешения работает', () => {
-    const manager = new PermissionManager();
+    const manager = createManager();
 
     manager.grant('files.read');
 
@@ -20,7 +30,7 @@ test('Выдача разрешения работает', () => {
 });
 
 test('Отзыв разрешения работает', () => {
-    const manager = new PermissionManager(['files.read']);
+    const manager = createManager(['files.read']);
 
     const result = manager.revoke('files.read');
 
@@ -29,7 +39,7 @@ test('Отзыв разрешения работает', () => {
 });
 
 test('Запрещённое действие вызывает ошибку', () => {
-    const manager = new PermissionManager();
+    const manager = createManager();
 
     assert.throws(() => {
         manager.require('files.write');
@@ -37,13 +47,13 @@ test('Запрещённое действие вызывает ошибку', ()
 });
 
 test('Разрешённое действие проходит проверку', () => {
-    const manager = new PermissionManager(['system.read']);
+    const manager = createManager(['system.read']);
 
     assert.equal(manager.require('system.read'), true);
 });
 
 test('Названия разрешений нормализуются', () => {
-    const manager = new PermissionManager();
+    const manager = createManager();
 
     manager.grant(' FILES.READ ');
 
@@ -51,7 +61,7 @@ test('Названия разрешений нормализуются', () => {
 });
 
 test('Пустое название разрешения отклоняется', () => {
-    const manager = new PermissionManager();
+    const manager = createManager();
 
     assert.throws(() => {
         manager.grant('   ');
@@ -59,7 +69,7 @@ test('Пустое название разрешения отклоняется'
 });
 
 test('Получение списка разрешений работает', () => {
-    const manager = new PermissionManager([
+    const manager = createManager([
         'files.read',
         'system.read'
     ]);
@@ -74,7 +84,7 @@ test('Получение списка разрешений работает', ()
 test('Выдача разрешения записывается в журнал аудита', () => {
     const events = [];
 
-    const manager = new PermissionManager([], (event, details) => {
+    const manager = createManager([], (event, details) => {
         events.push({ event, details });
     });
 
@@ -88,7 +98,7 @@ test('Выдача разрешения записывается в журнал
 test('Отзыв разрешения записывается в журнал аудита', () => {
     const events = [];
 
-    const manager = new PermissionManager([], (event, details) => {
+    const manager = createManager([], (event, details) => {
         events.push({ event, details });
     });
 
@@ -101,7 +111,7 @@ test('Отзыв разрешения записывается в журнал �
 });
 
 test('Ошибка аудита не позволяет выдать разрешение', () => {
-    const manager = new PermissionManager([], () => {
+    const manager = createManager([], () => {
         throw new Error('Ошибка записи журнала');
     });
 
@@ -116,7 +126,7 @@ test('Ошибка аудита не позволяет выдать разре�
 test('Ошибка аудита не позволяет отозвать разрешение', () => {
     let shouldFail = false;
 
-    const manager = new PermissionManager([], () => {
+    const manager = createManager([], () => {
         if (shouldFail) {
             throw new Error('Ошибка записи журнала');
         }
@@ -135,7 +145,7 @@ test('Ошибка аудита не позволяет отозвать раз�
 
 
 test('Асинхронный audit logger отклоняется до изменения разрешений', () => {
-    const manager = new PermissionManager([], async () => {});
+    const manager = createManager([], async () => {});
 
     assert.throws(
         () => manager.grant('file.read'),
@@ -146,7 +156,7 @@ test('Асинхронный audit logger отклоняется до измен
 
 test('Асинхронный audit logger не позволяет отозвать действующее разрешение', () => {
     let asyncMode = false;
-    const manager = new PermissionManager([], () => {
+    const manager = createManager([], () => {
         if (asyncMode) {
             return Promise.resolve();
         }
@@ -160,4 +170,20 @@ test('Асинхронный audit logger не позволяет отозват
         /синхронно/
     );
     assert.equal(manager.isAllowed('file.read'), true);
+});
+
+
+test('Неизвестные разрешения нельзя выдавать или проверять', () => {
+    const manager = new PermissionManager();
+
+    assert.throws(() => manager.grant('system.admin'), /не входит в доверенный каталог/);
+    assert.throws(() => manager.isAllowed('system.admin'), /не входит в доверенный каталог/);
+    assert.throws(() => manager.require('system.admin'), /не входит в доверенный каталог/);
+});
+
+test('Начальная конфигурация не может содержать разрешение вне каталога', () => {
+    assert.throws(
+        () => new PermissionManager(['system.admin']),
+        /не входит в доверенный каталог/
+    );
 });

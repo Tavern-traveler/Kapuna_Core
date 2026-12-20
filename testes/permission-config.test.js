@@ -1,4 +1,3 @@
-
 'use strict';
 
 const { test } = require('node:test');
@@ -10,6 +9,8 @@ const path = require('node:path');
 
 const loadPermissionConfig = require('../src/security/permission-config');
 const PermissionManager = require('../src/security/permission-manager');
+
+const TEST_PERMISSION_CATALOG = Object.freeze(['files.read', 'system.read']);
 
 function createTempConfig(content) {
     const directory = fs.mkdtempSync(
@@ -39,7 +40,9 @@ test('Загрузка корректной конфигурации работ�
     );
 
     try {
-        const permissions = loadPermissionConfig(file.filePath);
+        const permissions = loadPermissionConfig(file.filePath, {
+            allowedPermissions: TEST_PERMISSION_CATALOG
+        });
 
         assert.deepEqual(
             permissions,
@@ -113,7 +116,9 @@ test('Некорректные элементы списка разрешени�
 
     try {
         assert.throws(
-            () => loadPermissionConfig(file.filePath),
+            () => loadPermissionConfig(file.filePath, {
+                allowedPermissions: TEST_PERMISSION_CATALOG
+            }),
             /некорректное разрешение/
         );
     } finally {
@@ -138,4 +143,52 @@ test('Default permissions include every permission required by memory actions', 
 
     const permissionManager = new PermissionManager(permissions);
     assert.equal(permissionManager.has('memory.confirm'), true);
+});
+
+
+test('Разрешение вне доверенного каталога отклоняется', () => {
+    const file = createTempConfig(JSON.stringify({ permissions: ['system.admin'] }));
+    try {
+        assert.throws(
+            () => loadPermissionConfig(file.filePath),
+            /отсутствует в доверенном каталоге/
+        );
+    } finally {
+        file.cleanup();
+    }
+});
+
+test('Дублирующиеся разрешения отклоняются', () => {
+    const file = createTempConfig(JSON.stringify({ permissions: ['memory.read', 'MEMORY.READ'] }));
+    try {
+        assert.throws(
+            () => loadPermissionConfig(file.filePath),
+            /Повторяющееся разрешение/
+        );
+    } finally {
+        file.cleanup();
+    }
+});
+
+
+test('Неизвестные поля конфигурации разрешений отклоняются', () => {
+    const file = createTempConfig(JSON.stringify({ permissions: ['memory.read'], allowAll: true }));
+    try {
+        assert.throws(
+            () => loadPermissionConfig(file.filePath),
+            /Неизвестное поле/
+        );
+    } finally {
+        file.cleanup();
+    }
+});
+
+test('Некорректные идентификаторы в доверенном каталоге отклоняются', () => {
+    const configPath = path.join(__dirname, '..', 'config', 'permissions.json');
+    assert.throws(
+        () => loadPermissionConfig(configPath, {
+            allowedPermissions: ['not-a-permission']
+        }),
+        /Каталог содержит некорректный идентификатор/
+    );
 });

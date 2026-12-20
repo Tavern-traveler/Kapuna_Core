@@ -33,7 +33,9 @@ async function withComponents(options, callback) {
 test('core initializes with LLM disabled and without external provider calls', async () => {
     await withComponents({}, async components => {
         assert.equal(components.llmConfig.enabled, false);
-        assert.equal(components.llmProviderRegistry.size, 1);
+        assert.equal(components.llmProviderRegistry.size, 3);
+        assert.deepEqual(components.llmProviderRegistry.list().map(item => item.name).sort(), ['mock', 'ollama', 'openai-compatible']);
+        assert.equal(components.llmConfig.providers.ollama.enabled, false);
 
         const result = await components.llmClient.complete({
             messages: [{ role: 'user', content: 'hello' }]
@@ -52,6 +54,7 @@ test('mock LLM can be enabled explicitly for integration tests', async () => {
             timeoutMs: 1000,
             maxInputChars: 10000,
             maxOutputChars: 10000,
+            maxOutputTokens: 512,
             providers: { mock: { enabled: true } }
         })
     }, async components => {
@@ -74,6 +77,7 @@ test('safe conversation session works with mock and exposes no action or memory 
             timeoutMs: 1000,
             maxInputChars: 10000,
             maxOutputChars: 10000,
+            maxOutputTokens: 512,
             providers: { mock: { enabled: true } }
         })
     }, async components => {
@@ -97,6 +101,7 @@ test('new provider adapters can be registered without changing the core', async 
             timeoutMs: 1000,
             maxInputChars: 10000,
             maxOutputChars: 10000,
+            maxOutputTokens: 512,
             providers: {
                 mock: { enabled: true },
                 secondary: { enabled: true }
@@ -130,6 +135,7 @@ test('CLI dialogue command uses only the safe text session and supports clearing
             timeoutMs: 1000,
             maxInputChars: 10000,
             maxOutputChars: 10000,
+            maxOutputTokens: 512,
             providers: { mock: { enabled: true } }
         })
     }, async components => {
@@ -178,6 +184,7 @@ test('CLI tool request exposes only a narrow read-only catalog and does not auto
             timeoutMs: 1000,
             maxInputChars: 10000,
             maxOutputChars: 10000,
+            maxOutputTokens: 512,
             providers: { mock: { enabled: true } }
         })
     }, async components => {
@@ -236,6 +243,7 @@ test('end-to-end tool request stages working-memory read and requires one explic
             timeoutMs: 1000,
             maxInputChars: 20000,
             maxOutputChars: 10000,
+            maxOutputTokens: 512,
             providers: {
                 mock: { enabled: true },
                 secondary: { enabled: true }

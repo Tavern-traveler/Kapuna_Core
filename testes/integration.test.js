@@ -40,10 +40,7 @@ test('Инициализация всех компонентов приложе�
             'memory.read',
             'memory.write',
             'memory.confirm',
-            'memory.delete',
-            'memory.link',
-            'memory.unlink',
-            'system.status'
+            'memory.delete'
         ]
     }), 'utf8');
 
@@ -144,8 +141,7 @@ test('Проверка изоляции журналирования', async (t)
     await fs.writeFile(permissionsPath, JSON.stringify({
         permissions: [
             'memory.read',
-            'memory.write',
-            'system.status'
+            'memory.write'
         ]
     }), 'utf8');
 
@@ -263,10 +259,7 @@ test('Основной цикл работы приложения', async (t) =>
             'memory.read',
             'memory.write',
             'memory.confirm',
-            'memory.delete',
-            'memory.link',
-            'memory.unlink',
-            'system.status'
+            'memory.delete'
         ]
     }), 'utf8');
 
@@ -356,10 +349,7 @@ test('Проверка обработки ошибок в действиях', a
             'memory.read',
             'memory.write',
             'memory.confirm',
-            'memory.delete',
-            'memory.link',
-            'memory.unlink',
-            'system.status'
+            'memory.delete'
         ]
     }), 'utf8');
 
@@ -427,7 +417,11 @@ test('Два экземпляра ядра изолируют логгеры и 
                 visualFeatures: { eyeColor: 'test' },
                 version: '1.0.0'
             }),
-            loadPermissions: () => []
+            loadPermissions: () => [],
+            permissionCatalog: [
+                'memory.read', 'memory.write', 'memory.delete', 'memory.confirm',
+                'instance.a.permission', 'instance.b.permission'
+            ]
         });
 
         await components.memoryStore.initialize();

@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
 const PermissionManager = require('../src/security/permission-manager');
 const CommandRegistry = require('../src/commands/command-registry');
 
+const TEST_PERMISSION_CATALOG = Object.freeze(['files.read', 'files.write']);
+
 test('Регистрация и выполнение команды', async () => {
     const registry = new CommandRegistry();
 
@@ -75,7 +77,7 @@ test('Получение списка зарегистрированных ко�
 
 
 test('Команда с разрешением выполняется при наличии доступа', async () => {
-    const permissions = new PermissionManager(['files.read']);
+    const permissions = new PermissionManager(['files.read'], null, { allowedPermissions: TEST_PERMISSION_CATALOG });
     const registry = new CommandRegistry(permissions);
 
     registry.register(
@@ -92,7 +94,7 @@ test('Команда с разрешением выполняется при н�
 });
 
 test('Запрещённая команда не запускает обработчик', async () => {
-    const permissions = new PermissionManager();
+    const permissions = new PermissionManager([], null, { allowedPermissions: TEST_PERMISSION_CATALOG });
     const registry = new CommandRegistry(permissions);
 
     let handlerExecuted = false;

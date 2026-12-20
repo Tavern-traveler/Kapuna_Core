@@ -261,11 +261,7 @@ class WorkingMemoryStore {
             let handle;
             try {
                 handle = await fs.open(lockPath, 'wx');
-                await handle.writeFile(JSON.stringify({ token, pid: process.pid, hostname: os.hostname(), createdAt: this.#now().toISOString() }), 'utf8');
-                await handle.close();
-                return { lockPath, token };
             } catch (error) {
-                if (handle) await handle.close().catch(() => {});
                 if (error.code !== 'EEXIST') throw error;
                 if (Date.now() - startedAt >= LOCK_TIMEOUT_MS) {
                     const timeout = new Error(`Истекло ожидание блокировки working memory: ${lockPath}`);
@@ -273,6 +269,32 @@ class WorkingMemoryStore {
                     throw timeout;
                 }
                 await new Promise(resolve => setTimeout(resolve, LOCK_RETRY_MS));
+                continue;
+            }
+
+            // После успешного open('wx') файл принадлежит этому экземпляру.
+            // Если запись метаданных или sync завершится ошибкой, не оставляем
+            // собственную пустую/повреждённую блокировку до тайм-аута.
+            try {
+                await handle.writeFile(JSON.stringify({
+                    token,
+                    pid: process.pid,
+                    hostname: os.hostname(),
+                    createdAt: this.#now().toISOString()
+                }), 'utf8');
+                await handle.sync();
+                await handle.close();
+                return { lockPath, token };
+            } catch (error) {
+                await handle.close().catch(() => {});
+                try {
+                    await fs.unlink(lockPath);
+                } catch (cleanupError) {
+                    if (cleanupError.code !== 'ENOENT') {
+                        error.cleanupError = cleanupError;
+                    }
+                }
+                throw error;
             }
         }
     }

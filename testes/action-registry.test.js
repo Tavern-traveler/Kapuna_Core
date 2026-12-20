@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
 const ActionRegistry = require('../src/actions/action-registry');
 const PermissionManager = require('../src/security/permission-manager');
 
+const TEST_PERMISSION_CATALOG = Object.freeze(['file.read', 'file.write']);
+
 test('Регистрация и выполнение действия', async () => {
     const registry = new ActionRegistry();
 
@@ -89,7 +91,7 @@ test('Ошибка обработчика не ломает каталог', asy
 });
 
 test('Действие с разрешением выполняется при наличии доступа', async () => {
-    const permissions = new PermissionManager(['file.read']);
+    const permissions = new PermissionManager(['file.read'], null, { allowedPermissions: TEST_PERMISSION_CATALOG });
     const registry = new ActionRegistry(permissions);
 
     registry.register(
@@ -106,7 +108,7 @@ test('Действие с разрешением выполняется при �
 });
 
 test('Запрещённое действие не запускает обработчик', async () => {
-    const permissions = new PermissionManager();
+    const permissions = new PermissionManager([], null, { allowedPermissions: TEST_PERMISSION_CATALOG });
     const registry = new ActionRegistry(permissions);
 
     let executed = false;

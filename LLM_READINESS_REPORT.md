@@ -10,7 +10,7 @@
 
 - Node.js: 22.16.0
 - npm: 10.9.2
-- Последний локальный Windows-запуск до добавления проверки документации: **519/519**. GitHub Actions на контрольном коммите `cb33f9d` прошёл на Ubuntu и Windows: **520/520 на каждой платформе**, 0 ошибок и 0 пропусков. Последующие изменения документации требуют нового CI.
+- Полный локальный Windows-запуск на актуальном дереве: **569/569**, 0 ошибок, 0 пропусков (пользовательский PowerShell, Node.js test runner). `npm ci` завершился успешно; npm установил 2 пакета из lock-файла. Независимый прогон того же подготовленного архива в Linux-среде также завершился **569/569**. Свежий GitHub Actions для этого контрольного состояния ещё не запускался.
 - Это число тестов, а не процент покрытия кода.
 - Исходные ZIP и пользовательские файлы памяти не изменялись.
 
@@ -25,7 +25,7 @@
 - Tool calls возвращаются только как недоверенные предложения; LLMClient их не исполняет.
 - `LLMToolProposalValidator` проверяет предложения по allowlist запроса и схемам ActionRegistry.
 - `LLMToolApprovalGate` реализует короткоживущие pending proposals, явное подтверждение доверенным host-кодом, синхронный audit до исполнения, одноразовое выполнение, expiry, replay protection и повторную проверку разрешения через ActionRegistry.
-- LLM выключена по умолчанию; зарегистрирован только mock provider.
+- LLM выключена по умолчанию. Mock, Ollama и OpenAI-compatible адаптеры зарегистрированы, но сетевые провайдеры выключены в стандартной конфигурации и не имеют выбранных моделей.
 - В конфигурации запрещены специальные имена провайдеров `__proto__`, `prototype` и `constructor`.
 - Реализована `LLMConversationSession` для первого text-only диалога: только оперативная история, фиксированная системная инструкция, ограничение размера истории, последовательная отправка, отсутствие объявленных инструментов и отказ от tool-call ответов.
 - CLI-команда `диалог <сообщение>` использует только эту безопасную сессию; `диалог очистить` сбрасывает историю. При `enabled: false` команда не вызывает провайдер и сообщает об отключении.
@@ -43,11 +43,11 @@
 
 1. Первичный аудит actor context и путей вызова действий выполнен: CLI выставляет `user`, модельные аргументы не могут подменить actor, `assistant`/`system` отклоняются. Окончательная аутентификация остаётся обязанностью доверенного host/composition root; строковая метка сама по себе не является криптографическим доказательством.
 2. CLI approval bridge и trusted tool request orchestration реализованы: `инструменты`, `предложения`, `подтвердить ID`, `отклонить ID`. Подтверждение выдаётся только одноразовым внутренним разрешением, создаваемым обработчиком явно введённой CLI-команды. Настоящий UI и интерактивные диалоги для GUI остаются будущим этапом.
-3. Проверить атомарную замену существующего файла и аварийное восстановление MemoryStore и WorkingMemoryStore на Windows.
-4. Подтвердить поведение межпроцессных lock-файлов обоих хранилищ на Windows и локальных файловых системах, используемых проектом.
-5. CI для коммита `cb33f9d` подтверждён на Windows и Ubuntu (520/520 на каждой платформе); после последующих изменений документации требуется новый запуск CI.
-6. Укрепить модель разрешений: текущий PermissionManager принимает любое непустое имя и не проверяет его по строгому каталогу; до расширения точек входа нужен проверяемый allowlist для grant/revoke и конфигурации.
-7. Выбрать конкретный первый provider только отдельным решением; заранее определить источник секретов и политику сетевого доступа.
+3. Полный набор тестов прошёл локально на Windows и Linux (569/569 на каждой среде); тесты включают ошибки временной записи, rename, очистку lock после сбоя создания метаданных и конкуренцию процессов. Это не заменяет проверку на всех целевых файловых системах.
+4. Запустить свежий GitHub Actions на Ubuntu и Windows для опубликованного коммита; этот CI ещё не выполнялся.
+5. Завершить review аутентификации доверенного host и определить доступный интерфейс подтверждения до расширения CLI-моста.
+6. Определить резервное копирование, восстановление и миграцию пользовательских данных.
+7. Выбрать первого реального provider только отдельным решением; заранее определить источник секретов и политику сетевого доступа.
 
 ## Проверка и подтверждение предложений инструментов
 
@@ -72,16 +72,16 @@ Gate подключён к CLI через `src/llm/cli-approval-bridge.js`. Ко
 
 ## Последний дополнительный security-аудит
 
-При проверке конфигурации обнаружены специальные имена JavaScript-объектов, которые не следует принимать как provider ID. В `src/config/llm-config.js` добавлен отказ для `__proto__`, `prototype` и `constructor`; в `testes/llm-config.test.js` добавлены негативные тесты. Целевой набор конфигурации прошёл 9/9 тестов; после этого межпроцессная защита памяти, проверка tool proposals и approval gate расширили набор до 470/470; text-only conversation session, MemoryRecallEngine, trusted tool orchestration и WorkingMemoryStore довели локальный набор до 519/519; добавленный затем тест двуязычной документации довёл CI-набор до 520/520. Provider adapter получает только неизменяемый нормализованный запрос и внутренний AbortSignal.
+Историческая последовательность тестовых контрольных точек: проверка конфигурации провайдера — 9/9; затем межпроцессная защита памяти, tool proposal validation и approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration и WorkingMemoryStore — 519/519; далее документационный guard — 520/520; последующие изменения довели актуальный набор до **569/569**. Текущий результат подтверждён локально на Windows и Linux; GitHub Actions для этого нового состояния ещё не запускался. Provider adapters получают только неизменяемый нормализованный запрос и внутренний AbortSignal.
 
 ## Вывод
 
-Kapuna_Core имеет локально проверенную provider-independent LLM boundary v1, text-only mock dialogue scenario, read-only memory recall и доверенный tool proposal path с фиксированным allowlist. Это позволяет продолжать тестирование контрактов без реальной модели, но **не является разрешением на подключение или автоматическое исполнение действий**. Сначала необходимо закрыть перечисленные блокирующие задачи, особенно Windows CI и Windows-специфичное поведение обоих файловых хранилищ. Реальный провайдер и API credentials не подключались.
+Kapuna_Core имеет provider-independent LLM boundary v1, текстовую Mock-сессию, зарегистрированные адаптеры Mock/Ollama/OpenAI-compatible, read-only memory recall и доверенный tool-proposal path с фиксированным allowlist. Локальный полный набор тестов прошёл 569/569 на Windows и Linux. Это **не является разрешением на подключение реального провайдера или автоматическое исполнение действий**: остаются свежий GitHub CI, review доверенной host-аутентификации и интерфейс подтверждения. Реальный провайдер и API credentials не подключались.
 
 
 ## Очистка релизного дерева
 
-При подготовке публичного исходного дерева удалён диагностический `test-actual-text.js`: Node.js автоматически обнаруживал его по префиксу `test-` и учитывал как один тестовый файл, хотя он не содержал тестовых утверждений. Это не удалило проверку функциональности. После удаления диагностического файла осталось 519 функциональных тестов. Затем добавлен тест двуязычной документации; GitHub Actions на контрольном коммите `cb33f9d` подтвердил 520/520 на Ubuntu и Windows.
+Историческая очистка исходного дерева удалила диагностический `test-actual-text.js`, который Node.js обнаруживал как тестовый файл без утверждений. Это не удалило функциональную проверку. Последующие тесты и исправления расширили набор до 569 функциональных проверок.
 
 
 ## English summary
@@ -109,4 +109,4 @@ The project is at a preparation milestone, not a production-ready assistant rele
 
 A full cross-check found that `memory.confirm` and `memory.reject` actions require the `memory.confirm` permission, which was missing from the initial `config/permissions.json`. The permission has been added to the initial set. A regression test checks the complete default permission set and verifies that PermissionManager loads `memory.confirm`. GitHub Actions at commit `5719a65` completed successfully: **521/521 on Ubuntu and 521/521 on Windows**, with no failures or skipped tests. Only Markdown documentation changes were made to the PR after that tested source/configuration state.
 
-The review also confirmed that PermissionManager currently accepts any non-empty permission name and the configuration loader does not enforce a strict allowlist. This remains a security-hardening task before adding more host entry points or real provider capabilities.
+The trusted permission catalogue is now enforced by `PermissionManager` during initial loading, grant, revoke, and permission checks. Unknown and duplicate configured permissions are rejected; the permission set, catalogue, and audit logger are held in private fields. Audit logging is synchronous and must succeed before a grant or revocation is applied. Trusted-host authentication and future UI entry points still require separate review.

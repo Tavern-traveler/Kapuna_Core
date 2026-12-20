@@ -22,6 +22,8 @@ const {
     LLMProviderRegistry,
     LLMClient,
     MockLLMProvider,
+    OllamaProvider,
+    OpenAICompatibleProvider,
     LLMToolProposalValidator,
     LLMToolApprovalGate,
     LLMConversationSession
@@ -49,6 +51,8 @@ async function initializeComponents(options = {}) {
         workingMemoryPath = null,
         logsDir = null,
         permissionsPath = null,
+        // Trusted host-side permission catalogue; never model-controlled.
+        permissionCatalog = undefined,
         // Функция загрузки конфигурации для подмены
         loadConfig = null,
         // Функция загрузки разрешений для подмены
@@ -121,10 +125,16 @@ async function initializeComponents(options = {}) {
 
     // 3. Загружаем конфигурацию разрешений.
     let initialPermissions;
+    const permissionCatalogOptions = permissionCatalog === undefined
+        ? {}
+        : { allowedPermissions: permissionCatalog };
     if (loadPermissions) {
         initialPermissions = loadPermissions();
     } else {
-        initialPermissions = loadPermissionConfig(permissionsPath ?? undefined);
+        initialPermissions = loadPermissionConfig(
+            permissionsPath ?? undefined,
+            permissionCatalogOptions
+        );
     }
 
     // Записываем аудит безопасности только после инициализации логгера
@@ -135,7 +145,8 @@ async function initializeComponents(options = {}) {
     // 4. Создаём менеджер разрешений.
     permissionManager = new PermissionManager(
         initialPermissions,
-        securityLogger.writeSecurityLog
+        securityLogger.writeSecurityLog,
+        permissionCatalogOptions
     );
 
     // 5. Создаём хранилище памяти.
@@ -158,12 +169,25 @@ async function initializeComponents(options = {}) {
     const memoryRecallEngine = new MemoryRecallEngine({ memory: memoryStore });
 
     // 8. Подготавливаем provider-independent LLM boundary.
-    // По умолчанию интеграция отключена; регистрируется только локальный mock.
+    // По умолчанию интеграция отключена; mock, Ollama и OpenAI-compatible adapters
+    // регистрируются без сетевых обращений. Реальный вызов требует явного opt-in в конфигурации.
     const llmConfig = loadLLMConfiguration
         ? await loadLLMConfiguration(llmConfigPath)
         : await loadLLMConfig(llmConfigPath);
     const llmProviderRegistry = new LLMProviderRegistry();
     llmProviderRegistry.register('mock', new MockLLMProvider());
+    const ollamaConfig = llmConfig.providers.ollama ?? {};
+    llmProviderRegistry.register('ollama', new OllamaProvider({
+        model: ollamaConfig.model ?? null,
+        baseUrl: ollamaConfig.baseUrl ?? OllamaProvider.DEFAULT_BASE_URL
+    }));
+    const openAIConfig = llmConfig.providers['openai-compatible'] ?? {};
+    llmProviderRegistry.register('openai-compatible', new OpenAICompatibleProvider({
+        model: openAIConfig.model ?? null,
+        baseUrl: openAIConfig.baseUrl ?? OpenAICompatibleProvider.DEFAULT_BASE_URL,
+        apiKeyEnv: openAIConfig.apiKeyEnv ?? null,
+        maxTokensField: openAIConfig.maxTokensField ?? 'max_tokens'
+    }));
     const llmClient = new LLMClient({
         config: llmConfig,
         registry: llmProviderRegistry

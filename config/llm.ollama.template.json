@@ -1,0 +1,15 @@
+{
+  "enabled": false,
+  "defaultProvider": "ollama",
+  "timeoutMs": 120000,
+  "maxInputChars": 6000,
+  "maxOutputChars": 6000,
+  "maxOutputTokens": 512,
+  "providers": {
+    "ollama": {
+      "enabled": false,
+      "model": null,
+      "baseUrl": "http://127.0.0.1:11434"
+    }
+  }
+}

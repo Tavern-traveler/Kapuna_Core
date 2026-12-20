@@ -82,27 +82,27 @@ Implemented:
 Remaining:
 - Design a robust host authentication/authorization boundary before real provider integration.
 - Add a clear, accessible confirmation interface for consequential actions.
-- Add a strict permission catalogue/allowlist: the current loader validates non-empty strings but does not restrict identifiers, and PermissionManager can grant any non-empty name. Undeclared permissions must be rejected before expanding host or provider access.
+- Review trusted-host authentication and every future UI/plugin/service entry point before expanding access. The production permission catalogue is implemented and enforced; unknown identifiers are rejected during loading, grant, revoke, and checks.
 - Continue testing bypasses as new UI, plugin, and service entry points are added.
 
 ### Stage 5 — Multi-task planning and execution (deferred)
 
 A future planner may split independent tasks for parallel work, sequence dependent tasks, combine results, and check contradictions. It must include dry-run previews, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. This is deliberately outside the first LLM Ready milestone.
 
-### Stage 6 — Provider-independent LLM boundary (v1 implemented; CI checkpoint passed)
+### Stage 6 — Provider-independent LLM boundary (v1 implemented; current local tests passed, fresh CI pending)
 
 Implemented:
 - Provider-independent client and private provider registry.
 - Request/response validation, timeout, cancellation, and normalized errors.
-- Local Mock adapter only.
+- Registered Mock, Ollama, and OpenAI-compatible adapters; network providers remain disabled by default.
 - Bounded text-only in-memory conversation session.
 - Model tool requests are untrusted proposals and are not executed by the LLM client.
 - Read-only tool declarations are bound to the originating request and validated against that same declaration set.
 - Default configuration leaves LLM disabled; no real provider, API key, or live network integration is included.
 
 Verification checkpoint:
-- GitHub Actions at commit `cb33f9d` passed 520/520 on Ubuntu and Windows. The later code/configuration checkpoint at `5719a65` passed **521/521 on Ubuntu and Windows**, with no failures or skipped tests. Only Markdown documentation changed in the PR after that run.
-- The earlier local Windows run before the bilingual documentation guard reported 519/519.
+- The latest prepared source snapshot passed **569/569 locally on Windows** (user-provided PowerShell output) and **569/569 in the Linux environment**.
+- Fresh GitHub Actions for this snapshot have not yet run; the workflow matrix targets Ubuntu and Windows. The older 520/521 results above were historical checkpoints, not verification of the current snapshot.
 
 ### Stage 7 — Real LLM provider integration (not started)
 
@@ -233,27 +233,27 @@ Kapuna_Core задуман как доброжелательный, модуль
 Осталось:
 - Разработать надёжную границу аутентификации и авторизации host до подключения реального провайдера.
 - Создать понятный и доступный интерфейс подтверждения значимых действий.
-- Добавить строгий каталог/белый список разрешений: текущий загрузчик проверяет непустые строки, но не ограничивает допустимые идентификаторы, а PermissionManager может выдать любое непустое имя. Необъявленные разрешения должны отклоняться до расширения доступа host или провайдеров.
+- Проверить аутентификацию доверенного host и все будущие точки входа UI/плагинов/сервисов до расширения доступа. Производственный каталог разрешений реализован и проверяется при загрузке, выдаче, отзыве и проверке прав; неизвестные идентификаторы отклоняются.
 - Продолжать проверять обходы при появлении новых точек входа UI, плагинов и сервисов.
 
 ### Этап 5 — Планирование и выполнение нескольких задач (отложено)
 
 Будущий планировщик сможет разделять независимые задачи для параллельной работы, выстраивать зависимые последовательности, объединять результаты и проверять противоречия. Ему потребуются предварительный просмотр действий, отмена, тайм-ауты, ограничения ресурсов, аудит и явное подтверждение значимых операций. Этот этап намеренно не входит в первый этап LLM Ready.
 
-### Этап 6 — Независимая от провайдера граница LLM (v1 реализована; контрольная точка CI пройдена)
+### Этап 6 — Независимая от провайдера граница LLM (v1 реализована; локальные тесты пройдены, новый CI ожидается)
 
 Реализовано:
 - Клиент и приватный реестр провайдеров, независимые от конкретной модели.
 - Проверка запросов и ответов, тайм-ауты, отмена и нормализованные ошибки.
-- Только локальный Mock-адаптер.
+- Зарегистрированы адаптеры Mock, Ollama и OpenAI-compatible; сетевые провайдеры по умолчанию выключены.
 - Ограниченная текстовая сессия диалога с хранением истории в памяти процесса.
 - Запросы инструментов от модели считаются недоверенными предложениями и не выполняются LLM-клиентом.
 - Список инструментов только для чтения привязан к исходному запросу и проверяется по тому же списку объявлений.
 - По умолчанию LLM отключена; реальный провайдер, API-ключи и действующая сетевая интеграция отсутствуют.
 
 Контрольная проверка:
-- GitHub Actions на коммите `cb33f9d` прошёл 520/520 на Ubuntu и Windows. Более поздняя контрольная точка кода/конфигурации `5719a65` прошла **521/521 на Ubuntu и Windows**, без ошибок и пропусков. После этого в PR менялась только Markdown-документация.
-- Предыдущий локальный запуск Windows до добавления проверки двуязычности документации показал 519/519.
+- Подготовленный актуальный исходный снимок прошёл **569/569 локально на Windows** (вывод PowerShell пользователя) и **569/569 в Linux-среде**.
+- Новый GitHub Actions для этого снимка ещё не запускался; workflow проверяет Ubuntu и Windows. Результаты 520/521 выше относятся к историческим контрольным точкам, а не к текущему снимку.
 
 ### Этап 7 — Подключение реального LLM-провайдера (не начат)
 

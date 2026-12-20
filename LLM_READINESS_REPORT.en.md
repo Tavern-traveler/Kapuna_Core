@@ -9,9 +9,7 @@ Status: **LLM boundary v1 is implemented; the project is not yet ready to connec
 
 - Node.js 22.16.0
 - npm 10.9.2
-- The last local Windows run before adding the documentation guard reported 519/519.
-- GitHub Actions at checkpoint commit `cb33f9d` passed on Ubuntu and Windows: **520/520 tests on each platform**, with 0 failures and 0 skipped.
-- Later documentation commits require a fresh CI run before merge.
+- The full local Windows run on the current tree passed **569/569**, with 0 failures and 0 skipped (user-provided PowerShell/Node.js test-runner output). `npm ci` completed successfully and installed 2 packages from the lockfile. An independent run of the same prepared archive in the Linux environment also passed **569/569**. Fresh GitHub Actions for this checkpoint has not yet run.
 - Test count is not code coverage.
 - Original archives and user memory files were not modified.
 
@@ -26,7 +24,7 @@ Status: **LLM boundary v1 is implemented; the project is not yet ready to connec
 - Tool calls are returned only as untrusted proposals; LLMClient does not execute them.
 - `LLMToolProposalValidator` checks proposals against the request allowlist and ActionRegistry schemas.
 - `LLMToolApprovalGate` manages short-lived pending proposals, explicit trusted-host approval, synchronous audit before execution, one-time execution, expiry, replay protection, and permission rechecking through ActionRegistry.
-- LLM is disabled by default; only the Mock provider is registered.
+- LLM is disabled by default. Mock, Ollama, and OpenAI-compatible adapters are registered, but network providers remain disabled in the default configuration and have no selected model.
 - Provider identifiers `__proto__`, `prototype`, and `constructor` are rejected.
 - `LLMConversationSession` provides the first text-only dialogue: in-memory history, fixed system instruction, bounded history, serialized sends, no declared tools, and rejection of tool-call responses.
 - CLI `диалог <message>` uses only this safe session; `диалог очистить` clears history. With `enabled: false`, no provider is called.
@@ -44,10 +42,10 @@ Status: **LLM boundary v1 is implemented; the project is not yet ready to connec
 
 1. The initial actor-context review is complete: CLI assigns `user`, model arguments cannot replace the actor, and `assistant`/`system` are rejected. Final authentication remains the responsibility of the trusted host/composition root; a string label is not cryptographic proof.
 2. The CLI approval bridge and trusted tool-request orchestration are implemented. GUI confirmation and accessible interactive dialogs remain future work.
-3. Verify atomic replacement and crash recovery for MemoryStore and WorkingMemoryStore on Windows.
-4. Verify inter-process lock-file behaviour on Windows and the local filesystems supported by the project.
-5. CI at `cb33f9d` passed on Windows and Ubuntu (520/520 each); rerun CI after later documentation changes.
-6. Harden permission management: PermissionManager currently accepts any non-empty name and does not check it against a strict catalogue. Add a tested allowlist for configuration and grant/revoke before expanding host entry points.
+3. The full suite passed locally on Windows and Linux (569/569 in each environment); tests include temporary-write failures, rename failures, cleanup after lock-metadata creation failure, and process concurrency. This does not replace verification on every target filesystem.
+4. Run fresh GitHub Actions on Ubuntu and Windows for the published commit; this CI has not yet run.
+5. Complete the trusted-host authentication review and define an accessible approval interface before expanding beyond the CLI bridge.
+6. Define backup, recovery, and user-data migration procedures.
 7. Select a first real provider only through a separate decision, including secret storage and network-access policy.
 
 ## Tool proposal validation and approval
@@ -73,14 +71,14 @@ Two processes with a stale snapshot can no longer silently overwrite each other'
 
 ## Additional security review
 
-The configuration validator rejects JavaScript prototype-sensitive provider identifiers `__proto__`, `prototype`, and `constructor`, with negative tests. The configuration-focused suite passed 9/9. Later memory writer protection, proposal validation, and approval gate expanded the suite to 470/470. Text-only conversation, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore brought the local suite to 519/519. The bilingual documentation guard then brought CI to 520/520 on both Ubuntu and Windows at commit `cb33f9d`.
+Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; subsequent changes brought the current suite to **569/569**. The current result is locally verified on Windows and Linux; GitHub Actions for this newer state has not yet run.
 
 Provider adapters receive only a frozen normalized request and an internal AbortSignal.
 
 ## Conclusion
 
-Kapuna_Core has a locally tested provider-independent LLM boundary v1, a text-only Mock dialogue scenario, read-only memory recall, and a trusted tool-proposal path with a fixed allowlist. This supports testing contracts without a real model, but **does not authorize connecting a real provider or automatically executing actions**. The remaining platform and host-trust blockers must be reviewed before a real provider is selected. No real provider or API credentials are connected.
+Kapuna_Core has a provider-independent LLM boundary v1, a text-only Mock session, registered Mock/Ollama/OpenAI-compatible adapters, read-only memory recall, and a trusted tool-proposal path with a fixed allowlist. The full local suite passed 569/569 on Windows and Linux. This **does not authorize connecting a real provider or automatically executing actions**: fresh GitHub CI, trusted-host authentication review, and an approval interface remain outstanding. No real provider or API credentials are connected.
 
 ## Public source-tree cleanup
 
-The diagnostic `test-actual-text.js` was removed because Node.js auto-discovered it by its `test-` filename prefix even though it contained no test assertions. Removing it did not remove a functional test. The cleaned suite contained 519 functional tests; the bilingual documentation guard was subsequently added as test 520.
+The historical source-tree cleanup removed diagnostic `test-actual-text.js`, which Node.js auto-discovered as a test file despite containing no assertions. This did not remove a functional test. Subsequent tests and fixes expanded the suite to 569 functional tests.

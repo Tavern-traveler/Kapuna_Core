@@ -3,6 +3,8 @@
 const LLMProviderRegistry = require('./provider-registry');
 const { LLMClient } = require('./llm-client');
 const MockLLMProvider = require('./providers/mock-provider');
+const OllamaProvider = require('./providers/ollama-provider');
+const OpenAICompatibleProvider = require('./providers/openai-compatible-provider');
 const LLMToolProposalValidator = require('./tool-proposal-validator');
 const LLMToolApprovalGate = require('./tool-approval-gate');
 const { LLMConversationSession, DEFAULT_SYSTEM_PROMPT } = require('./conversation-session');
@@ -12,6 +14,8 @@ module.exports = {
     LLMProviderRegistry,
     LLMClient,
     MockLLMProvider,
+    OllamaProvider,
+    OpenAICompatibleProvider,
     LLMToolProposalValidator,
     LLMToolApprovalGate,
     LLMConversationSession,

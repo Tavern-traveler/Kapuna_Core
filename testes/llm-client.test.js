@@ -16,6 +16,7 @@ function makeConfig(overrides = {}) {
         timeoutMs: 1000,
         maxInputChars: 10000,
         maxOutputChars: 10000,
+        maxOutputTokens: 512,
         providers: { mock: { enabled: true } },
         ...overrides
     });
@@ -397,4 +398,36 @@ test('provider adapters receive only a frozen normalized request and an internal
     assert.equal(result.result.content, 'isolated');
     assert.equal(capturedRequest.messages[0].content, 'hello');
     assert.equal(capturedOptions.signal.aborted, false);
+});
+
+
+test('configured output token budget is forwarded and cannot be exceeded', async () => {
+    const captured = [];
+    const provider = {
+        capabilities: { chat: true, toolCalling: false },
+        async complete(request) {
+            captured.push(request.maxTokens);
+            return {
+                content: 'ok',
+                toolCalls: [],
+                finishReason: 'stop',
+                usage: { inputTokens: 1, outputTokens: 1 },
+                model: 'test-model'
+            };
+        }
+    };
+    const client = makeClient(provider, makeConfig({ maxOutputTokens: 256 }));
+
+    const defaultResult = await client.complete(validRequest);
+    assert.equal(defaultResult.success, true);
+    assert.equal(captured[0], 256);
+
+    const smallerResult = await client.complete({ ...validRequest, maxTokens: 64 });
+    assert.equal(smallerResult.success, true);
+    assert.equal(captured[1], 64);
+
+    const oversizedResult = await client.complete({ ...validRequest, maxTokens: 257 });
+    assert.equal(oversizedResult.success, false);
+    assert.equal(oversizedResult.code, 'INVALID_INPUT');
+    assert.equal(captured.length, 2);
 });

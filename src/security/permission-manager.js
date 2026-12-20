@@ -1,11 +1,33 @@
-
 'use strict';
+
+const DEFAULT_PERMISSION_CATALOG = require('./permission-catalog');
+
+function normalizeCatalog(allowedPermissions) {
+    if (!Array.isArray(allowedPermissions)) {
+        throw new TypeError('Каталог разрешений должен быть массивом строк.');
+    }
+
+    const catalog = new Set();
+    for (const permission of allowedPermissions) {
+        if (typeof permission !== 'string' || !permission.trim()) {
+            throw new TypeError('Каталог содержит некорректное разрешение.');
+        }
+        const normalized = permission.trim().toLowerCase();
+        if (!/^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)+$/.test(normalized)) {
+            throw new TypeError(`Некорректный идентификатор разрешения: ${permission}.`);
+        }
+        catalog.add(normalized);
+    }
+
+    return catalog;
+}
 
 class PermissionManager {
     #permissions;
+    #allowedPermissions;
     #auditLogger;
 
-    constructor(initialPermissions = [], auditLogger = null) {
+    constructor(initialPermissions = [], auditLogger = null, options = {}) {
         this.#permissions = new Set();
 
         if (
@@ -15,7 +37,24 @@ class PermissionManager {
             throw new Error('Некорректный модуль аудита.');
         }
 
+        if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+            throw new TypeError('Параметры PermissionManager должны быть объектом.');
+        }
+
+        for (const key of Object.keys(options)) {
+            if (key !== 'allowedPermissions') {
+                throw new TypeError(`Неизвестный параметр PermissionManager: ${key}.`);
+            }
+        }
+
+        this.#allowedPermissions = normalizeCatalog(
+            options.allowedPermissions ?? DEFAULT_PERMISSION_CATALOG
+        );
         this.#auditLogger = auditLogger;
+
+        if (!Array.isArray(initialPermissions)) {
+            throw new TypeError('Начальные разрешения должны быть массивом.');
+        }
 
         for (const permission of initialPermissions) {
             this.grant(permission);
@@ -43,7 +82,12 @@ class PermissionManager {
             throw new Error('Название разрешения должно быть непустой строкой.');
         }
 
-        return permission.trim().toLowerCase();
+        const normalized = permission.trim().toLowerCase();
+        if (!this.#allowedPermissions.has(normalized)) {
+            throw new Error(`Разрешение не входит в доверенный каталог: ${normalized}.`);
+        }
+
+        return normalized;
     }
 
     grant(permission) {
@@ -97,17 +141,14 @@ class PermissionManager {
         return Array.from(this.#permissions);
     }
 
-    // Метод для проверки наличия разрешений без изменения состояния
     has(permission) {
         return this.isAllowed(permission);
     }
 
-    // Метод для получения количества разрешений
     get size() {
         return this.#permissions.size;
     }
 
-    // Метод для проверки пустоты
     get isEmpty() {
         return this.#permissions.size === 0;
     }
