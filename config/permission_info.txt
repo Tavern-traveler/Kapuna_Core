@@ -1,13 +1,25 @@
-memory.add	Добавление новой записи
-memory.get	Получение записи по ID
-memory.list	Просмотр списка записей
-memory.search	Поиск по содержимому
-memory.update	Изменение существующей записи
-memory.delete	Удаление записи
-memory.confirm	Подтверждение достоверности записи
-memory.reject	Отклонение записи
-memory.history	Просмотр истории изменений
-memory.duplicates	Поиск дублирующихся записей
-memory.link	Создание связи между записями
-memory.unlink	Удаление связи
-memory.getRelations	Получение связей записи
+# config/permissions.json — справка / file guide
+
+## Русский
+
+### Назначение
+Файл содержит перечень разрешений, которые ядро может использовать при проверке доступа. Текущая конфигурация объявляет только три разрешения:
+
+- `memory.read` — чтение данных памяти.
+- `memory.write` — добавление или изменение данных памяти.
+- `memory.delete` — удаление данных памяти.
+
+### Важные ограничения
+Этот файл объявляет имена разрешений, но сам по себе не выдаёт их пользователю или компоненту. Фактическое решение о доступе принимает `PermissionManager` на основании доверенного контекста и настроенной политики. Не добавляйте разрешения только ради того, чтобы команда или тест перестали выдавать отказ: сначала проверьте необходимость и модель безопасности.
+
+## English
+
+### Purpose
+This file lists the permission identifiers that the core may use when checking access. The current configuration declares only three permissions:
+
+- `memory.read` — read memory data.
+- `memory.write` — add or modify memory data.
+- `memory.delete` — delete memory data.
+
+### Important limitations
+This file declares permission names; it does not grant them to a user or component by itself. Actual access decisions are made by `PermissionManager` using trusted context and the configured policy. Do not add permissions merely to silence a command or test failure: first review the need and the security model.
