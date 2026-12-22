@@ -32,8 +32,20 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Compile pinned C++ std::regex harness (Windows)
+        if: runner.os == 'Windows'
+        run: cl /nologo /std:c++17 /EHsc /O2 Tokenizer_Lab/tekken-std-regex-harness.cpp /Fe:tekken-std-regex-harness.exe
+
+      - name: Compile pinned C++ std::regex harness (Linux)
+        if: runner.os == 'Linux'
+        run: g++ -std=c++17 -O2 Tokenizer_Lab/tekken-std-regex-harness.cpp -o tekken-std-regex-harness
+
       - name: Check tokenizer diagnostic syntax
-        run: python -m py_compile Tokenizer_Lab/diagnose_token_id_parity.py Tokenizer_Lab/diagnose_ollama_token_id_parity.py Tokenizer_Lab/diagnose_pretokenizer_paths.py Tokenizer_Lab/diagnose_pretokenizer_collapsed.py
+        run: python -m py_compile Tokenizer_Lab/diagnose_token_id_parity.py Tokenizer_Lab/diagnose_ollama_token_id_parity.py Tokenizer_Lab/diagnose_pretokenizer_paths.py Tokenizer_Lab/diagnose_pretokenizer_collapsed.py Tokenizer_Lab/diagnose_pretokenizer_cpp_std_regex.py
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
