@@ -111,12 +111,58 @@ Historical test counts above describe their own checkpoints and must not be inte
 - Updated README, CONTRIBUTING, and SECURITY with links and clarifications. Distinguished unsupervised use of the assistant by children from young people's participation as contributors.
 - LICENSE.txt, source code, and configuration were not changed as part of this documentation update.
 
+## 2026-12-21 — independent Vision service and Windows desktop viewing
 
-## 2026-12-20 — Public documentation refresh
+- Added a provider-independent `VisionService` and registry, with an independent Ollama image-analysis adapter configured in `config/vision.json`. The current default visual model is `ministral-3:3b`, separate from the active chat LLM.
+- Added `DesktopCapture` for one-shot Windows virtual-desktop screenshots. Capture requires the explicit `desktop.capture` permission and is triggered only by the user's `экран посмотреть` command.
+- Added CLI commands `экран статус`, `экран разрешить`, `экран запретить`, and `экран посмотреть [вопрос]`. A CLI grant lasts for the current process; `desktop.capture` is not present in the default granted-permissions file.
+- Screenshots are held in a unique temporary directory and removed after processing. Image bytes are not written to memory or logs; audit records contain only event metadata.
+- Vision analysis is passed as ephemeral, explicitly untrusted supplemental context to the active chat LLM. This keeps the visual model independent and allows another configured chat LLM to consume the same visual analysis.
+- No background capture, mouse control, keyboard control, or autonomous screen access was added.
+- Added configuration, provider, service, capture, CLI, cancellation, and context-handoff tests. Current suite: **625/625 passing** in Node.js 22.16.0 Linux container.
+- Actual Windows desktop capture and a live request to the user's Ollama visual model still require an interactive Windows session; fresh GitHub Actions remain pending.
 
-- Updated the READMEs and status documents: CI for commit `469027f` confirmed 569/569 tests on Ubuntu and Windows.
-- Replaced the checkpoint manifest and public-repository checklist so they no longer describe the repository as private or current CI as pending.
-- Clarified the difference between the LLM Ready infrastructure milestone and actual connection of a real model.
-- Strengthened bilingual statements on child safety and future accessibility for older adults: these remain design goals, not implemented features.
-- Removed the obsolete root `README.txt`, which described an unrelated old patch archive.
-- These changes affect documentation only; source code and configuration were not changed.
+
+## 2026-12-21 — ContextManager foundation
+
+- Added `ContextManager` and connected it to `LLMConversationSession` as the preflight context-validation boundary.
+- Preserved existing hard limits and fail-closed behaviour; no history trimming, automatic summarization, or disk persistence was introduced.
+- Added an injectable token-counter contract. The live session remains explicitly `character-guarded` until a Ministral-compatible counter is verified; no token-window accuracy is claimed.
+- Kept Ollama `num_ctx`, model selection, and runtime settings unchanged.
+- Added focused tests and bilingual ContextManager documentation; updated the repository file index.
+- Full suite: **630/630 passed** in the Linux container. Windows desktop capture and live Ollama/tokenizer behaviour remain unverified here.
+
+## 2026-12-21 — ContextManager guard alignment
+
+- Corrected the history-character guard so the configured 80,000-character history limit is enforced independently rather than being absorbed into the aggregate context allowance.
+- Aligned the maximum message count with the complete supported package: 40 dialogue messages plus up to four system/runtime/memory/vision messages.
+- Included serialized tool schemas in the ContextManager preflight size calculation and passed them to the injected token counter, matching the LLMClient input boundary.
+- Added regression tests for the independent history limit, full-capacity message assembly, tool-schema accounting, and malformed tool collections.
+- Focused tests: 25/25 passed; full suite: 635/635 passed in the Linux container.
+
+## 2026-12-21 — Tekken v13 token counting and ContextManager integration
+
+- Identified the supplied `Tokenizer_Lab/tekken.json` as Tekken v13 for Ministral 3; its SHA-256 exactly matches the official `Ministral-3-3B-Instruct-2512` tokenizer asset.
+- Added a dependency-free JavaScript BPE counter with strict Tekken v13 asset validation and an Ollama `ministral-3:3b` prompt renderer. The exact pre-tokenizer path is now under controlled parity investigation; the earlier assumption that the GGUF `pre=default` maps directly to the llama.cpp b10242 default pipeline is not treated as established.
+- Connected `ContextManager` to both `LLMConversationSession` and `LLMToolRequestOrchestrator`; tool schemas contribute to preflight token counts as well as serialized-size checks.
+- Added optional `providers.ollama.contextWindowTokens`, defaulting to `null`. No model-card maximum or temporary experiment is assumed to be the runtime context window; no `num_ctx` setting was changed.
+- Added tokenizer golden-count, hash, tool-serialization, context-budget, configuration, and integration tests. The full suite passes **649/649** in the Node.js 22.16.0 Linux container.
+- Live comparison against the user's Ollama 0.32.6 `prompt_eval_count`, actual allocated context-window verification, and Windows PowerShell run remain pending; this work did not connect a real LLM.
+
+
+## 2026-12-21 — tokenizer parity investigation (diagnostic status)
+
+The current preparation includes the official Tekken v13 vocabulary asset for `ministral-3:3b` and a dependency-free JavaScript tokenizer implementation. The asset SHA-256 is `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`.
+
+Controlled comparisons now distinguish three paths: Mistral Common chat tokenization, the original Tekken pre-tokenizer pattern, and the current Karina JavaScript production counter, alongside Ollama `prompt_eval_count`. Across four System-present prompts, the original Tekken pattern matched Mistral Common (28, 24, 203, 112); the production JavaScript counter returned 29, 25, 206, 120; Ollama reported 29, 25, 204, 113. This is evidence of a remaining pre-tokenizer/template parity issue, not proof that one simple offset fixes every prompt.
+
+All four Mistral token-ID sequences begin with BOS ID 1 and end with ID 4, so the observed +1 in the first two Ollama comparisons cannot be explained merely by adding BOS. The Ollama template also contains a built-in long `SYSTEM_PROMPT` fallback when a request has no SystemMessage: the User-only comparison is Mistral Common 13 versus Ollama 563. Exact token-by-token reproduction of that fallback is still pending. The template SHA-256 is `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
+
+A trailing-newline explanation for the consistent System-present Ollama offset is under investigation and has not yet been accepted as proven. Production tokenizer behaviour has not been changed on the basis of this partial evidence. No Ollama `num_ctx` change or real LLM integration was performed.
+
+
+## 2026-12-21 — publication-copy transfer and verification
+
+The publication working copy was fast-forwarded to GitHub `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`. A total of 47 non-documentation files (source, tests, and tokenizer assets) were copied from the canonical working tree. SHA-256 verification matched for all 47 files; 26 pre-existing destination files were backed up before replacement. No files were deleted and no commit or push was performed during this transfer.
+
+The publication copy passed **649/649 tests** under Node.js 22.16.0 in Windows PowerShell. The same prepared snapshot passed 649/649 in the Linux environment. Fresh GitHub Actions for the current snapshot remain pending. Documentation reconciliation is being handled as a separate step so GitHub-only public policies and community documents are preserved.

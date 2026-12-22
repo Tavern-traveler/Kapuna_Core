@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('node:crypto');
 const { LLMProviderError } = require('../provider-error');
 const { readBoundedResponseText } = require('./http-utils');
 
@@ -67,10 +68,69 @@ function optionalTokenCount(value, label) {
     return value;
 }
 
-function mapFinishReason(value) {
+function mapFinishReason(value, hasToolCalls = false) {
+    if (hasToolCalls) return 'tool_calls';
     if (value === 'stop') return 'stop';
     if (value === 'length') return 'length';
     return 'unknown';
+}
+
+function parseToolArguments(value, index) {
+    let parsed = value;
+    if (typeof value === 'string') {
+        try {
+            parsed = JSON.parse(value);
+        } catch (error) {
+            throw new LLMProviderError('INVALID_RESPONSE', `Ollama вернула некорректный JSON аргументов инструмента ${index}.`, { cause: error });
+        }
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+        (Object.getPrototypeOf(parsed) !== Object.prototype && Object.getPrototypeOf(parsed) !== null)) {
+        throw new LLMProviderError('INVALID_RESPONSE', `Аргументы инструмента ${index} должны быть JSON-объектом.`);
+    }
+    return parsed;
+}
+
+function normalizeToolCalls(value) {
+    if (value === undefined || value === null) return [];
+    if (!Array.isArray(value) || value.length > 32) {
+        throw new LLMProviderError('INVALID_RESPONSE', 'Ollama вернула некорректный список tool_calls.');
+    }
+    const ids = new Set();
+    return value.map((call, index) => {
+        const fn = call?.function;
+        if (!fn || typeof fn !== 'object' || typeof fn.name !== 'string' ||
+            !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(fn.name)) {
+            throw new LLMProviderError('INVALID_RESPONSE', `Ollama вернула некорректный вызов инструмента ${index}.`);
+        }
+        const id = typeof call.id === 'string' && call.id.trim()
+            ? call.id.trim()
+            : `ollama-${crypto.randomUUID()}`;
+        if (id.length > 128 || ids.has(id)) {
+            throw new LLMProviderError('INVALID_RESPONSE', `Ollama вернула повторяющийся или некорректный ID вызова ${index}.`);
+        }
+        ids.add(id);
+        return { id, name: fn.name, arguments: parseToolArguments(fn.arguments ?? {}, index) };
+    });
+}
+
+function normalizeToolDefinitions(tools) {
+    if (!Array.isArray(tools) || tools.length > 64) {
+        throw new LLMProviderError('INVALID_RESPONSE', 'Ollama adapter получил некорректный список tools.');
+    }
+    return tools.map((tool, index) => {
+        if (!tool || typeof tool.name !== 'string' || !tool.inputSchema || typeof tool.inputSchema !== 'object') {
+            throw new LLMProviderError('INVALID_RESPONSE', `Некорректное описание инструмента ${index}.`);
+        }
+        return {
+            type: 'function',
+            function: {
+                name: tool.name,
+                description: tool.description,
+                parameters: tool.inputSchema
+            }
+        };
+    });
 }
 
 class OllamaProvider {
@@ -88,7 +148,7 @@ class OllamaProvider {
         this.#fetch = fetchImpl;
         this.capabilities = Object.freeze({
             chat: true,
-            toolCalling: false
+            toolCalling: true
         });
     }
 
@@ -101,12 +161,7 @@ class OllamaProvider {
             throw new LLMProviderError('INVALID_RESPONSE', 'Ollama adapter получил некорректный запрос.');
         }
 
-        if (request.tools !== undefined && (!Array.isArray(request.tools) || request.tools.length > 0)) {
-            throw new LLMProviderError(
-                'INVALID_RESPONSE',
-                'Текущая версия Ollama adapter работает только в text-only режиме без инструментов.'
-            );
-        }
+        const tools = request.tools === undefined ? [] : normalizeToolDefinitions(request.tools);
 
         const model = validateModel(this.#model, true);
         if (request.model !== null && request.model !== undefined && request.model !== model) {
@@ -120,25 +175,37 @@ class OllamaProvider {
         }
 
         const messages = request.messages.map((message, index) => {
-            if (
-                !message ||
-                typeof message !== 'object' ||
+            if (!message || typeof message !== 'object' ||
                 !['system', 'user', 'assistant', 'tool'].includes(message.role) ||
-                typeof message.content !== 'string'
-            ) {
-                throw new LLMProviderError(
-                    'INVALID_RESPONSE',
-                    `Ollama adapter получил некорректное сообщение ${index}.`
-                );
+                typeof message.content !== 'string') {
+                throw new LLMProviderError('INVALID_RESPONSE', `Ollama adapter получил некорректное сообщение ${index}.`);
             }
-            return { role: message.role, content: message.content };
+            const normalized = { role: message.role, content: message.content };
+            if (message.role === 'tool') {
+                if (typeof message.name !== 'string' || !message.name.trim() ||
+                    typeof message.toolCallId !== 'string' || !message.toolCallId.trim()) {
+                    throw new LLMProviderError(
+                        'INVALID_RESPONSE',
+                        `Ollama adapter получил tool-сообщение ${index} без имени инструмента или toolCallId.`
+                    );
+                }
+                // Ollama's native /api/chat schema uses tool_name for tool results.
+                // toolCallId is validated at the shared boundary, but Ollama correlates
+                // the result by tool name rather than an OpenAI-style tool_call_id.
+                normalized.tool_name = message.name;
+            }
+            if (message.role === 'assistant' && Array.isArray(message.toolCalls)) {
+                normalized.tool_calls = message.toolCalls.map(call => ({
+                    id: call.id,
+                    type: 'function',
+                    function: { name: call.name, arguments: call.arguments }
+                }));
+            }
+            return normalized;
         });
 
-        const payload = {
-            model,
-            messages,
-            stream: false
-        };
+        const payload = { model, messages, stream: false };
+        if (tools.length > 0) payload.tools = tools;
 
         const options = {};
         if (request.temperature !== null && request.temperature !== undefined) {
@@ -208,42 +275,40 @@ class OllamaProvider {
             ) {
                 throw new LLMProviderError('CONTEXT_OVERFLOW', `Запрос превышает контекстное окно модели Ollama: ${message}`);
             }
+            if (response.status === 400 && /(?:does not support|doesn't support|unsupported|not supported).{0,80}(?:tool|function)|(?:tool|function).{0,80}(?:unsupported|not supported|not support)/i.test(message)) {
+                throw new LLMProviderError('CAPABILITY_UNSUPPORTED', `Выбранная модель или Ollama endpoint не поддерживает tool calling: ${message}`);
+            }
             if (response.status >= 500 || response.status === 404) {
                 throw new LLMProviderError('PROVIDER_UNAVAILABLE', `Ollama не смогла обработать запрос: ${message}`, { retryable: true });
             }
             throw new LLMProviderError('INVALID_RESPONSE', `Ollama отклонила запрос: ${message}`);
         }
 
-        if (
-            !body ||
-            typeof body !== 'object' ||
-            body.done !== true ||
-            !body.message ||
-            typeof body.message !== 'object' ||
-            typeof body.message.content !== 'string'
-        ) {
+        if (!body || typeof body !== 'object' || body.done !== true ||
+            !body.message || typeof body.message !== 'object') {
             throw new LLMProviderError('INVALID_RESPONSE', 'Ollama вернула ответ неожиданной структуры или незавершённый поток.');
         }
 
-        if (body.message.tool_calls !== undefined && body.message.tool_calls !== null) {
-            throw new LLMProviderError(
-                'INVALID_RESPONSE',
-                'Ollama вернула tool_calls, но текущий адаптер не поддерживает вызов инструментов.'
-            );
+        const toolCalls = normalizeToolCalls(body.message.tool_calls);
+        const content = body.message.content === null || body.message.content === undefined
+            ? ''
+            : body.message.content;
+        if (typeof content !== 'string') {
+            throw new LLMProviderError('INVALID_RESPONSE', 'Ollama вернула некорректное содержимое сообщения.');
         }
 
         if (body.message.images !== undefined && body.message.images !== null) {
             throw new LLMProviderError('INVALID_RESPONSE', 'Текущий Ollama adapter поддерживает только текстовые ответы.');
         }
 
-        if (body.message.content.trim() === '') {
-            throw new LLMProviderError('INVALID_RESPONSE', 'Ollama вернула пустой текстовый ответ.');
+        if (content.trim() === '' && toolCalls.length === 0) {
+            throw new LLMProviderError('INVALID_RESPONSE', 'Ollama вернула пустой ответ без вызовов инструментов.');
         }
 
         return {
-            content: body.message.content,
-            toolCalls: [],
-            finishReason: mapFinishReason(body.done_reason),
+            content,
+            toolCalls,
+            finishReason: mapFinishReason(body.done_reason, toolCalls.length > 0),
             usage: {
                 inputTokens: optionalTokenCount(body.prompt_eval_count, 'prompt_eval_count'),
                 outputTokens: optionalTokenCount(body.eval_count, 'eval_count')

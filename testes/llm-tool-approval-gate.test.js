@@ -309,3 +309,15 @@ test('pending proposal storage has a fixed capacity', () => {
     assert.equal(overflow.code, 'INVALID_INPUT');
     assert.equal(gate.listPending().length, 128);
 });
+
+
+test('expired proposals cannot be rejected as if they were still pending', () => {
+    let now = new Date('2026-12-20T12:00:00.000Z');
+    const { gate } = makeHarness({ ttlMs: 1000, clock: () => now });
+    const prepared = gate.prepare(calls, declaredTools);
+    const proposalId = prepared.result.proposals[0].proposalId;
+    now = new Date(now.getTime() + 1001);
+
+    assert.equal(gate.reject(proposalId).code, 'LLM_TOOL_PROPOSAL_EXPIRED');
+    assert.equal(gate.listPending().length, 0);
+});

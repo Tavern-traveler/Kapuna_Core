@@ -42,13 +42,13 @@ function request(overrides = {}) {
     };
 }
 
-test('OpenAI-compatible provider is text-chat only and performs no startup request', () => {
+test('OpenAI-compatible provider declares chat and tool-calling support without a startup request', () => {
     let calls = 0;
     const provider = new OpenAICompatibleProvider({
         model: 'local-model',
         fetchImpl: async () => { calls += 1; return response(success()); }
     });
-    assert.deepEqual(provider.capabilities, { chat: true, toolCalling: false });
+    assert.deepEqual(provider.capabilities, { chat: true, toolCalling: true });
     assert.equal(calls, 0);
 });
 
@@ -80,6 +80,27 @@ test('OpenAI-compatible provider sends normalized chat request and parses respon
     });
 });
 
+test('provider serializes assistant tool calls and tool results for a follow-up turn', async () => {
+    let payload;
+    const provider = new OpenAICompatibleProvider({
+        model: 'model',
+        fetchImpl: async (_url, options) => {
+            payload = JSON.parse(options.body);
+            return response(success());
+        }
+    });
+    await provider.complete(request({ messages: [
+        { role: 'assistant', content: '', toolCalls: [{ id: 'call-1', name: 'memory.list', arguments: { limit: 3 } }] },
+        { role: 'tool', name: 'memory.list', toolCallId: 'call-1', content: '{"ok":true}' }
+    ] }));
+    assert.deepEqual(payload.messages, [
+        { role: 'assistant', content: '', tool_calls: [{
+            id: 'call-1', type: 'function', function: { name: 'memory.list', arguments: '{"limit":3}' }
+        }] },
+        { role: 'tool', content: '{"ok":true}', name: 'memory.list', tool_call_id: 'call-1' }
+    ]);
+});
+
 test('provider uses only the configured model and refuses request-side model override', async () => {
     let calls = 0;
     const provider = new OpenAICompatibleProvider({ model: 'trusted-model', fetchImpl: async () => {
@@ -100,20 +121,42 @@ test('provider refuses to call endpoint without a configured model', async () =>
     assert.equal(calls, 0);
 });
 
-test('provider rejects tool definitions and model tool calls', async () => {
-    const provider = new OpenAICompatibleProvider({ model: 'model' });
-    await assert.rejects(provider.complete(request({ tools: [{ name: 'memory.read' }] })),
-        error => error instanceof LLMProviderError && error.code === 'INVALID_RESPONSE');
-
-    const toolCallProvider = new OpenAICompatibleProvider({
+test('provider sends OpenAI function tools and normalizes returned tool calls', async () => {
+    let payload;
+    const provider = new OpenAICompatibleProvider({
         model: 'model',
-        fetchImpl: async () => response(success({ choices: [{
-            message: { role: 'assistant', content: null, tool_calls: [{ id: 'call_1' }] },
-            finish_reason: 'tool_calls'
-        }] }))
+        fetchImpl: async (_url, options) => {
+            payload = JSON.parse(options.body);
+            return response(success({ choices: [{
+                message: { role: 'assistant', content: null, tool_calls: [{
+                    id: 'call_1', type: 'function',
+                    function: { name: 'memory.list', arguments: '{"limit":5}' }
+                }] },
+                finish_reason: 'tool_calls'
+            }] }));
+        }
     });
-    await assert.rejects(toolCallProvider.complete(request()),
-        error => error instanceof LLMProviderError && error.code === 'INVALID_RESPONSE');
+    const result = await provider.complete(request({ tools: [{
+        name: 'memory.list', description: 'List memory.',
+        inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+    }] }));
+    assert.deepEqual(payload.tools, [{ type: 'function', function: {
+        name: 'memory.list', description: 'List memory.',
+        parameters: { type: 'object', properties: {}, additionalProperties: false }
+    }}]);
+    assert.deepEqual(result.toolCalls, [{ id: 'call_1', name: 'memory.list', arguments: { limit: 5 } }]);
+    assert.equal(result.finishReason, 'tool_calls');
+    assert.equal(result.content, '');
+});
+
+test('provider maps endpoint rejection of tool calling to capability unsupported', async () => {
+    const provider = new OpenAICompatibleProvider({
+        model: 'text-only-model',
+        fetchImpl: async () => response({ error: { message: 'This model does not support tools' } }, { status: 400 })
+    });
+    await assert.rejects(provider.complete(request({ tools: [{
+        name: 'memory.list', description: 'List', inputSchema: { type: 'object' }
+    }] })), error => error instanceof LLMProviderError && error.code === 'CAPABILITY_UNSUPPORTED');
 });
 
 test('provider accepts secure remote HTTPS and loopback HTTP only', () => {

@@ -350,6 +350,25 @@ class LLMToolApprovalGate {
             return failure(ERROR_CODES.LLM_TOOL_PROPOSAL_ALREADY_USED, 'Предложение уже обрабатывается или было использовано.');
         }
 
+        let now;
+        try {
+            now = this.#now();
+        } catch (error) {
+            return failure(ERROR_CODES.INVALID_INPUT, error.message);
+        }
+        if (record.expiresAtMs <= now.getTime()) {
+            this.#pending.delete(proposalId);
+            try {
+                this.#writeAudit('llm.tool.proposal_expired', {
+                    proposalId,
+                    name: record.name
+                });
+            } catch {
+                // An expired proposal must remain non-executable even if audit storage fails.
+            }
+            return failure(ERROR_CODES.LLM_TOOL_PROPOSAL_EXPIRED, 'Срок действия предложения истёк. Запросите новое предложение.');
+        }
+
         try {
             this.#writeAudit('llm.tool.proposal_rejected', {
                 proposalId,

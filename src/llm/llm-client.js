@@ -13,6 +13,7 @@ const PROVIDER_ERROR_MAP = Object.freeze({
     TIMEOUT: ERROR_CODES.LLM_TIMEOUT,
     ABORTED: ERROR_CODES.LLM_ABORTED,
     CONTEXT_OVERFLOW: ERROR_CODES.LLM_CONTEXT_OVERFLOW,
+    CAPABILITY_UNSUPPORTED: ERROR_CODES.LLM_CAPABILITY_UNSUPPORTED,
     INVALID_RESPONSE: ERROR_CODES.LLM_INVALID_RESPONSE
 });
 
@@ -87,14 +88,18 @@ function validateRequest(request) {
         throw new TypeError('messages должен быть непустым массивом не более чем из 100 сообщений.');
     }
 
+    const pendingToolCalls = new Map();
     const messages = request.messages.map((message, index) => {
         if (!isPlainObject(message)) {
             throw new TypeError(`Сообщение ${index} должно быть объектом.`);
         }
+        if (pendingToolCalls.size > 0 && message.role !== 'tool') {
+            throw new TypeError('После assistant tool calls должны идти только соответствующие tool-результаты до следующего сообщения модели или пользователя.');
+        }
 
         rejectUnknownFields(
             message,
-            new Set(['role', 'content', 'name', 'toolCallId']),
+            new Set(['role', 'content', 'name', 'toolCallId', 'toolCalls']),
             `сообщении ${index}`
         );
 
@@ -112,21 +117,62 @@ function validateRequest(request) {
         };
 
         if (message.name !== undefined) {
-            if (typeof message.name !== 'string' || message.name.length > 128) {
-                throw new TypeError(`name сообщения ${index} должен быть строкой не длиннее 128 символов.`);
+            if (typeof message.name !== 'string' || message.name.trim() === '' || message.name.length > 128) {
+                throw new TypeError(`name сообщения ${index} должен быть непустой строкой не длиннее 128 символов.`);
             }
             normalized.name = message.name;
         }
 
+        if (message.role === 'tool' && (typeof message.name !== 'string' || !message.name.trim())) {
+            throw new TypeError(`Tool-сообщение ${index} должно содержать имя исходного инструмента.`);
+        }
+        if (message.role === 'tool' && (typeof message.toolCallId !== 'string' ||
+            message.toolCallId.trim() === '' || message.toolCallId.length > 128)) {
+            throw new TypeError(`Tool-сообщение ${index} должно содержать непустой toolCallId не длиннее 128 символов.`);
+        }
         if (message.toolCallId !== undefined) {
-            if (typeof message.toolCallId !== 'string' || message.toolCallId.length > 128) {
-                throw new TypeError(`toolCallId сообщения ${index} должен быть строкой не длиннее 128 символов.`);
+            if (message.role !== 'tool' || typeof message.toolCallId !== 'string' ||
+                message.toolCallId.trim() === '' || message.toolCallId.length > 128) {
+                throw new TypeError(`toolCallId сообщения ${index} допустим только для tool-сообщения и должен быть непустой строкой не длиннее 128 символов.`);
             }
             normalized.toolCallId = message.toolCallId;
+            const pending = pendingToolCalls.get(message.toolCallId);
+            if (!pending) throw new TypeError(`Tool-сообщение ${index} ссылается на неизвестный или уже обработанный toolCallId.`);
+            if (message.name !== pending.name) {
+                throw new TypeError(`Имя инструмента в tool-сообщении ${index} не совпадает с исходным вызовом.`);
+            }
+            pendingToolCalls.delete(message.toolCallId);
+        }
+
+        if (message.toolCalls !== undefined) {
+            if (message.role !== 'assistant' || !Array.isArray(message.toolCalls) ||
+                message.toolCalls.length === 0 || message.toolCalls.length > 32) {
+                throw new TypeError(`toolCalls сообщения ${index} допустим только как непустой массив assistant-сообщения не более чем из 32 вызовов.`);
+            }
+            const ids = new Set();
+            normalized.toolCalls = message.toolCalls.map((call, callIndex) => {
+                if (!isPlainObject(call)) throw new TypeError(`toolCalls[${callIndex}] сообщения ${index} должен быть объектом.`);
+                rejectUnknownFields(call, new Set(['id', 'name', 'arguments']), `toolCalls[${callIndex}] сообщения ${index}`);
+                if (typeof call.id !== 'string' || !call.id.trim() || call.id.length > 128 ||
+                    ids.has(call.id) || pendingToolCalls.has(call.id)) {
+                    throw new TypeError(`toolCalls[${callIndex}] сообщения ${index} имеет некорректный или повторяющийся ID.`);
+                }
+                if (typeof call.name !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(call.name)) {
+                    throw new TypeError(`toolCalls[${callIndex}] сообщения ${index} имеет некорректное имя.`);
+                }
+                if (!isPlainObject(call.arguments)) throw new TypeError(`arguments toolCalls[${callIndex}] сообщения ${index} должен быть объектом.`);
+                ids.add(call.id);
+                pendingToolCalls.set(call.id, { name: call.name });
+                return { id: call.id, name: call.name, arguments: cloneJson(call.arguments, `toolCalls[${callIndex}] сообщения ${index}`) };
+            });
         }
 
         return normalized;
     });
+
+    if (pendingToolCalls.size > 0) {
+        throw new TypeError('История сообщений содержит tool calls без соответствующих результатов tool.');
+    }
 
     let tools = [];
     if (request.tools !== undefined) {
@@ -140,6 +186,15 @@ function validateRequest(request) {
                 throw new TypeError(`Повторяющееся имя инструмента: ${tool.name}.`);
             }
             toolNames.add(tool.name);
+        }
+    }
+
+    const declaredToolNames = new Set(tools.map(tool => tool.name));
+    for (const message of messages) {
+        for (const call of message.toolCalls || []) {
+            if (!declaredToolNames.has(call.name)) {
+                throw new TypeError(`История содержит вызов инструмента "${call.name}", отсутствующего в объявленном allowlist.`);
+            }
         }
     }
 
@@ -319,6 +374,32 @@ class LLMClient {
         this.#registry = registry;
     }
 
+    getStatus() {
+        const providerName = this.#config.defaultProvider;
+        const providerConfig = this.#config.providers?.[providerName] || null;
+        const provider = this.#registry.get(providerName);
+        const enabled = this.#config.enabled === true;
+        const providerEnabled = providerConfig?.enabled === true;
+        const registered = Boolean(provider);
+        let state = 'configured';
+        if (!enabled) state = 'disabled';
+        else if (!providerEnabled) state = 'provider-disabled';
+        else if (!registered) state = 'adapter-unavailable';
+        else if (providerName !== 'mock' && !providerConfig?.model) state = 'model-not-configured';
+
+        return Object.freeze({
+            enabled,
+            state,
+            defaultProvider: providerName,
+            providerEnabled,
+            adapterRegistered: registered,
+            model: typeof providerConfig?.model === 'string' ? providerConfig.model : null,
+            adapterCapabilities: provider ? Object.freeze({ ...provider.capabilities }) : null,
+            modelToolCalling: 'not-verified',
+            connection: 'not-checked'
+        });
+    }
+
     async complete(request, options = {}) {
         if (!this.#config.enabled) {
             return failure(ERROR_CODES.LLM_DISABLED, 'Интеграция LLM отключена в конфигурации.');
@@ -341,9 +422,8 @@ class LLMClient {
             return failure(ERROR_CODES.INVALID_INPUT, error.message);
         }
 
-        const inputChars = normalizedRequest.messages.reduce((total, message) => {
-            return total + message.content.length;
-        }, 0) + JSON.stringify(normalizedRequest.tools).length;
+        const inputChars = JSON.stringify(normalizedRequest.messages).length +
+            JSON.stringify(normalizedRequest.tools).length;
 
         if (inputChars > this.#config.maxInputChars) {
             return failure(
@@ -363,7 +443,7 @@ class LLMClient {
         const providerName = options.provider ?? this.#config.defaultProvider;
         if (
             typeof providerName !== 'string' ||
-            !/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(providerName)
+            !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(providerName)
         ) {
             return failure(ERROR_CODES.INVALID_INPUT, 'Некорректное имя LLM-провайдера.');
         }

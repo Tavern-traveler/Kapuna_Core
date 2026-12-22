@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "defaultProvider": "ollama",
+  "timeoutMs": 120000,
+  "maxImageBytes": 10485760,
+  "maxPromptChars": 4000,
+  "providers": {
+    "ollama": {
+      "enabled": true,
+      "model": "ministral-3:3b",
+      "baseUrl": "http://127.0.0.1:11434"
+    }
+  }
+}

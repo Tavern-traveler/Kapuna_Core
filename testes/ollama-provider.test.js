@@ -31,7 +31,7 @@ function validResponse(overrides = {}) {
     };
 }
 
-test('Ollama adapter declares text chat only and makes no startup request', () => {
+test('Ollama adapter declares chat and native tool-calling support without a startup request', () => {
     let calls = 0;
     const provider = new OllamaProvider({
         model: 'karina-test-model',
@@ -41,7 +41,7 @@ test('Ollama adapter declares text chat only and makes no startup request', () =
         }
     });
 
-    assert.deepEqual(provider.capabilities, { chat: true, toolCalling: false });
+    assert.deepEqual(provider.capabilities, { chat: true, toolCalling: true });
     assert.equal(calls, 0);
 });
 
@@ -82,6 +82,30 @@ test('Ollama adapter sends a non-streaming chat request and normalizes its respo
     assert.equal(result.model, 'karina-test-model');
 });
 
+test('Ollama adapter serializes assistant tool calls and tool results for a follow-up turn', async () => {
+    let payload;
+    const provider = new OllamaProvider({
+        model: 'karina-test-model',
+        fetchImpl: async (_url, options) => {
+            payload = JSON.parse(options.body);
+            return makeResponse(validResponse());
+        }
+    });
+    await provider.complete({
+        messages: [
+            { role: 'assistant', content: '', toolCalls: [{ id: 'call-1', name: 'memory.list', arguments: { limit: 3 } }] },
+            { role: 'tool', content: '{"ok":true}', name: 'memory.list', toolCallId: 'call-1' }
+        ],
+        tools: [], model: null, temperature: null, maxTokens: null
+    });
+    assert.deepEqual(payload.messages, [
+        { role: 'assistant', content: '', tool_calls: [{
+            id: 'call-1', type: 'function', function: { name: 'memory.list', arguments: { limit: 3 } }
+        }] },
+        { role: 'tool', content: '{"ok":true}', tool_name: 'memory.list' }
+    ]);
+});
+
 test('Ollama adapter maps temperature and maxTokens to Ollama options', async () => {
     let payload;
     const provider = new OllamaProvider({
@@ -120,16 +144,23 @@ test('Ollama adapter refuses to send a request without a configured model', asyn
     assert.equal(calls, 0);
 });
 
-test('Ollama adapter rejects tools because tool calling is not enabled in v1', async () => {
-    const provider = new OllamaProvider({ model: 'karina-test-model' });
-
-    await assert.rejects(
-        provider.complete({
-            messages: [{ role: 'user', content: 'Тест' }],
-            tools: [{ name: 'memory.list' }]
-        }),
-        error => error instanceof LLMProviderError && error.code === 'INVALID_RESPONSE'
-    );
+test('Ollama adapter sends function tools using the native /api/chat schema', async () => {
+    let payload;
+    const provider = new OllamaProvider({
+        model: 'karina-test-model',
+        fetchImpl: async (_url, options) => {
+            payload = JSON.parse(options.body);
+            return makeResponse(validResponse());
+        }
+    });
+    await provider.complete({
+        messages: [{ role: 'user', content: 'Найди память.' }],
+        tools: [{ name: 'memory.list', description: 'List memory.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } }]
+    });
+    assert.deepEqual(payload.tools, [{
+        type: 'function',
+        function: { name: 'memory.list', description: 'List memory.', parameters: { type: 'object', properties: {}, additionalProperties: false } }
+    }]);
 });
 
 test('Ollama adapter only accepts a local loopback HTTP endpoint', () => {
@@ -220,21 +251,33 @@ test('Ollama adapter rejects malformed JSON and incomplete response objects', as
     );
 });
 
-test('Ollama adapter rejects tool calls returned by the model', async () => {
+test('Ollama adapter normalizes tool calls even when the API omits call IDs', async () => {
     const provider = new OllamaProvider({
         model: 'karina-test-model',
         fetchImpl: async () => makeResponse(validResponse({
             message: {
                 role: 'assistant',
                 content: '',
-                tool_calls: [{ function: { name: 'memory.list', arguments: {} } }]
+                tool_calls: [{ function: { name: 'memory.list', arguments: { limit: 5 } } }]
             }
         }))
     });
+    const result = await provider.complete({ messages: [{ role: 'user', content: 'Тест' }], tools: [] });
+    assert.equal(result.toolCalls.length, 1);
+    assert.match(result.toolCalls[0].id, /^ollama-/);
+    assert.equal(result.toolCalls[0].name, 'memory.list');
+    assert.deepEqual(result.toolCalls[0].arguments, { limit: 5 });
+    assert.equal(result.finishReason, 'tool_calls');
+});
 
+test('Ollama adapter maps model-level tool-calling rejection to capability unsupported', async () => {
+    const provider = new OllamaProvider({
+        model: 'text-only-model',
+        fetchImpl: async () => makeResponse({ error: 'model does not support tools' }, { status: 400 })
+    });
     await assert.rejects(
-        provider.complete({ messages: [{ role: 'user', content: 'Тест' }], tools: [] }),
-        error => error instanceof LLMProviderError && error.code === 'INVALID_RESPONSE'
+        provider.complete({ messages: [{ role: 'user', content: 'Тест' }], tools: [{ name: 'memory.list', description: 'list', inputSchema: { type: 'object' } }] }),
+        error => error instanceof LLMProviderError && error.code === 'CAPABILITY_UNSUPPORTED'
     );
 });
 

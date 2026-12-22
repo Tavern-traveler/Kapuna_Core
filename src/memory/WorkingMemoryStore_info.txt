@@ -28,11 +28,10 @@ WorkingMemoryStore — отдельное локальное хранилище 
 - Добавление, обновление и завершение требуют `memory.write`.
 - Отмена требует `memory.delete`.
 - Записывающие операции требуют actor `user` или `system` и непустую причину; actor `assistant` запрещён.
-- Модель получает только `working-memory.list` в фиксированном read-only allowlist. Она не может создавать, редактировать, завершать или отменять записи.
-- Механизм diff/proposal для предложений изменений от модели пока не реализован.
+- Модель может получить `working-memory.list` и предложить `working-memory.add`; добавление не выполняется без отдельного подтверждения CLI и `memory.write`. Редактирование, завершение и отмена модели не объявляются.
 
 ### Ограничения
-Максимум 1000 элементов и 5000 событий истории; стандартный список возвращает до 100 активных элементов. Максимальная длина содержимого — 5000 символов. Полный локальный набор из 569 тестов прошёл на Windows; свежий GitHub CI для этого состояния ещё не запускался. Хранилище независимо от схемы и истории MemoryStore v4.
+Максимум 1000 элементов и 5000 событий истории; стандартный список возвращает до 100 активных элементов. Максимальная длина содержимого — 5000 символов. Исторический checkpoint содержал 569 тестов; текущий интеграционный набор проверяется отдельно. Свежий GitHub CI для текущего состояния ещё не запускался. Хранилище независимо от схемы и истории MemoryStore v4.
 
 ### Примеры CLI
 Добавить напоминание:
@@ -78,11 +77,10 @@ Writes use a lock file and SHA-256 revision comparison. A stale instance receive
 - Adding, updating, and completing require `memory.write`.
 - Cancelling requires `memory.delete`.
 - Write operations require actor `user` or `system` and a non-empty reason; actor `assistant` is rejected.
-- The model receives only `working-memory.list` in the fixed read-only allowlist. It cannot create, edit, complete, or cancel records.
-- A diff/proposal mechanism for model-suggested changes has not been implemented.
+- The model may receive `working-memory.list` and propose `working-memory.add`; additions require separate CLI approval and `memory.write`. Update, complete, and cancel actions are not advertised to the model.
 
 ### Limitations
-The store supports at most 1,000 items and 5,000 history events; the standard list returns up to 100 active items. Maximum content length is 5,000 characters. The full 569-test suite passed locally on Windows; fresh GitHub CI for this checkpoint has not yet run. This store is independent of MemoryStore v4's schema and history.
+The store supports at most 1,000 items and 5,000 history events; the standard list returns up to 100 active items. Maximum content length is 5,000 characters. The earlier checkpoint contained 569 tests; the current integration suite is verified separately. Fresh GitHub CI for the current state has not yet run. This store is independent of MemoryStore v4's schema and history.
 
 ### CLI examples
 Add a reminder:
@@ -100,4 +98,4 @@ Complete a record:
 выполнить working-memory.complete {"id":"<ID from the list>","reason":"Task completed"}
 ```
 
-These commands run with actor `user` and require the corresponding permissions. The model cannot invoke mutation operations.
+These commands run with actor `user` and require the corresponding permissions. The model cannot execute mutation operations directly; only the narrow add proposal is exposed and remains approval-gated.

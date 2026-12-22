@@ -257,3 +257,42 @@ test('enabled OpenAI-compatible provider requires a model name', () => {
         }
     }), /необходимо указать model/);
 });
+
+
+test('provider identifiers and defaultProvider must use canonical lower-case names', () => {
+    assert.throws(() => validateLLMConfig({
+        ...DEFAULT_LLM_CONFIG,
+        defaultProvider: 'Mock'
+    }), /defaultProvider/);
+
+    assert.throws(() => validateLLMConfig({
+        ...DEFAULT_LLM_CONFIG,
+        providers: { Mock: { enabled: true } }
+    }), /Некорректное имя провайдера/);
+});
+
+
+test('Ollama contextWindowTokens is optional, bounded and never inferred from model metadata', () => {
+    const base = {
+        enabled: false,
+        defaultProvider: 'mock',
+        timeoutMs: 30000,
+        maxInputChars: 100000,
+        maxOutputChars: 20000,
+        maxOutputTokens: 512,
+        providers: {
+            mock: { enabled: true },
+            ollama: { enabled: false, model: 'ministral-3:3b', contextWindowTokens: 16384 }
+        }
+    };
+    const config = validateLLMConfig(base);
+    assert.equal(config.providers.ollama.contextWindowTokens, 16384);
+    assert.throws(() => validateLLMConfig({
+        ...base,
+        providers: { ...base.providers, ollama: { ...base.providers.ollama, contextWindowTokens: 0 } }
+    }), /contextWindowTokens/);
+    assert.throws(() => validateLLMConfig({
+        ...base,
+        providers: { ...base.providers, ollama: { ...base.providers.ollama, contextWindowTokens: 262145 } }
+    }), /contextWindowTokens/);
+});

@@ -18,12 +18,13 @@ The core must remain functional independently of the selected language model. A 
 - MemoryStore v4 supports verifiable history, baseline state, legacy-format compatibility, and protection against silent overwrites by competing processes. WorkingMemoryStore separately stores short-term tasks, promises, and reminders.
 - KnowledgeEngine and KnowledgeContextBuilder prepare context while distinguishing confirmed and unverified information, preserving sources and contradictions.
 - ActionRegistry and PermissionManager control action execution; a permission catalogue restricts valid permission identifiers.
-- Provider-independent LLM boundary v1, a local mock adapter, an Ollama adapter, and an OpenAI-compatible adapter are implemented. Ollama can select any installed compatible text model by tag; OpenAI-compatible supports compatible local and HTTPS endpoints.
-- All adapters are registered without network access. LLM, Ollama, and OpenAI-compatible providers remain disabled in the default configuration; tool calling, streaming, and vision are not enabled.
+- A provider-independent LLM boundary, local Mock adapter, Ollama adapter, and OpenAI-compatible adapter are implemented. Both network adapters transport native tool calls when the selected model/server supports them; every call is validated and requires explicit CLI approval.
+- Model requests include trusted configured provider/model-tag metadata; developer and architecture are not inferred from the adapter name.
+- All adapters register without network access. The standard `config/llm.json` keeps LLM and real providers disabled. An independent Vision service is implemented with a local Ollama image adapter and one-shot Windows desktop capture; any active conversational LLM can consume its visual analysis as untrusted ephemeral context. `ContextManager` is connected to ordinary dialogue and the tool-request path. A Tekken v13 tokenizer counter is available for diagnostic preflight, while exact parity with Mistral Common and Ollama remains under investigation. Streaming and embeddings are not implemented; tool calling depends on the selected model and server.
 - Model tool calls are validated and remain proposals. A separate explicit user approval is required before execution.
-- GitHub Actions for published commit `469027f` completed successfully: **569/569 tests on Ubuntu and 569/569 on Windows**, with no failures or skipped tests ([CI run](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427)). This verifies that exact commit; subsequent documentation changes receive their own CI run.
+- The current prepared copy passed **649/649 tests** under Node.js 22.16.0 in both the Linux environment and Windows PowerShell (the publication copy was tested). This is an automated test count, not a code-coverage measure. Fresh GitHub Actions for the current change set have not yet run.
 
-**No real model has been connected or run through Kapuna_Core.** `config/llm.json` keeps the overall `enabled` flag false, both network providers disabled, and their model names unset. `npm run start:mock` starts the local Mock profile for testing; ordinary `npm start` leaves the LLM disabled.
+**A local Ollama profile has been used for user tests.** `ministral-3:3b` is selected for the next diagnostic stage, with Qwen3 retained as a fallback. The user directly tested Russian prompts, structured tool calls, and a manual round trip through Ollama; these direct tests do not amount to a live test of the Kapuna_Core application adapter, and real LLM integration remains deferred. The experimental `config/llm.ollama.json` is selected explicitly; the standard `config/llm.json` remains disabled. The `статус` command reports configuration and adapter capability, but does not probe a live connection or prove model-specific tool support.
 
 ## Free software and licence
 
@@ -47,15 +48,17 @@ See the [beginner setup guide](GETTING_STARTED.md) for requirements, dependency 
 - [Contributor process and DCO](CONTRIBUTOR_DCO_RU_EN.md)
 - [Young contributors policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md)
 
-The project is still experimental and **is not intended for independent use by children**. No dedicated child mode has been implemented or passed a separate age-appropriateness and safety review. This limitation concerns use of the assistant itself, not the value of young contributors: participation by minors in development is covered by the separate [Young Contributors Policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md) and the platform's rules.
+The project is still experimental and **is not intended for independent use by children**. This limitation concerns use of the assistant itself, not the value of young contributors: participation by minors in development is covered by the separate [Young Contributors Policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md) and the platform's rules.
 
-Older adults, veterans, and beginners are among the intended audiences for future accessible modes, but no dedicated interface for them has been implemented or evaluated with users. The project must not be presented as a care solution or as a substitute for medical, financial, or other professional support.
+The project is experimental and **not intended for independent use by children**. No child mode is implemented or separately safety-evaluated. Participation by minors in development is governed by a separate policy. Older adults and veterans are intended audiences for future accessible modes, but dedicated interfaces have not been implemented or evaluated with users. The assistant is not a substitute for medical, legal, financial, emergency, or other professional support.
 
 ## Documentation
 
 - [Preparation status update](PREPARATION_STATUS_UPDATE_RU_EN.md)
 - [Repository file index (RU/EN)](REPOSITORY_FILE_INDEX_RU_EN.md)
 - [LLM provider and model compatibility (RU/EN)](LLM_PROVIDER_MATRIX_RU_EN.md)
+- [Native tool-calling and CLI approval integration (RU/EN)](TOOL_CALLING_INTEGRATION_RU_EN.md)
+- [Vision and desktop viewing (RU)](VISION_DESKTOP_GUIDE_RU.md)
 - [Ollama and GGUF import guide (RU/EN)](LLM_OLLAMA_SETUP_RU_EN.md)
 - [Bilingual documentation standard](DOCUMENTATION_STANDARD.md)
 - [Public project policy](PUBLIC_PROJECT_POLICY.md)

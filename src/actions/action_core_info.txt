@@ -33,7 +33,7 @@
 Файл `config/permissions.json` должен содержать все четыре разрешения: `memory.read`, `memory.write`, `memory.delete` и `memory.confirm`.
 
 ### Граница LLM
-Модели разрешается объявлять только фиксированный read-only набор для конкретного запроса. Вызовы модели являются предложениями, а не командами. Проверка предложения не выдаёт разрешение и не запускает действие. Выполнение требует отдельного доверенного подтверждения; ActionRegistry повторно проверяет схему и разрешение.
+Модели разрешается объявлять только фиксированный allowlist для конкретного запроса: ограниченные операции чтения и два узких действия добавления (`memory.add`, `working-memory.add`). Все вызовы модели являются предложениями, а не командами. Проверка предложения не выдаёт разрешение и не запускает действие. Выполнение требует отдельного доверенного подтверждения; ActionRegistry повторно проверяет схему и разрешение.
 
 ### Ограничения
 ActionRegistry не является полноценной песочницей. Безопасность зависит также от обработчиков, внедрённых сервисов и доверенной композиции приложения. Не раскрывайте внутренние реестры, gate подтверждения или приватные callback-контракты провайдерам.
@@ -71,7 +71,7 @@ Execution context is separate from action arguments. Allowed actors are `user` a
 `config/permissions.json` must include all four permissions: `memory.read`, `memory.write`, `memory.delete`, and `memory.confirm`.
 
 ### LLM boundary
-The model may be offered only a fixed read-only tool set for a specific request. Model calls are proposals, not commands. Proposal validation does not grant permission or execute an action. Execution requires separate trusted approval; ActionRegistry checks the schema and permission again.
+The model may be offered only a fixed allowlist for a specific request: bounded read operations and two narrowly scoped add actions (`memory.add`, `working-memory.add`). All model calls are proposals, not commands. Proposal validation does not grant permission or execute an action. Execution requires separate trusted approval; ActionRegistry checks the schema and permission again.
 
 ### Limitations
 ActionRegistry is not a complete sandbox. Safety also depends on handlers, injected services, and trusted application composition. Do not expose private registries, the approval gate, or private callback contracts to provider adapters.

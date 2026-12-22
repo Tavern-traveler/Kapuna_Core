@@ -62,3 +62,9 @@ test('unknown and non-boolean capabilities are rejected', () => {
         capabilities: { chat: true, toolCalling: 'yes' }
     }), /логическим значением/);
 });
+
+
+test('provider identifiers must use canonical lower-case names', () => {
+    const registry = new LLMProviderRegistry();
+    assert.throws(() => registry.register('Ollama', new MockLLMProvider()), /имя/);
+});

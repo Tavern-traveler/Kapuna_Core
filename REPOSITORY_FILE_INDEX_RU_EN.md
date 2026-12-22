@@ -1,6 +1,6 @@
 # Repository File Index / Каталог файлов репозитория
 
-**Reviewed code checkpoint / Проверенная контрольная точка кода:** `469027fe5f7d5756fc62485e9adc34d33d456825` (2026-12-20). This index describes the public repository tree; update it whenever tracked paths or responsibilities change. / Этот каталог описывает дерево публичного репозитория; обновляйте его при изменении отслеживаемых путей или их назначения.
+**Publication base / База публикации:** `main` at `ece5f6760b38df394d33ac74045be3d080a53db7` (2026-12-21). The entries below describe the prepared local publication tree; they are not yet a published commit. / База публикации — `main` на `ece5f6760b38df394d33ac74045be3d080a53db7` (2026-12-21). Перечень ниже описывает подготовленное локальное дерево публикации; это ещё не опубликованный коммит.
 
 This index explains what each tracked file is for. It describes file purpose, not the commit that last changed it. Runtime data, local model files, and private archives are intentionally not listed.
 
@@ -16,6 +16,11 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `.github/workflows/tests.yml` — RU: CI-процесс установки Node.js-зависимостей и запуска тестов на поддерживаемых ОС. EN: CI workflow that installs Node.js dependencies and runs tests on supported operating systems.
 
 ## Root files and project policies / Корневые документы и правила проекта
+
+- `PROJECT_STATUS_RU_EN.md` — RU/EN: единый актуальный обзор архитектуры, проверок, ограничений и ближайших контрольных точек. / Consolidated bilingual overview of architecture, verification, limitations, and next gates.
+- `CONTEXT_MANAGER_RU_EN.md` — RU/EN: архитектура ContextManager, бюджетирование контекста и ограничения безопасности. / ContextManager architecture, context budgeting, and safety boundaries.
+- `TOOL_CALLING_INTEGRATION_RU_EN.md` — RU/EN: native tool-call transport, allowlist, approval gate и CLI round-trip. / Native tool-call transport, allowlist, approval gate, and CLI round trip.
+- `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` — RU/EN: воспроизводимые сравнения Mistral Common, Tekken pattern, production JS и Ollama prompt counts. / Reproducible comparisons of Mistral Common, Tekken pattern, production JS, and Ollama prompt counts.
 
 - `.gitignore` — RU: исключает локальные данные, журналы, секреты и другие файлы, которые нельзя добавлять в Git. EN: Excludes local data, logs, secrets, and other files that must not be committed.
 - `02_COMMUNITY_CHARTER_RU_EN.md` — RU: двуязычная хартия ценностей и принципов сообщества. EN: Bilingual charter describing community values and principles.
@@ -46,7 +51,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `NOTICE.md` — RU: сведения об авторстве и сторонних материалах, требующих уведомления. EN: Attribution and third-party material notices.
 - `PROJECT_ROADMAP.md` — RU: этапы развития проекта, завершённые задачи и будущие контрольные точки. EN: Project development stages, completed work, and future milestones.
 - `PUBLIC_PROJECT_POLICY.md` — RU: условия и ограничения подготовки репозитория к публичному открытию. EN: Conditions and restrictions for preparing the repository for public release.
-- `PUBLIC_RELEASE_CHECKLIST.md` — RU: проверочный список перед публикацией проекта. EN: Ongoing checklist for verified safeguards and outstanding reviews in the already-public repository.
+- `PUBLIC_RELEASE_CHECKLIST.md` — RU: проверочный список перед публикацией проекта. EN: Checklist to complete before publishing the project.
 - `README.md` — RU: основное описание проекта, его назначения, возможностей и текущего статуса. EN: Main project overview, purpose, capabilities, and current status.
 - `README.en.md` — RU: английская версия основного описания проекта. EN: English version of the main project overview.
 - `RELEASE_AND_SECURITY_PROCESS_RU_EN.md` — RU: двуязычное описание выпуска версий и обработки сообщений о безопасности. EN: Bilingual release and security-report handling process.
@@ -68,6 +73,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `config/llm.json` — RU: безопасная конфигурация LLM, выключенная по умолчанию. EN: Safe LLM configuration, disabled by default.
 - `config/llm.mock.json` — RU: отдельный профиль явного запуска локального mock-провайдера для тестов. EN: Separate opt-in profile for running the local mock provider in tests.
 - `config/llm_info.txt` — RU: описывает параметры и безопасное состояние LLM-конфигурации. EN: Describes LLM configuration settings and its safe default state.
+- `config/vision.json` — RU: независимая конфигурация локальной Visual-модели. EN: Independent configuration for the local visual model.
 - `config/llm.ollama.template.json` — RU: выключенный шаблон конфигурации для будущего явного включения Ollama. EN: Disabled configuration template for future explicit Ollama activation.
 - `config/llm.openai-compatible.template.json` — RU: выключенный шаблон совместимого chat-completions endpoint. EN: Disabled template for a compatible chat-completions endpoint.
 - `config/permission_info.txt` — RU: объясняет различие между каталогом допустимых прав и выданными разрешениями. EN: Explains the difference between the permission catalogue and granted permissions.
@@ -95,6 +101,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `src/config/assistant-config_info.txt` — RU: описывает загрузчик конфигурации помощника и его проверки. EN: Documents the assistant configuration loader and its validation.
 - `src/config/llm-config.js` — RU: проверяет настройки LLM и параметры зарегистрированных провайдеров. EN: Validates LLM settings and registered provider configuration.
 - `src/config/llm-config_info.txt` — RU: справка по безопасной загрузке и проверке LLM-конфигурации. EN: Guide to safe LLM configuration loading and validation.
+- `src/config/vision-config.js` — RU: проверяет и загружает отдельную конфигурацию Vision. EN: Validates and loads the independent Vision configuration.
 
 ### Core / Ядро
 - `src/core/app,line,pars,hand,log,res_info.txt` — RU: общий справочник по жизненному циклу приложения, CLI, парсеру, логгеру и результатам. EN: Combined guide to application lifecycle, CLI, parser, logger, and result handling.
@@ -117,23 +124,47 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `src/knowledge/memory-recall-engine.js` — RU: ищет и ранжирует подходящие воспоминания. EN: Searches and ranks relevant memories.
 
 ### LLM / Языковая модель
-- `src/llm/LLMToolRequestOrchestrator_info.txt` — RU: описывает подготовку ограниченных запросов инструментов от модели. EN: Documents construction of restricted tool requests from model output.
+- `TOOL_CALLING_INTEGRATION_RU_EN.md` — RU: описание нативного tool calling, ограниченного allowlist и CLI-подтверждений. EN: Guide to native tool calling, the restricted allowlist, and CLI approvals.
+- `src/llm/LLMToolRequestOrchestrator_info.txt` — RU: описывает ограниченный многоходовый цикл tool calling и CLI-подтверждений. EN: Documents the bounded multi-turn tool-calling and CLI approval cycle.
 - `src/llm/cli-approval-bridge.js` — RU: связывает явное подтверждение пользователя в CLI с безопасным шлюзом действий. EN: Connects explicit CLI user approval to the trusted action-approval gate.
-- `src/llm/conversation-session.js` — RU: управляет текстовой сессией и ограниченной историей сообщений. EN: Manages a text conversation session and bounded message history.
+- `CONTEXT_MANAGER_RU_EN.md` — RU/EN: архитектура, ограничения, бюджет и границы безопасности ContextManager. / Bilingual guide to ContextManager architecture, limits, budgeting, and safety boundaries.
+- `src/llm/context-manager.js` — RU/EN: координирует проверку размера сообщений, истории и доступного бюджета контекста. / Coordinates validation of message size, history, and available context budget.
+- `Tokenizer_Lab/tekken.json` — RU/EN: vocabulary ranks и special tokens Tekken v13 для Ministral 3; runtime использует этот файл без Python `.venv`. / Tekken v13 vocabulary ranks and special tokens for Ministral 3; runtime reads it without the Python `.venv`.
+- `src/llm/tokenizers/tekken-v13.js` — RU/EN: проверяет Tekken v13 vocabulary asset и выполняет диагностический подсчёт токенов для prompt preflight; точное совпадение pre-tokenizer/template с runtime Ollama ещё исследуется. / Validates the Tekken v13 vocabulary asset and provides diagnostic token counting for prompt preflight; exact pre-tokenizer/template parity with Ollama runtime remains under investigation.
+- `src/llm/conversation-session.js` — RU: управляет текстовой сессией, ограниченной историей и временным дополнительным контекстом. EN: Manages the text session, bounded history, and ephemeral supplemental context.
 - `src/llm/index.js` — RU: экспортирует публичные классы и интерфейсы LLM-слоя. EN: Exports the public classes and interfaces of the LLM layer.
 - `src/llm/llm-client.js` — RU: проверяет запросы, ограничивает бюджеты ввода/вывода, выбирает провайдера и нормализует ответы и ошибки. EN: Validates requests, selects a provider, and normalizes responses and errors.
 - `src/llm/llm_info.txt` — RU: обзор архитектуры, границы доверия и ограничения LLM-слоя. EN: Overview of LLM architecture, trust boundaries, and limitations.
+- `src/llm/runtime-context.js` — RU: передаёт модели доверенные сведения о настроенном провайдере и model tag, не раскрывая секреты. EN: supplies trusted configured provider/model-tag metadata without exposing secrets.
+- `src/llm/runtime-context_info.txt` — RU: описывает доверенные метаданные идентичности runtime и границы их достоверности. EN: documents trusted runtime identity metadata and its limits.
 - `src/llm/provider-error.js` — RU: определяет типизированные ошибки LLM-провайдеров. EN: Defines typed LLM provider errors.
 - `src/llm/provider-registry.js` — RU: хранит зарегистрированные адаптеры и проверяет их возможности. EN: Stores registered adapters and validates their capabilities.
 - `src/llm/providers/mock-provider.js` — RU: имитирует ответы модели для повторяемых тестов без сети. EN: Simulates model responses for deterministic tests without network access.
-- `src/llm/providers/ollama-provider.js` — RU: локальный text-only адаптер Ollama с loopback-only endpoint, отменой и нормализацией ответов. EN: Local text-only Ollama adapter with a loopback-only endpoint, cancellation, and response normalization.
+- `src/llm/providers/ollama-provider.js` — RU: локальный адаптер Ollama chat/tool calling с loopback-only endpoint, отменой и нормализацией вызовов. EN: Local Ollama chat/tool-call adapter with a loopback-only endpoint, cancellation, and normalized tool results.
 - `src/llm/providers/ollama-provider_info.txt` — RU: справка по ограничениям и настройке Ollama adapter. EN: Guide to the Ollama adapter configuration and limitations.
 - `src/llm/providers/openai-compatible-provider.js` — RU: адаптер для совместимых chat-completions API с безопасной обработкой endpoint и ключей. EN: Adapter for compatible chat-completions APIs with safe endpoint and key handling.
 - `src/llm/providers/openai-compatible-provider_info.txt` — RU: описание настроек и ограничений OpenAI-compatible adapter. EN: OpenAI-compatible adapter configuration and limitations.
 - `src/llm/providers/http-utils.js` — RU: ограниченное потоковое чтение HTTP-ответов. EN: Bounded streaming reads for HTTP responses.
 - `src/llm/tool-approval-gate.js` — RU: хранит предложения действий и требует явного доверенного подтверждения перед выполнением. EN: Holds action proposals and requires explicit trusted approval before execution.
 - `src/llm/tool-proposal-validator.js` — RU: проверяет предложения модели по списку разрешённых инструментов и схемам действий. EN: Validates model proposals against the allowed-tool list and action schemas.
-- `src/llm/tool-request-orchestrator.js` — RU: готовит ограниченные запросы к разрешённым инструментам чтения. EN: Prepares restricted requests for approved read-only tools.
+- `src/llm/tool-request-orchestrator.js` — RU: выполняет ограниченные циклы tool calling с фиксированным allowlist и обязательным подтверждением. EN: Runs bounded approval-gated tool-call rounds using a fixed allowlist.
+
+
+### Tokenizer laboratory / Лаборатория токенизатора
+
+- `Tokenizer_Lab/tekken.json` — RU/EN: официальный vocabulary asset Tekken v13 для Ministral 3; SHA-256 зафиксирован в журнале калибровки. / Official Tekken v13 vocabulary asset for Ministral 3; SHA-256 is recorded in the calibration log.
+- `Tokenizer_Lab/diagnose_pretokenizer_paths.py` — RU/EN: диагностически сравнивает варианты pre-tokenizer paths; исследовательский скрипт, не production runtime. / Compares candidate pre-tokenizer paths for diagnosis; research script, not production runtime.
+- `Tokenizer_Lab/diagnose_prompt_parity.py` — RU/EN: помогает сопоставлять rendered prompts и tokenizer counts между путями диагностики. / Helps compare rendered prompts and tokenizer counts across diagnostic paths.
+- `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` — RU/EN: журнал проверок и нерешённых расхождений tokenizer/template parity. / Log of checks and unresolved tokenizer/template parity differences.
+
+### Vision / Зрение
+- `VISION_DESKTOP_GUIDE_RU.md` — RU: руководство по независимому Vision-сервису и безопасному просмотру рабочего стола. EN: Guide to the independent Vision service and safe desktop viewing.
+- `src/vision/desktop-capture.js` — RU: выполняет разовый разрешённый захват рабочего стола Windows с временной очисткой. EN: Performs permission-gated one-shot Windows desktop capture with temporary cleanup.
+- `src/vision/index.js` — RU: экспортирует публичные компоненты подсистемы Vision. EN: Exports the public Vision subsystem components.
+- `src/vision/ollama-vision-provider.js` — RU: передаёт изображение локальной Visual-модели через Ollama. EN: Sends images to a local visual model through Ollama.
+- `src/vision/vision-provider-registry.js` — RU: регистрирует независимые адаптеры анализа изображений. EN: Registers independent image-analysis adapters.
+- `src/vision/vision-service.js` — RU: общий сервис Vision с лимитами, отменой и нормализацией результатов. EN: Shared Vision service with limits, cancellation, and normalized results.
+- `src/vision/vision_info.txt` — RU: описывает архитектуру, команды и безопасность подсистемы зрения. EN: Documents the Vision subsystem architecture, commands, and security.
 
 ### Memory / Память
 - `src/memory/WorkingMemoryStore_info.txt` — RU: справка о временной рабочей памяти и её жизненном цикле. EN: Guide to temporary working memory and its lifecycle.
@@ -172,6 +203,12 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `testes/llm-config.test.js` — RU: проверяет безопасные значения и валидацию конфигурации LLM. EN: Tests safe defaults and LLM configuration validation.
 - `testes/llm-conversation-session.test.js` — RU: проверяет историю и поведение текстовой LLM-сессии. EN: Tests text LLM session history and behaviour.
 - `testes/llm-integration.test.js` — RU: проверяет сборку LLM-компонентов и отключённое состояние по умолчанию. EN: Tests LLM component wiring and the default-disabled state.
+- `testes/tekken-v13-tokenizer.test.js` — RU/EN: проверяет целостность Tekken v13, контрольные подсчёты и Ollama prompt rendering. / Tests Tekken v13 integrity, golden counts, and Ollama prompt rendering.
+- `testes/desktop-capture.test.js` — RU: проверяет разрешения, проверку PNG, временную очистку и аудит захвата. EN: Tests capture permissions, PNG validation, temporary cleanup, and audit metadata.
+- `testes/ollama-vision-provider.test.js` — RU: проверяет передачу изображений локальной Ollama Vision-модели. EN: Tests image transport to a local Ollama Vision model.
+- `testes/vision-config.test.js` — RU: проверяет независимую конфигурацию Vision. EN: Tests the independent Vision configuration.
+- `testes/vision-cross-provider.test.js` — RU: подтверждает использование Visual-описания другой разговорной LLM. EN: Verifies that a different chat LLM can consume visual descriptions.
+- `testes/vision-service.test.js` — RU: проверяет лимиты, отмену и тайм-аут Vision-сервиса. EN: Tests Vision service limits, cancellation, and timeout.
 - `testes/llm-provider-registry.test.js` — RU: проверяет регистрацию и проверку возможностей провайдеров. EN: Tests provider registration and capability validation.
 - `testes/ollama-provider.test.js` — RU: проверяет локальный Ollama adapter, HTTP-контракт, отмену, ошибки и отключённое состояние. EN: Tests the local Ollama adapter, HTTP contract, cancellation, errors, and disabled state.
 - `testes/openai-compatible-provider.test.js` — RU: проверяет совместимый chat API, endpoint, ключи окружения, ошибки и запрет инструментов. EN: Tests the compatible chat API, endpoints, environment keys, errors, and tool-call rejection.
@@ -205,3 +242,8 @@ This index explains what each tracked file is for. It describes file purpose, no
 ---
 
 **Maintenance rule / Правило сопровождения:** update this index whenever a tracked file is added, removed, or changes its responsibility. Keep descriptions short, factual, and equivalent in Russian and English. / Обновляйте каталог при добавлении, удалении файла или изменении его назначения. Описания должны быть краткими, фактическими и равнозначными на русском и английском языках.
+
+
+## Current verification note / Примечание о текущей проверке
+
+The prepared publication copy passed 649/649 tests under Node.js 22.16.0 in Windows PowerShell; the same prepared snapshot passed 649/649 in Linux. Fresh GitHub Actions for the current snapshot have not run. The file index describes the prepared tree based on `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`; it should be checked once more against the final committed tree. / Подготовленная публикационная копия прошла 649/649 тестов под Node.js 22.16.0 в Windows PowerShell; тот же снимок прошёл 649/649 в Linux. Свежий GitHub Actions для текущего состояния ещё не запускался. Каталог описывает подготовленное дерево на базе `main` с `ece5f6760b38df394d33ac74045be3d080a53db7`; после финального коммита его нужно ещё раз сверить с опубликованным деревом.

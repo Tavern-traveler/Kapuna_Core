@@ -1,45 +1,71 @@
 # Checkpoint manifest / Манифест контрольной точки
 
-**Date / Дата:** 2026-12-20  
-**Repository visibility / Видимость репозитория:** Public / Публичный  
-**Default branch / Основная ветка:** `main`
+**Дата / Date:** 2026-12-21
+**Репозиторий / Repository:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)
+**Видимость / Visibility:** Public / Публичный
+**Целевая ветка / Target branch:** `main`
+**База публикационной копии / Publication-copy base:** `ece5f6760b38df394d33ac74045be3d080a53db7`
 
-## Verified code checkpoint / Проверенная контрольная точка кода
+> Этот документ описывает подготовленное локальное рабочее состояние поверх актуальной `main`, а не уже опубликованный коммит. Изменения ещё не отправлены в GitHub; после итогового commit hash и CI-результаты нужно дополнить.
+> This manifest describes a prepared local working state based on current `main`, not an already published commit. Changes have not yet been pushed to GitHub; add the final commit hash and CI results after publication.
 
-- Repository / Репозиторий: [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core).
-- Verified code commit / Проверенный коммит кода: `469027fe5f7d5756fc62485e9adc34d33d456825`.
-- GitHub Actions / Запуск GitHub Actions: [#50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427).
-- Ubuntu: **569/569 passed**, 0 failures, 0 skipped. / Ubuntu: **569/569 пройдено**, 0 ошибок, 0 пропусков.
-- Windows: **569/569 passed**, 0 failures, 0 skipped. / Windows: **569/569 пройдено**, 0 ошибок, 0 пропусков.
-- Workflow uses Node.js 22, runs `npm ci` and `npm test`. / Workflow использует Node.js 22, выполняет `npm ci` и `npm test`.
-- Evidence applies to commit `469027f`; later documentation or source commits need their own CI. / Эти данные относятся к коммиту `469027f`; для последующих коммитов документации или кода нужен собственный CI.
+## Current verification / Текущая проверка
+
+- Полный `npm test`: **649/649 passed, 0 failed** под Node.js 22.16.0 в Linux-среде.
+- Полный `npm test`: **649/649 passed, 0 failed** под Node.js 22.16.0 в Windows PowerShell, непосредственно в `Kapuna_Core_GitPublish`.
+- `Tokenizer_Lab/tekken.json` SHA-256: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`; контрольный хеш совпал после переноса.
+- Перенос 47 файлов кода, тестов и tokenizer assets в публикационную копию завершён; SHA-256 совпал для всех 47 файлов. Перед перезаписью 26 существовавших файлов были сохранены в резервную копию.
+- `git diff --check` не обнаружил ошибок whitespace. Предупреждения LF/CRLF относятся к настройкам преобразования окончаний строк.
+- Свежий GitHub Actions для текущего набора изменений ещё не запускался. Исторический CI run #50645138427 подтвердил 569/569 на Ubuntu и 569/569 на Windows для более раннего коммита `469027f`; это не доказательство для текущего состояния.
 
 ## Prepared capabilities / Подготовленные возможности
 
-- Provider-independent LLM client boundary and private provider registry. / Независимая от провайдера граница LLM-клиента и приватный реестр провайдеров.
-- Local Mock, Ollama, and OpenAI-compatible adapters. / Локальные адаптеры Mock, Ollama и OpenAI-compatible.
-- Default configuration keeps global LLM and real network providers disabled. / Стандартная конфигурация оставляет LLM и реальные сетевые провайдеры выключенными.
-- MemoryStore v4, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder, and read-only memory recall. / MemoryStore v4, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder и чтение памяти без изменения данных.
-- Model-originated tool calls remain untrusted proposals; execution requires separate trusted approval. / Вызовы инструментов от модели остаются недоверенными предложениями; выполнение требует отдельного доверенного подтверждения.
+- Независимая от провайдера LLM boundary, реестры провайдеров и адаптеры Mock, Ollama и OpenAI-compatible.
+- Native tool-call transport для Ollama `/api/chat` и OpenAI-compatible `/v1/chat/completions`; предложения модели остаются недоверенными, выполнение проходит через allowlist, проверку схем, разрешения и отдельное явное CLI-подтверждение.
+- `ContextManager` подключён к обычному диалогу и tool-request пути; `runtime-context.js` передаёт ограниченные доверенные сведения о конфигурации runtime.
+- MemoryStore, WorkingMemoryStore, KnowledgeEngine и KnowledgeContextBuilder остаются отдельными компонентами; модель не получает прямого доступа к произвольным мутациям.
+- Независимая Vision-подсистема: `VisionService`, реестр, Ollama image adapter и одноразовый Windows desktop capture. Захват требует `desktop.capture`; разрешение не выдано по умолчанию. Снимки временные, визуальный результат передаётся как недоверенный контекст.
+- Включён официальный Tekken v13 tokenizer asset и JavaScript counter для диагностического preflight. Точная parity с каждым путём Mistral Common/Ollama пока не подтверждена; подробности — в `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
-## LLM boundary / Граница LLM
+## LLM activation boundary / Граница включения LLM
 
-- No real model has been connected, imported, or invoked through Kapuna_Core. / Реальная модель через Kapuna_Core не подключалась, не импортировалась и не запускалась.
-- No API key or provider credential is included in the repository. / API-ключи и учётные секреты провайдеров в репозитории отсутствуют.
-- Network-provider tool calling, streaming, vision, and embeddings are not enabled. / Вызов инструментов сетевыми провайдерами, streaming, vision и embeddings не включены.
-- Multi-task planning and multi-agent orchestration remain deferred. / Планировщик составных задач и мультиагентная оркестрация отложены.
+- Стандартная конфигурация сохраняет глобальное `enabled: false`; реальные провайдеры не активируются автоматически.
+- Реальная LLM через приложение `Kapuna_Core` не подключалась и не запускалась в рамках этой контрольной точки.
+- Прямые пользовательские испытания `ministral-3:3b` через Ollama не равны live-проверке полного пути приложения.
+- Не задавать постоянный размер runtime context по максимуму модели. `providers.ollama.contextWindowTokens` остаётся необязательным и не выводится автоматически; `num_ctx` Ollama не менялся.
+- Планировщик составных задач и мультиагентная оркестрация отложены. Streaming и embeddings не реализованы. Нативные Anthropic/Gemini adapters требуют отдельной реализации.
+
+## Tokenizer calibration / Калибровка токенизатора
+
+Четыре контролируемых System-сценария дали следующие counts:
+
+| Scenario | Mistral Common chat | Original Tekken pattern | Karina JS production | Ollama `prompt_eval_count` |
+|---|---:|---:|---:|---:|
+| Short System + User | 28 | 28 | 29 | 29 |
+| Alternative User | 24 | 24 | 25 | 25 |
+| Long System + User | 203 | 203 | 206 | 204 |
+| System + multiline User | 112 | 112 | 120 | 113 |
+
+Исходный Tekken pattern совпал с Mistral Common на этих четырёх сценариях и на восьми проверенных текстовых фрагментах. Production JS default pre-tokenizer завышал эти четыре значения. Для Ollama в этих System-сценариях наблюдалось +1 относительно Mistral Common; гипотеза о завершающем newline ещё проверяется. Все четыре Mistral token-ID sequences начинаются с BOS ID 1 и заканчиваются ID 4, поэтому простой BOS-offset не объясняет разницу.
+
+В User-only сценарии Mistral Common дала 13 токенов, тогда как Ollama сообщила 563. Полученный Ollama template содержит встроенный длинный `SYSTEM_PROMPT`, который используется при отсутствии SystemMessage. Это объясняет, почему User-only prompt нельзя сравнивать как изолированное сообщение, но точное token-by-token воспроизведение fallback ещё не завершено. SHA-256 template: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
+
+**Вывод:** tokenizer/template parity остаётся открытой исследовательской задачей. Не считать текущие расхождения исправленными и не менять production pre-tokenizer без воспроизводимого подтверждения.
 
 ## Children, older adults, and accessibility / Дети, пожилые люди и доступность
 
-- The project is experimental and not designed or evaluated for independent child use; no child mode is implemented. / Проект экспериментальный, не разработан и не проверен для самостоятельного использования детьми; детский режим не реализован.
-- Any future child-facing mode requires age-appropriate design, guardian/teacher safeguards, data minimisation, and a dedicated safety/privacy review. / Для будущего детского режима потребуются адаптация по возрасту, контроль родителей/учителей, минимизация данных и отдельная проверка безопасности и конфиденциальности.
-- Older adults and veterans are intended audiences for future accessible interaction, but no dedicated mode has been implemented or user-tested. / Пожилые люди и ветераны входят в предполагаемую аудиторию будущих доступных режимов, но специальный режим пока не реализован и не проверен с пользователями.
-- The assistant is not a substitute for medical, legal, financial, emergency, or other professional services. / Помощник не заменяет медицинские, юридические, финансовые, экстренные и другие профессиональные службы.
+- Проект экспериментальный и не предназначен для самостоятельного использования детьми; детский режим не реализован и не прошёл отдельную оценку безопасности.
+- Любой будущий режим для детей потребует возрастного проектирования, safeguards для родителей/педагогов, минимизации данных и отдельного аудита безопасности и конфиденциальности.
+- Пожилые люди и ветераны входят в предполагаемую аудиторию будущих доступных сценариев, но отдельные интерфейсы не реализованы и не оценивались с пользователями.
+- Помощник не заменяет медицинские, юридические, финансовые, экстренные и другие профессиональные службы.
 
 ## Data handling / Обращение с данными
 
-Keep runtime memory, logs, local model weights, archives, credentials, and private provider configuration outside Git. The repository is public; never place personal runtime data or secrets in tracked files. / Не добавляйте в Git рабочую память, журналы, локальные веса моделей, архивы, учётные секреты и приватные конфигурации провайдеров. Репозиторий публичный; не помещайте личные рабочие данные и секреты в отслеживаемые файлы.
+Не добавлять в Git рабочие хранилища памяти, runtime logs, локальные веса моделей, архивы, credentials, secrets и локальные provider profiles. В репозитории должны оставаться только шаблоны безопасной конфигурации и документация. Не включать `node_modules`, Python `.venv`, `__pycache__`, пользовательские memory stores и локальные Ollama profiles.
 
-## Documentation state / Состояние документации
+## Publication gates / Условия публикации
 
-This manifest describes the verified code checkpoint above. Documentation refresh changes must receive CI on their exact commit. / Этот манифест описывает указанную проверенную контрольную точку кода. Изменения документации должны получить CI на точном коммите, в который они включены.
+1. Завершить обновление и сверку документации, сохранив уникальные публичные документы, уже находящиеся в GitHub `main`.
+2. Проверить `git status`, `git diff --check`, список удалений и staged diff; никаких force-push и массовых удалений.
+3. Выполнить один commit поверх актуальной `main` и отправить в `main` только после финальной проверки.
+4. Запустить GitHub Actions для нового commit и добавить его точный hash/результаты сюда.

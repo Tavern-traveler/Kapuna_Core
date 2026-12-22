@@ -78,7 +78,7 @@ class Application {
             await safeLog(
                 this.logger,
                 'info',
-                'Модули искусственного интеллекта пока не подключены.'
+                'Подключение LLM и интеллектуальных модулей определяется конфигурацией запуска.'
             );
         } catch (error) {
             this.isRunning = false;

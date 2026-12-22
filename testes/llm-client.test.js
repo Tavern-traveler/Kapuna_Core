@@ -7,6 +7,7 @@ const { validateLLMConfig, DEFAULT_LLM_CONFIG } = require('../src/config/llm-con
 const LLMProviderRegistry = require('../src/llm/provider-registry');
 const { LLMClient } = require('../src/llm/llm-client');
 const MockLLMProvider = require('../src/llm/providers/mock-provider');
+const OllamaProvider = require('../src/llm/providers/ollama-provider');
 const { LLMProviderError } = require('../src/llm/provider-error');
 
 function makeConfig(overrides = {}) {
@@ -34,6 +35,34 @@ const validRequest = {
         { role: 'user', content: 'Hello.' }
     ]
 };
+
+test('LLMClient status reports trusted provider/model configuration without network access', () => {
+    let calls = 0;
+    const registry = new LLMProviderRegistry();
+    registry.register('ollama', new OllamaProvider({
+        model: 'phi4-mini-local:latest',
+        fetchImpl: async () => { calls += 1; throw new Error('status must not call Ollama'); }
+    }));
+    const config = makeConfig({
+        defaultProvider: 'ollama',
+        providers: {
+            mock: { enabled: true },
+            ollama: { enabled: true, model: 'phi4-mini-local:latest', baseUrl: 'http://127.0.0.1:11434' }
+        }
+    });
+    const client = new LLMClient({ config, registry });
+    const status = client.getStatus();
+    assert.equal(status.enabled, true);
+    assert.equal(status.state, 'configured');
+    assert.equal(status.defaultProvider, 'ollama');
+    assert.equal(status.providerEnabled, true);
+    assert.equal(status.adapterRegistered, true);
+    assert.equal(status.model, 'phi4-mini-local:latest');
+    assert.equal(status.adapterCapabilities.toolCalling, true);
+    assert.equal(status.modelToolCalling, 'not-verified');
+    assert.equal(status.connection, 'not-checked');
+    assert.equal(calls, 0);
+});
 
 test('disabled LLM never calls a registered provider', async () => {
     const provider = new MockLLMProvider();
@@ -147,6 +176,16 @@ test('provider errors are mapped to stable result codes', async () => {
     assert.equal(result.message, 'Rate limit');
 });
 
+test('provider tool-calling capability errors map to LLM_CAPABILITY_UNSUPPORTED', async () => {
+    const provider = new MockLLMProvider({ error: new LLMProviderError('CAPABILITY_UNSUPPORTED', 'Модель не поддерживает tools.') });
+    const client = makeClient(provider);
+    const result = await client.complete({ ...validRequest, tools: [{
+        name: 'memory.list', description: 'List memory.', inputSchema: { type: 'object', properties: {} }
+    }] });
+    assert.equal(result.success, false);
+    assert.equal(result.code, 'LLM_CAPABILITY_UNSUPPORTED');
+});
+
 test('unknown provider errors are normalized', async () => {
     const provider = new MockLLMProvider({ error: new Error('network broke') });
     const client = makeClient(provider);
@@ -232,6 +271,65 @@ test('tool calls are returned as proposals and are not executed', async () => {
     assert.equal(result.result.toolCalls[0].name, 'memory.add');
     assert.equal(result.result.toolCalls[0].arguments.content, 'untrusted proposal');
     assert.equal(typeof client.executeToolCall, 'undefined');
+});
+
+test('LLMClient validates and forwards assistant tool-call and tool-result messages', async () => {
+    const provider = new MockLLMProvider({ defaultResponse: { content: 'Продолжаю ответ.' } });
+    const client = makeClient(provider);
+    const result = await client.complete({
+        tools: [{ name: 'memory.list', description: 'List memory.', inputSchema: { type: 'object', properties: {} } }],
+        messages: [
+            { role: 'assistant', content: '', toolCalls: [{ id: 'call-1', name: 'memory.list', arguments: { limit: 2 } }] },
+            { role: 'tool', name: 'memory.list', toolCallId: 'call-1', content: '{"ok":true}' }
+        ]
+    });
+    assert.equal(result.success, true);
+    assert.deepEqual(provider.calls[0].messages[0].toolCalls, [{
+        id: 'call-1', name: 'memory.list', arguments: { limit: 2 }
+    }]);
+    assert.equal(provider.calls[0].messages[1].toolCallId, 'call-1');
+});
+
+test('LLMClient allows a provider to reuse a completed tool-call ID in a later turn', async () => {
+    const provider = new MockLLMProvider({ defaultResponse: { content: 'ok' } });
+    const client = makeClient(provider);
+    const result = await client.complete({
+        tools: [{ name: 'memory.list', description: 'List memory.', inputSchema: { type: 'object', properties: {} } }],
+        messages: [
+            { role: 'assistant', content: '', toolCalls: [{ id: 'reused-id', name: 'memory.list', arguments: {} }] },
+            { role: 'tool', name: 'memory.list', toolCallId: 'reused-id', content: '{"ok":true}' },
+            { role: 'assistant', content: '', toolCalls: [{ id: 'reused-id', name: 'memory.list', arguments: {} }] },
+            { role: 'tool', name: 'memory.list', toolCallId: 'reused-id', content: '{"ok":true}' }
+        ]
+    });
+    assert.equal(result.success, true);
+});
+
+test('LLMClient rejects historical tool calls outside the current declared allowlist', async () => {
+    const client = makeClient();
+    const result = await client.complete({
+        tools: [{ name: 'memory.recall', description: 'Recall memory.', inputSchema: { type: 'object', properties: {} } }],
+        messages: [
+            { role: 'assistant', content: '', toolCalls: [{ id: 'call-1', name: 'memory.delete', arguments: {} }] },
+            { role: 'tool', name: 'memory.delete', toolCallId: 'call-1', content: '{"ok":true}' }
+        ]
+    });
+    assert.equal(result.success, false);
+    assert.equal(result.code, 'INVALID_INPUT');
+});
+
+test('LLMClient rejects tool-call metadata on non-assistant messages and tool IDs on non-tool messages', async () => {
+    const client = makeClient();
+    const invalidAssistant = await client.complete({ messages: [
+        { role: 'user', content: 'bad', toolCalls: [{ id: 'call-1', name: 'memory.list', arguments: {} }] }
+    ] });
+    assert.equal(invalidAssistant.success, false);
+    assert.equal(invalidAssistant.code, 'INVALID_INPUT');
+    const invalidToolId = await client.complete({ messages: [
+        { role: 'assistant', content: 'bad', toolCallId: 'call-1' }
+    ] });
+    assert.equal(invalidToolId.success, false);
+    assert.equal(invalidToolId.code, 'INVALID_INPUT');
 });
 
 test('tool calls require provider capability and valid tool schemas', async () => {
@@ -430,4 +528,29 @@ test('configured output token budget is forwarded and cannot be exceeded', async
     assert.equal(oversizedResult.success, false);
     assert.equal(oversizedResult.code, 'INVALID_INPUT');
     assert.equal(captured.length, 2);
+});
+
+
+test('LLMClient requires tool-result messages to name the matching originating tool', async () => {
+    const provider = new MockLLMProvider({ defaultResponse: { content: 'ok' } });
+    const client = makeClient(provider);
+
+    const missingName = await client.complete({
+        tools: [{ name: 'memory.list', description: 'List memory.', inputSchema: { type: 'object', properties: {} } }],
+        messages: [
+            { role: 'assistant', content: '', toolCalls: [{ id: 'call-name', name: 'memory.list', arguments: {} }] },
+            { role: 'tool', toolCallId: 'call-name', content: '{"ok":true}' }
+        ]
+    });
+    assert.equal(missingName.success, false);
+    assert.equal(missingName.code, 'INVALID_INPUT');
+    assert.match(missingName.message, /имя исходного инструмента/);
+});
+
+
+test('LLMClient rejects non-canonical provider identifier casing', async () => {
+    const client = makeClient(new MockLLMProvider());
+    const result = await client.complete(validRequest, { provider: 'Mock' });
+    assert.equal(result.success, false);
+    assert.equal(result.code, 'INVALID_INPUT');
 });

@@ -20,7 +20,7 @@ class LLMProviderRegistry {
     register(name, provider) {
         if (
             typeof name !== 'string' ||
-            !/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(name)
+            !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(name)
         ) {
             throw new TypeError('Некорректное имя LLM-провайдера.');
         }

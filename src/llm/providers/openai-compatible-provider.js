@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('node:crypto');
 const { LLMProviderError } = require('../provider-error');
 const { readBoundedResponseText } = require('./http-utils');
 
@@ -63,10 +64,64 @@ function tokenCount(value, label) {
     return value;
 }
 
-function finishReason(value) {
+function finishReason(value, hasToolCalls = false) {
+    if (hasToolCalls) return 'tool_calls';
     if (value === 'stop') return 'stop';
     if (value === 'length') return 'length';
     return 'unknown';
+}
+
+function parseToolArguments(value, index) {
+    let parsed = value;
+    if (typeof value === 'string') {
+        try {
+            parsed = JSON.parse(value);
+        } catch (error) {
+            throw new LLMProviderError('INVALID_RESPONSE', `Провайдер вернул некорректный JSON аргументов инструмента ${index}.`, { cause: error });
+        }
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+        (Object.getPrototypeOf(parsed) !== Object.prototype && Object.getPrototypeOf(parsed) !== null)) {
+        throw new LLMProviderError('INVALID_RESPONSE', `Аргументы инструмента ${index} должны быть JSON-объектом.`);
+    }
+    return parsed;
+}
+
+function normalizeToolCalls(value) {
+    if (value === undefined || value === null) return [];
+    if (!Array.isArray(value) || value.length > 32) {
+        throw new LLMProviderError('INVALID_RESPONSE', 'Провайдер вернул некорректный список tool_calls.');
+    }
+    const ids = new Set();
+    return value.map((call, index) => {
+        const fn = call?.function;
+        if (!fn || typeof fn !== 'object' || typeof fn.name !== 'string' ||
+            !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(fn.name)) {
+            throw new LLMProviderError('INVALID_RESPONSE', `Провайдер вернул некорректный вызов инструмента ${index}.`);
+        }
+        const id = typeof call.id === 'string' && call.id.trim() ? call.id.trim() : `openai-${crypto.randomUUID()}`;
+        if (id.length > 128 || ids.has(id)) {
+            throw new LLMProviderError('INVALID_RESPONSE', `Провайдер вернул повторяющийся или некорректный ID вызова ${index}.`);
+        }
+        ids.add(id);
+        return { id, name: fn.name, arguments: parseToolArguments(fn.arguments ?? {}, index) };
+    });
+}
+
+function normalizeToolDefinitions(tools) {
+    if (!Array.isArray(tools) || tools.length > 64) {
+        throw new LLMProviderError('INVALID_RESPONSE', 'Получен некорректный список tools.');
+    }
+    return tools.map((tool, index) => {
+        if (!tool || typeof tool.name !== 'string' || !tool.inputSchema || typeof tool.inputSchema !== 'object') {
+            throw new LLMProviderError('INVALID_RESPONSE', `Некорректное описание инструмента ${index}.`);
+        }
+        return { type: 'function', function: {
+            name: tool.name,
+            description: tool.description,
+            parameters: tool.inputSchema
+        }};
+    });
 }
 
 class OpenAICompatibleProvider {
@@ -97,7 +152,7 @@ class OpenAICompatibleProvider {
         this.#maxTokensField = maxTokensField;
         this.#fetch = fetchImpl;
         this.#env = env;
-        this.capabilities = Object.freeze({ chat: true, toolCalling: false });
+        this.capabilities = Object.freeze({ chat: true, toolCalling: true });
     }
 
     async complete(request, { signal } = {}) {
@@ -107,9 +162,7 @@ class OpenAICompatibleProvider {
         if (!request || typeof request !== 'object' || Array.isArray(request)) {
             throw new LLMProviderError('INVALID_RESPONSE', 'Получен некорректный запрос к OpenAI-compatible provider.');
         }
-        if (request.tools !== undefined && (!Array.isArray(request.tools) || request.tools.length > 0)) {
-            throw new LLMProviderError('INVALID_RESPONSE', 'OpenAI-compatible provider v1 работает без вызова инструментов.');
-        }
+        const tools = request.tools === undefined ? [] : normalizeToolDefinitions(request.tools);
 
         const model = validateModel(this.#model, true);
         if (request.model !== null && request.model !== undefined && request.model !== model) {
@@ -133,10 +186,18 @@ class OpenAICompatibleProvider {
                 }
                 normalized.tool_call_id = message.toolCallId;
             }
+            if (message.role === 'assistant' && Array.isArray(message.toolCalls)) {
+                normalized.tool_calls = message.toolCalls.map(call => ({
+                    id: call.id,
+                    type: 'function',
+                    function: { name: call.name, arguments: JSON.stringify(call.arguments) }
+                }));
+            }
             return normalized;
         });
 
         const payload = { model, messages, stream: false };
+        if (tools.length > 0) payload.tools = tools;
         if (request.temperature !== null && request.temperature !== undefined) payload.temperature = request.temperature;
         if (request.maxTokens !== null && request.maxTokens !== undefined) payload[this.#maxTokensField] = request.maxTokens;
 
@@ -193,6 +254,9 @@ class OpenAICompatibleProvider {
             if (response.status === 400 && /(context|prompt|input).*(length|size|limit|exceed|too long)/i.test(message)) {
                 throw new LLMProviderError('CONTEXT_OVERFLOW', `Запрос превышает контекстное окно модели: ${message}`);
             }
+            if (response.status === 400 && /(?:does not support|doesn't support|unsupported|not supported).{0,80}(?:tool|function)|(?:tool|function).{0,80}(?:unsupported|not supported|not support)/i.test(message)) {
+                throw new LLMProviderError('CAPABILITY_UNSUPPORTED', `Endpoint или модель не поддерживает tool calling: ${message}`);
+            }
             if (response.status >= 500 || response.status === 404) {
                 throw new LLMProviderError('PROVIDER_UNAVAILABLE', `Провайдер не смог обработать запрос: ${message}`, { retryable: true });
             }
@@ -204,17 +268,16 @@ class OpenAICompatibleProvider {
         if (!message || typeof message !== 'object') {
             throw new LLMProviderError('INVALID_RESPONSE', 'Провайдер вернул ответ неожиданной структуры.');
         }
-        if (message.tool_calls !== undefined && message.tool_calls !== null) {
-            throw new LLMProviderError('INVALID_RESPONSE', 'Провайдер вернул tool_calls, но вызов инструментов отключён.');
-        }
-        if (typeof message.content !== 'string' || message.content.trim() === '') {
+        const toolCalls = normalizeToolCalls(message.tool_calls);
+        const content = message.content === null || message.content === undefined ? '' : message.content;
+        if (typeof content !== 'string' || (content.trim() === '' && toolCalls.length === 0)) {
             throw new LLMProviderError('INVALID_RESPONSE', 'Провайдер вернул пустой или неподдерживаемый ответ.');
         }
 
         return {
-            content: message.content,
-            toolCalls: [],
-            finishReason: finishReason(choice.finish_reason),
+            content,
+            toolCalls,
+            finishReason: finishReason(choice.finish_reason, toolCalls.length > 0),
             usage: {
                 inputTokens: tokenCount(body.usage?.prompt_tokens, 'prompt_tokens'),
                 outputTokens: tokenCount(body.usage?.completion_tokens, 'completion_tokens')

@@ -5,17 +5,17 @@ Provider-independent boundary между ядром и будущими LLM-пр
 
 Компоненты:
 - provider-registry.js — приватный реестр адаптеров и их capabilities.
-- llm-client.js — проверка запроса, выбор разрешённого провайдера, timeout/cancellation, нормализация ответа и ошибок.
+- llm-client.js — проверка запроса, выбор разрешённого провайдера, timeout/cancellation, нормализация ответа и ошибок; `getStatus()` возвращает только конфигурационный статус без сетевого запроса.
 - provider-error.js — типизированные ошибки адаптера.
 - providers/mock-provider.js — локальный детерминированный адаптер для тестирования.
-- providers/ollama-provider.js — адаптер локального Ollama text chat; модель выбирается тегом из конфигурации.
+- providers/ollama-provider.js — адаптер локального Ollama chat и native tool calls; модель выбирается тегом из конфигурации.
 - providers/openai-compatible-provider.js — адаптер совместимых /v1/chat/completions endpoint.
 - providers/http-utils.js — ограниченное потоковое чтение HTTP-ответов.
 - config/llm.json — безопасная конфигурация с enabled=false.
 
 Контракт:
 Провайдер реализует complete(request, { signal }) и объявляет capabilities.
-В версии v1 поддерживаются только chat и optional toolCalling. Streaming, vision и embeddings не заявляются как доступные возможности.
+В версии v1 поддерживаются только chat и optional toolCalling. Прямая передача изображений через LLM boundary не реализована; отдельный Vision subsystem возвращает текстовый анализ, который может использовать любая chat LLM как supplementalContext. Streaming и embeddings не заявляются как доступные возможности.
 Запрос содержит messages, необязательные tools, model, temperature и maxTokens.
 Ответ нормализуется к content, toolCalls, finishReason, usage и model.
 Неизвестные поля отклоняются.
@@ -40,16 +40,25 @@ Ollama и OpenAI-compatible адаптеры подготовлены, но от
 
 ## Explicit tool approval gate
 
-`tool-approval-gate.js` stages validated proposals in memory with a short TTL. Every proposal requires a trusted `approvalAuthorizer` callback supplied by the host; it receives an immutable snapshot of the exact action and arguments and must obtain actual user confirmation. The gate exposes `approve(proposalId)` but does not accept a caller-supplied boolean as proof of consent. The gate writes a synchronous audit event before execution, assigns `actor: 'user'` itself, and calls ActionRegistry, which revalidates the input and permission. It prevents concurrent/replayed approvals and removes a proposal after one execution attempt. Pending approvals are not persisted and are lost on restart. The gate caps pending proposals at 128 and unique proposal IDs at 10,000 per instance. The gate is not passed to any provider adapter. `cli-approval-bridge.js` keeps the gate behind a private closure and grants a one-use permit only while the human-entered `подтвердить ID` command is executing. `предложения` displays exact arguments and `отклонить ID` rejects without execution. The gate and CLI bridge remain private inside `initializeComponents()`. The returned `llmToolRequestOrchestrator` exposes only a narrow request method; it derives an immutable read-only tool allowlist from ActionRegistry and binds the exact same declarations to the outbound request and proposal validation. GUI confirmation remains future work.
+`tool-approval-gate.js` stages validated proposals in memory with a short TTL. Every proposal requires a trusted `approvalAuthorizer` callback supplied by the host; it receives an immutable snapshot of the exact action and arguments and must obtain actual user confirmation. The gate exposes `approve(proposalId)` but does not accept a caller-supplied boolean as proof of consent. The gate writes a synchronous audit event before execution, assigns `actor: 'user'` itself, and calls ActionRegistry, which revalidates the input and permission. It prevents concurrent/replayed approvals and removes a proposal after one execution attempt. Pending approvals are not persisted and are lost on restart. The gate caps pending proposals at 128 and unique proposal IDs at 10,000 per instance. The gate is not passed to any provider adapter. `cli-approval-bridge.js` keeps the gate behind a private closure and grants a one-use permit only while the human-entered `подтвердить ID` command is executing. `предложения` displays exact arguments and `отклонить ID` rejects without execution. The gate and CLI bridge remain private inside `initializeComponents()`. The orchestrator derives an immutable allowlist containing bounded reads plus only `memory.add` and `working-memory.add`; all calls require approval. After every proposal in a batch is resolved, bounded tool results return to the model for a follow-up turn. GUI confirmation remains future work.
 
 ## Safe text conversation session
 
-`conversation-session.js` provides an in-memory text-only conversation session over `LLMClient`. It adds a fixed trusted system prompt, accepts bounded user text, keeps successful user/assistant turns in memory, rejects concurrent sends, and supports clearing an idle session. It sends no tool declarations and rejects any tool-call response; it has no reference to MemoryStore, ActionRegistry, PermissionManager, or approval internals. Failed requests do not change the conversation history. The session is exposed by `initializeComponents()` as `llmConversationSession` so the first mock dialogue can be exercised without exposing action execution. The session is not persistent and does not provide long-term memory.
+`runtime-context.js` adds trusted provider/model-tag metadata to model requests without exposing endpoints or secrets and explicitly marks developer/architecture as unknown unless configured. `conversation-session.js` provides an in-memory text-only conversation session over `LLMClient`. It adds a fixed trusted system prompt, accepts bounded user text, keeps successful user/assistant turns in memory, rejects concurrent sends, and supports clearing an idle session. It sends no tool declarations and rejects any tool-call response. The session itself has no direct reference to MemoryStore, ActionRegistry, PermissionManager, or approval internals. Its configured timeout and AbortSignal cover both context retrieval and the LLM request; a pre-aborted request does not start context reads. In the normal composition, a separate `contextProvider` performs compact reads through permission-checked ActionRegistry actions; the resulting memory/knowledge context is placed in a user-level message as untrusted data and is not saved in session history. Failed requests do not change the conversation history. The session is exposed by `initializeComponents()` as `llmConversationSession`; it is not persistent and does not provide long-term memory.
 
 
-`tool-request-orchestrator.js` provides the trusted request path for tool proposals. It accepts a user text message, creates its own fixed system message, derives an immutable tool declaration list from ActionRegistry using a fixed read-only allowlist (`memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`), sends that exact list to LLMClient, and passes the same list to the private approval gate for validation. Callers cannot supply messages, system prompts, or tool declarations. The orchestrator stages proposals only; it never executes tools and exposes no approve/reject method. CLI approval remains behind the one-use permit bridge. See `src/llm/LLMToolRequestOrchestrator_info.txt`.
+`tool-request-orchestrator.js` accepts user text, creates its own fixed system message, and derives an immutable allowlist from ActionRegistry: read actions (`memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`) plus narrowly scoped add proposals (`memory.add`, `working-memory.add`). All model tool calls are staged in the private approval gate. After every proposal in a batch is approved or rejected, bounded tool results are returned to the model in a follow-up turn; any further tool calls become a new proposal batch. The orchestrator never executes actions. See `src/llm/LLMToolRequestOrchestrator_info.txt`.
 
 
 ## English provider summary
 
-The LLM boundary is model-family agnostic. Built-in adapters are: deterministic Mock (no network), Ollama text chat (any installed compatible model tag; loopback HTTP only), and OpenAI-compatible chat completions (loopback HTTP or HTTPS). Native protocols such as Anthropic Messages and Google Gemini require separate adapters. The network adapters do not support streaming, vision, embeddings, or tool calling in this stage. All real providers remain disabled by default; registration makes no network request.
+The LLM boundary is model-family agnostic. Built-in adapters are: deterministic Mock (no network), Ollama chat and native tool-call transport (loopback HTTP only; model capability varies), and OpenAI-compatible chat completions and native function tools (loopback HTTP or HTTPS; server/model capability varies). Native protocols such as Anthropic Messages and Google Gemini require separate adapters. The chat boundary does not accept image payloads directly. A separate Vision subsystem returns textual image analysis that any active chat LLM can consume as supplementalContext. Streaming and embeddings are not supported. All real chat providers remain disabled by default; registration makes no network request.
+
+
+Context management / Управление контекстом
+- `ContextManager` is the preflight boundary used by `LLMConversationSession`.
+- It enforces message/history/context character limits and reports whether a verified token counter is active.
+- The current live session uses `character-guarded` mode. It does not claim exact token counts.
+- History is not silently trimmed, summarized, or persisted.
+- A model-specific token counter and an explicitly known context window are required before token-aware budgeting can be enabled.
+- See `CONTEXT_MANAGER_RU_EN.md` for design, limits, and safety boundaries.

@@ -73,3 +73,10 @@ credentials/
 
 # Research material is maintained outside the distributable repository
 /research/
+
+# Python environments and local provider profiles
+**/.venv/
+__pycache__/
+*.py[cod]
+config/llm.ollama.json
+config/*.bak

@@ -15,7 +15,8 @@ const DEFAULT_LLM_CONFIG = Object.freeze({
         ollama: Object.freeze({
             enabled: false,
             model: null,
-            baseUrl: 'http://127.0.0.1:11434'
+            baseUrl: 'http://127.0.0.1:11434',
+            contextWindowTokens: null
         }),
         'openai-compatible': Object.freeze({
             enabled: false,
@@ -76,7 +77,7 @@ function validateLLMConfig(config) {
 
     if (
         typeof config.defaultProvider !== 'string' ||
-        !/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(config.defaultProvider)
+        !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(config.defaultProvider)
     ) {
         throw new TypeError('defaultProvider содержит некорректное имя провайдера.');
     }
@@ -99,7 +100,7 @@ function validateLLMConfig(config) {
 
     for (const name of providerNames) {
         if (
-            !/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(name) ||
+            !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(name) ||
             ['__proto__', 'prototype', 'constructor'].includes(name.toLowerCase())
         ) {
             throw new TypeError(`Некорректное имя провайдера: ${name}.`);
@@ -112,7 +113,7 @@ function validateLLMConfig(config) {
         }
 
         const allowedProviderFields = name === 'ollama'
-            ? new Set(['enabled', 'model', 'baseUrl'])
+            ? new Set(['enabled', 'model', 'baseUrl', 'contextWindowTokens'])
             : name === 'openai-compatible'
                 ? new Set(['enabled', 'model', 'baseUrl', 'apiKeyEnv', 'maxTokensField'])
                 : new Set(['enabled']);
@@ -161,11 +162,16 @@ function validateLLMConfig(config) {
             if (providerConfig.enabled && !model) {
                 throw new TypeError('Для включённого Ollama provider необходимо указать model.');
             }
+            const contextWindowTokens = providerConfig.contextWindowTokens ?? null;
+            if (contextWindowTokens !== null) {
+                requireInteger(contextWindowTokens, 'providers.ollama.contextWindowTokens', 1, 262144);
+            }
 
             providers[name] = Object.freeze({
                 enabled: providerConfig.enabled,
                 model: model === null ? null : model.trim(),
-                baseUrl: baseUrl.origin
+                baseUrl: baseUrl.origin,
+                contextWindowTokens
             });
         } else if (name === 'openai-compatible') {
             const model = providerConfig.model ?? null;

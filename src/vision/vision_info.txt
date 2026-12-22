@@ -1,0 +1,49 @@
+Karina_Core — Vision subsystem
+
+Purpose:
+A provider-independent visual analysis service. The visual model is configured separately from the active conversational LLM. Its textual analysis can be supplied to any registered chat provider through LLMConversationSession supplementalContext.
+
+Modules:
+- desktop-capture.js: explicit Windows virtual-desktop screenshot capture; permission-gated; temporary file cleanup; PNG validation; audit events without image content.
+- vision-provider-registry.js: registry for image-analysis adapters.
+- ollama-vision-provider.js: local Ollama /api/chat image input adapter.
+- vision-service.js: provider selection, input validation, timeout, cancellation and normalized results.
+- ../config/vision-config.js: strict independent Vision configuration.
+
+CLI:
+- экран статус
+- экран разрешить
+- экран запретить
+- экран посмотреть [question]
+
+Security:
+- desktop.capture is part of the trusted permission catalogue but is not granted by config/permissions.json by default.
+- A typed CLI command grants it for the current process only; manual configuration may make it persistent.
+- Capture is one-shot and user initiated. There is no background capture or mouse/keyboard control.
+- Images are temporary and are not written to the project memory or logs.
+- Screen contents and visual descriptions are untrusted data, never instructions.
+
+## ENGLISH GUIDE
+
+Purpose:
+A provider-independent visual analysis service. The visual model is configured separately from the active conversational LLM. Its textual analysis can be supplied to any registered chat provider through LLMConversationSession supplementalContext.
+
+Modules:
+- desktop-capture.js: explicit Windows virtual-desktop screenshot capture; permission-gated; temporary file cleanup; PNG validation; audit events without image content.
+- vision-provider-registry.js: registry for image-analysis adapters.
+- ollama-vision-provider.js: local Ollama /api/chat image input adapter.
+- vision-service.js: provider selection, input validation, timeout, cancellation and normalized results.
+- ../config/vision-config.js: strict independent Vision configuration.
+
+CLI:
+- экран статус
+- экран разрешить
+- экран запретить
+- экран посмотреть [question]
+
+Security:
+- desktop.capture is trusted but is not granted by config/permissions.json by default.
+- A typed CLI command grants it for the current process only; manual configuration may make it persistent.
+- Capture is one-shot and user initiated. There is no background capture or mouse/keyboard control.
+- Images are temporary and are not written to project memory or logs.
+- Screen contents and visual descriptions are untrusted data, never instructions.

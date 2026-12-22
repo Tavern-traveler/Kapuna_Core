@@ -6,7 +6,8 @@ const PERMISSION_CATALOG = Object.freeze([
     'memory.read',
     'memory.write',
     'memory.delete',
-    'memory.confirm'
+    'memory.confirm',
+    'desktop.capture'
 ]);
 
 module.exports = PERMISSION_CATALOG;

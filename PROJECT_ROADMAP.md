@@ -1,7 +1,7 @@
 # Karina Hitori / Kapuna_Core — Development Roadmap
 # План развития Карины Хитори / Kapuna_Core
 
-Checkpoint / Контрольная точка: 2026-12-20
+Checkpoint / Контрольная точка: 2026-12-21
 
 ## English
 
@@ -89,7 +89,7 @@ Remaining:
 
 A future planner may split independent tasks for parallel work, sequence dependent tasks, combine results, and check contradictions. It must include dry-run previews, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. This is deliberately outside the first LLM Ready milestone.
 
-### Stage 6 — Provider-independent LLM boundary (v1 implemented; LLM Ready infrastructure milestone reached)
+### Stage 6 — Provider-independent LLM boundary (native tool calling and context management implemented; current snapshot locally verified)
 
 Implemented:
 - Provider-independent client and private provider registry.
@@ -97,21 +97,28 @@ Implemented:
 - Registered Mock, Ollama, and OpenAI-compatible adapters; network providers remain disabled by default.
 - Bounded text-only in-memory conversation session.
 - Model tool requests are untrusted proposals and are not executed by the LLM client.
-- Read-only tool declarations are bound to the originating request and validated against that same declaration set.
-- Default configuration leaves LLM disabled; no real provider, API key, or live network integration is included.
+- A fixed allowlist binds bounded reads plus `memory.add` and `working-memory.add` to the originating request; every model call becomes an approval-gated proposal.
+- Ollama and OpenAI-compatible adapters transport native tool calls; provider results are returned to the model after every proposal in a batch is resolved.
+- CLI status reports configured provider/model and adapter capability without making a network request.
+- Default configuration leaves LLM disabled; the user may explicitly select a separate local Ollama profile for experiments. Current diagnostic model: `ministral-3:3b`; Qwen3 is the comparison fallback.
 
 Verification checkpoint:
-- The latest prepared source snapshot passed **569/569 locally on Windows** (user-provided PowerShell output) and **569/569 in the Linux environment**.
-- GitHub Actions [#50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) for commit `469027f` passed 569/569 on Ubuntu and 569/569 on Windows, with no failures or skipped tests. Later documentation commits require their own CI run.
+- The current prepared publication copy passed **649/649 in Windows PowerShell**; the same prepared snapshot also passed **649/649 in the Linux environment**. Fresh GitHub Actions for this updated snapshot remain pending.
+- Fresh GitHub Actions for this snapshot have not yet run; the workflow matrix targets Ubuntu and Windows. The older 520/521 results above were historical checkpoints, not verification of the current snapshot.
 
-### Stage 7 — Real LLM provider integration (not started)
+### Stage 7 — Real LLM provider integration (deferred; not started)
 
-Begin only after:
-- host authentication and authorization boundaries are reviewed;
-- approval UX and cancellation behaviour are clear;
-- Windows memory and file durability checks are satisfactory;
-- provider terms, privacy, model licence, costs, and secret storage are reviewed;
-- the user explicitly selects the provider and opts in.
+The current diagnostic model is `ministral-3:3b`; Qwen3 remains a comparison fallback. The user directly tested the model through Ollama, including structured tool calls and a manual round trip. These direct tests do not constitute a live test of the Kapuna_Core application adapter. Real LLM integration remains deferred until the non-LLM preparation and tokenizer/context calibration are complete. Remaining work:
+- after the preparation gate is explicitly closed, run a controlled tool-calling smoke test through the Kapuna_Core Ollama adapter and CLI approval path;
+- verify memory/knowledge reads and approval-gated add proposals end-to-end with the real provider;
+- repeat the full test suite in Windows PowerShell and run fresh GitHub Actions;
+- complete Tekken v13 preflight parity research against Mistral Common and Ollama 0.32.6 `prompt_eval_count`; confirm the actual allocated runtime context window without changing `num_ctx` by assumption;
+- keep Thinking deferred until a capability-aware configuration is designed;
+- review host authentication, cancellation, provider terms, privacy, model licences, costs, and secret storage before expanding beyond the local experiment.
+
+#### Tokenizer/context calibration track (current preparation focus)
+
+The official Tekken v13 asset is present (SHA-256 `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`). Controlled four-prompt comparisons show that the original Tekken pattern matches Mistral Common, while the current production JavaScript counter overcounts and Ollama reports a slightly different count. A built-in fallback `SYSTEM_PROMPT` in the Ollama template explains why User-only prompts are not directly comparable. The exact final-newline hypothesis is still being tested. Do not mark parity complete or change production tokenization until a reproducible test resolves the differences. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
 Provider adapters must not gain direct access to core memory, permissions, or action internals. External requests must disclose the data being sent. A local provider path should remain possible where hardware and model licences permit.
 
@@ -119,9 +126,11 @@ Provider adapters must not gain direct access to core memory, permissions, or ac
 
 Explore writing, poetry, stories, rewriting, translation, brainstorming, and structured drafting. The module should distinguish user-provided material from generated suggestions, respect copyright and model terms, support content controls, and avoid claiming that generated work is automatically free of third-party rights.
 
-### Stage 9 — Image generation and understanding (future optional module)
+### Stage 9 — Image generation and understanding (Vision service implemented; live verification and generation remain future)
 
-Evaluate local and external image models separately. Document model licences, hardware needs, input/output privacy, safety controls, provenance, and restrictions involving real people, minors, and copyrighted material. Image features must be independently optional and disableable.
+Implemented initial image understanding: an independent local Vision service can analyze one-shot Windows desktop screenshots and pass an untrusted text description to any active chat LLM. The Vision model is configured separately from the chat provider; capture is permission-gated, user-initiated, temporary, and does not control mouse or keyboard.
+
+Remaining: evaluate broader image uploads and local/external image models separately; image generation is not implemented. Document model licences, hardware needs, input/output privacy, safety controls, provenance, and restrictions involving real people, minors, and copyrighted material. Image features must remain independently optional and disableable.
 
 ### Stage 10 — Audio and speech (future optional module)
 
@@ -140,9 +149,9 @@ Potential directions:
 - a respectful, easy-to-use mode for older adults, including veterans;
 - clear uncertainty, source checking, and referral to trusted human or official services for medical, legal, financial, benefits, and emergency matters.
 
-No child-facing mode is currently implemented. It must not be described as suitable for unsupervised use until a dedicated safety, privacy, and age-appropriateness review has been completed. No older-adult accessibility mode is currently implemented or user-tested. Do not impersonate a relative, veteran, teacher, clinician, or public official.
+No child-facing mode may be described as suitable for unsupervised use until a dedicated safety, privacy, and age-appropriateness review has been completed. Do not impersonate a relative, veteran, teacher, clinician, or public official.
 
-### Stage 13 — Public repository maintenance and community governance (public; ongoing)
+### Stage 13 — Public release and community governance (ongoing preparation)
 
 Before making the repository public or publishing a stable release:
 - review all branches, tags, and reachable Git history for secrets, personal data, private archives, and material that should not be public;
@@ -240,7 +249,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 
 Будущий планировщик сможет разделять независимые задачи для параллельной работы, выстраивать зависимые последовательности, объединять результаты и проверять противоречия. Ему потребуются предварительный просмотр действий, отмена, тайм-ауты, ограничения ресурсов, аудит и явное подтверждение значимых операций. Этот этап намеренно не входит в первый этап LLM Ready.
 
-### Этап 6 — Независимая от провайдера граница LLM (v1 реализована; инфраструктурный рубеж LLM Ready достигнут)
+### Этап 6 — Независимая от провайдера граница LLM (native tool calling и управление контекстом реализованы; текущий снимок проверен локально)
 
 Реализовано:
 - Клиент и приватный реестр провайдеров, независимые от конкретной модели.
@@ -248,21 +257,28 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Зарегистрированы адаптеры Mock, Ollama и OpenAI-compatible; сетевые провайдеры по умолчанию выключены.
 - Ограниченная текстовая сессия диалога с хранением истории в памяти процесса.
 - Запросы инструментов от модели считаются недоверенными предложениями и не выполняются LLM-клиентом.
-- Список инструментов только для чтения привязан к исходному запросу и проверяется по тому же списку объявлений.
-- По умолчанию LLM отключена; реальный провайдер, API-ключи и действующая сетевая интеграция отсутствуют.
+- Фиксированный allowlist привязывает ограниченные чтения и `memory.add`/`working-memory.add` к исходному запросу; каждый вызов модели становится предложением с обязательным подтверждением.
+- Адаптеры Ollama и OpenAI-compatible передают native tool calls; результаты возвращаются модели после решения по всей партии предложений.
+- CLI-статус показывает заданные конфигурацией провайдера/модель и capability адаптера без сетевого запроса.
+- По умолчанию LLM отключена; пользователь может явно выбрать отдельный локальный профиль Ollama для экспериментов. Текущая диагностическая модель — `ministral-3:3b`; Qwen3 оставлена резервной для сравнений.
 
 Контрольная проверка:
-- Подготовленный актуальный исходный снимок прошёл **569/569 локально на Windows** (вывод PowerShell пользователя) и **569/569 в Linux-среде**.
-- GitHub Actions [№50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) для коммита `469027f` подтвердил 569/569 на Ubuntu и 569/569 на Windows, без ошибок и пропусков. Для последующих коммитов документации требуется собственный CI.
+- Последний подготовленный исходный снимок прошёл **649/649 в Windows PowerShell**; тот же подготовленный снимок прошёл **649/649 в Linux-среде**. Свежий GitHub Actions для этого состояния ещё не запускался.
+- Новый GitHub Actions для этого снимка ещё не запускался; workflow проверяет Ubuntu и Windows. Результаты 520/521 выше относятся к историческим контрольным точкам, а не к текущему снимку.
 
-### Этап 7 — Подключение реального LLM-провайдера (не начат)
+### Этап 7 — Подключение реального LLM-провайдера (отложено; не начато)
 
-Начинать только после того, как:
-- проверены границы аутентификации и авторизации host;
-- понятны интерфейс подтверждения и поведение отмены;
-- удовлетворительно проверены память Windows и надёжность работы с файлами;
-- изучены условия провайдера, конфиденциальность, лицензия модели, расходы и способ хранения секретов;
-- пользователь явно выбрал провайдера и согласился на подключение.
+Для текущей диагностики выбрана `ministral-3:3b`; Qwen3 оставлена резервной для сравнений. Пользователь напрямую проверил русские запросы, структурированные tool calls и полный ручной round-trip через Ollama. Адаптер приложения ещё не проходил live-проверку с локальным экземпляром. Остаётся:
+- провести контролируемый smoke test tool calling через Ollama adapter Kapuna_Core и CLI approval path;
+- проверить чтение памяти/знаний и предложения добавления с подтверждением на реальном провайдере;
+- повторить полный набор тестов в Windows PowerShell и запустить свежий GitHub Actions;
+- исследовать расход токенов и prompt-template в Ollama 0.32.6;
+- оставить Thinking отложенной возможностью до разработки конфигурации с проверкой capabilities модели;
+- до расширения за пределы локального эксперимента проверить аутентификацию host, отмену, условия провайдера, конфиденциальность, лицензии моделей, расходы и хранение секретов.
+
+#### Калибровка токенизатора и контекста (текущий фокус подготовки)
+
+Официальный Tekken v13 asset включён (SHA-256 `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`). Контролируемые сравнения четырёх запросов показывают: исходный Tekken pattern совпадает с Mistral Common, текущий production JavaScript counter завышает значения, а Ollama сообщает немного другие counts. Встроенный fallback `SYSTEM_PROMPT` в шаблоне Ollama объясняет, почему User-only запросы нельзя сравнивать напрямую. Гипотеза о завершающем newline ещё проверяется. Не считать parity завершённой и не менять production tokenization, пока воспроизводимый тест не разрешит расхождения. Подробности — `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
 Адаптеры провайдеров не должны получать прямой доступ к внутренним объектам памяти, разрешений или действий. Перед внешними запросами необходимо раскрывать передаваемые данные. По возможности должна сохраняться возможность локального провайдера с учётом оборудования и лицензий моделей.
 
@@ -291,11 +307,11 @@ Kapuna_Core задуман как доброжелательный, модуль
 - уважительный и простой режим для пожилых людей, включая ветеранов;
 - ясное обозначение неопределённости, проверка источников и направление к доверенным людям или официальным службам по медицинским, юридическим, финансовым вопросам, льготам и чрезвычайным ситуациям.
 
-Детский режим пока не реализован. Его нельзя называть пригодным для самостоятельного использования, пока не проведена отдельная проверка безопасности, конфиденциальности и соответствия возрасту. Специальный режим доступности для пожилых пользователей также пока не реализован и не проверен с участием пользователей. Помощник не должен выдавать себя за родственника, ветерана, учителя, медицинского работника или государственного служащего.
+Нельзя называть детский режим пригодным для самостоятельного использования, пока не проведена отдельная проверка безопасности, конфиденциальности и соответствия возрасту. Помощник не должен выдавать себя за родственника, ветерана, учителя, медицинского работника или государственного служащего.
 
-### Этап 13 — Сопровождение публичного репозитория и управление сообществом (репозиторий открыт; работа продолжается)
+### Этап 13 — Публичный выпуск и управление сообществом (подготовка продолжается)
 
-Репозиторий уже открыт. Для дальнейшего сопровождения публичного проекта необходимо:
+Перед открытием репозитория или публикацией стабильного релиза необходимо:
 - проверить все ветки, теги и доступную Git-историю на наличие секретов, личных данных, приватных архивов и материалов, которые не должны публиковаться;
 - проверить лицензии и происхождение компонентов, включая транзитивные зависимости и материалы моделей;
 - убедиться, что процедуры сообщений об уязвимостях и модерации действительно работают;

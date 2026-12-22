@@ -12,7 +12,7 @@
 - загружает начальный набор разрешений и создаёт PermissionManager;
 - создаёт MemoryStore, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder и read-only MemoryRecallEngine;
 - загружает `config/llm.json` или явно указанный `llmConfigPath`;
-- создаёт LLMProviderRegistry и регистрирует локальный MockLLMProvider;
+- создаёт LLMProviderRegistry и регистрирует Mock, Ollama и OpenAI-compatible adapters;
 - создаёт LLMClient, текстовую LLMConversationSession и LLMToolRequestOrchestrator;
 - создаёт ActionRegistry и регистрирует базовые действия;
 - создаёт приватные LLMToolApprovalGate и CLI approval bridge;
@@ -20,9 +20,9 @@
 - возвращает компоненты для Application и тестов.
 
 ### LLM boundary
-Штатный `config/llm.json` содержит `enabled: false`. Профиль `config/llm.mock.json` выбирается явно командой `npm run start:mock`; обычный `npm start` оставляет LLM выключенной. Реальные провайдеры, API-ключи и сетевые вызовы не создаются.
+Штатный `config/llm.json` содержит `enabled: false`. Профиль `config/llm.mock.json` выбирается явно командой `npm run start:mock`; обычный `npm start` оставляет LLM выключенной. Адаптеры реальных провайдеров регистрируются, но сетевой запрос не отправляется без явно включённого профиля и пользовательской команды.
 
-LLMClient не получает прямых ссылок на MemoryStore, ActionRegistry, PermissionManager, Gate или CLI approval bridge. Текстовая сессия хранит ограниченную историю в памяти процесса, не объявляет инструменты и не имеет доступа к памяти или действиям. Оркестратор принимает текст пользователя, добавляет фиксированную системную инструкцию и формирует неизменяемый read-only allowlist: `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`. Тот же список используется для запроса и проверки ответных tool calls. Предложения не выполняются автоматически; write/delete actions модели не объявляются. Gate и authorizer остаются приватными; подтверждение проходит через CLI-мост с одноразовым permit.
+LLMClient не получает прямых ссылок на MemoryStore, ActionRegistry, PermissionManager, Gate или CLI approval bridge. Текстовая сессия хранит ограниченную историю в памяти процесса, не объявляет инструменты и не имеет доступа к памяти или действиям. Оркестратор принимает текст пользователя, добавляет фиксированную системную инструкцию и формирует неизменяемый allowlist: чтение (`memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`) и узкие предложения добавления (`memory.add`, `working-memory.add`). Тот же список используется для запроса и проверки tool calls. Все вызовы становятся предложениями; выполнение требует отдельного CLI-подтверждения. После решения по всей партии результат возвращается модели для следующего хода. Остальные update/confirm/reject/delete/link/unlink действия не объявляются. Gate и authorizer остаются приватными; подтверждение проходит через CLI-мост с одноразовым permit.
 
 ### main(argv)
 Принимает только явный `--llm-config <path>` или `--llm-config=<path>`. Без этих аргументов используются штатные конфигурации с выключенной LLM. Затем собираются компоненты, инициализируется память, запускаются Application и CLI. Ошибки и завершение приложения обрабатываются на уровне точки входа.
@@ -46,7 +46,7 @@ The function:
 - loads the initial permission set and creates PermissionManager;
 - creates MemoryStore, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder, and read-only MemoryRecallEngine;
 - loads `config/llm.json` or an explicitly supplied `llmConfigPath`;
-- creates LLMProviderRegistry and registers the local MockLLMProvider;
+- creates LLMProviderRegistry and registers Mock, Ollama, and OpenAI-compatible adapters;
 - creates LLMClient, the text-only LLMConversationSession, and LLMToolRequestOrchestrator;
 - creates ActionRegistry and registers core actions;
 - creates private LLMToolApprovalGate and CLI approval bridge instances;
@@ -54,9 +54,9 @@ The function:
 - returns components for Application and tests.
 
 ### LLM boundary
-The standard `config/llm.json` has `enabled: false`. The `config/llm.mock.json` profile is selected explicitly with `npm run start:mock`; ordinary `npm start` leaves LLM disabled. No real provider, API key, or network call is created.
+The standard `config/llm.json` has `enabled: false`. The `config/llm.mock.json` profile is selected explicitly with `npm run start:mock`; ordinary `npm start` leaves LLM disabled. Real adapters are registered, but no network request is made unless an explicitly enabled provider profile is selected and a request is sent.
 
-LLMClient receives no direct references to MemoryStore, ActionRegistry, PermissionManager, the Gate, or the CLI approval bridge. The text session keeps bounded history in process memory, declares no tools, and has no access to memory or actions. The orchestrator accepts user text, adds a fixed system instruction, and builds an immutable read-only allowlist: `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, and `knowledge.context`. The same list is used for the request and validation of returned tool calls. Proposals are not executed automatically; write/delete actions are not declared to the model. The Gate and authorizer remain private; approval goes through the CLI bridge using a one-use permit.
+LLMClient receives no direct references to MemoryStore, ActionRegistry, PermissionManager, the Gate, or the CLI approval bridge. The text session keeps bounded history in process memory, declares no tools, and has no access to memory or actions. The orchestrator accepts user text, adds a fixed system instruction, and builds an immutable allowlist: read actions (`memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`) plus narrow add proposals (`memory.add`, `working-memory.add`). The same list is used for the request and tool-call validation. Every call becomes a proposal and requires separate CLI approval. After all proposals in a batch are resolved, results return to the model for a follow-up turn. Other update/confirm/reject/delete/link/unlink actions are not advertised. The Gate and authorizer remain private; approval goes through the CLI bridge using a one-use permit.
 
 ### main(argv)
 Accepts only an explicit `--llm-config <path>` or `--llm-config=<path>`. Without either option, the standard configuration is used and LLM remains disabled. The entry point then assembles components, initializes memory, and starts Application and the CLI. Errors and shutdown are handled at the entry-point level.

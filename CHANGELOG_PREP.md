@@ -137,12 +137,128 @@ The source-tree preparation removes runtime data, local archives, generated work
 - README, CONTRIBUTING и SECURITY дополнены ссылками и уточнениями. Уточнено различие между самостоятельным использованием помощника детьми и участием молодых авторов в разработке.
 - LICENSE.txt, исходный код и конфигурация не изменялись в рамках этого набора документационных изменений.
 
+## 2026-12-21 — native tool-calling and approval round trip
 
-## 2026-12-20 — Актуализация публичной документации
+- Added native function-tool transport and response normalization to Ollama and OpenAI-compatible adapters, including local correlation IDs when Ollama omits a call ID.
+- Added validated assistant tool-call/tool-result message history and explicit `LLM_CAPABILITY_UNSUPPORTED` mapping for model/server rejection.
+- Completed the approval-gated follow-up cycle: each proposal requires CLI approval/rejection; bounded results return to the model only after the full batch is resolved.
+- Kept the model allowlist narrow: read operations plus `memory.add` and `working-memory.add`; other mutation, confirmation, and deletion operations remain unadvertised.
+- Hid tool-result continuation behind the CLI command closure; the public orchestrator facade exposes only `requestUserMessage()`.
+- Added configuration-only LLM status output without network probing, and expanded end-to-end tests for MemoryStore recall and rejected proposals.
+- Automated suite: 585/585 passing in Node.js 22.16.0 Linux container. Live Ollama/Phi-4-mini and Windows verification remain pending.
 
-- Обновлены README и статусные документы: CI для коммита `469027f` подтвердил 569/569 на Ubuntu и Windows.
-- Переписаны манифест контрольной точки и чек-лист сопровождения публичного репозитория; прежние утверждения о приватности и ожидающем CI больше не выдаются за текущий статус.
-- Уточнено различие между инфраструктурным рубежом LLM Ready и фактическим подключением реальной модели.
-- Усилена двуязычная информация о детской безопасности и будущей доступности для пожилых людей: эти направления обозначены как цели, а не существующие функции.
-- Удалён устаревший корневой `README.txt`, описывавший отдельный старый архивный патч.
-- Изменения затрагивают только документацию; исходный код и конфигурация не изменялись.
+## 2026-12-21 — native tool-calling and approval round trip (English)
+
+- Added native function-tool transport and response normalization to Ollama and OpenAI-compatible adapters, including local correlation IDs when Ollama omits a call ID.
+- Added validated assistant tool-call/tool-result message history and explicit `LLM_CAPABILITY_UNSUPPORTED` mapping for model/server rejection.
+- Completed the approval-gated follow-up cycle: every proposal requires CLI approval/rejection; bounded results return to the model only after the full batch is resolved.
+- Kept the model allowlist narrow: read operations plus `memory.add` and `working-memory.add`; other mutation, confirmation, and deletion operations remain unadvertised.
+- Hid tool-result continuation behind the CLI command closure; the public orchestrator facade exposes only `requestUserMessage()`.
+- Added configuration-only LLM status output without network probing, and expanded end-to-end tests for MemoryStore recall and rejected proposals.
+- Automated suite: 585/585 passing in the Node.js 22.16.0 Linux container. Live Ollama/Phi-4-mini and Windows verification remain pending.
+
+
+## 2026-12-21 — trusted runtime identity context
+
+- Added `runtime-context.js` to pass the configured provider and model tag to both ordinary dialogue and tool requests as trusted system metadata.
+- The prompt explicitly distinguishes provider adapter from model developer and marks developer/architecture unknown unless trusted configuration supplies them; no endpoints or secrets are exposed.
+- Expanded runtime-context tests and updated the current automated checkpoint to 589/589 in Node.js 22.16.0 Linux container.
+
+## 2026-12-21 — trusted runtime identity context (English)
+
+- Added `runtime-context.js` to pass the configured provider and model tag to both ordinary dialogue and tool requests as trusted system metadata.
+- The prompt explicitly distinguishes provider adapter from model developer and marks developer/architecture unknown unless trusted configuration supplies them; no endpoints or secrets are exposed.
+- Expanded runtime-context tests and updated the current automated checkpoint to 589/589 in the Node.js 22.16.0 Linux container.
+
+
+## 2026-12-21 — tool-history allowlist enforcement
+
+- LLMClient now rejects assistant tool-call history whose tool names are not present in the exact declarations for the current request; tool-result IDs/names must match pending calls.
+- Expanded regression coverage for repeated IDs after completion and undeclared tool-history rejection.
+- Current automated suite: 590/590 passing in Node.js 22.16.0 Linux container.
+
+## 2026-12-21 — tool-history allowlist enforcement (English)
+
+- LLMClient now rejects assistant tool-call history whose tool names are not present in the exact declarations for the current request; tool-result IDs/names must match pending calls.
+- Expanded regression coverage for repeated IDs after completion and undeclared tool-history rejection.
+- Current automated suite: 590/590 passing in the Node.js 22.16.0 Linux container.
+
+
+## 2026-12-21 — bounded tool-result payloads
+
+- Added regression coverage proving oversized tool results are replaced with a bounded safe notice before being sent back to the model.
+- Current automated suite: 591/591 passing in Node.js 22.16.0 Linux container.
+
+## 2026-12-21 — bounded tool-result payloads (English)
+
+- Added regression coverage proving oversized tool results are replaced with a bounded safe notice before being sent back to the model.
+- Current automated suite: 591/591 passing in the Node.js 22.16.0 Linux container.
+
+## 2026-12-21 — archive-wide LLM boundary audit and corrections
+
+- Corrected Ollama tool-result serialization to use native `tool_name` while preserving shared-contract correlation validation.
+- Moved untrusted memory/knowledge context from system role to a separate user-level message in ordinary dialogue.
+- Extended conversation timeout and AbortSignal handling to cover context retrieval; pre-aborted requests do not start memory reads, and cancellation during retrieval stops the model call.
+- Added short-lived replay tombstones for resolved proposal IDs and stable `LLM_TOOL_PROPOSAL_ALREADY_USED` results.
+- Enforced the aggregate tool-result character limit across a whole batch while reserving space for every unresolved call.
+- Made proposal rejection return an explicit expiry result for expired proposals.
+- Required canonical lower-case provider identifiers without removing custom adapter support.
+- Replaced hard-coded Micky CLI messages with the configured assistant identity.
+- Updated the local experimental Ollama profile to `ministral-3:3b`; the default `config/llm.json` remains disabled. Local profile and backup files are ignored by Git.
+- Added an end-to-end mocked Ollama approval and continuation test. Automated suite: **605/605 passing** in Node.js 22.16.0 Linux container.
+- Direct Ministral/Ollama checks were performed by the user; application-adapter live verification, Windows PowerShell, and fresh GitHub Actions remain pending.
+
+## 2026-12-21 — independent Vision service and Windows desktop viewing
+
+- Added a provider-independent `VisionService` and registry, with an independent Ollama image-analysis adapter configured in `config/vision.json`. The current default visual model is `ministral-3:3b`, separate from the active chat LLM.
+- Added `DesktopCapture` for one-shot Windows virtual-desktop screenshots. Capture requires the explicit `desktop.capture` permission and is triggered only by the user's `экран посмотреть` command.
+- Added CLI commands `экран статус`, `экран разрешить`, `экран запретить`, and `экран посмотреть [вопрос]`. A CLI grant lasts for the current process; `desktop.capture` is not present in the default granted-permissions file.
+- Screenshots are held in a unique temporary directory and removed after processing. Image bytes are not written to memory or logs; audit records contain only event metadata.
+- Vision analysis is passed as ephemeral, explicitly untrusted supplemental context to the active chat LLM. This keeps the visual model independent and allows another configured chat LLM to consume the same visual analysis.
+- No background capture, mouse control, keyboard control, or autonomous screen access was added.
+- Added configuration, provider, service, capture, CLI, cancellation, and context-handoff tests. Current suite: **625/625 passing** in Node.js 22.16.0 Linux container.
+- Actual Windows desktop capture and a live request to the user's Ollama visual model still require an interactive Windows session; fresh GitHub Actions remain pending.
+
+## 2026-12-21 — ContextManager foundation
+
+- Added `ContextManager` and connected it to `LLMConversationSession` as the preflight context-validation boundary.
+- Preserved existing hard limits and fail-closed behaviour; no history trimming, automatic summarization, or disk persistence was introduced.
+- Added an injectable token-counter contract. The live session remains explicitly `character-guarded` until a Ministral-compatible counter is verified; no token-window accuracy is claimed.
+- Kept Ollama `num_ctx`, model selection, and runtime settings unchanged.
+- Added focused tests and bilingual ContextManager documentation; updated the repository file index.
+- Focused tests: 19/19 passed. Full-suite result is recorded after the final verification run.
+
+## 2026-12-21 — ContextManager guard alignment
+
+- Corrected the history character guard so the configured 80,000-character history limit is enforced independently instead of being absorbed into the aggregate context allowance.
+- Aligned the maximum message count with the full supported package: 40 dialogue messages plus up to four system/runtime/memory/vision messages.
+- Included serialized tool schemas in the ContextManager preflight size calculation and passed them to the injected token counter, matching the LLMClient input boundary.
+- Added regression tests for the independent history limit, full-capacity message assembly, tool-schema accounting, and malformed tool collections.
+- Focused tests: 25/25 passed; full suite: 635/635 passed in the Linux container.
+
+## 2026-12-21 — Tekken v13 token counting and ContextManager integration
+
+- Identified the supplied `Tokenizer_Lab/tekken.json` as Tekken v13 for Ministral 3; its SHA-256 exactly matches the official `Ministral-3-3B-Instruct-2512` tokenizer asset.
+- Добавлен JavaScript BPE-счётчик без внешних runtime-зависимостей, строгой проверкой Tekken v13 asset и renderer prompt для Ollama `ministral-3:3b`. Точный pre-tokenizer path сейчас проверяется сравнением; прежнее предположение, что GGUF `pre=default` напрямую означает default pipeline llama.cpp b10242, больше не считается подтверждённым.
+- Connected `ContextManager` to both `LLMConversationSession` and `LLMToolRequestOrchestrator`; tool schemas now contribute to the preflight token count as well as serialized-size checks.
+- Added optional `providers.ollama.contextWindowTokens`, defaulting to `null`. No model-card maximum or temporary experiment is assumed to be the runtime context window; no `num_ctx` setting was changed.
+- Added tokenizer golden-count, hash, tool-serialization, context-budget, configuration, and integration tests. The complete suite passes **649/649** in Node.js 22.16.0 Linux container.
+- Live comparison against the user's Ollama 0.32.6 `prompt_eval_count`, actual allocated context-window verification, and Windows PowerShell run remain pending; no real LLM connection was made by this work.
+
+
+## 2026-12-21 — исследование совместимости подсчёта токенов
+
+В текущую подготовку включён официальный vocabulary asset Tekken v13 для `ministral-3:3b` и JavaScript-токенизатор без внешних runtime-зависимостей. SHA-256 asset: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`.
+
+Контролируемые сравнения теперь разделяют три пути: токенизацию Mistral Common chat, исходный Tekken pre-tokenizer pattern и текущий production-счётчик Karina на JavaScript; отдельно сопоставляется `prompt_eval_count` Ollama. В четырёх сценариях с System исходный Tekken pattern совпал с Mistral Common (28, 24, 203, 112); production JavaScript counter вернул 29, 25, 206, 120; Ollama сообщила 29, 25, 204, 113. Это указывает на незавершённую проблему совместимости pre-tokenizer/template, но не доказывает, что для всех запросов достаточно одной постоянной поправки.
+
+Все четыре последовательности token ID Mistral начинаются с BOS ID 1 и заканчиваются ID 4, поэтому наблюдаемое отличие Ollama на +1 в первых двух сравнениях нельзя объяснить простым добавлением BOS. В шаблоне Ollama также есть встроенный длинный `SYSTEM_PROMPT`, используемый как fallback, если запрос не содержит SystemMessage: в сценарии только с User Mistral Common насчитала 13, а Ollama — 563. Точное воспроизведение этого fallback token-by-token ещё не завершено. SHA-256 шаблона: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
+
+Гипотеза о завершающем переводе строки как причине стабильного смещения Ollama на +1 для System-сценариев ещё проверяется и пока не считается доказанной. Production-поведение токенизатора не менялось на основании неполных данных. `num_ctx` Ollama не менялся, реальная LLM-интеграция не выполнялась.
+
+
+## 2026-12-21 — перенос и проверка публикационной копии
+
+Публикационная рабочая копия была приведена к актуальной GitHub `main` на `ece5f6760b38df394d33ac74045be3d080a53db7`. Из канонического рабочего дерева перенесено 47 файлов, не относящихся к документации: исходники, тесты и tokenizer assets. SHA-256 совпал для всех 47 файлов; перед заменой 26 существовавших файлов назначения сохранены в резервной копии. Файлы не удалялись, commit и push во время переноса не выполнялись.
+
+Публикационная копия прошла **649/649 тестов** под Node.js 22.16.0 в Windows PowerShell. Тот же подготовленный снимок прошёл 649/649 в Linux-среде. Свежий GitHub Actions для текущего состояния ещё не запускался. Сверка документации проводится отдельно, чтобы сохранить публичные политики и документы сообщества, имеющиеся только в GitHub.

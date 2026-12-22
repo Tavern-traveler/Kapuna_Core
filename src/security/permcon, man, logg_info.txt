@@ -3,7 +3,7 @@
 ## Русский
 
 ### Permission configuration
-Файл `src/security/permission-config.js` загружает `config/permissions.json`. Он проверяет наличие массива `permissions` и то, что каждый элемент является непустой строкой. Загрузчик не реализует белый список разрешений и не проверяет наличие каждого имени в каталоге действий.
+Файл `src/security/permission-config.js` загружает `config/permissions.json`. Он проверяет структуру JSON, массив `permissions`, формат идентификаторов, отсутствие дубликатов и принадлежность каждого права доверенному каталогу `permission-catalog.js`. Неизвестные разрешения отклоняются.
 
 ### PermissionManager
 Файл: `src/security/permission-manager.js`.
@@ -15,7 +15,7 @@
 - `require(permission)` — отказ с ошибкой, если разрешение отсутствует;
 - `getAll()`, `size`, `isEmpty` — безопасное чтение состояния.
 
-Названия разрешений нормализуются в нижний регистр. Менеджер проверяет, что имя является непустой строкой, но не ограничивает его белым списком. Начальный набор из JSON загружается при инициализации приложения.
+Названия разрешений нормализуются в нижний регистр. Менеджер хранит доверенный каталог и активные права в приватных полях; неизвестные права отклоняются при загрузке, выдаче, отзыве и проверке. Начальный набор из JSON загружается при инициализации приложения. `desktop.capture` входит в каталог, но не выдан в стандартной конфигурации.
 
 Если передан auditLogger, события выдачи и отзыва записываются синхронно до изменения состояния. Если запись аудита завершается ошибкой, операция блокируется. Promise/асинхронный auditLogger не поддерживается и приводит к отказу.
 
@@ -28,14 +28,14 @@
 
 ### Границы и оставшаяся работа
 - PermissionManager не является системой ролей и не связывает разрешения с отдельными пользователями.
-- Текущий загрузчик не реализует строгий allowlist разрешений; это отдельное направление укрепления безопасности.
+- `desktop.capture` открывает только одноразовый захват экрана по явной CLI-команде; это не даёт права управлять мышью или клавиатурой.
 - Строковый actor context не является криптографической аутентификацией.
 - Эти компоненты не заменяют изоляцию процессов и учётных записей операционной системы.
 
 ## English
 
 ### Permission configuration
-`src/security/permission-config.js` loads `config/permissions.json`. It checks that a `permissions` array exists and that every item is a non-empty string. The loader does not implement a permission allowlist or verify every identifier against the action catalogue.
+`src/security/permission-config.js` loads `config/permissions.json`. It validates the JSON structure, `permissions` array, identifier format, duplicates, and membership in the trusted `permission-catalog.js`. Unknown permissions are rejected.
 
 ### PermissionManager
 File: `src/security/permission-manager.js`.
@@ -47,7 +47,7 @@ The manager stores active permissions in a private Set and provides:
 - `require(permission)` — throw when a permission is missing;
 - `getAll()`, `size`, and `isEmpty` — read state safely.
 
-Permission names are normalized to lowercase. The manager checks that a name is a non-empty string but does not restrict it to an allowlist. The initial JSON set is loaded during application initialization.
+Permission names are normalized to lowercase. The manager stores the trusted catalogue and active grants in private fields; unknown permissions are rejected during loading, grant, revoke, and checks. The initial JSON set is loaded during application initialization. `desktop.capture` is in the catalogue but is not granted by the default configuration.
 
 When an auditLogger is supplied, grant/revoke events are written synchronously before state changes. If audit writing fails, the operation is blocked. Promise-based/asynchronous auditLogger implementations are unsupported and cause the operation to fail.
 
@@ -60,6 +60,6 @@ The `details` field is not deeply sanitized or redacted for secrets. Calling cod
 
 ### Boundaries and remaining work
 - PermissionManager is not a role-based access-control system and does not bind permissions to individual users.
-- The current loader does not implement a strict permission allowlist; this is a separate security-hardening task.
+- `desktop.capture` permits only one-shot capture through an explicit CLI command; it does not grant mouse or keyboard control.
 - A string actor context is not cryptographic authentication.
 - These components do not replace operating-system process and account isolation.

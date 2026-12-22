@@ -30,6 +30,10 @@ Kapuna_Core находится в активной разработке. Ста�
 
 Сообщения будут рассмотрены, их влияние будет оценено, после чего будет принято решение об исправлении или дополнительных мерах безопасности.
 
+### Захват рабочего стола и Vision
+
+Просмотр рабочего стола выполняется только по явной CLI-команде `экран посмотреть`. Разрешение `desktop.capture` не выдаётся конфигурацией по умолчанию; команда `экран разрешить` выдаёт его только до завершения текущего процесса. Снимок хранится во временном каталоге, удаляется после обработки и не записывается в журналы или память. Фоновый захват и управление мышью/клавиатурой не реализованы. Содержимое экрана и визуальные описания считаются недоверенными данными.
+
 ### Область действия
 
 Эта политика распространяется на репозиторий Kapuna_Core.
@@ -71,6 +75,10 @@ Where possible, include:
 Please allow maintainers reasonable time to investigate the report and respond.
 
 Reports will be reviewed and their impact assessed. The maintainers will then determine whether a fix or additional security measures are required.
+
+### Desktop Capture and Vision
+
+Desktop viewing is available only through the explicit `экран посмотреть` CLI command. The `desktop.capture` permission is not granted by default; `экран разрешить` grants it only for the current process. Screenshots are held in a temporary directory, removed after processing, and are not written to logs or memory. Background capture and mouse/keyboard control are not implemented. Screen contents and visual descriptions are treated as untrusted data.
 
 ### Scope
 

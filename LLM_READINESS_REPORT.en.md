@@ -1,15 +1,18 @@
 # Kapuna_Core LLM Readiness Report
 
+**Current checkpoint / 2026-12-21:** The prepared publication copy passed **649/649 tests** under Node.js 22.16.0 in Windows PowerShell; the same prepared snapshot passed 649/649 in Linux. The repository publication base is GitHub `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`. The refreshed files have not yet been committed or pushed, and fresh CI for the current snapshot has not run. The separate Vision subsystem and ContextManager are implemented. Tekken v13 tokenizer parity with Mistral Common and Ollama remains under investigation; see the latest calibration section below. Real LLM integration remains deferred.
+
+
 [🇬🇧 English](LLM_READINESS_REPORT.en.md) | [🇷🇺 Русский](LLM_READINESS_REPORT.md)
 
-Checkpoint date: 2026-12-20  
-Status: **the LLM Ready infrastructure milestone has been reached; no real provider is connected, and activation requires a separate decision and remaining safety reviews.**
+Checkpoint date: 2026-12-21
+Status: **Native tool-call transport and the approval-gated follow-up cycle are implemented; live model compatibility and Windows verification remain pending.**
 
 ## Verified environment
 
 - Node.js 22.16.0
 - npm 10.9.2
-- The full local Windows run on the current tree passed **569/569**, with 0 failures and 0 skipped (user-provided PowerShell/Node.js test-runner output). `npm ci` completed successfully and installed 2 packages from the lockfile. An independent run of the same prepared archive in the Linux environment also passed **569/569**. GitHub Actions [#50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) for commit `469027f` passed 569/569 on Ubuntu and 569/569 on Windows; this result applies to that exact commit.
+- The previous integration checkpoint passed **569/569** in the user's local Windows run, with 0 failures and 0 skipped (user-provided PowerShell/Node.js test-runner output). `npm ci` completed successfully and installed 2 packages from the lockfile. An independent run of the same prepared archive in the Linux environment also passed **569/569**. Fresh GitHub Actions for this checkpoint has not yet run.
 - Test count is not code coverage.
 - Original archives and user memory files were not modified.
 
@@ -26,27 +29,28 @@ Status: **the LLM Ready infrastructure milestone has been reached; no real provi
 - `LLMToolApprovalGate` manages short-lived pending proposals, explicit trusted-host approval, synchronous audit before execution, one-time execution, expiry, replay protection, and permission rechecking through ActionRegistry.
 - LLM is disabled by default. Mock, Ollama, and OpenAI-compatible adapters are registered, but network providers remain disabled in the default configuration and have no selected model.
 - Provider identifiers `__proto__`, `prototype`, and `constructor` are rejected.
+- `runtime-context.js` supplies trusted provider/model-tag metadata without exposing secrets and prevents inferring developer or architecture from the adapter name.
 - `LLMConversationSession` provides the first text-only dialogue: in-memory history, fixed system instruction, bounded history, serialized sends, no declared tools, and rejection of tool-call responses.
 - CLI `диалог <message>` uses only this safe session; `диалог очистить` clears history. With `enabled: false`, no provider is called.
 - The first integration dialogue was tested with the local Mock provider; no real model or network was used.
 - `MemoryRecallEngine` provides read-only lexical recall over confirmed and unverified records; rejected records are excluded, matches are explained, and no embeddings or network are used.
-- A separate `WorkingMemoryStore` stores short-term tasks, promises, reminders, and context with expiry, status, hash-chain history, before/after state, and multi-process protection. The model cannot directly create, edit, or close records; only the read-only `working-memory.list` tool is exposed.
+- A separate `WorkingMemoryStore` stores short-term tasks, promises, reminders, and context with expiry, status, hash-chain history, before/after state, and multi-process protection. The model cannot execute mutations directly; `working-memory.list` is exposed for reads and `working-memory.add` only as an approval-gated proposal. Update, complete, and cancel are not advertised.
 - The `memory.recall` action requires `memory.read`.
-- `LLMToolRequestOrchestrator` builds a fixed read-only allowlist from ActionRegistry and reuses the same immutable declarations for the request and response validation. Callers cannot supply their own tools or replace the system instruction.
-- CLI `инструменты <message>` stages model calls as proposals. Write/delete actions are not declared to the model. Execution requires the one-time CLI approval path.
+- `LLMToolRequestOrchestrator` builds a fixed allowlist from ActionRegistry (bounded reads plus `memory.add` and `working-memory.add`) and reuses the same immutable declarations for request and response validation. Callers cannot supply their own tools or replace the system instruction.
+- CLI `инструменты <message>` stages model calls as proposals. Only the two narrow add actions are declared alongside reads; update/confirm/reject/delete/link/unlink are not declared. Execution requires the one-time CLI approval path.
 - `config/llm.mock.json` and `npm run start:mock` provide an explicit local Mock profile. Ordinary `npm start` keeps `enabled: false`.
 - A full Mock CLI smoke test verified core startup, storage, permissions, CLI, and a Mock request. A default-path initialization bug was fixed and covered by a regression test.
 - No new npm dependencies or package-lock changes were required.
 
-## Remaining blockers before a real provider
+## Remaining checks for broader model/provider support
 
 1. The initial actor-context review is complete: CLI assigns `user`, model arguments cannot replace the actor, and `assistant`/`system` are rejected. Final authentication remains the responsibility of the trusted host/composition root; a string label is not cryptographic proof.
 2. The CLI approval bridge and trusted tool-request orchestration are implemented. GUI confirmation and accessible interactive dialogs remain future work.
 3. The full suite passed locally on Windows and Linux (569/569 in each environment); tests include temporary-write failures, rename failures, cleanup after lock-metadata creation failure, and process concurrency. This does not replace verification on every target filesystem.
-4. GitHub Actions for commit `469027f` passed 569/569 on Ubuntu and Windows. Later documentation commits require a separate CI run on their exact commit.
+4. Run fresh GitHub Actions on Ubuntu and Windows for the published commit; this CI has not yet run.
 5. Complete the trusted-host authentication review and define an accessible approval interface before expanding beyond the CLI bridge.
 6. Define backup, recovery, and user-data migration procedures.
-7. Select a first real provider only through a separate decision, including secret storage and network-access policy.
+7. Review additional real providers only through a separate decision, including secret storage and network-access policy.
 
 ## Tool proposal validation and approval
 
@@ -62,23 +66,76 @@ Two processes with a stale snapshot can no longer silently overwrite each other'
 
 ## Intentionally not implemented
 
-- Real LLM SDKs, HTTP clients, API keys, or external calls.
-- Automatic execution of tool calls.
+- Native Anthropic/Gemini adapters.
+- Automatic execution of tool calls without user approval.
 - Automatic request retries.
-- Streaming, vision, and embeddings.
+- Streaming and embeddings. Vision is implemented as a separate subsystem; the chat LLM adapters remain text-only.
 - Automatic LLM consolidation of long-term memory; a future implementation must use a proposal/diff with owner approval and rollback.
 - Multi-task planner and multi-agent orchestration.
 
 ## Additional security review
 
-Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; subsequent changes brought the current suite to **569/569**. The current result is locally verified on Windows and Linux; GitHub Actions for commit `469027f` confirmed 569/569 on Ubuntu and Windows; later documentation changes require their own CI run.
+Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; subsequent changes brought the current suite to **569/569**. The current result is locally verified on Windows and Linux; GitHub Actions for this newer state has not yet run.
 
 Provider adapters receive only a frozen normalized request and an internal AbortSignal.
 
 ## Conclusion
 
-Kapuna_Core has a provider-independent LLM boundary v1, a text-only Mock session, registered Mock/Ollama/OpenAI-compatible adapters, read-only memory recall, and a trusted tool-proposal path with a fixed allowlist. The full local suite passed 569/569 on Windows and Linux. This **does not authorize connecting a real provider or automatically executing actions**: trusted-host authentication review, further approval-interface work, and a separate first-provider decision remain outstanding. No real provider or API credentials are connected.
+Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. The current prepared implementation passes **649/649 deterministic tests** under Node.js 22.16.0 in both the Linux environment and the user's Windows PowerShell publication copy. Fresh GitHub Actions for this exact state remain pending. Direct user tests of Ministral 3:3B through Ollama do not constitute a live test of the Kapuna_Core application adapter; real LLM integration remains deferred. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
 
 ## Public source-tree cleanup
 
 The historical source-tree cleanup removed diagnostic `test-actual-text.js`, which Node.js auto-discovered as a test file despite containing no assertions. This did not remove a functional test. Subsequent tests and fixes expanded the suite to 569 functional tests.
+
+
+## 2026-12-21 — native tool-calling integration checkpoint
+
+The Ollama `/api/chat` and OpenAI-compatible `/v1/chat/completions` adapters now transport native function tools, normalize returned calls, and preserve assistant tool-call/tool-result messages for follow-up turns. Missing Ollama call IDs receive local correlation IDs. Explicit model/server rejection maps to `LLM_CAPABILITY_UNSUPPORTED`.
+
+`LLMToolRequestOrchestrator` now completes the approval round trip: model calls are validated against the fixed allowlist, staged in the private Gate, and never executed by adapters or the model. Each proposal requires a one-use CLI confirmation. After all proposals in a batch are approved or rejected, bounded results are returned to the model; it can then produce a final answer or another approval-gated batch. Only `memory.add` and `working-memory.add` are exposed as narrowly scoped mutations; other mutation/confirmation/deletion actions remain unavailable to the model. Pending orchestration state is in-process only and short-lived.
+
+At that intermediate integration checkpoint, the automated suite passed **605/605** in the Node.js 22.16.0 Linux container; this historical count is superseded by the current 649/649 result above. These are deterministic adapter, client, orchestrator, and integration tests. The user directly tested Ministral 3:3B through Ollama, including structured tool calls and a complete manual round trip; the application adapter still needs a live test. Windows PowerShell verification and fresh GitHub Actions remain pending. Real-provider defaults remain disabled in `config/llm.json`.
+
+## Current addendum — archive review and fixes (2026-12-21)
+
+The current `repo_canonical(1).zip` archive was reviewed as one working copy. The original ZIP was not modified; user memory files and runtime logs were not edited. The baseline `npm test` passed 591/591. After the changes below, the current suite passes **605/605** under Node.js 22.16.0 in the Linux container.
+
+This pass fixes and tests:
+- Ollama `/api/chat`: tool results are now serialized with the native `tool_name` field. The shared `toolCallId` is validated at the common boundary and is not incorrectly mapped to an OpenAI-only field.
+- Ordinary dialogue: memory/knowledge context is now a separate user-level message rather than a second system message. Session history still stores only actual user input and model replies; context is refreshed each turn.
+- Conversation timeout and AbortSignal cover context retrieval as well as the LLM request; a pre-aborted request does not start memory reads, and cancellation during retrieval stops waiting before the model is called.
+- Orchestration: replayed proposal results now consistently return `LLM_TOOL_PROPOSAL_ALREADY_USED`, including after batch completion, within a short TTL.
+- The aggregate tool-result limit is now enforced across the entire batch by reserving a minimum result budget for every unresolved call.
+- Gate: rejecting an expired proposal returns `LLM_TOOL_PROPOSAL_EXPIRED` rather than treating it as an ordinary rejection.
+- Provider names and `defaultProvider` require canonical lower-case identifiers; custom provider adapter registration remains supported.
+- CLI identity messages use the configured assistant name rather than hard-coded Micky references.
+
+A deterministic end-to-end test now exercises `LLMClient`, the Ollama adapter, approval gate, CLI bridge, action execution, and model continuation. It uses a mocked HTTP transport and is **not a live test of the user's Ollama instance**.
+A source-only coverage run (`node --test --experimental-test-coverage --test-coverage-include='src/**/*.js'`) reported 88.33% line, 80.96% branch, and 94.17% function coverage. This is diagnostic rather than a readiness gate; the most visible remaining gaps are in CLI handlers and some failure branches.
+
+### User-performed direct Ministral/Ollama tests
+
+`ministral-3:3b` is the selected model for the next diagnostic stage; Qwen3 remains available for comparison. The user's `ollama show` output identifies architecture `mistral3`, 3.8B parameters, context length 262144, Q4_K_M quantization, and declared `completion`, `vision`, and `tools` capabilities. The user directly tested a prompt, a structured tool call, and a complete manually orchestrated tool round trip through Ollama. This verifies the model/API path for direct requests, but does not yet verify the running Kapuna_Core application path.
+
+Basic Russian comprehension was demonstrated, while strict one-word instruction following was inconsistent. Russian quality is therefore not considered fully evaluated. The user's installed Ollama version is 0.32.6; compatibility with parameters from later releases is not assumed. Thinking remains disabled and deferred as a future configuration option. Vision is declared by the model, but the current Ollama adapter remains text-only.
+
+### Still unverified
+
+- Live Ministral execution through the Kapuna_Core adapter on the user's machine.
+- A fresh Windows PowerShell `npm test` run and GitHub Actions for this state.
+- Current Ollama 0.32.6 behavior across all payload, timeout, and cancellation boundaries.
+- Prompt-template diagnostics: the user's short direct prompts consumed an unusually high number of input tokens. This needs a separate template investigation; it is not yet evidence of a model defect.
+
+## 2026-12-21 — separate Vision subsystem (superseding the earlier text-only note)
+
+The chat LLM adapters remain text-only, but the application now has a separate provider-independent Vision service. `config/vision.json` configures a local Ollama image-analysis model independently from the active chat LLM. `DesktopCapture` performs one-shot Windows virtual-desktop capture only after explicit CLI permission. Vision returns a bounded textual description which is passed as ephemeral untrusted supplemental context to the active chat LLM; switching the conversational provider does not require changing the Vision provider. Screenshots are temporary and are not written to memory or logs. Background capture and mouse/keyboard control are not implemented. Current automated suite: **625/625** in Node.js 22.16.0 Linux. Live Windows capture and live Ollama Vision inference remain unverified.
+
+## 2026-12-21 — Tekken v13 and ContextManager calibration (current diagnostic status)
+
+The official Tekken v13 asset for `ministral-3:3b` is included and its SHA-256 is `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`. The dependency-free JavaScript counter and `ContextManager` are integrated into ordinary dialogue and tool-request paths. `providers.ollama.contextWindowTokens` remains optional and unset by default; no runtime context length is inferred from the model's advertised maximum, and Ollama `num_ctx` was not changed.
+
+Tokenizer parity is not yet complete. In four controlled System-present scenarios, Mistral Common chat counts were 28, 24, 203, and 112. The original Tekken pre-tokenizer pattern matched those values. The current production JavaScript counter returned 29, 25, 206, and 120; Ollama 0.32.6 `prompt_eval_count` returned 29, 25, 204, and 113. All four Mistral token-ID sequences begin with BOS ID 1 and end with ID 4, so a simple BOS addition does not explain the offset. A trailing template newline is one hypothesis under investigation, not a confirmed fix.
+
+For a User-only request, Mistral Common counted 13 while Ollama reported 563. The inspected Ollama template contains a built-in long `SYSTEM_PROMPT` fallback when no SystemMessage is supplied. This explains why the two requests are not equivalent, but exact token-by-token reproduction of the fallback is still pending. Template SHA-256: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
+
+The full automated suite passes **649/649** in the current prepared snapshot under Node.js 22.16.0 in both Linux and the user's Windows PowerShell publication copy. Fresh GitHub Actions for this snapshot remain pending. Live `prompt_eval_count` parity and the actual allocated context window remain unverified. Do not change production pre-tokenization based on the partial comparisons.

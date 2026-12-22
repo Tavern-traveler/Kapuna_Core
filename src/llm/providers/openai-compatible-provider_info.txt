@@ -5,28 +5,21 @@ OpenAI-Compatible Provider — INFO / справка
 Файл: src/llm/providers/openai-compatible-provider.js
 
 Назначение:
-Адаптер текстового чата для серверов, реализующих совместимый endpoint /v1/chat/completions. Он преобразует общий запрос LLMClient в формат chat-completions и нормализует ответ.
+Адаптер для `/v1/chat/completions`, совместимых локальных серверов и HTTPS API. Поддерживает текстовый chat и нативный формат function tools.
 
 Основные правила:
-- Разрешён HTTPS для удалённых endpoint и HTTP только для loopback (127.0.0.1, localhost, ::1).
-- URL не может содержать userinfo, query или fragment.
-- Имя модели задаётся доверенной конфигурацией; request.model не может его переопределить.
-- API-ключ не хранится в JSON: apiKeyEnv содержит только имя переменной окружения; значение читается при вызове.
-- Незашифрованный удалённый HTTP запрещён.
-- Redirect отключён; чтение тела ответа ограничено 2 000 000 байт.
-- Tool calling выключен; неожиданные tool_calls отклоняются.
-- Конструктор не делает сетевых запросов; вызов выполняется только после явного включения общего LLM и provider в конфигурации.
-
-Настройки:
-- providers.openai-compatible.enabled по умолчанию false.
-- model по умолчанию null и должен быть задан перед включением.
-- baseUrl по умолчанию http://127.0.0.1:1234/v1.
-- apiKeyEnv по умолчанию null.
-- maxTokensField: max_tokens или max_completion_tokens.
+- Разрешён HTTPS для удалённых endpoint и HTTP только для loopback (127.0.0.1, [::1]).
+- URL не может содержать userinfo, query или fragment; redirects отключены; чтение тела ограничено.
+- Модель задаётся доверенной конфигурацией и не может быть переопределена запросом.
+- API-ключ не хранится в JSON: `apiKeyEnv` содержит только имя переменной окружения.
+- `tools` преобразуются в OpenAI function tools; ответы `message.tool_calls` и tool-result messages нормализуются.
+- Tool calling зависит от реализации конкретного сервера и модели. Явный отказ API отображается как `LLM_CAPABILITY_UNSUPPORTED`.
+- Адаптер не исполняет действия и не получает внутренние сервисы или approval gate.
+- Конструктор не делает сетевых запросов; реальные вызовы требуют явного включения LLM и provider.
 
 Ограничения:
-- Только текстовый chat; streaming, vision, embeddings и tool calling не поддерживаются.
-- Совместимость зависит от конкретного сервера и его реализации chat-completions.
+- Streaming, vision и embeddings не входят в контракт.
+- Совместимый URL не гарантирует поддержку всех функций; проверяйте конкретный сервер.
 - Нативные протоколы Anthropic и Gemini требуют отдельных адаптеров.
 
 ## English
@@ -34,26 +27,19 @@ OpenAI-Compatible Provider — INFO / справка
 File: src/llm/providers/openai-compatible-provider.js
 
 Purpose:
-A text-chat adapter for servers implementing the compatible /v1/chat/completions endpoint. It converts the normalized LLMClient request into chat-completions format and normalizes the response.
+Adapter for `/v1/chat/completions` compatible local servers and HTTPS APIs. It supports text chat and native function-tool transport.
 
 Key rules:
-- HTTPS is allowed for remote endpoints; HTTP is allowed only for loopback (127.0.0.1, localhost, ::1).
-- URLs cannot contain userinfo, query strings, or fragments.
-- The model is selected by trusted configuration; request.model cannot override it.
-- API keys are not stored in JSON: apiKeyEnv contains only an environment-variable name, whose value is read at request time.
-- Insecure remote HTTP is rejected.
-- Redirects are disabled; response-body reading is capped at 2,000,000 bytes.
-- Tool calling is disabled; unexpected tool_calls are rejected.
-- Construction makes no network requests; a request occurs only after both global LLM and provider configuration are explicitly enabled.
-
-Configuration:
-- providers.openai-compatible.enabled defaults to false.
-- model defaults to null and must be set before enabling.
-- baseUrl defaults to http://127.0.0.1:1234/v1.
-- apiKeyEnv defaults to null.
-- maxTokensField accepts max_tokens or max_completion_tokens.
+- HTTPS is allowed for remote endpoints; HTTP is restricted to loopback (127.0.0.1, [::1]).
+- URLs cannot contain userinfo, query, or fragment; redirects are disabled and response reads are bounded.
+- The model is selected by trusted configuration and cannot be overridden by request data.
+- API keys are not stored in JSON; `apiKeyEnv` contains only an environment-variable name.
+- `tools` are converted to OpenAI function tools; `message.tool_calls` and tool-result messages are normalized.
+- Tool calling depends on the specific server implementation and model. Explicit API rejection maps to `LLM_CAPABILITY_UNSUPPORTED`.
+- The adapter never executes actions and receives no internal services or approval gate.
+- Construction makes no network requests; real calls require explicit LLM and provider enablement.
 
 Limitations:
-- Text chat only; streaming, vision, embeddings, and tool calling are unsupported.
-- Compatibility depends on the specific server and its chat-completions implementation.
-- Native Anthropic and Gemini protocols require separate adapters.
+- Streaming, vision, and embeddings are outside the contract.
+- A compatible URL does not guarantee every feature; test each server.
+- Native Anthropic and Gemini protocols require dedicated adapters.
