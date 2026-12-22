@@ -19,7 +19,7 @@
 
 | Команда | Что делает | Нужное разрешение | Где реализована |
 |---|---|---|---|
-| диалог <сообщение> | Отправляет обычное текстовое сообщение в ограниченную сессию без объявления инструментов. LLM должна быть включена; по умолчанию она выключена. | Отдельного permission нет; требуется включённая и настроенная LLM. | src/commands/core-commands.js; src/llm/conversation-session.js |
+| диалог <сообщение> | Отправляет обычное текстовое сообщение в ограниченную сессию без объявления инструментов. Доверенный контекст дополняется результатами чтения памяти и знаний. LLM должна быть включена; по умолчанию она выключена. | Для чтения контекста — memory.read; требуется включённая и настроенная LLM. | src/commands/core-commands.js; src/llm/conversation-session.js |
 | диалог очистить | Очищает историю текущей сессии диалога в памяти процесса. | Нет. | src/commands/core-commands.js; src/llm/conversation-session.js |
 | инструменты <сообщение> | Отправляет запрос через ограниченный набор чтения и добавления. Вызовы модели становятся предложениями и сами по себе не выполняются. | Для чтения — memory.read; для предложенного добавления — memory.write; выполнение требует отдельного подтверждения человека. | src/commands/core-commands.js; src/index.js; src/llm/cli-approval-bridge.js |
 | предложения | Показывает ожидающие решения предложения модели, включая действие, аргументы, разрешение и срок действия. | Нет отдельного permission для просмотра списка. | src/commands/core-commands.js; src/llm/cli-approval-bridge.js |
@@ -97,7 +97,7 @@
 
 | Command | What it does | Required permission | Implementation |
 |---|---|---|---|
-| диалог <message> | Sends ordinary text to a restricted session that declares no tools. LLM must be enabled; it is disabled by default. | No separate permission; an enabled and configured LLM is required. | src/commands/core-commands.js; src/llm/conversation-session.js |
+| диалог <message> | Sends ordinary text to a restricted session that declares no tools. Trusted context is supplemented with memory and knowledge reads. LLM must be enabled; it is disabled by default. | memory.read for context retrieval; an enabled and configured LLM is required. | src/commands/core-commands.js; src/llm/conversation-session.js |
 | диалог очистить | Clears the current in-process dialogue history. | None. | src/commands/core-commands.js; src/llm/conversation-session.js |
 | инструменты <message> | Sends a request through a restricted set of read and add actions. Model calls become proposals and are not executed automatically. | memory.read for reads; memory.write for proposed additions; execution also requires explicit human approval. | src/commands/core-commands.js; src/index.js; src/llm/cli-approval-bridge.js |
 | предложения | Lists model proposals awaiting a human decision, including action, arguments, permission, and expiry. | No separate permission to list pending proposals. | src/commands/core-commands.js; src/llm/cli-approval-bridge.js |
