@@ -164,10 +164,12 @@ process.stdin.on('end', () => {
     const llamaPieces = splitRaw(text, TEKKEN_LLAMA_CPP_PATTERN);
     const marksPieces = splitRaw(text, marksPattern);
     const collapsedPieces = splitCollapsed(text, TEKKEN_LLAMA_CPP_PATTERN);
+    const marksCollapsedPieces = splitCollapsed(text, marksPattern);
     const originalIds = encodeRaw(text, originalPattern);
     const llamaIds = encodeRaw(text, TEKKEN_LLAMA_CPP_PATTERN);
     const marksIds = encodeRaw(text, marksPattern);
     const collapsedIds = encodePieces(collapsedPieces);
+    const marksCollapsedIds = encodePieces(marksCollapsedPieces);
     return {
       name: item.name,
       text,
@@ -175,10 +177,12 @@ process.stdin.on('end', () => {
       llama_pieces: llamaPieces,
       marks_pieces: marksPieces,
       collapsed_pieces: collapsedPieces,
+      marks_collapsed_pieces: marksCollapsedPieces,
       original_ids: originalIds,
       llama_ids: llamaIds,
       marks_ids: marksIds,
       collapsed_ids: collapsedIds,
+      marks_collapsed_ids: marksCollapsedIds,
       pieces_equal_original_collapsed: JSON.stringify(originalPieces) === JSON.stringify(collapsedPieces),
       ids_equal_original_collapsed: JSON.stringify(originalIds) === JSON.stringify(collapsedIds)
     };
@@ -233,6 +237,7 @@ def main() -> int:
         "llama_raw_exact": 0,
         "llama_marks_raw_exact": 0,
         "llama_collapsed_exact": 0,
+        "llama_marks_collapsed_exact": 0,
         "original_piece_equal_to_collapsed": 0,
         "original_vs_collapsed_ids_equal": 0,
     }
@@ -243,11 +248,13 @@ def main() -> int:
         llama_equal = item["llama_ids"] == reference
         marks_equal = item["marks_ids"] == reference
         collapsed_equal = item["collapsed_ids"] == reference
+        marks_collapsed_equal = item["marks_collapsed_ids"] == reference
 
         totals["original_exact"] += int(original_equal)
         totals["llama_raw_exact"] += int(llama_equal)
         totals["llama_marks_raw_exact"] += int(marks_equal)
         totals["llama_collapsed_exact"] += int(collapsed_equal)
+        totals["llama_marks_collapsed_exact"] += int(marks_collapsed_equal)
         totals["original_piece_equal_to_collapsed"] += int(item["pieces_equal_original_collapsed"])
         totals["original_vs_collapsed_ids_equal"] += int(item["ids_equal_original_collapsed"])
 
@@ -260,10 +267,12 @@ def main() -> int:
                 "llama_raw_count": len(item["llama_ids"]),
                 "llama_marks_raw_count": len(item["marks_ids"]),
                 "llama_collapsed_count": len(item["collapsed_ids"]),
+                "llama_marks_collapsed_count": len(item["marks_collapsed_ids"]),
                 "original_first_difference": first_difference(item["original_ids"], reference),
                 "llama_raw_first_difference": first_difference(item["llama_ids"], reference),
                 "llama_marks_raw_first_difference": first_difference(item["marks_ids"], reference),
                 "llama_collapsed_first_difference": first_difference(item["collapsed_ids"], reference),
+                "llama_marks_collapsed_first_difference": first_difference(item["marks_collapsed_ids"], reference),
                 "pieces_equal_original_collapsed": item["pieces_equal_original_collapsed"],
                 "ids_equal_original_collapsed": item["ids_equal_original_collapsed"],
                 "original_pieces": item["original_pieces"],
