@@ -1,8 +1,16 @@
 # Preparation status update / Обновление статуса подготовки
 
-**Date / Дата:** 2026-12-21
-**Publication base / База публикации:** `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`
-**Status / Статус:** prepared code and test snapshot verified locally; documentation refresh and publication CI remain / код и тестовый снимок проверены локально; обновление документации и CI публикации ещё впереди.
+**Date / Дата:** 2026-12-22
+**Publication base / База публикации:** `main` at `d93f648d642f3eef102dff072a4bd6fabcd5b515`
+**Status / Статус:** current main documentation and CI have been reconciled; production prompt-count calibration remains open / документация и CI актуальной main сверены; калибровка production prompt counter остаётся открытой.
+
+## Superseding verification / Актуальная проверка (2026-12-22)
+
+The latest published main commit is `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) completed successfully: 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and zero skipped tests. This supersedes the earlier local 649/649 checkpoint below; that earlier count remains historical.
+
+The Tokenizer Lab's separate user-run direct comparison against the active Ollama 0.32.6 runner matched all 343 diagnostic cases exactly. The production prompt counter is still not fully calibrated: 29/29 and 25/25 on short explicit-System cases; 206 vs 204 for long System; 120 vs 113 for multi-line User; user-only fallback is fail-closed in production JS while Ollama reports 563.
+
+The repository currently has three remote branches: `main`, `docs/public-readiness-refresh`, and `fix/karina-khitory-name`. The latter two have diverged from main and were not merged or deleted. Branch-protection settings and full-history secret scanning were not verified in this remote audit.
 
 This update supersedes earlier status notes that describe the project as mock-only, text-only, or report older test totals as current. Historical totals remain historical and are not evidence for the current snapshot. / Это обновление заменяет более ранние статусы, где проект описан как mock-only или text-only либо старые количества тестов представлены как актуальные. Исторические результаты остаются историческими и не подтверждают текущий снимок.
 
