@@ -148,3 +148,10 @@ The JavaScript Unicode-regex engine is still only a candidate port of the pinned
 A second source check against llama.cpp b10242 gguf-py/gguf/vocab.py established that GGUF token IDs place the 1,000 Tekken special tokens first, followed by ordinary mergeable tokens. The JSON vocabulary rank is therefore not the final GGUF token ID: ordinary token ID = vocabulary rank + num_special_tokens (1,000 for this asset). The lab implementation now applies this offset when returning token IDs and retains a separate vocabulary-rank accessor for diagnostics.
 
 The regression fixture explicitly checks the known pair (" ", "a"): merge priority 7, ordinary vocabulary rank 261, final GGUF token ID 1261. This distinction is essential for exact token-ID comparison; earlier lab-only return values before this correction were ranks, not model token IDs.
+
+
+## 14. Live Ollama token-ID probe / Проверка token ID через локальную Ollama
+
+Added Tokenizer_Lab/diagnose_ollama_token_id_parity.py for the final Windows runtime gate. Ollama v0.32.6 /api/generate returns a deprecated context array of token IDs when raw=false. The handler also returns prompt_eval_count. The diagnostic sends deterministic one-token requests, takes the first prompt_eval_count IDs from context, and compares that exact prefix with the lab's encoded Ministral prompt sequence, including BOS, explicit System/User control tokens, and the verified terminal LF.
+
+This is a runtime diagnostic, not yet executed. It does not set num_ctx. It requires the user's local Ollama endpoint and model ministral-3:3b. If the context array is omitted or shorter than prompt_eval_count, the script fails closed instead of inferring token IDs from counts.

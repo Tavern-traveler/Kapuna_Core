@@ -349,3 +349,6 @@ Follow-up source review corrected the lab pre-tokenizer selection: llama.cpp b10
 
 
 Follow-up audit of the pinned llama.cpp GGUF conversion source found that Tekken special tokens occupy the first 1,000 token IDs. Ordinary vocabulary rank must therefore be offset by 1,000 to obtain the final GGUF token ID. The lab now stores/returns offset IDs while exposing vocabulary rank separately. Regression: pair (" ", "a") has merge priority 7, vocabulary rank 261, and GGUF token ID 1261. Any earlier lab outputs before this correction were vocabulary ranks, not final model token IDs.
+
+
+Added the final Windows-only exact prompt-ID diagnostic. It uses Ollama v0.32.6 /api/generate response context token IDs and prompt_eval_count to extract the prompt prefix, then compares it to the lab encoder for the four controlled explicit-System cases. It uses num_predict=1 and temperature=0, leaves num_ctx unchanged, and has not yet been run against the user's local Ollama.
