@@ -222,7 +222,7 @@ def main() -> int:
             encoded_input = []
             for item, row in zip(prepared, length_rows, strict=True):
                 lengths = [int(value) for value in row.split(",") if value]
-                if not lengths and item["collapsed_hex"]:
+                if not lengths and item["text_utf8_hex"]:
                     raise RuntimeError("C++ harness returned no pieces for " + item["name"])
                 encoded_input.append({
                     "name": item["name"],
