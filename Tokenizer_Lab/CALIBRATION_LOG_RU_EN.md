@@ -372,3 +372,45 @@ The native C++ diagnostic now uses the exact generated Unicode category/whitespa
 - Native pinned compatibility path: 308/343 exact on both platforms (35 mismatches).
 - Original Tekken pattern + lab BPE vs Mistral Common 1.12.0: 343/343 exact, separately verified.
 This is a genuine distinction between the original Tekken pattern and llama.cpp's pinned compatibility regex, not a reason to force one pattern to imitate the other. Live Ollama prompt token-ID parity remains pending on the user's local runtime.
+
+## 2026-12-22 — Live Ollama runner parity / Точная parity с активным Ollama runner
+
+**Результат / Result: PASS — 343/343 exact token-ID matches, 0 mismatches.**
+
+Пользователь выполнил проверку на Windows против реально работающего llama-server.exe модели ministral-3:3b, Ollama 0.32.6. Во время проверки runner слушал 127.0.0.1:62345; запросы отправлялись непосредственно на POST /tokenize, а не на deprecated /api/generate.context.
+
+- Полный корпус: diagnose_llama_runner_343_parity.py --runner-port 62345.
+- Параметры reference endpoint: add_special=false, parse_special=true.
+- Результат: cases=343, exact_token_id_matches=343, mismatches=0.
+- Нативный splitter собран MSVC cl, compiler 19.52.37032 (Visual Studio 2026 Developer Command Prompt).
+- Runner health: status=ok; Ollama 0.32.6; модель ministral-3:3b; runtime context 4096.
+- Отдельная prompt-ID проверка с add_special=true, parse_special=true: четыре из четырёх fixture совпали точно — 29/29, 25/25, 204/204, 113/113.
+
+Закреплённые assets:
+- Tekken asset SHA-256: 600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843.
+- Merge table SHA-256: 7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30.
+
+**Границы результата:** подтверждено точное совпадение token ID для данного корпуса из 343 случаев и четырёх контролируемых prompt fixtures с данной конфигурацией Ollama/llama.cpp. Это не доказывает совпадение для всех возможных входов, всех версий runtime, fallback system prompt, tool calling, изображений или произвольных multi-turn histories. Это не полная проверка chat-template parity и не live-интеграционный тест Kapuna_Core application path.
+
+**Решение:** Stage 2 tokenization parity gate закрыт для проверенного корпуса и runtime-конфигурации. Production tokenizer не изменён; реальная LLM-интеграция остаётся отложенной; num_ctx не менялся и оставался 4096. Порт 62345 динамический и не должен считаться постоянным.
+
+## 2026-12-22 — Live Ollama runner parity (English)
+
+**Result: PASS — 343/343 exact token-ID matches, 0 mismatches.**
+
+The user ran the diagnostic on Windows against the active llama-server.exe for ministral-3:3b, Ollama 0.32.6. The runner listened on 127.0.0.1:62345 during the test; requests went directly to POST /tokenize, not the deprecated /api/generate.context field.
+
+- Full corpus command: diagnose_llama_runner_343_parity.py --runner-port 62345.
+- Reference endpoint parameters: add_special=false, parse_special=true.
+- Result: cases=343, exact_token_id_matches=343, mismatches=0.
+- Native splitter compiled with MSVC cl, compiler 19.52.37032 (Visual Studio 2026 Developer Command Prompt).
+- Runner health: status=ok; Ollama 0.32.6; model ministral-3:3b; runtime context 4096.
+- Separate prompt-ID diagnostic with add_special=true, parse_special=true: all four fixtures matched exactly — 29/29, 25/25, 204/204, and 113/113.
+
+Pinned assets:
+- Tekken asset SHA-256: 600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843.
+- Merge table SHA-256: 7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30.
+
+**Scope:** this confirms exact token-ID parity for this 343-case corpus and four controlled prompt fixtures against this Ollama/llama.cpp runtime configuration. It does not prove parity for every possible input, runtime version, fallback system prompt, tool calling, images, or arbitrary multi-turn histories. It is not complete chat-template parity and is not a live integration test of the Kapuna_Core application path.
+
+**Decision:** the Stage 2 tokenization parity gate is closed for the tested corpus and runtime configuration. The production tokenizer remains unchanged; real LLM integration remains deferred; num_ctx was not changed and remained 4096. Port 62345 is dynamic and must not be treated as permanent.
