@@ -56,6 +56,7 @@ Kapuna_Core распространяется по лицензии [Apache Licen
 
 - [Обновление статуса подготовки](PREPARATION_STATUS_UPDATE_RU_EN.md)
 - [Каталог файлов репозитория (RU/EN)](REPOSITORY_FILE_INDEX_RU_EN.md)
+- [Справочник команд CLI (RU/EN)](COMMANDS_REFERENCE_RU_EN.md)
 - [Совместимость LLM-провайдеров и моделей (RU/EN)](LLM_PROVIDER_MATRIX_RU_EN.md)
 - [Единый статус проекта (RU/EN)](PROJECT_STATUS_RU_EN.md)
 - [Интеграция вызова инструментов и CLI-подтверждения (RU/EN)](TOOL_CALLING_INTEGRATION_RU_EN.md)
