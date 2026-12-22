@@ -6,7 +6,7 @@
 
 ## Superseding verification / Актуальная проверка (2026-12-22)
 
-The audited code/CI baseline on main was `d93f648d642f3eef102dff072a4bd6fabcd5b515`; the documentation-only audit commits follow that baseline. GitHub Actions #330 passed the code baseline; final documentation commit `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` also passed [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923): 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and zero skipped tests. This supersedes the earlier local 649/649 checkpoint below; that earlier count remains historical.
+The code/CI baseline on main remains `d93f648d642f3eef102dff072a4bd6fabcd5b515`; the current main HEAD is `12e5da571c2bdba13ec14a386b3b8805ae1bec53`. GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) passed on that exact HEAD: 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and zero skipped tests. Earlier #330 and #366 results remain historical checkpoints. This supersedes the earlier local 649/649 checkpoint below; that earlier count remains historical.
 
 The Tokenizer Lab's separate user-run direct comparison against the active Ollama 0.32.6 runner matched all 343 diagnostic cases exactly. The production prompt counter is still not fully calibrated: 29/29 and 25/25 on short explicit-System cases; 206 vs 204 for long System; 120 vs 113 for multi-line User; user-only fallback is fail-closed in production JS while Ollama reports 563.
 
