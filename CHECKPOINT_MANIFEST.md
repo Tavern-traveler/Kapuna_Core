@@ -6,7 +6,7 @@
 **Целевая ветка / Target branch:** `main`
 **Проверенная база кода и CI / Audited code and CI baseline:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent current-main commits in this audit are documentation-only.
 
-> This manifest records the audited code/CI baseline `d93f648d642f3eef102dff072a4bd6fabcd5b515` and the final documentation-head commit `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`. GitHub Actions #330 passed the code baseline; GitHub Actions #366 also passed the final documentation head on both Ubuntu and Windows.
+> This manifest records the audited code/CI baseline `d93f648d642f3eef102dff072a4bd6fabcd5b515` and the CI-verified documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`. GitHub Actions #330 passed the code baseline; GitHub Actions #366 also passed the final documentation head on both Ubuntu and Windows.
 > Манифест фиксирует проверенную базу кода/CI `d93f648d642f3eef102dff072a4bd6fabcd5b515` и документационный checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`. GitHub Actions #330 прошёл для кодовой базы; GitHub Actions #366 также прошёл для итогового документационного коммита на Ubuntu и Windows.
 
 ## Current verification / Текущая проверка
