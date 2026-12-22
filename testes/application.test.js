@@ -440,3 +440,69 @@ test('Статус остаётся stopping до полного заверше�
         }
     }
 });
+
+test('Остановка приложения ожидает завершения flush логгера', async () => {
+    const logger = createTestLogger();
+
+    let releaseFlush;
+    let notifyFlushStarted;
+    let flushCalls = 0;
+
+    const flushGate = new Promise(resolve => {
+        releaseFlush = resolve;
+    });
+    const flushStarted = new Promise(resolve => {
+        notifyFlushStarted = resolve;
+    });
+
+    logger.flush = () => {
+        flushCalls += 1;
+        notifyFlushStarted();
+        return flushGate;
+    };
+
+    const app = new Application(TEST_CONFIG, { logger });
+    let stopping;
+
+    try {
+        await app.start();
+        stopping = app.stop();
+
+        await flushStarted;
+        assert.equal(
+            app.getStatus().state,
+            'stopping',
+            'Остановка не должна считаться завершённой до окончания flush.'
+        );
+
+        releaseFlush();
+        await stopping;
+
+        assert.equal(flushCalls, 1);
+        assert.equal(app.getStatus().state, 'stopped');
+    } finally {
+        releaseFlush?.();
+        if (stopping) {
+            await stopping.catch(() => {});
+        }
+    }
+});
+
+test('Ошибка flush отражается как ошибка остановки, но не оставляет приложение в состоянии stopping', async () => {
+    const logger = createTestLogger();
+    logger.flush = async () => {
+        throw new Error('Тестовая ошибка flush');
+    };
+
+    const app = new Application(TEST_CONFIG, { logger });
+    await app.start();
+
+    await assert.rejects(
+        app.stop(),
+        /Тестовая ошибка flush/
+    );
+
+    assert.equal(app.isRunning, false);
+    assert.equal(app.isStopping, false);
+    assert.equal(app.getStatus().state, 'stopped');
+});
