@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Differentially compare lab Tekken token IDs with Mistral Common.
+"""Differentially compare original Tekken-pattern token IDs with Mistral Common.
 
 Run from the repository root:
     .\Tokenizer_Lab\.venv\Scripts\python.exe .\Tokenizer_Lab\diagnose_token_id_parity.py
@@ -21,8 +21,11 @@ from mistral_common.tokens.tokenizers.mistral import MistralTokenizer
 ROOT = Path(__file__).resolve().parents[1]
 TOKENIZER_PATH = ROOT / "Tokenizer_Lab" / "tekken.json"
 JS_HARNESS = r"""
+const fs = require('node:fs');
 const { TekkenBpeLab } = require('./Tokenizer_Lab/tekken-bpe-lab.cjs');
 const tokenizer = new TekkenBpeLab();
+const asset = JSON.parse(fs.readFileSync('./Tokenizer_Lab/tekken.json', 'utf8'));
+const originalPattern = asset.config.pattern;
 let input = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', chunk => input += chunk);
@@ -30,7 +33,7 @@ process.stdin.on('end', () => {
   const cases = JSON.parse(input);
   const output = cases.map(item => ({
     name: item.name,
-    token_ids: tokenizer.encodeText(item.text)
+    token_ids: tokenizer.encodeTextWithPattern(item.text, originalPattern)
   }));
   process.stdout.write(JSON.stringify(output));
 });
