@@ -75,7 +75,7 @@ def render_explicit_system_user(messages: list[dict]) -> str:
             raise ValueError("Unsupported role/content at message index {}".format(index))
         previous = collated[-1] if collated else None
         if previous and previous["role"] == message["role"]:
-            previous["content"] += "\\n\\n" + message["content"]
+            previous["content"] += "\n\n" + message["content"]
         else:
             collated.append({"role": message["role"], "content": message["content"]})
 
@@ -90,7 +90,7 @@ def render_explicit_system_user(messages: list[dict]) -> str:
             rendered.append("[INST]" + item["content"] + "[/INST]")
     # The pinned Ollama template contributes one terminal LF. BOS is added by
     # llama.cpp's tokenizer because add_special=true; it is not literal prompt text.
-    return "".join(rendered) + "\\n"
+    return "".join(rendered) + "\n"
 
 
 def discover_runner_port(explicit_port: int | None) -> int:
@@ -131,7 +131,7 @@ def discover_runner_port(explicit_port: int | None) -> int:
     candidates = []
     for process in processes:
         command_line = process.get("CommandLine") or ""
-        match = re.search(r"(?:^|\\s)--port\\s+(\\d+)(?:\\s|$)", command_line)
+        match = re.search(r"(?:^|\s)--port\s+(\d+)(?:\s|$)", command_line)
         if match:
             candidates.append(int(match.group(1)))
     if len(set(candidates)) != 1:
