@@ -1,6 +1,6 @@
 # Kapuna_Core LLM Readiness Report
 
-**Current checkpoint / 2026-12-21:** The prepared publication copy passed **649/649 tests** under Node.js 22.16.0 in Windows PowerShell; the same prepared snapshot passed 649/649 in Linux. The repository publication base is GitHub `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`. The refreshed files have not yet been committed or pushed, and fresh CI for the current snapshot has not run. The separate Vision subsystem and ContextManager are implemented. Tekken v13 tokenizer parity with Mistral Common and Ollama remains under investigation; see the latest calibration section below. Real LLM integration remains deferred.
+**Current checkpoint / 2026-12-22:** The prepared publication copy passed **649/649 tests** under Node.js 22.16.0 in Windows PowerShell; the same prepared snapshot passed 649/649 in Linux. The repository publication base is GitHub `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`. The refreshed files have not yet been committed or pushed, and fresh CI for the current snapshot has not run. The separate Vision subsystem and ContextManager are implemented. Tekken v13 tokenizer parity with Mistral Common and Ollama remains under investigation; see the latest calibration section below. Real LLM integration remains deferred.
 
 
 [🇬🇧 English](LLM_READINESS_REPORT.en.md) | [🇷🇺 Русский](LLM_READINESS_REPORT.md)
@@ -139,3 +139,19 @@ Tokenizer parity is not yet complete. In four controlled System-present scenario
 For a User-only request, Mistral Common counted 13 while Ollama reported 563. The inspected Ollama template contains a built-in long `SYSTEM_PROMPT` fallback when no SystemMessage is supplied. This explains why the two requests are not equivalent, but exact token-by-token reproduction of the fallback is still pending. Template SHA-256: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
 
 The full automated suite passes **649/649** in the current prepared snapshot under Node.js 22.16.0 in both Linux and the user's Windows PowerShell publication copy. Fresh GitHub Actions for this snapshot remain pending. Live `prompt_eval_count` parity and the actual allocated context window remain unverified. Do not change production pre-tokenization based on the partial comparisons.
+
+## 2026-12-22 tokenizer calibration update
+
+The exact final LF in the Ollama template is confirmed to explain the +1 delta for the four controlled explicit-System prompts. Ollama v0.32.6 Mistral 3 compatibility handling can change the effective pre-tokenizer from GGUF `default` to Tekken. llama.cpp b10242 uses the original merge-table pair index as BPE priority, not the output vocabulary rank.
+
+The inspected JS tokenizer still uses the wrong source for pair priority and lacks Tekken's early whole-fragment vocabulary lookup. These are laboratory implementation targets only. Production tokenizer and real LLM activation remain unchanged; full token-ID parity is not established. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` and `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
+
+
+## GitHub Actions verification — 2026-12-22
+
+Follow-up commit `01fd5978af7dad838a0832c35684bba9ec1a5d60` passed the full GitHub Actions matrix after adding the path-specific `.gitattributes` rule for `Tokenizer_Lab/tekken.json`: **649/649 passed, 0 failed on Windows; 649/649 passed, 0 failed on Ubuntu**. Workflow run: [Tests #257](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001202241). This confirms that Windows line-ending conversion caused the tokenizer asset SHA mismatch in the earlier run.
+
+
+## Final GitHub Actions verification — 2026-12-22
+
+The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` passed the GitHub Actions matrix: **649/649 passed, 0 failed on Ubuntu; 649/649 passed, 0 failed on Windows**. Workflow run: [Tests #258](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001803641). The byte-exact merge-table parts, restoration script, provenance note, and documentation updates are included in this tested commit.

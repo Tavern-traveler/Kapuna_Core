@@ -1,13 +1,13 @@
 # Checkpoint manifest / Манифест контрольной точки
 
-**Дата / Date:** 2026-12-21
+**Дата / Date:** 2026-12-22
 **Репозиторий / Repository:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)
 **Видимость / Visibility:** Public / Публичный
 **Целевая ветка / Target branch:** `main`
-**База публикационной копии / Publication-copy base:** `ece5f6760b38df394d33ac74045be3d080a53db7`
+**База публикационной копии / Publication-copy base:** `b92cbe23e66faf5c321b5d8ecd6968939f031223`
 
-> Этот документ описывает подготовленное локальное рабочее состояние поверх актуальной `main`, а не уже опубликованный коммит. Изменения ещё не отправлены в GitHub; после итогового commit hash и CI-результаты нужно дополнить.
-> This manifest describes a prepared local working state based on current `main`, not an already published commit. Changes have not yet been pushed to GitHub; add the final commit hash and CI results after publication.
+> This checkpoint is being updated directly on top of the published GitHub main commit shown above. The final resulting commit and CI run should be recorded in the next checkpoint refresh.
+> Эта контрольная точка обновляется непосредственно поверх опубликованного коммита GitHub main, указанного выше. Итоговый commit и результат CI следует записать при следующем обновлении манифеста.
 
 ## Current verification / Текущая проверка
 
@@ -69,3 +69,27 @@
 2. Проверить `git status`, `git diff --check`, список удалений и staged diff; никаких force-push и массовых удалений.
 3. Выполнить один commit поверх актуальной `main` и отправить в `main` только после финальной проверки.
 4. Запустить GitHub Actions для нового commit и добавить его точный hash/результаты сюда.
+
+
+## 2026-12-22 — tokenizer calibration update
+
+The four controlled explicit-System prompts now have a confirmed template-framing explanation for the Ollama/Mistral Common +1 delta: the exact Ollama template preserves one final LF, and the user's with/without-LF test measured exactly one token difference in all four cases. This is not a universal correction.
+
+Source inspection of Ollama v0.32.6 and llama.cpp b10242 found that Mistral 3 compatibility handling can switch GGUF `default` to Tekken. The GGUF merge table uses pair indices as BPE priorities, separate from vocabulary token ranks. The validated export contains 269,443 unique valid pairs; its SHA-256 and detailed checks are recorded in `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
+
+The inspected JavaScript tokenizer's BPE priority lookup does not yet match llama.cpp semantics and lacks Tekken's early whole-fragment vocabulary lookup. This is a lab-only implementation target. Production code remains unchanged; full token-ID parity is not established; real LLM integration remains deferred. The 649/649 suite result is the previously verified baseline, not a fresh run after this documentation-only update. Fresh GitHub Actions must run on the resulting commit.
+
+
+## Windows checkout integrity / Целостность checkout Windows
+
+GitHub Actions on the first documentation commit passed 649/649 on Ubuntu but exposed a Windows-only line-ending conversion issue for `Tokenizer_Lab/tekken.json`: the working-tree SHA-256 differed from the pinned asset hash, and tokenizer-dependent tests fell back or failed. A path-specific `.gitattributes` rule now disables text conversion for this exact asset. The follow-up Windows CI result is pending; do not mark the fix verified until that run completes.
+
+
+## GitHub Actions verification — 2026-12-22
+
+The follow-up commit `01fd5978af7dad838a0832c35684bba9ec1a5d60` passed the full GitHub Actions matrix after adding the path-specific `.gitattributes` rule for `Tokenizer_Lab/tekken.json`: **649/649 passed, 0 failed on Windows; 649/649 passed, 0 failed on Ubuntu**. Workflow run: [Tests #257](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001202241). This confirms the Windows line-ending conversion was the cause of the tokenizer asset SHA mismatch in the earlier run.
+
+
+## Final GitHub Actions verification — 2026-12-22
+
+The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` passed the GitHub Actions matrix: **649/649 passed, 0 failed on Ubuntu; 649/649 passed, 0 failed on Windows**. Workflow run: [Tests #258](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001803641). The byte-exact merge-table parts, restoration script, provenance note, and documentation updates are included in this tested commit.

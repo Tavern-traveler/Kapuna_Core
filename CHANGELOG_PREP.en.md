@@ -166,3 +166,32 @@ A trailing-newline explanation for the consistent System-present Ollama offset i
 The publication working copy was fast-forwarded to GitHub `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`. A total of 47 non-documentation files (source, tests, and tokenizer assets) were copied from the canonical working tree. SHA-256 verification matched for all 47 files; 26 pre-existing destination files were backed up before replacement. No files were deleted and no commit or push was performed during this transfer.
 
 The publication copy passed **649/649 tests** under Node.js 22.16.0 in Windows PowerShell. The same prepared snapshot passed 649/649 in the Linux environment. Fresh GitHub Actions for the current snapshot remain pending. Documentation reconciliation is being handled as a separate step so GitHub-only public policies and community documents are preserved.
+
+
+## 2026-12-22 — Stage 2 tokenizer/context calibration
+
+- Confirmed that the final LF emitted by the exact Ollama template explains the +1 count over Mistral Common in all four controlled explicit-System prompts; no generic +1 correction is introduced.
+- Verified from Ollama v0.32.6 source that Mistral 3 compatibility handling can select Tekken even when the original GGUF metadata reports `default`.
+- Inspected llama.cpp b10242 BPE merge handling: the merge-array pair index is the priority, distinct from the final token's vocabulary rank.
+- Validated the exported 269,443-pair merge table against the 131,072-entry Tekken vocabulary; its SHA-256 and structural checks are recorded in the Tokenizer Lab.
+- Identified two lab implementation gaps: pair priority currently derives from vocabulary rank, and the Tekken whole-fragment lookup is missing.
+- Production tokenizer, Ollama configuration, `num_ctx`, and real LLM activation remain unchanged. Full token-ID parity is still open.
+
+
+## 2026-12-22 — Windows tokenizer asset integrity
+
+- GitHub Actions exposed a Windows-only checkout issue: automatic line-ending conversion changed the working bytes of `Tokenizer_Lab/tekken.json`, causing its pinned SHA-256 check to fail and forcing the context tokenizer into its character-guarded fallback.
+- Added a path-specific Git attribute to preserve the tokenizer asset byte-for-byte on Windows and other platforms.
+- This is a repository checkout-integrity fix; the tokenizer algorithm and model configuration are unchanged.
+
+
+## 2026-12-22 — Preserve the complete GGUF merge table
+
+- Added the complete 269,443-record merge-table export as ordered byte-exact parts so the original 3,680,903-byte stream can be reconstructed without alteration.
+- Added `Tokenizer_Lab/assemble-merge-table.cjs`, which restores the JSON and verifies the original SHA-256 before writing it.
+- Added provenance and license-context documentation for the exported tokenizer metadata.
+
+
+## Final GitHub Actions verification — 2026-12-22
+
+The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` passed the GitHub Actions matrix: **649/649 passed, 0 failed on Ubuntu; 649/649 passed, 0 failed on Windows**. Workflow run: [Tests #258](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001803641). The byte-exact merge-table parts, restoration script, provenance note, and documentation updates are included in this tested commit.

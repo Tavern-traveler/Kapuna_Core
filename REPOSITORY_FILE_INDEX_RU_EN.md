@@ -1,6 +1,6 @@
 # Repository File Index / Каталог файлов репозитория
 
-**Publication base / База публикации:** `main` at `ece5f6760b38df394d33ac74045be3d080a53db7` (2026-12-21). The entries below describe the prepared local publication tree; they are not yet a published commit. / База публикации — `main` на `ece5f6760b38df394d33ac74045be3d080a53db7` (2026-12-21). Перечень ниже описывает подготовленное локальное дерево публикации; это ещё не опубликованный коммит.
+**Publication base / База публикации:** `main` at `b92cbe23e66faf5c321b5d8ecd6968939f031223` (2026-12-22). The entries below describe the current published tree and its documented calibration checkpoint. / База публикации — `main` на `ece5f6760b38df394d33ac74045be3d080a53db7` (2026-12-21). Перечень ниже описывает текущее опубликованное дерево и документированную контрольную точку калибровки.
 
 This index explains what each tracked file is for. It describes file purpose, not the commit that last changed it. Runtime data, local model files, and private archives are intentionally not listed.
 
@@ -20,9 +20,14 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `PROJECT_STATUS_RU_EN.md` — RU/EN: единый актуальный обзор архитектуры, проверок, ограничений и ближайших контрольных точек. / Consolidated bilingual overview of architecture, verification, limitations, and next gates.
 - `CONTEXT_MANAGER_RU_EN.md` — RU/EN: архитектура ContextManager, бюджетирование контекста и ограничения безопасности. / ContextManager architecture, context budgeting, and safety boundaries.
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — RU/EN: native tool-call transport, allowlist, approval gate и CLI round-trip. / Native tool-call transport, allowlist, approval gate, and CLI round trip.
-- `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` — RU/EN: воспроизводимые сравнения Mistral Common, Tekken pattern, production JS и Ollama prompt counts. / Reproducible comparisons of Mistral Common, Tekken pattern, production JS, and Ollama prompt counts.
+- `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` — RU/EN: объединённый журнал калибровки, включая подтверждённый LF шаблона и результаты анализа BPE. / Consolidated calibration log, including confirmed template LF and BPE source findings.
+- `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md` — RU/EN: анализ исходников Ollama v0.32.6 и llama.cpp b10242, merge-таблицы GGUF и конкретных расхождений JS-токенизатора. / Source-level analysis of Ollama v0.32.6, llama.cpp b10242, the GGUF merge table, and concrete JS tokenizer mismatches.
+- `Tokenizer_Lab/MERGE_TABLE_PROVENANCE.md` — RU/EN: происхождение, контрольная сумма, лицензия и инструкция восстановления экспортированной GGUF merge-таблицы. / Provenance, checksum, license context, and restoration instructions for the exported GGUF merge table.
+- `Tokenizer_Lab/merge-table-parts/` — ordered byte-exact parts of the exported merge-table JSON; use `assemble-merge-table.cjs` to reconstruct and verify the original file.
+- `Tokenizer_Lab/assemble-merge-table.cjs` — restores the merge-table export from ordered parts and verifies its SHA-256 and record count.
 
 - `.gitignore` — RU: исключает локальные данные, журналы, секреты и другие файлы, которые нельзя добавлять в Git. EN: Excludes local data, logs, secrets, and other files that must not be committed.
+- `.gitattributes` — RU/EN: фиксирует байтовую целостность Tekken tokenizer asset, запрещая преобразование окончаний строк для `Tokenizer_Lab/tekken.json`. / Preserves the Tekken tokenizer asset byte-for-byte by disabling line-ending conversion for `Tokenizer_Lab/tekken.json`.
 - `02_COMMUNITY_CHARTER_RU_EN.md` — RU: двуязычная хартия ценностей и принципов сообщества. EN: Bilingual charter describing community values and principles.
 - `03_NAME_BRAND_POLICY_RU_EN.md` — RU: правила использования названий, бренда и идентичности проекта. EN: Policy for project names, branding, and identity use.
 - `ACCESSIBILITY_AND_ASSISTIVE_USE.md` — RU: рекомендации по доступности и корректному использованию помощника с ассистивными технологиями. EN: Accessibility guidance for using the assistant with assistive technologies.
@@ -247,3 +252,8 @@ This index explains what each tracked file is for. It describes file purpose, no
 ## Current verification note / Примечание о текущей проверке
 
 The prepared publication copy passed 649/649 tests under Node.js 22.16.0 in Windows PowerShell; the same prepared snapshot passed 649/649 in Linux. Fresh GitHub Actions for the current snapshot have not run. The file index describes the prepared tree based on `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`; it should be checked once more against the final committed tree. / Подготовленная публикационная копия прошла 649/649 тестов под Node.js 22.16.0 в Windows PowerShell; тот же снимок прошёл 649/649 в Linux. Свежий GitHub Actions для текущего состояния ещё не запускался. Каталог описывает подготовленное дерево на базе `main` с `ece5f6760b38df394d33ac74045be3d080a53db7`; после финального коммита его нужно ещё раз сверить с опубликованным деревом.
+
+
+## 2026-12-22 calibration documentation / Документация калибровки
+
+The Tokenizer Lab now records the confirmed final-LF differential, Ollama's effective Mistral 3 Tekken selection, GGUF merge-pair priority semantics, merge-table validation, and the remaining laboratory-only implementation work. Full token-ID parity is not claimed.
