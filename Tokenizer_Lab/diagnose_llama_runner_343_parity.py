@@ -39,7 +39,7 @@ def build_native_reference():
             native_diag.Path(directory)
         )
         native_input = "".join(
-            item["text_utf8_hex"] + "\\t" + item["regex_hex"] + "\\n"
+            item["text_utf8_hex"] + "\t" + item["regex_hex"] + "\n"
             for item in prepared
         )
         completed = native_diag.subprocess.run(
@@ -214,7 +214,7 @@ def main() -> int:
         "native_compiler": compiler,
     }, ensure_ascii=False, indent=2))
     if mismatches:
-        print("\\n=== FIRST 25 MISMATCHES ===")
+        print("\n=== FIRST 25 MISMATCHES ===")
         print(json.dumps(mismatches[:25], ensure_ascii=False, indent=2))
         return 1
 
