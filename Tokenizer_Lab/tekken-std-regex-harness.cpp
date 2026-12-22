@@ -13,6 +13,17 @@
 #include <string>
 #include <vector>
 
+enum UnicodeFlag : uint16_t {
+    FLAG_UNDEFINED = 0x0001,
+    FLAG_NUMBER = 0x0002,
+    FLAG_LETTER = 0x0004,
+    FLAG_ACCENT_MARK = 0x0010,
+    FLAG_PUNCTUATION = 0x0020,
+    FLAG_SYMBOL = 0x0040,
+    FLAG_MASK_CATEGORIES = 0x00FF,
+    FLAG_WHITESPACE = 0x0100
+};
+
 static int hex_value(char c) {
     if (c >= '0' && c <= '9') return c - '0';
     if (c >= 'a' && c <= 'f') return c - 'a' + 10;
@@ -68,13 +79,13 @@ static uint16_t flags_for(uint32_t cp) {
         [](uint32_t value, const std::pair<uint32_t, uint16_t> & entry) {
             return value < entry.first;
         });
-    uint16_t flags = unicode_cpt_flags::UNDEFINED;
+    uint16_t flags = FLAG_UNDEFINED;
     if (it != begin) {
         --it;
         flags = it->second;
     }
     if (unicode_set_whitespace.find(cp) != unicode_set_whitespace.end()) {
-        flags |= unicode_cpt_flags::WHITESPACE;
+        flags |= FLAG_WHITESPACE;
     }
     return flags;
 }
@@ -89,16 +100,16 @@ static std::string collapse_with_pinned_unicode_tables(const std::string & utf8)
             continue;
         }
         const uint16_t flags = flags_for(cp);
-        if (flags & unicode_cpt_flags::WHITESPACE) {
+        if (flags & FLAG_WHITESPACE) {
             collapsed.push_back(static_cast<char>(0x0B));
             continue;
         }
-        switch (flags & unicode_cpt_flags::MASK_CATEGORIES) {
-            case unicode_cpt_flags::NUMBER: collapsed.push_back(static_cast<char>(0xD1)); break;
-            case unicode_cpt_flags::LETTER: collapsed.push_back(static_cast<char>(0xD2)); break;
-            case unicode_cpt_flags::PUNCTUATION: collapsed.push_back(static_cast<char>(0xD3)); break;
-            case unicode_cpt_flags::ACCENT_MARK: collapsed.push_back(static_cast<char>(0xD4)); break;
-            case unicode_cpt_flags::SYMBOL: collapsed.push_back(static_cast<char>(0xD5)); break;
+        switch (flags & FLAG_MASK_CATEGORIES) {
+            case FLAG_NUMBER: collapsed.push_back(static_cast<char>(0xD1)); break;
+            case FLAG_LETTER: collapsed.push_back(static_cast<char>(0xD2)); break;
+            case FLAG_PUNCTUATION: collapsed.push_back(static_cast<char>(0xD3)); break;
+            case FLAG_ACCENT_MARK: collapsed.push_back(static_cast<char>(0xD4)); break;
+            case FLAG_SYMBOL: collapsed.push_back(static_cast<char>(0xD5)); break;
             default: collapsed.push_back(static_cast<char>(0xD0)); break;
         }
     }
