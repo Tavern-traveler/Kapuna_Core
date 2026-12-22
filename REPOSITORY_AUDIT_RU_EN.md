@@ -121,3 +121,19 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 The native b10242 compatibility-regex differential reported 308/343 and 35 differences on both Windows/MSVC and Ubuntu/clang++; it is an informational `continue-on-error` step, so the script's exit code 1 does not fail the workflow. This is distinct from the separate user-run direct comparison against the active Ollama runner, which passed 343/343.
 
 The audit documentation checkpoint passed CI. Later commits that only update the audit record itself remain documentation-only; the final current-main head should be checked for its own workflow result before making an exact-head claim.
+
+
+## 9. Superseding main-head and Stage 1 documentation review / Актуальная проверка HEAD main и документации Stage 1
+
+**Current main head / Текущий HEAD main:** `12e5da571c2bdba13ec14a386b3b8805ae1bec53` (2026-12-22). Earlier sections describe the bounded audit snapshot; this section supersedes only the current-head/CI status.
+
+GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) was fetched for this exact commit and completed with conclusion `success`. Both matrix jobs passed **657/657 tests, 0 failures, 0 skipped** on Windows and Ubuntu. This is the latest exact-head CI evidence verified during this review. It does not convert the earlier selected-file repository audit into a full-history security certification.
+
+Stage 1 documentation cross-check:
+- The current entry-point review is complete for the existing CLI, approval bridge, and command surfaces. Future entry points must be reviewed when introduced; the earlier wording that implied a fresh review of every existing entry point was stale.
+- logger.flush() exists and the CLI invokes it after application shutdown. Application.stop() does not itself await the logger flush; the logger has no explicit rotate() or close() API. A deterministic lifecycle test/contract remains open. Do not claim log rotation is implemented.
+- A controlled process-interruption test during persistence remains open. Existing two-process conflict tests prove concurrent-writer conflict handling, not recovery after an abrupt process interruption.
+- File replacement including simulated rename failure, MemoryStore restart lifecycle, and live multi-process conflict are already covered by existing tests and should not be duplicated as missing work.
+- SECURITY.md now explicitly states that a string actor label/context is not authentication; this caveat is part of the documentation reconciliation.
+
+The repository-level audit remains bounded: current branch protection/rulesets, full-history secret scanning, exhaustive licence/provenance review, and local checkout integrity still require their separately stated checks.
