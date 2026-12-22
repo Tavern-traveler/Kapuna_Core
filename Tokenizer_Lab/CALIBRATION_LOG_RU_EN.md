@@ -1,172 +1,321 @@
 # Tokenizer calibration log / Журнал калибровки токенизатора
 
+## Scope / Назначение
 
+This log records reproducible tokenizer and Ollama prompt-count experiments for the `ministral-3:3b` tag. It separates user-run measurements, independent repository tests, and hypotheses. No model settings or `num_ctx` values are changed by the calibration work.
 
-**Date / Дата:** 2026-12-21
+Этот журнал фиксирует воспроизводимые проверки токенизатора и подсчёта prompt для тега `ministral-3:3b`. Измерения пользователя, независимые тесты репозитория и гипотезы разделены. В ходе калибровки настройки модели и `num_ctx` не изменяются.
 
-**Model tag / Тег модели:** `ministral-3:3b`
+## Pinned environment / Зафиксированная среда
 
-**Ollama version / Версия Ollama:** `0.32.6`
+| Item | Value |
+|---|---|
+| Model tag | `ministral-3:3b` |
+| Ollama | `0.32.6` (user-reported local runtime) |
+| Mistral Common | `1.12.0` (bundled environment metadata) |
+| Tekken asset | `Tokenizer_Lab/tekken.json` |
+| Tekken asset SHA-256 | `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843` |
+| Repository baseline | `repo_canonical_3.zip` |
+| Repository ZIP SHA-256 | `1bdb5e5706940b89939a4928f064b192b7ffdd64fb4b5692719b44ccc78de056` |
 
-**Status / Статус:** diagnostic investigation; parity not yet established / диагностическое исследование; совместимость ещё не подтверждена.
+## Baseline test record / Исходная запись тестов
 
+| Run | Runtime | Tests | Result |
+|---|---|---:|---|
+| User run, 2026-12-21 | Windows, Node.js `v22.16.0` | 649 | **649 passed, 0 failed**; 29.86 s |
+| Independent run from `repo_canonical_3.zip` | Linux, Node.js `v22.16.0` | 649 | **649 passed, 0 failed**; 9.18 s |
 
+The full suite was run before calibration changes. No production source files have been modified in this investigation.
 
-## Asset integrity / Целостность asset
+Полный набор тестов выполнен до изменений калибровки. В ходе этого исследования рабочие файлы приложения пока не изменялись.
 
+## Previously measured prompt counts / Ранее полученные значения
 
+The following values were reported from the user's local `MistralTokenizer` and Ollama runs on 2026-12-21. The positive delta means Ollama reported one more prompt token.
 
-The repository includes the Tekken v13 tokenizer asset for Ministral 3 3B Instruct.
+Следующие значения получены в локальных запусках пользователя через `MistralTokenizer` и Ollama 21.12.2026. Положительная разница означает, что Ollama сообщила на один токен больше.
 
+| Scenario | MistralTokenizer | Ollama `prompt_eval_count` | Delta |
+|---|---:|---:|---:|
+| One exchange | 21 | 22 | +1 |
+| Two exchanges | 40 | 41 | +1 |
+| Three exchanges | 52 | 53 | +1 |
+| System: `Ты — Карина Хитори, персональный помощник.`; user: `Привет! Расскажи о себе.` | 28 | 29 | +1 |
+| Same system; user: `Назови своё имя.` | 24 | 25 | +1 |
+| User only: `Привет! Расскажи о себе.` | 13 | 563 | +550 |
 
+Six system-present checks were reported as showing the same non-accumulating `+1` delta. Five concrete rows are preserved above; the sixth input/count pair is not present in the recovered record and is intentionally not reconstructed.
 
-- File: `Tokenizer_Lab/tekken.json`
+Пользователь сообщил о шести проверках с SystemMessage, во всех наблюдалась одинаковая, не накапливающаяся разница `+1`. Выше сохранены пять конкретных пар; входные данные и значения шестой проверки в восстановленной записи отсутствуют и не реконструируются.
 
-- SHA-256: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`
+The `+550` user-only result is a separate condition. It is consistent with Ollama applying a model-level `SYSTEM` fallback when no explicit system message is sent, but the exact fallback content and its token contribution have not yet been isolated by this experiment.
 
-- The asset hash matches the verified official asset used for this diagnostic.
+Результат `+550` без SystemMessage — отдельное условие. Он согласуется с применением Ollama встроенного в модель `SYSTEM` fallback при отсутствии явного system-сообщения, однако точное содержимое fallback и его вклад в число токенов этим экспериментом ещё не изолированы.
 
-- The JavaScript runtime counter uses the asset without requiring a Python virtual environment.
+## Independent JS counter check / Независимая проверка JS-счётчика
 
+Using the exact two system-present inputs above, the JavaScript counter in `src/llm/tokenizers/tekken-v13.js` returned:
 
+| Scenario | Karina JS prompt count | Previously measured Ollama count |
+|---|---:|---:|
+| System + `Привет! Расскажи о себе.` | 29 | 29 |
+| System + `Назови своё имя.` | 25 | 25 |
 
-## Compared paths / Сравниваемые пути
+This is evidence that the repository's llama.cpp-default pre-tokenization path matches the two recorded Ollama counts. It does not by itself prove parity for every prompt, history shape, tool schema, or runtime build.
 
+Для двух точных запросов с SystemMessage JS-счётчик совпал с ранее полученными значениями Ollama. Это подтверждает совпадение на этих двух примерах, но не доказывает универсальное совпадение для любых prompt, истории, схем инструментов или сборки runtime.
 
+## Working hypothesis / Рабочая гипотеза
 
-1. **Mistral Common chat** — reference counts and token IDs from the Mistral Common implementation.
+The earlier interpretation of `tokenizer.ggml.pre=default` as proof that the hand-written JavaScript `default` split pipeline was correct is superseded by the differential run below. The metadata value is real, but the diagnostic comparison shows that the current JS implementation of that path does not reproduce the Tekken text counts on the extended samples. Metadata alone does not validate the custom port.
 
-2. **Original Tekken pre-tokenizer pattern** — isolated pre-tokenizer path tested against the reference.
+Ранее сделанная трактовка `tokenizer.ggml.pre=default` как доказательства корректности написанного вручную JS-пайплайна `default` заменяется результатами дифференциального запуска ниже. Значение метаданных действительно присутствует, однако сравнение показывает, что текущая JS-реализация этого пути не воспроизводит подсчёты Tekken на расширенных примерах. Одних метаданных недостаточно для подтверждения корректности собственного порта.
 
-3. **Karina production JavaScript counter** — the current application-side implementation.
+**Status: superseded hypothesis.** The precise relationship between GGUF's `default` label, llama.cpp's actual selected tokenizer implementation, the Tekken JSON regex, and Ollama's final prompt rendering still requires source-level verification. No production correction is accepted yet.
 
-4. **Ollama `prompt_eval_count`** — runtime count reported by the user's Ollama 0.32.6 instance.
+**Статус: прежняя гипотеза заменена.** Точная связь между меткой `default` в GGUF, фактически выбранной реализацией токенизатора llama.cpp, regex из Tekken JSON и итоговым рендерингом prompt в Ollama всё ещё требует проверки по исходному коду. Исправление production-кода пока не принимается.
 
+## Next controlled run / Следующий контролируемый запуск
 
+Run from the repository root in the bundled Windows environment:
 
-These paths must not be conflated: matching a pre-tokenizer pattern on selected text fragments does not prove complete chat-template or runtime parity.
+```powershell
+.\Tokenizer_Lab\.venv\Scripts\python.exe .\Tokenizer_Lab\diagnose_prompt_parity.py
+```
 
+The script uses the existing `tekken.json`, Mistral Common, Node.js counter, and local `http://127.0.0.1:11434/api/chat`. It sends three requests with `num_predict=1` and `temperature=0`:
 
+1. Explicit System + primary User message.
+2. The same System + alternate User message.
+3. User-only control, to observe the model-level fallback condition.
 
-## Four controlled System-present scenarios / Четыре контролируемых сценария с System
+The script does not change `num_ctx`, model configuration, or repository runtime configuration. It prints raw text-token counts from Mistral Common and Karina JS, complete prompt counts, and Ollama's returned `prompt_eval_count`.
 
+Скрипт не меняет `num_ctx`, настройки модели или runtime-конфигурацию репозитория. Он выводит сырые текстовые подсчёты Mistral Common и JS-счётчика Карины, полные подсчёты prompt и фактический `prompt_eval_count` Ollama.
 
+## Current limitations / Текущие ограничения
 
-| Scenario / Сценарий | Mistral Common chat | Original Tekken pattern | Karina JS production | Ollama `prompt_eval_count` |
+- Live Ollama results still require execution on the user's Windows machine.
+- The user-only `+550` condition is not used to calibrate the normal explicit-System path.
+- No context-window size is inferred from model metadata or these prompt-count experiments.
+- No real LLM integration or `num_ctx` change is part of this calibration stage.
 
-|---|---:|---:|---:|---:|
+- Результаты реальной Ollama требуют запуска на Windows-компьютере пользователя.
+- Условие `+550` без SystemMessage не используется для калибровки обычного пути с явным SystemMessage.
+- Размер контекстного окна не выводится из метаданных модели или этих экспериментов с подсчётом prompt.
+- Подключение реальной LLM и изменение `num_ctx` не входят в этот этап калибровки.
 
-| Short System + User / Короткий System + User | 28 | 28 | 29 | 29 |
+## Diagnostic bridge verification / Проверка диагностического канала
 
-| Alternative User / Альтернативный User | 24 | 24 | 25 | 25 |
+The diagnostic script in the inspected repository snapshot explicitly configures the Python↔Node subprocess bridge with `encoding="utf-8"` and `errors="strict"`. Its Node harness also explicitly decodes stdin as UTF-8. Running that exact embedded harness from Python with the exact diagnostic strings produced:
 
-| Long System + User / Длинный System + User | 203 | 203 | 206 | 204 |
+| Input | Karina JS raw text count |
+|---|---:|
+| `Ты — Карина Хитори, персональный помощник.` | 14 |
+| `Привет! Расскажи о себе.` | 10 |
+| `Назови своё имя.` | 6 |
 
-| System + multiline User / System + многострочный User | 112 | 112 | 120 | 113 |
+The full prompt counts from the same harness were **29** and **25** for the two explicit-System cases. The user-only case correctly failed closed with the intended Russian error. A direct Node check independently returned the same raw text counts. Replacing the em dash (`—`) in the system string with an ASCII hyphen (`-`) also returned 14, so punctuation variation does not explain the earlier inflated count in this test.
 
+В проверенном снимке репозитория диагностический скрипт явно задаёт `encoding="utf-8"` и `errors="strict"` для канала Python↔Node; Node-harness также явно декодирует stdin как UTF-8. Запуск именно встроенного в скрипт harness из Python с теми же диагностическими строками дал значения **14 / 10 / 6**. Полные подсчёты prompt составили **29 / 25**. Случай без SystemMessage корректно отклонён с ожидаемым русским сообщением. Прямая проверка Node независимо вернула те же значения. Замена длинного тире (`—`) на обычный дефис (`-`) в system-строке также дала 14, поэтому различие пунктуации не объясняет прежние завышенные значения.
 
+**Important limitation / Важное ограничение:** the earlier user-provided run reported JS text counts `29/17/10` and prompt counts `51/44`. Those values cannot be reproduced from the diagnostic script currently inspected. A Windows locale-encoding mismatch is a plausible explanation for mojibake in that earlier output, but the exact earlier script version and byte stream are not available here; therefore the transport-encoding cause is **not proven**. Do not treat the old JS counts as valid calibration data. The corrected/current script should be rerun on Windows to confirm its output in the user's actual environment.
 
-### Observations / Наблюдения
+**Важное ограничение:** в ранее присланном результате пользователя JS-счётчики составляли `29/17/10`, а prompt-счётчики — `51/44`. Воспроизвести эти значения из проверенной сейчас версии диагностического скрипта не удалось. Несовпадение системной кодировки Windows — правдоподобное объяснение прежней «кракозябры», но точная версия старого скрипта и фактический поток байтов недоступны; следовательно, причина через кодировку **не доказана**. Старые JS-значения нельзя использовать как калибровочные. Нужно повторно запустить текущую версию скрипта на Windows и подтвердить результат в реальной среде пользователя.
 
+**Disposition / Вывод:** retain the independently reported Mistral Common chat counts (28/24) and Ollama counts (29/25) as observations from the earlier run, but keep the one-token delta unresolved. The current JS counter reproduces Ollama's two prompt counts in the local harness check; live Ollama parity still needs a fresh Windows run. No production source changes were made.
 
+**Вывод:** ранее полученные значения Mistral Common (28/24) и Ollama (29/25) сохраняются как независимые наблюдения, но причина разницы в один токен остаётся открытой. Текущий JS-счётчик воспроизводит оба значения prompt Ollama в локальной проверке harness; совпадение с реальной Ollama ещё нужно подтвердить повторным запуском на Windows. Рабочие файлы приложения не изменялись.
 
-- The original Tekken pattern matched Mistral Common on all four controlled scenarios.
 
-- It also matched Mistral Common on eight inspected text fragments.
+## Extended prompt-shape calibration / Расширенная калибровка форм prompt
 
-- The current production JavaScript counter overcounted the four System-present cases by 1, 1, 3, and 8 respectively.
+The next diagnostic revision adds two explicit-System cases while retaining the two short controls and the user-only fallback control:
 
-- Ollama reported 1, 1, 1, and 1 more token than Mistral Common in these four cases.
+1. A longer, multi-sentence Russian system instruction followed by the primary user message.
+2. The original short system instruction followed by a multi-line user message containing list markers, digits, Cyrillic characters, punctuation, a currency symbol, and an emoji.
 
-- The four Mistral token-ID sequences begin with BOS ID 1 and end with ID 4. Therefore, a simple explanation that Ollama's +1 is only an extra BOS token is not supported.
+The diagnostic still compares Mistral Common raw text/chat counts, Karina JS raw text/full-prompt counts, and live Ollama `prompt_eval_count`. It continues to use `num_predict=1`, `temperature=0`, and `keep_alive=5m`; it does not set `num_ctx` or alter model configuration.
 
-- The hypothesis that a final newline in the rendered Ollama template explains the stable +1 is being tested; it is not yet proven.
+Следующая версия диагностики добавляет два сценария с явным SystemMessage, сохраняя два коротких контрольных сценария и проверку model-level fallback:
 
+1. Более длинная системная инструкция на русском языке из нескольких предложений с последующим основным сообщением пользователя.
+2. Исходная короткая системная инструкция и многострочное сообщение пользователя со списком, цифрами, кириллицей, пунктуацией, символом валюты и эмодзи.
 
+Диагностика по-прежнему сопоставляет сырые текстовые и полные chat/prompt-подсчёты Mistral Common и Karina JS с фактическим `prompt_eval_count` Ollama. Используются `num_predict=1`, `temperature=0` и `keep_alive=5m`; `num_ctx` и конфигурация модели не меняются.
 
-## User-only fallback case / Сценарий только с User
+**Expected interpretation / Интерпретация:** each live Ollama result is an observation for this exact input and local runtime. A match across these cases increases confidence in the JS prompt counter but does not establish universal parity for all message roles, tool calls, or other Ollama/llama.cpp builds.
 
+**Ожидаемая интерпретация:** каждый результат Ollama является наблюдением для конкретного входа и локальной сборки runtime. Совпадение на этих сценариях повысит уверенность в JS-счётчике prompt, но не докажет универсальное совпадение для всех ролей сообщений, вызовов инструментов или других сборок Ollama/llama.cpp.
 
+### Extended JS harness smoke check / Проверка расширенного JS-harness
 
-- Mistral Common chat: **13**
+The expanded five-case payload was passed through the exact embedded Node.js harness on Linux (Node.js v22.16.0). The JS counter returned:
 
-- Ollama `prompt_eval_count`: **563**
+| Case | JS prompt tokens | JS raw text counts (system / user) |
+|---|---:|---:|
+| Short primary | 29 | 14 / 10 |
+| Short alternate | 25 | 14 / 6 |
+| Long system | 206 | 191 / 10 |
+| Multi-line user | 120 | 14 / 101 |
+| User-only fallback control | fail-closed | user 10 |
 
+This is a local JS-harness smoke check only. No `mistral_common` or live Ollama result is available from the Linux container, so the three new/retained prompt totals must still be compared against the user's Windows run before they are treated as Ollama parity measurements.
 
+Расширенный набор из пяти сценариев прошёл через тот же встроенный Node.js-harness в Linux (Node.js v22.16.0). JS-счётчик вернул значения из таблицы. Это только локальная проверка JS-harness: в Linux-контейнере нет `mistral_common` и доступа к локальной Ollama пользователя. Поэтому новые подсчёты ещё нужно сопоставить с результатами Windows-запуска, прежде чем считать их подтверждённым совпадением с Ollama.
 
-The inspected Ollama template contains a built-in long `SYSTEM_PROMPT` that is supplied when no SystemMessage exists. This means the User-only request is not equivalent to a bare User message in Mistral Common. The fallback explains the scale and direction of the discrepancy, but exact token-by-token reproduction of all fallback text and template framing remains pending.
+The full repository suite was rerun after the diagnostic-only change: **649 passed, 0 failed** (Node.js v22.16.0, Linux). No production source files were changed.
 
+После изменения только диагностического скрипта полный набор тестов репозитория запущен повторно: **649 пройдено, 0 ошибок** (Node.js v22.16.0, Linux). Рабочие файлы приложения не изменялись.
 
+## Extended calibration results — user Windows run / Результаты расширенной калибровки — запуск пользователя на Windows
 
-Template SHA-256: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
+**Run date / Дата запуска:** 2026-12-21  
+**Runtime / Среда:** Windows PowerShell; repository root `E:\Mukku_AI\Kapuna_Core_GitUpload\repo_canonical_3`; local Ollama endpoint `http://127.0.0.1:11434/api/chat`; model `ministral-3:3b`; Mistral Common `1.12.0`. The user reports Ollama `0.32.6` for this calibration series.  
+**Request options / Параметры запроса:** `num_predict=1`, `temperature=0`; `num_ctx` was not changed. Tekken asset SHA-256 matches the pinned value above.
 
+The user reran the extended five-case diagnostic on Windows and supplied the complete output. The observed counts are:
 
+| Case | Mistral Common chat | Karina JS prompt | Ollama `prompt_eval_count` | JS − Ollama | Ollama − Mistral Common |
+|---|---:|---:|---:|---:|---:|
+| Short primary: explicit System + primary User | 28 | 29 | 29 | 0 | +1 |
+| Short alternate: explicit System + alternate User | 24 | 25 | 25 | 0 | +1 |
+| Long System + primary User | 203 | 206 | 204 | +2 | +1 |
+| Short System + multi-line User | 112 | 120 | 113 | +7 | +1 |
+| User-only model-fallback control | 13 | fail-closed | 563 | n/a | +550* |
 
-## What is and is not established / Что подтверждено и что нет
+`*` The `+550` difference is an observed count difference, not a measured token contribution of the model fallback. The exact fallback content and its tokenization remain unisolated.
 
+### Raw text breakdown / Разбивка сырых текстовых подсчётов
 
+| Case / Сценарий | Role | Mistral Common raw text | Karina JS raw text | JS − Mistral Common |
+|---|---|---:|---:|---:|
+| Short primary | System | 13 | 14 | +1 |
+| Short primary | User | 10 | 10 | 0 |
+| Short alternate | System | 13 | 14 | +1 |
+| Short alternate | User | 6 | 6 | 0 |
+| Long System | System | 188 | 191 | +3 |
+| Long System | User | 10 | 10 | 0 |
+| Multi-line User | System | 13 | 14 | +1 |
+| Multi-line User | User | 94 | 101 | +7 |
+| User-only control | User | 10 | 10 | 0 |
 
-**Established / Подтверждено**
+### Findings / Наблюдения
 
-- The Tekken v13 asset integrity hash.
+1. **Exact JS↔Ollama prompt-count match on both short explicit-System controls.** The JS prompt counter returned 29 and 25, exactly matching Ollama.
+2. **JS overcounts the two extended prompt shapes relative to live Ollama.** It returned 206 versus 204 for the long-System case (+2), and 120 versus 113 for the multi-line-User case (+7). These are measured mismatches; no correction factor is justified by this small sample.
+3. **Mistral Common chat count is consistently one token below Ollama in all four explicit-System cases.** The observed Ollama − Mistral Common delta is +1 for 28/29, 24/25, 203/204, and 112/113.
+4. **The extended mismatch is visible in raw text counts.** In the long-System case, JS counts the System text as 191 versus Mistral Common's 188 (+3). In the multi-line-User case, JS counts the User text as 101 versus 94 (+7). The corresponding other message text counts match in those cases.
+5. **The user-only control remains a distinct fallback condition.** Karina JS correctly refuses to estimate without an explicit System message; Ollama reports 563 prompt tokens. This case is not suitable for calibrating the explicit-System prompt path until the model-level fallback is isolated.
 
-- The reference counts for the four controlled System-present scenarios.
+1. **Полное совпадение JS↔Ollama на двух коротких контрольных сценариях с явным System.** JS вернул 29 и 25 токенов — ровно столько же, сколько Ollama.
+2. **На двух расширенных формах prompt JS завышает результат относительно реальной Ollama.** Для длинного System получено 206 против 204 (+2), для многострочного User — 120 против 113 (+7). Эти несовпадения измерены; по такой небольшой выборке нельзя обоснованно вводить поправочный коэффициент.
+3. **Подсчёт Mistral Common стабильно на один токен ниже Ollama во всех четырёх сценариях с явным System.** Наблюдаемая разница Ollama − Mistral Common равна +1 для пар 28/29, 24/25, 203/204 и 112/113.
+4. **Расхождение на расширенных сценариях видно уже в подсчёте сырого текста.** В длинном System JS считает 191 против 188 у Mistral Common (+3). В многострочном User JS считает 101 против 94 (+7). Подсчёты остальных сообщений в этих сценариях совпадают.
+5. **Контроль без System остаётся отдельным условием fallback.** Karina JS корректно отказывается от оценки без явного System-сообщения; Ollama сообщает 563 prompt-токена. Этот случай нельзя использовать для калибровки обычного пути с явным System, пока model-level fallback не изолирован.
 
-- Original Tekken-pattern agreement with Mistral Common on the inspected fragments.
+### Calibration status / Статус калибровки
 
-- The presence of the fallback `SYSTEM_PROMPT` in the inspected Ollama template.
+**Status: extended calibration completed; tokenizer parity is not yet established.** The current JS counter is confirmed against live Ollama for the two short explicit-System controls, but it does not match the two extended prompt shapes. Mistral Common's full chat count remains consistently one token below Ollama in the four explicit-System cases. The results point to a prompt-shape-dependent discrepancy in the JS text-tokenization path; the precise technical cause has not yet been isolated. The pre-tokenizer hypothesis remains a hypothesis and must be tested with targeted differential inputs before any code change or correction is accepted.
 
-- The current JavaScript production counter does not yet match the reference counts in the four System-present cases.
+**Статус: расширенная калибровка выполнена; эквивалентность токенизаторов пока не доказана.** Текущий JS-счётчик подтверждён реальной Ollama на двух коротких сценариях с явным System, но не совпадает на двух расширенных формах prompt. Полный подсчёт Mistral Common остаётся стабильно на один токен ниже Ollama во всех четырёх сценариях с явным System. Результаты указывают на зависимое от формы prompt расхождение в JS-пути токенизации текста; точная техническая причина пока не установлена. Гипотеза о pre-tokenizer остаётся гипотезой и должна быть проверена адресными дифференциальными тестами до принятия любых изменений кода или поправок.
 
+**Next action / Следующее действие:** build minimal differential test strings from the observed mismatch classes (long Russian System text and multi-line User text), compare token boundaries/IDs between the JS implementation and a trusted Tekken implementation, and only then patch the tokenizer if the cause is demonstrated. Preserve the current five-case fixture and results as a regression baseline. Do not add a fixed `+1`, `-2`, or `-7` adjustment; do not change `num_ctx`; do not connect the production LLM as part of this calibration task.
 
+**Следующее действие:** собрать минимальные дифференциальные строки из классов, на которых обнаружено расхождение (длинный русский System и многострочный User), сравнить границы разбиения и ID токенов JS-реализации с доверенной реализацией Tekken и только после доказательства причины исправлять токенизатор. Сохранить текущие пять сценариев и их результаты как регрессионную базу. Не вводить фиксированные поправки `+1`, `-2` или `-7`; не менять `num_ctx`; не подключать production LLM в рамках этой калибровки.
 
-**Not established / Не подтверждено**
+This section records user-supplied live Windows measurements. It does not claim that the live Ollama requests were reproduced in the Linux container. No production source code was changed by this documentation update.
 
-- Full parity between the production JavaScript counter and Mistral Common.
+Этот раздел фиксирует переданные пользователем реальные измерения на Windows. Он не утверждает, что запросы к локальной Ollama были воспроизведены в Linux-контейнере. Это обновление документации не изменяло рабочий исходный код.
 
-- Full parity between the JavaScript prompt renderer and Ollama runtime.
 
-- Exact token-by-token reproduction of the User-only fallback.
+## Pretokenizer differential result — user Windows run / Дифференциальная проверка pre-tokenizer — запуск пользователя на Windows
 
-- The final-newline hypothesis as the complete explanation for Ollama's +1.
+**Run date / Дата запуска:** 2026-12-21. The user ran `Tokenizer_Lab/diagnose_pretokenizer_paths.py` against the same local `ministral-3:3b` model and Ollama `0.32.6`. The Tekken asset hash remained `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`; Mistral Common remained `1.12.0`.
 
-- The actual context window allocated by the running Ollama process.
+The Ollama `/api/show` response reported `tokenizer.ggml.pre=default` and `tokenizer.ggml.add_bos_token=true`. The model family was `mistral3`, format `gguf`, parameter size `3.8B`, quantization `Q4_K_M`. The diagnostic did not preserve the actual model template text, so prompt-rendering whitespace/control-token differences remain unexamined.
 
+| Case | Mistral Common chat | JS default path | JS original Tekken pattern | Current production JS | Ollama | Tekken-pattern − Ollama |
+|---|---:|---:|---:|---:|---:|---:|
+| Short primary | 28 | 29 | 28 | 29 | 29 | -1 |
+| Short alternate | 24 | 25 | 24 | 25 | 25 | -1 |
+| Long System | 203 | 206 | 203 | 206 | 204 | -1 |
+| Multi-line User | 112 | 120 | 112 | 120 | 113 | -1 |
 
+Raw text counts show exact agreement between the original Tekken regex path and Mistral Common for all eight explicit-System message bodies:
 
-## Guardrails / Ограничения
+| Case / role | Mistral Common raw text | JS Tekken pattern | JS default path |
+|---|---:|---:|---:|
+| Short primary / System | 13 | 13 | 14 |
+| Short primary / User | 10 | 10 | 10 |
+| Short alternate / System | 13 | 13 | 14 |
+| Short alternate / User | 6 | 6 | 6 |
+| Long System / System | 188 | 188 | 191 |
+| Long System / User | 10 | 10 | 10 |
+| Multi-line User / System | 13 | 13 | 14 |
+| Multi-line User / User | 94 | 94 | 101 |
 
+### Interpretation / Интерпретация
 
+1. The original `config.pattern` from `tekken.json`, applied in the JS diagnostic with the same byte-BPE rank algorithm, matches Mistral Common's raw text counts in every tested body and its full chat counts in all four explicit-System cases.
+2. The current JS `default` pre-tokenizer path overcounts text on the extended System and multi-line User inputs: 191 instead of 188 for the long System and 101 instead of 94 for the multi-line User. Therefore, the `default` metadata label alone does not validate the current custom split pipeline.
+3. Ollama remains exactly one token above the Tekken-pattern/Mistral Common full-chat count in all four explicit-System cases. This persistent +1 is separate from the JS default-path overcount and is not yet explained.
+4. These results strongly localize the extended JS overcount to the current pre-tokenization path, but do not yet prove that switching production to the Tekken JSON pattern is correct for Ollama. The model's `default` metadata and the live +1 require inspection of the exact Ollama template and the pinned llama.cpp tokenizer selection logic.
+5. The user-only fallback remains separate: Mistral Common 13, Ollama 563, and the JS prompt counter fails closed without an explicit System message.
 
-- Do not change production pre-tokenization based only on these partial comparisons.
+1. Исходный `config.pattern` из `tekken.json`, применённый в JS-диагностике с тем же byte-BPE rank algorithm, совпал с сырыми текстовыми подсчётами Mistral Common во всех проверенных сообщениях, а также с полными chat-подсчётами во всех четырёх сценариях с явным System.
+2. Текущий JS-путь pre-tokenizer `default` завышает подсчёт на расширенных System и многострочном User: 191 вместо 188 и 101 вместо 94 соответственно. Следовательно, одна лишь метка `default` в метаданных не подтверждает корректность текущего самописного пайплайна.
+3. Ollama по-прежнему показывает ровно на один токен больше полного подсчёта Tekken-pattern/Mistral Common во всех четырёх сценариях с явным System. Эта постоянная разница +1 отдельна от завышения текущего JS default-path и пока не объяснена.
+4. Результаты убедительно локализуют расширенное завышение JS в текущем пути предварительного разбиения, но пока не доказывают, что переключение production на regex из Tekken JSON будет корректно именно для Ollama. Необходимо проверить метаданные `default`, фактический выбор токенизатора в закреплённой версии llama.cpp и реальный шаблон Ollama.
+5. Контроль без System остаётся отдельным: Mistral Common 13, Ollama 563, JS prompt-счётчик безопасно отказывается считать без явного System.
 
-- Do not add a blanket `+1` correction; observed production JS errors vary by scenario.
+### Next diagnostic / Следующая диагностика
 
-- Do not infer the active runtime context window from the model's advertised maximum.
+The next diagnostic revision records the complete template returned by Ollama `/api/show`, a SHA-256 of that template, all `tokenizer.*` model metadata, and the Mistral Common chat token ID sequence. This is intended to identify whether the persistent +1 comes from the rendered prompt/template or from tokenizer behavior. It remains diagnostic-only and does not alter production code or model settings.
 
-- Do not change Ollama `num_ctx` during this calibration unless the user explicitly requests a separate experiment.
+Следующая версия диагностики сохраняет полный шаблон из Ollama `/api/show`, SHA-256 шаблона, все метаданные модели `tokenizer.*` и последовательность ID токенов Mistral Common для полного chat. Это позволит проверить, связана ли постоянная разница +1 с рендерингом prompt/шаблоном или с поведением токенизатора. Изменения остаются диагностическими: production-код и настройки модели не затрагиваются.
 
-- Keep diagnostic scripts and production tokenizer responsibilities separate.
+## Template terminal-newline differential / Дифференциальная проверка завершающего перевода строки шаблона
 
-- Keep real LLM integration deferred until the calibration and preparation gates are complete.
+**Run basis / Основание:** user-provided Windows diagnostic output dated 2026-12-21, including the complete Ollama `/api/show` template and Mistral Common chat token ID sequences. Template SHA-256: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
 
+The returned template string ends with a literal newline after its final `{{- end }}` action. The action uses Go template's left-trim marker (`{{-`), which trims whitespace before the action; it does not use a right-trim marker (`-}}`) to remove following whitespace. I extracted the exact template string from the supplied output and rendered it with Go `text/template` (Go 1.23.2) using the explicit short System + User messages. The rendered prompt ended with `[/INST]\n` (`ends_newline=true`). This independently confirms that the template's final newline survives rendering for the tested explicit-System path.
 
+The diagnostic Node harness was extended locally (without changing repository source) to count that final newline using the original Tekken `config.pattern`. The newline contributes exactly one token. Adding that one terminal-newline token to the original Tekken-pattern full-prompt counts produces an exact match with all four live Ollama counts:
 
-## Next reproducible checks / Следующие воспроизводимые проверки
+| Case | Mistral Common chat | Tekken-pattern prompt body | Terminal newline | Candidate total | Ollama `prompt_eval_count` |
+|---|---:|---:|---:|---:|---:|
+| Short primary | 28 | 28 | +1 | 29 | 29 |
+| Short alternate | 24 | 24 | +1 | 25 | 25 |
+| Long System | 203 | 203 | +1 | 204 | 204 |
+| Multi-line User | 112 | 112 | +1 | 113 | 113 |
 
+The same local harness measured the final newline as one token under both the original Tekken pattern and the JS default splitter. The important distinction is that the default-path body counts already overcount the long-System and multi-line-User cases (206 and 120 respectively); appending another newline to those default-path totals would make them 207 and 121, not Ollama's 204 and 113.
 
+### Updated interpretation / Обновлённая интерпретация
 
-1. Isolate and test the exact rendered template's final newline with before/after token-ID sequences.
+1. **The persistent Ollama − Mistral Common `+1` is now strongly explained by template rendering, not by an extra BOS.** The Mistral Common token ID sequences already begin with ID `1` (BOS). The exact Ollama template renders one trailing newline, and that newline contributes one token. The predicted totals match the four independent live Ollama counts exactly.
+2. **This also explains why the earlier `+1` looked invariant across message lengths.** It is a fixed terminal formatting token emitted by this exact template, not a universal tokenizer correction. Do not add a generic `+1` to other models/templates.
+3. **The JS default-path overcount remains a separate unresolved issue.** Its 29/25/206/120 prompt-body counts happen to match Ollama on the two short controls, but diverge on the long and multi-line cases. The candidate Tekken-pattern body count plus the observed template newline matches all four live counts.
+4. **The tokenizer selection question is not fully closed.** `/api/show` reports `tokenizer.ggml.pre=default`, while the candidate body counts that match the live runtime use the original Tekken pattern. The exact C++ implementation in the pinned llama.cpp source must be compared more deeply with the JS default-path port, or verified by actual token IDs from Ollama, before changing production tokenization.
+5. The user-only fallback remains separate: the model template inserts a substantial built-in system prompt when no System message is present. The 563-token result is not a one-token framing case and remains outside the explicit-System calibration.
 
-2. Reproduce the Ollama fallback `SYSTEM_PROMPT` byte-for-byte and tokenize the complete rendered request.
+1. **Постоянная разница Ollama − Mistral Common `+1` теперь убедительно объясняется рендерингом шаблона, а не дополнительным BOS.** Последовательности ID Mistral Common уже начинаются с ID `1` (BOS). Точный шаблон Ollama при рендеринге добавляет завершающий перевод строки, который даёт один токен. Предсказанные суммы точно совпали с четырьмя независимыми значениями Ollama.
+2. **Это объясняет, почему прежняя разница `+1` не менялась с длиной сообщения.** Это фиксированный токен форматирования конкретного шаблона, а не универсальная поправка токенизатора. Нельзя автоматически прибавлять `+1` для других моделей и шаблонов.
+3. **Завышение JS default-path остаётся отдельной нерешённой проблемой.** Подсчёты тела prompt `29/25/206/120` случайно совпадают с Ollama на двух коротких контролях, но расходятся на длинном System и многострочном User. Кандидатный подсчёт по исходному Tekken pattern плюс наблюдаемый завершающий перевод строки совпал со всеми четырьмя live-значениями.
+4. **Вопрос выбора pre-tokenizer пока не закрыт полностью.** `/api/show` сообщает `tokenizer.ggml.pre=default`, тогда как совпадающие с live-runtime подсчёты тела prompt получены с исходным Tekken pattern. Перед изменением production-токенизации нужно глубже сопоставить точную C++-реализацию из закреплённой версии llama.cpp с JS-портом default-path либо получить реальные token IDs непосредственно от Ollama.
+5. Контроль без System остаётся отдельным: шаблон модели вставляет большой встроенный system prompt, если SystemMessage отсутствует. Результат в 563 токена не относится к разнице в один токен и остаётся вне калибровки пути с явным System.
 
-3. Compare original Tekken regex and candidate pre-tokenizer paths on a broader corpus, including punctuation, digits, whitespace, and multiline text.
+### Disposition / Решение
 
-4. Determine why the production JavaScript path differs from the original Tekken pattern on the same controlled input.
+**Status: template-framing delta isolated to a high-confidence explanation; production tokenizer parity still not established.** No production source changes were made. No fixed correction was added. No Ollama settings or `num_ctx` were changed. The four live Windows results remain the authoritative runtime observations; the Go template render and Tekken-pattern-plus-newline calculations were independently reproduced in the local analysis container.
 
-5. Repeat the four controlled scenarios against the exact local Ollama tag/version and retain the complete raw diagnostic output.
+**Статус: для разницы форматирования шаблона найдено объяснение с высокой степенью уверенности; эквивалентность production-токенизатора всё ещё не доказана.** Рабочий исходный код не менялся. Фиксированная поправка не добавлялась. Настройки Ollama и `num_ctx` не менялись. Четыре результата Windows остаются авторитетными наблюдениями runtime; рендеринг Go-шаблона и подсчёты Tekken-pattern плюс завершающий перевод строки независимо воспроизведены в локальном аналитическом контейнере.
 
-6. Only after the differences are explained, decide whether a production change is warranted and add regression fixtures for every confirmed case.
+**Source notes / Примечания к исходникам:** Ollama v0.32.6 `template/template.go` executes the Go template for message-based templates; llama.cpp b10242 `src/llama-vocab.cpp` defines the `default` BPE pre-tokenizer pipeline, and `src/unicode.cpp` implements its Unicode splitting. These sources are relevant to the still-open default-path comparison.
+- https://raw.githubusercontent.com/ollama/ollama/v0.32.6/template/template.go
+- https://raw.githubusercontent.com/ggml-org/llama.cpp/b10242/src/llama-vocab.cpp
+- https://raw.githubusercontent.com/ggml-org/llama.cpp/b10242/src/unicode.cpp
 
 
 ## 2026-12-22 — Confirmed template LF and source-level BPE findings / Подтверждённый LF шаблона и анализ BPE по исходникам
@@ -175,7 +324,7 @@ This update supersedes earlier entries in this log that described the final-newl
 
 Пользователь напрямую сравнил четыре одинаковых rendered prompt с завершающим LF и без него. Получены пары 29/28, 25/24, 204/203 и 113/112. Во всех случаях удаление только конечного LF уменьшило подсчёт ровно на один токен. Значения с LF совпадают с Ollama, без LF — с Mistral Common. Это особенность конкретного шаблона, а не универсальная поправка токенизатора.
 
-Source inspection against Ollama `v0.32.6` and its pinned llama.cpp `b10242` established that Ollama's Mistral 3 compatibility handler can replace GGUF `tokenizer.ggml.pre=default` with `tekken` before tokenizer loading. Thus `/api/show` metadata alone does not identify the effective loaded pre-tokenizer. The Tekken path uses `clean_spaces=false`, `ignore_merges=true`, and `add_bos=true`; it checks whether a complete pre-tokenized fragment is already a vocabulary token before byte-level BPE.
+Source inspection against Ollama `v0.32.6` and its pinned llama.cpp `b10242` established that Ollama's Mistral 3 compatibility handler can replace GGUF `tokenizer.ggml.pre=default` with `tekken` before tokenizer loading. Thus `/api/show` metadata alone does not identify the effective loaded pre-tokenizer. The Tekken path uses `clean_spaces=false`, `ignore_merges=true`, `add_bos=true` and first checks whether the complete pre-tokenized fragment exists in the vocabulary.
 
 Проверка исходников показала, что compatibility handler Ollama для Mistral 3 может заменить GGUF `default` на `tekken` до загрузки токенизатора. Поэтому метаданные `/api/show` сами по себе не показывают фактически выбранный runtime pre-tokenizer. Tekken path использует `clean_spaces=false`, `ignore_merges=true`, `add_bos=true` и сначала проверяет целый pre-tokenized fragment в словаре.
 
