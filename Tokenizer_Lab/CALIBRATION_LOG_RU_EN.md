@@ -450,3 +450,12 @@ The user separately ran the lab tokenizer against the active Ollama 0.32.6 llama
 The latest live `diagnose_prompt_parity.py` run measured Ollama `prompt_eval_count`: short explicit-System cases 29 and 25; long-System 204; multi-line-User 113; user-only fallback 563. Production JS returned 29, 25, 206, and 120 for the four explicit-System cases and intentionally failed closed for user-only input. Thus production JS differs by +2 for long System and +7 for multi-line User. These deltas remain unresolved; do not modify production tokenizer/count logic until exact rendered bytes and token-ID arrays are compared.
 
 The template's rendered terminal LF is branch-dependent: explicit-System output has a final LF; the no-System fallback output does not. Keep `num_ctx=4096`. Real LLM integration remains deferred.
+
+
+## 2026-12-22 — Post-audit documentation checkpoint CI / CI документационного checkpoint после аудита
+
+GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923) completed successfully for documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`. Both matrix jobs ran the full suite: Windows **657 passed, 0 failed, 0 skipped**; Ubuntu **657 passed, 0 failed, 0 skipped**. The workflow also ran the original Tekken 343-case comparison against Mistral Common and reported 343/343 exact token-ID matches on both OS jobs.
+
+The separate native b10242 compatibility-regex differential reported 308/343 exact cases and 35 differences on both compiler families. This diagnostic is explicitly informational with `continue-on-error: true`; its non-zero script exit is not a failed CI job. It compares a different pinned compatibility regex with the original Tekken/Mistral Common reference and must not be conflated with the user's separate 343/343 direct active-runner comparison.
+
+This CI result verifies the tested documentation checkpoint and unchanged code/test tree. Subsequent commits that only record audit evidence are documentation-only; the current main head should be checked independently before claiming exact-head CI.
