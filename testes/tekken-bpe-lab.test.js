@@ -21,6 +21,7 @@ test('lab tokenizer loads the exact pinned Tekken and GGUF merge assets', () => 
     assert.equal(metadata.mergeRecords, EXPECTED_MERGE_COUNT);
     assert.equal(metadata.llamaCppRevision, 'b10242');
     assert.equal(metadata.ignoreMerges, true);
+    assert.equal(metadata.preTokenizer, 'llama.cpp b10242 Tekken compatibility pattern');
 });
 
 test('merge priority is the original merge-table index, not the output vocabulary rank', () => {

@@ -343,3 +343,6 @@ The initial tests assert the known (" ", "a") pair priority of 7 independently o
 
 
 The repository Node.js 22 CI matrix completed successfully on both ubuntu-latest and windows-latest for commit 553bdcd (workflow run 263). Added a separate deterministic differential harness, diagnose_token_id_parity.py, to compare exact JavaScript lab token-ID arrays with Mistral Common raw Tekken token IDs. It is prepared for the local Python environment and does not call Ollama. Its result has not yet been run; no external parity claim is made.
+
+
+Follow-up source review corrected the lab pre-tokenizer selection: llama.cpp b10242's Tekken compatibility branch uses its own regex expression, not the original tokenizer.json regex verbatim. The lab now uses the exact expression from the pinned source. JavaScript-versus-C++ Unicode segmentation remains unverified and is explicitly left as a differential-test gate.

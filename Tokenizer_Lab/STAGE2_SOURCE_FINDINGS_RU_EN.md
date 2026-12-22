@@ -120,7 +120,7 @@ The implementation builds two independent indexes:
 - raw token bytes → vocabulary token ID;
 - decoded (left bytes, right bytes) pair → original merge-table array index.
 
-Merge records are decoded through the GPT-2 byte alphabet and split using the same first-space-from-offset-one rule as llama.cpp b10242. Pair keys use JSON-encoded tuples so arbitrary byte strings cannot collide through a separator. The BPE heap orders by merge-table priority and then left-symbol index, matching the pinned comparator. Stale candidates are rejected using live-symbol and concatenated-text checks. The Tekken pre-tokenizer pattern is loaded from the verified v13 asset, and the complete pre-tokenized fragment is checked against the vocabulary before BPE, matching ignore_merges=true.
+Merge records are decoded through the GPT-2 byte alphabet and split using the same first-space-from-offset-one rule as llama.cpp b10242. Pair keys use JSON-encoded tuples so arbitrary byte strings cannot collide through a separator. The BPE heap orders by merge-table priority and then left-symbol index, matching the pinned comparator. Stale candidates are rejected using live-symbol and concatenated-text checks. The Tekken compatibility pre-tokenizer expression is taken from the pinned llama.cpp b10242 source (src/llama-vocab.cpp, LLAMA_VOCAB_PRE_TYPE_TEKKEN), rather than assuming that the original tokenizer.json expression is the runtime expression. The complete pre-tokenized fragment is checked against the vocabulary before BPE, matching ignore_merges=true.
 
 Initial Node tests cover asset integrity, the known pair (" ", "a") (merge priority 7 versus output vocabulary ID 261), whole-fragment lookup, and byte-preserving round trips across ASCII, Cyrillic, punctuation, digits, whitespace, CR/LF, combining marks, emoji, Arabic, and CJK.
 
@@ -134,3 +134,10 @@ Added Tokenizer_Lab/diagnose_token_id_parity.py. It compares the complete token-
 This diagnostic does not contact Ollama. It is intended to establish or reject exact tokenizer-level parity against the independently installed Mistral Common reference before the separate live-runtime prompt checks. Any mismatch is reported with the input and leading token IDs; a non-zero exit code prevents a false pass.
 
 The first lab implementation and its tests passed the repository Node.js 22 CI matrix on both ubuntu-latest and windows-latest (workflow run 263, commit 553bdcd). This CI result verifies the repository test suite and cross-platform execution, not exact parity with the external reference.
+
+
+## 12. Pinned Tekken pre-tokenizer correction / Уточнение pre-tokenizer по закреплённому исходнику
+
+A source re-check found that llama.cpp b10242 does not execute the original Tekken tokenizer.json regex verbatim. Its LLAMA_VOCAB_PRE_TYPE_TEKKEN branch installs a compatibility expression in src/llama-vocab.cpp. The isolated lab was corrected to use that exact pinned expression. The original tokenizer.json pattern is still structurally validated as part of the asset, but it is not treated as the effective llama.cpp runtime regex.
+
+The JavaScript Unicode-regex engine is still only a candidate port of the pinned C++ regex behavior. Exact segmentation and token-ID parity remain subject to the independent differential run; this correction does not itself establish parity.

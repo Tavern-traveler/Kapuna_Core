@@ -7,6 +7,7 @@ const EXPECTED_TEKKEN_SHA256 = '600bb27946565481ecf51ba8aee252e49b9a68507866080a
 const EXPECTED_MERGES_SHA256 = '7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30';
 const EXPECTED_MERGE_COUNT = 269443;
 const LLAMA_CPP_REVISION = 'b10242';
+const TEKKEN_LLAMA_CPP_PATTERN = "[^\\r\\n\\p{L}\\p{N}]?((?=[\\p{L}])([^a-z]))*((?=[\\p{L}])([^A-Z]))+|[^\\r\\n\\p{L}\\p{N}]?((?=[\\p{L}])([^a-z]))+((?=[\\p{L}])([^A-Z]))*|\\p{N}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n/]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+";
 
 function sha256(buffer) {
     return crypto.createHash('sha256').update(buffer).digest('hex');
@@ -144,7 +145,7 @@ class TekkenBpeLab {
         }
 
         try {
-            this.#preTokenizer = new RegExp(tokenizer.config.pattern, 'gu');
+            this.#preTokenizer = new RegExp(TEKKEN_LLAMA_CPP_PATTERN, 'gu');
         } catch (error) {
             throw new Error('Tekken v13 pre-tokenizer pattern cannot be compiled by this Node.js runtime.', { cause: error });
         }
@@ -152,7 +153,7 @@ class TekkenBpeLab {
         this.#metadata = Object.freeze({
             tokenizer: 'Tekken v13',
             llamaCppRevision: LLAMA_CPP_REVISION,
-            preTokenizer: 'Tekken tokenizer.json pattern',
+            preTokenizer: 'llama.cpp b10242 Tekken compatibility pattern',
             ignoreMerges: true,
             vocabularyTokens: this.#tokenIds.size,
             mergeRecords: this.#mergePriorities.size,
@@ -303,6 +304,7 @@ module.exports = {
     EXPECTED_MERGES_SHA256,
     EXPECTED_MERGE_COUNT,
     LLAMA_CPP_REVISION,
+    TEKKEN_LLAMA_CPP_PATTERN,
     TekkenBpeLab,
     decodeGpt2ByteString,
     pairKey
