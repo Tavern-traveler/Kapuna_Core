@@ -4,7 +4,7 @@
 **Репозиторий / Repository:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)
 **Видимость / Visibility:** Public / Публичный
 **Целевая ветка / Target branch:** `main`
-**База публикационной копии / Publication-copy base:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`
+**Проверенная база кода и CI / Audited code and CI baseline:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent current-main commits in this audit are documentation-only.
 
 > This manifest describes the published `main` tree at commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions #330 completed successfully for this exact commit on Ubuntu and Windows.
 > Этот манифест описывает опубликованное дерево `main` на коммите `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions #330 успешно завершился для этого коммита на Ubuntu и Windows.
