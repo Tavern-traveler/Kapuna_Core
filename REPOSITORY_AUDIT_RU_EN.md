@@ -1,0 +1,113 @@
+# Repository audit / Аудит репозитория
+
+**Audit date / Дата аудита:** 2026-12-22  
+**Repository / Репозиторий:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)  
+**Audited branch / Проверенная ветка:** `main`  
+**Code/CI baseline inspected / Проверенная база кода и CI:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`  
+**Audit type / Тип аудита:** remote GitHub metadata, selected source/configuration files, project documentation, branch comparisons, and GitHub Actions evidence. This is not a local full-clone integrity or security certification.
+
+## 1. Repository identity and refs / Репозиторий и ссылки
+
+- GitHub repository is public, not archived, and `main` is the default branch.
+- The remote branch inventory returned three branches: `main`, `docs/public-readiness-refresh`, and `fix/karina-khitory-name`.
+- Relative to the audited `main` baseline, `docs/public-readiness-refresh` was diverged (16 commits ahead, 77 behind; merge base `469027fe5f7d5756fc62485e9adc34d33d456825`).
+- `fix/karina-khitory-name` was diverged (7 commits ahead, 76 behind; merge base `ece5f6760b38df394d33ac74045be3d080a53db7`).
+- Neither non-main branch was merged, rebased, or deleted during this audit. Their unique commits require human review before any cleanup.
+- Current branch-protection/ruleset configuration was not exposed by the available repository metadata and was not re-verified. A prior 2026-12-20 checklist recorded main protection as enabled; that is historical evidence only.
+
+## 2. Exact CI evidence / Точные данные CI
+
+GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) was returned for the inspected main commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`.
+
+| Matrix job | Node.js | Test output | Conclusion |
+|---|---|---:|---|
+| `windows-latest` | 22.x | 657 passed, 0 failed, 0 skipped | success |
+| `ubuntu-latest` | 22.x | 657 passed, 0 failed, 0 skipped | success |
+
+The workflow also:
+- installs dependencies with `npm ci`;
+- compiles the native C++ regex harness on Windows and Linux;
+- checks syntax of selected Python tokenizer diagnostics;
+- runs the full Node.js test suite;
+- runs the 343-case original-Tekken-pattern comparison against Mistral Common.
+
+**Reference distinction:** CI's 343-case test uses Mistral Common as its reference. The user's separate local run of `diagnose_llama_runner_343_parity.py` compared the lab implementation directly against the active Ollama 0.32.6 llama.cpp runner and returned 343/343 exact token-ID matches. Do not describe the CI job as an Ollama-backed live-runner test.
+
+The native compatibility-regex differential step is explicitly configured with `continue-on-error: true`. Its log reports a non-zero diagnostic exit after the comparison, while the two matrix jobs and overall workflow conclude successfully. This informational differential must not be presented as a fully passing parity test.
+
+**Important scope:** CI #330 validates the code/test snapshot at its head commit. Documentation-only commits made after that baseline require their own exact-head CI result before claiming that the final post-audit documentation commit has been tested.
+
+## 3. Tokenizer and prompt-count evidence / Токенизатор и подсчёт prompt
+
+Pinned local runtime reported by the user:
+- Model: `ministral-3:3b`
+- Ollama: `0.32.6`
+- `num_ctx=4096`; this value must not be changed during this calibration.
+- Tekken asset SHA-256: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`
+- Merge table SHA-256: `7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30`
+
+Confirmed separate results:
+1. Lab tokenizer: 343/343 exact token-ID matches against the active Ollama llama.cpp runner for the 343-case diagnostic corpus (user-run local test).
+2. Production prompt counter live comparison:
+   - short explicit-System case: JS 29, Ollama 29;
+   - alternate short explicit-System case: JS 25, Ollama 25;
+   - long-System case: JS 206, Ollama 204 (+2);
+   - multi-line-User case: JS 120, Ollama 113 (+7);
+   - user-only fallback: production counter fails closed without explicit System; Ollama reports 563.
+3. The explicit-System rendered template branch ends with LF. The no-System model-fallback branch has no terminal LF. Do not generalize one branch's whitespace behavior to the other.
+4. Production prompt-count calibration remains open. Do not change production tokenizer/count logic until exact rendered bytes and full token-ID arrays are compared.
+
+## 4. Selected repository configuration cross-check / Сверка выбранной конфигурации
+
+The following tracked files were fetched from the audited main tree:
+- `package.json`: `karina-core@0.1.0`, CommonJS, Node.js `>=22`, test script `node --test`, direct dev dependency `iconv-lite ^0.7.3`.
+- `package-lock.json`: lockfile version 3; root package name/version and dev dependency match `package.json`; locked `iconv-lite 0.7.3` and transitive `safer-buffer 2.1.2`.
+- `THIRD_PARTY_NOTICES.md`: lists those two packages and MIT notices, consistent with the inspected lockfile entries.
+- `.gitattributes`: disables text conversion for `Tokenizer_Lab/tekken.json` and merge-table `.part` files, protecting byte-sensitive assets from line-ending rewriting.
+- `.gitignore`: includes exclusions for dependencies, environment secrets, logs, runtime memory, backups/temp files, local archives/model weights, local provider profiles, Python virtual environments, and bytecode.
+- `LICENSE.txt` is the Apache License 2.0 text; `NOTICE.md` identifies original project materials and points to third-party notices.
+
+This was a selected-file cross-check, not a complete dependency licence, provenance, or legal review.
+
+## 5. Documentation reconciliation / Сверка документации
+
+The audit found current-status statements that had not been refreshed after later work:
+- 649/649 was still described as the current test count in several documents, while current CI #330 reports 657/657 on both OS jobs.
+- Several files still stated that fresh GitHub Actions had not run, despite run #330.
+- Project/file-index headers pointed to older publication-base commits.
+- The release checklist said only `main` existed, while the remote inventory has three branches.
+- The release checklist's branch-protection statement was historical and could not be re-verified from current repository metadata.
+- Some tokenizer notes generalized terminal LF behavior to all template branches; the fallback branch actually renders without a terminal LF.
+
+These statements are being corrected in the documentation reconciliation commits. Historical checkpoint counts (649, 605, 569, etc.) remain valid as historical measurements and should not be erased or relabelled as current.
+
+## 6. What this audit does NOT prove / Что этот аудит НЕ подтверждает
+
+A remote GitHub connector review cannot honestly certify that every byte in the user's local working copies matches the remote repository. The following remain outside the verified scope:
+- a fresh local `git fetch`, `git status`, `git fsck --full`, and full-tree comparison in both `Kapuna_Core_GitPublish` and `Kapuna_Core_GitUpload\Kapuna_Core`;
+- exhaustive enumeration and semantic review of every tracked file and every internal Markdown link;
+- full-history secret scanning, deleted-file and tag/ref review;
+- current branch-protection/ruleset, Actions permission, Dependabot, and vulnerability-reporting settings;
+- exhaustive dependency/model/data provenance and licence review;
+- live LLM execution through the Kapuna_Core application adapter, live Windows Vision capture, and live Vision inference.
+
+The remote audit did not modify application source code, production tokenizer code, configuration, or model settings. It did not merge or delete branches. Documentation changes are recorded separately in the commit history.
+
+## 7. Required final local verification / Последняя локальная проверка
+
+After pulling the final documentation commit into the user's GitPublish checkout, run locally:
+
+```powershell
+$repo = "E:\\Mukku_AI\\Kapuna_Core_GitPublish"
+git -C $repo fetch origin
+git -C $repo status --short --branch
+git -C $repo log -1 --oneline
+git -C $repo fsck --full
+git -C $repo diff --check
+npm --prefix $repo ci
+npm --prefix $repo test
+```
+
+Then compare the desired source and publication trees by SHA-256 for the exact files intended to be identical. Do not copy `.git`, local `.vs` metadata, logs, memory stores, credentials, model weights, archives, or virtual environments between trees.
+
+**Audit conclusion:** the inspected GitHub main snapshot has successful 657/657 Windows and Ubuntu CI, a verified 343/343 local lab-runtime tokenizer result, and several documentation inconsistencies that require correction. Production prompt-count parity and repository-wide security/local-integrity checks remain open. This is a bounded evidence-based audit, not a claim of literal 100% verification.
