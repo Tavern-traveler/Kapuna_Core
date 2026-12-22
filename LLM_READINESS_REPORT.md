@@ -171,7 +171,7 @@ The chat LLM adapters remain text-only, but the application now has a separate p
 
 The terminal LF in the exact Ollama template is confirmed to account for the +1 prompt-count delta over Mistral Common in the four controlled explicit-System cases. Ollama v0.32.6 may change GGUF `default` to effective Tekken selection in its Mistral 3 compatibility handler. llama.cpp b10242 uses the original merge-table pair index as BPE priority, not the output token's vocabulary rank.
 
-The current JS implementation still has a confirmed algorithmic mismatch in its pair-priority lookup and lacks Tekken's whole-fragment vocabulary check. The next work is laboratory-only: implement and test the pair table, whole-fragment lookup, BPE tie/stale handling, and Unicode pre-tokenizer parity. Production tokenizer and real LLM integration remain untouched. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` and `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
+The production JavaScript tokenizer remains unchanged and is not certified as equivalent to the lab implementation. The separate Tokenizer Lab implementation has corrected merge-table pair priorities, whole-fragment lookup, and the pinned compatibility path, then passed 343/343 exact token-ID comparison against the active Ollama runner. The remaining work is exact prompt rendering/token-ID localization for the production counter's +2 long-System and +7 multi-line-User deltas. Real LLM integration remains deferred. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` and `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
 
 
 ## GitHub Actions verification — 2026-12-22
