@@ -88,6 +88,10 @@ If the model returns no tool call, this does **not** mean memory was read. The C
 
 ### Verification
 
+The last completed exact-head CI before this documentation-only follow-up was [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) on main commit `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 on Windows and Ubuntu, 0 failures and 0 skips. The runtime/source/test baseline remains `ff718147f4c3ed909dc1562c19133a7e0d12c94c`.
+
+Последний завершённый CI точного HEAD перед этим документационным обновлением — [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) для коммита main `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 на Windows и Ubuntu, 0 ошибок и 0 пропусков. База runtime/исходников/тестов остаётся `ff718147f4c3ed909dc1562c19133a7e0d12c94c`.
+
 The verified runtime/source/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c` passed GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) with **657/657 tests on Windows and 657/657 on Ubuntu**, 0 failures and 0 skipped tests; subsequent main changes in this reconciliation are documentation-only. Tests cover both transport formats, tool-call normalization, follow-up after approval/rejection, multiple calls per batch, permitted MemoryStore access, and prevention of automatic execution.
 
 The user directly tested Ministral 3:3B through Ollama, including a structured tool call and a complete manual round trip. This is not a live test of the adapter inside Kapuna_Core. The verified runtime/source/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c` passed GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) with 657/657 on Windows and Ubuntu; subsequent main changes in this reconciliation are documentation-only; a live model call through the application remains a separate gate.
