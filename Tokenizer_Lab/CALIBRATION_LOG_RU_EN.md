@@ -414,3 +414,28 @@ Pinned assets:
 **Scope:** this confirms exact token-ID parity for this 343-case corpus and four controlled prompt fixtures against this Ollama/llama.cpp runtime configuration. It does not prove parity for every possible input, runtime version, fallback system prompt, tool calling, images, or arbitrary multi-turn histories. It is not complete chat-template parity and is not a live integration test of the Kapuna_Core application path.
 
 **Decision:** the Stage 2 tokenization parity gate is closed for the tested corpus and runtime configuration. The production tokenizer remains unchanged; real LLM integration remains deferred; num_ctx was not changed and remained 4096. Port 62345 is dynamic and must not be treated as permanent.
+
+
+## 2026-12-22 — Live prompt-count comparison (five cases) / Сравнение prompt counts с реальной Ollama (пять случаев)
+
+User-run command: `python Tokenizer_Lab/diagnose_prompt_parity.py`. Runtime: Ollama `0.32.6`, model `ministral-3:3b`, endpoint `http://127.0.0.1:11434/api/chat`, `num_predict=1`, `temperature=0`. The script did not set or modify `num_ctx`; the configured context remains 4096.
+
+| Case | Mistral Common chat | Karina JS prompt | Ollama `prompt_eval_count` | JS − Ollama |
+|---|---:|---:|---:|---:|
+| `system_plus_user_primary` | 28 | 29 | **29** | 0 |
+| `system_plus_user_alternate` | 24 | 25 | **25** | 0 |
+| `long_system_plus_user` | 203 | 206 | **204** | +2 |
+| `system_plus_multiline_user` | 112 | 120 | **113** | +7 |
+| `user_only_model_fallback_control` | 13 | fail-closed | **563** | not comparable |
+
+Raw text breakdown from the same run:
+- Long System: Mistral Common 188, Karina JS 191; User: 10 vs 10.
+- Multi-line case: System 13 vs 14; User 94 vs 101.
+- User-only: production JS intentionally rejects counting without an explicit System message; Ollama supplies its model-level fallback and reports 563.
+
+Interpretation: the production counter matches Ollama on the two short explicit-System controls, but is not yet calibrated for the longer System and multi-line User cases. The observed deltas are +2 and +7. The breakdown narrows the areas to investigate but does not prove that LF/newline handling is the cause. The fallback rejection is intentional fail-closed behavior until the exact fallback rendering is implemented and tested.
+
+This result does not invalidate the separate 343/343 exact token-ID comparison of the laboratory encoder against the active Ollama llama.cpp runner. The 343-case result validates the lab tokenizer on that diagnostic corpus; this new experiment exposes remaining production prompt-count/rendering differences.
+
+**Next action:** render each exact message set with the pinned Ollama v0.32.6 Go template, then compare full rendered bytes and exact token-ID sequences against the active runner `/tokenize` endpoint and the production counter. Inspect message boundaries, whitespace trimming, LF, multi-line text, and control-token placement. Do not change production code until the discrepancy is localized.
+
