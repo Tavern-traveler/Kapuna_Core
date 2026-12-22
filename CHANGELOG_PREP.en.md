@@ -206,3 +206,8 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 - Corrected the template note: terminal LF is present in the explicit-System rendered branch but absent from the no-System fallback branch.
 - Repository branch inventory: `main`, `docs/public-readiness-refresh`, `fix/karina-khitory-name`. The two non-main branches are divergent; no branch was merged or deleted.
 - No production source code or tokenizer logic was changed in this documentation reconciliation.
+
+
+## 2026-12-22 — CI after repository audit documentation
+
+GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923) passed for documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`: **657/657 on Windows and 657/657 on Ubuntu**, 0 failures and 0 skipped. The original Tekken 343-case Mistral Common comparison passed 343/343 on both OS jobs. The native b10242 compatibility-regex differential was informational (308/343, 35 differences) and configured with `continue-on-error: true`; it did not fail the workflow. This is separate from the user's direct 343/343 active-Ollama-runner result.
