@@ -4,19 +4,24 @@
 **Репозиторий / Repository:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)
 **Видимость / Visibility:** Public / Публичный
 **Целевая ветка / Target branch:** `main`
-**База публикационной копии / Publication-copy base:** `b92cbe23e66faf5c321b5d8ecd6968939f031223`
+**База публикационной копии / Publication-copy base:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`
 
-> This checkpoint is being updated directly on top of the published GitHub main commit shown above. The final resulting commit and CI run should be recorded in the next checkpoint refresh.
-> Эта контрольная точка обновляется непосредственно поверх опубликованного коммита GitHub main, указанного выше. Итоговый commit и результат CI следует записать при следующем обновлении манифеста.
+> This manifest describes the published `main` tree at commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions #330 completed successfully for this exact commit on Ubuntu and Windows.
+> Этот манифест описывает опубликованное дерево `main` на коммите `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions #330 успешно завершился для этого коммита на Ubuntu и Windows.
 
 ## Current verification / Текущая проверка
 
-- Полный `npm test`: **649/649 passed, 0 failed** под Node.js 22.16.0 в Linux-среде.
-- Полный `npm test`: **649/649 passed, 0 failed** под Node.js 22.16.0 в Windows PowerShell, непосредственно в `Kapuna_Core_GitPublish`.
-- `Tokenizer_Lab/tekken.json` SHA-256: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`; контрольный хеш совпал после переноса.
-- Перенос 47 файлов кода, тестов и tokenizer assets в публикационную копию завершён; SHA-256 совпал для всех 47 файлов. Перед перезаписью 26 существовавших файлов были сохранены в резервную копию.
-- `git diff --check` не обнаружил ошибок whitespace. Предупреждения LF/CRLF относятся к настройкам преобразования окончаний строк.
-- Свежий GitHub Actions для текущего набора изменений ещё не запускался. Исторический CI run #50645138427 подтвердил 569/569 на Ubuntu и 569/569 на Windows для более раннего коммита `469027f`; это не доказательство для текущего состояния.
+- Latest GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) for commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`: **success**.
+- Windows: **657/657 passed, 0 failed, 0 skipped**.
+- Ubuntu: **657/657 passed, 0 failed, 0 skipped**.
+- CI workflow uses Node.js 22, `npm ci`, the full Node test suite, Python diagnostic syntax checks, native C++ regex-harness compilation, and the original Tekken 343-case Mistral Common parity diagnostic.
+- Separate user-run local test: the Tokenizer Lab matched all 343 diagnostic cases exactly against the active Ollama 0.32.6 llama.cpp runner. This local runtime result is not the same test as the Mistral Common diagnostic run in CI.
+- Tekken asset SHA-256: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`.
+- Merge table SHA-256: `7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30`.
+- Production prompt counter remains open: short explicit-System fixtures match Ollama (29, 25); long-System differs by +2 (206 vs 204); multiline-User differs by +7 (120 vs 113). User-only fallback: production counter fails closed; Ollama reports 563.
+- Runtime: Ollama 0.32.6, `ministral-3:3b`, `num_ctx=4096`; do not change context size.
+- The informational native compatibility-regex differential uses `continue-on-error: true`; its non-zero diagnostic result is not a failed workflow.
+- Earlier local transfer/hash checks are historical and do not replace a fresh local integrity audit of the current checkout.
 
 ## Prepared capabilities / Подготовленные возможности
 
@@ -25,7 +30,7 @@
 - `ContextManager` подключён к обычному диалогу и tool-request пути; `runtime-context.js` передаёт ограниченные доверенные сведения о конфигурации runtime.
 - MemoryStore, WorkingMemoryStore, KnowledgeEngine и KnowledgeContextBuilder остаются отдельными компонентами; модель не получает прямого доступа к произвольным мутациям.
 - Независимая Vision-подсистема: `VisionService`, реестр, Ollama image adapter и одноразовый Windows desktop capture. Захват требует `desktop.capture`; разрешение не выдано по умолчанию. Снимки временные, визуальный результат передаётся как недоверенный контекст.
-- Включён официальный Tekken v13 tokenizer asset и JavaScript counter для диагностического preflight. Точная parity с каждым путём Mistral Common/Ollama пока не подтверждена; подробности — в `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
+- Включён официальный Tekken v13 asset и production JavaScript counter. Лабораторная реализация прошла 343/343 exact token-ID comparison против активного Ollama runner; production prompt counter ещё имеет подтверждённые расхождения +2/+7 на двух сложных сценариях. Подробности — в `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
 ## LLM activation boundary / Граница включения LLM
 
@@ -84,7 +89,7 @@ The four controlled explicit-System prompts now have a confirmed template-framin
 
 Source inspection of Ollama v0.32.6 and llama.cpp b10242 found that Mistral 3 compatibility handling can switch GGUF `default` to Tekken. The GGUF merge table uses pair indices as BPE priorities, separate from vocabulary token ranks. The validated export contains 269,443 unique valid pairs; its SHA-256 and detailed checks are recorded in `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
 
-The inspected JavaScript tokenizer's BPE priority lookup does not yet match llama.cpp semantics and lacks Tekken's early whole-fragment vocabulary lookup. This is a lab-only implementation target. Production code remains unchanged; full token-ID parity is not established; real LLM integration remains deferred. The 649/649 suite result is the previously verified baseline, not a fresh run after this documentation-only update. Fresh GitHub Actions must run on the resulting commit.
+Historical note from the earlier investigation stage: the production JavaScript tokenizer had a BPE-priority/whole-fragment mismatch. The separate Tokenizer Lab implementation subsequently corrected those mechanics and passed 343/343 against the active Ollama runner on the diagnostic corpus. The production tokenizer remains unchanged. Production prompt-count calibration is still open; see the latest checkpoint section below.
 
 
 ## Windows checkout integrity / Целостность checkout Windows
