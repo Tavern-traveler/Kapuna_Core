@@ -34,6 +34,10 @@ Kapuna_Core находится в активной разработке. Ста�
 
 Просмотр рабочего стола выполняется только по явной CLI-команде `экран посмотреть`. Разрешение `desktop.capture` не выдаётся конфигурацией по умолчанию; команда `экран разрешить` выдаёт его только до завершения текущего процесса. Снимок хранится во временном каталоге, удаляется после обработки и не записывается в журналы или память. Фоновый захват и управление мышью/клавиатурой не реализованы. Содержимое экрана и визуальные описания считаются недоверенными данными.
 
+### Граница доверенного actor context
+
+Строковое значение actor или связанный с ним контекст — это метка для маршрутизации и аудита, а не криптографическая аутентификация и не доказательство личности вызывающего субъекта. Код, который может самостоятельно сформировать такой контекст, потенциально может подделать метку. Доверенный host/composition root обязан установить аутентифицированного субъекта на внешней границе и не позволять недоверенному вызывающему коду самостоятельно назначать себе доверенный actor. Проверка строки actor сама по себе не заменяет эту границу.
+
 ### Область действия
 
 Эта политика распространяется на репозиторий Kapuna_Core.
@@ -79,6 +83,10 @@ Reports will be reviewed and their impact assessed. The maintainers will then de
 ### Desktop Capture and Vision
 
 Desktop viewing is available only through the explicit `экран посмотреть` CLI command. The `desktop.capture` permission is not granted by default; `экран разрешить` grants it only for the current process. Screenshots are held in a temporary directory, removed after processing, and are not written to logs or memory. Background capture and mouse/keyboard control are not implemented. Screen contents and visual descriptions are treated as untrusted data.
+
+### Trusted actor-context boundary
+
+A string actor value or related context is a routing and audit label, not cryptographic authentication and not proof of the caller's identity. Code that can construct the context may be able to forge the label. The trusted host/composition root must establish the authenticated principal at the outer boundary and must not allow untrusted callers to assign themselves a trusted actor. Checking the actor string alone does not provide that boundary.
 
 ### Scope
 

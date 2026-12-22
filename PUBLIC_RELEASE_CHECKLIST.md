@@ -2,7 +2,7 @@
 
 **Repository status / Статус репозитория:** Public / Публичный  
 **Default branch / Основная ветка:** `main`  
-**Audited code/CI baseline / Проверенная база кода и CI:** `d93f648d642f3eef102dff072a4bd6fabcd5b515` (later current-main commits in this audit are documentation-only).  
+**Current main head / Текущий HEAD main:** `12e5da571c2bdba13ec14a386b3b8805ae1bec53`; code baseline `d93f648d642f3eef102dff072a4bd6fabcd5b515` (subsequent commits through this head are documentation-only).  
 **Last reviewed / Последняя проверка:** 2026-12-22
 
 This is a continuing maintenance checklist, not a claim that every security, legal, accessibility, or release review is complete. Checked items are limited to facts verified for the stated checkpoint. Revisit it whenever source code, dependencies, repository settings, or public-facing features change.
@@ -16,7 +16,7 @@ This is a continuing maintenance checklist, not a claim that every security, leg
 - [x] Remote branch inventory checked on 2026-12-22: `main`, `docs/public-readiness-refresh`, and `fix/karina-khitory-name` exist. The two non-main branches are diverged from current main and require maintainer review; they were not merged or deleted.
 - [ ] Current branch-protection/ruleset settings were not re-verified in this audit. The 2026-12-20 checklist recorded branch protection as enabled; treat that as a historical observation until rechecked.
 - [x] GitHub Actions [#50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) for commit `469027f` passed 569/569 tests on Ubuntu and 569/569 on Windows, with zero failures and zero skipped tests.
-- [x] Latest exact-commit CI checked: [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923) for final documentation commit `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` passed 657/657 on Ubuntu and 657/657 on Windows, with 0 failures and 0 skipped tests.
+- [x] Latest exact-commit CI checked: [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) for current main head `12e5da571c2bdba13ec14a386b3b8805ae1bec53` passed 657/657 on Ubuntu and 657/657 on Windows, with 0 failures and 0 skipped tests. Earlier #366 remains a historical checkpoint.
 - [ ] Run and review CI for each subsequent source or documentation commit before calling that later commit verified.
 
 ### 2. Security and privacy — continuing review
@@ -61,7 +61,7 @@ This is a continuing maintenance checklist, not a claim that every security, leg
 - [x] Инвентаризация удалённых веток от 2026-12-22: существуют `main`, `docs/public-readiness-refresh` и `fix/karina-khitory-name`. Две ветки помимо main расходятся с текущей main и требуют проверки сопровождающим; они не объединялись и не удалялись.
 - [ ] Текущие настройки branch protection/rulesets в этом аудите повторно не проверялись. В чек-листе от 2026-12-20 защита main была отмечена как включённая; до новой проверки это историческое наблюдение.
 - [x] GitHub Actions [№50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) для коммита `469027f` прошёл успешно: 569/569 тестов на Ubuntu и 569/569 на Windows, ошибок и пропусков — ноль.
-- [x] Последний CI для точного коммита проверен: [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923) для документационного checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` прошёл 657/657 на Ubuntu и 657/657 на Windows, ошибок и пропусков нет.
+- [x] Последний CI для точного коммита проверен: [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) для текущего HEAD main `12e5da571c2bdba13ec14a386b3b8805ae1bec53` прошёл 657/657 на Ubuntu и 657/657 на Windows, ошибок и пропусков нет. #366 остаётся исторической контрольной точкой.
 - [ ] Запускать и проверять CI для каждого следующего коммита с кодом или документацией, прежде чем называть именно его проверенным.
 
 ### 2. Безопасность и конфиденциальность — постоянная проверка

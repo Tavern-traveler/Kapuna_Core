@@ -31,7 +31,7 @@ The project is intended to remain free to use and self-host under Apache License
 - The duplicate repository was not treated as a backup because it had not been populated and verified.
 - Runtime memory, logs, local archives, and personal data are not intended for source control.
 
-### Stage 1 — Identity, application lifecycle, and security foundation (implemented; further review remains)
+### Stage 1 — Identity, application lifecycle, and security foundation (implementation in place; final lifecycle/recovery checks remain)
 
 Implemented:
 - Assistant identity is loaded from configuration.
@@ -41,9 +41,10 @@ Implemented:
 - Security audit failures block protected permission changes.
 
 Remaining:
-- Continue reviewing every host entry point and trusted actor boundary.
-- A string actor label is not cryptographic authentication.
-- Test shutdown, logger lifecycle, file replacement, and process interruption on supported platforms.
+- The entry-point review is complete for the current CLI, approval-bridge, and command surfaces. Repeat the review whenever a new UI, plugin, service, or other host entry point is added; do not treat the current review as permanent approval of future surfaces.
+- A string actor label/context is an audit/routing label, not cryptographic authentication or proof of the caller's identity. The trusted host must establish the principal at the boundary.
+- Remaining Stage 1 verification: add a deterministic logger lifecycle test for pending writes and shutdown/flush behaviour; add a separate controlled process-interruption test during persistence and verify MemoryStore recovery plus lock cleanup. Existing file-replacement/rename-failure, restart-lifecycle, and live multi-process conflict tests are already present and must not be duplicated or misclassified as crash-interruption coverage.
+- Logger nuance: logger.flush() exists and the CLI calls it after application.stop(), but Application.stop() itself does not own/await that flush. The logger has no explicit rotate() or close() API. Do not claim rotation is implemented or introduce a rotation policy without a separate design decision.
 
 ### Stage 2 — Persistent and working memory (implemented; platform and recovery review remains)
 
@@ -103,8 +104,8 @@ Implemented:
 - Default configuration leaves LLM disabled; the user may explicitly select a separate local Ollama profile for experiments. Current diagnostic model: `ministral-3:3b`; Qwen3 is the comparison fallback.
 
 Verification checkpoint:
-- Latest GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) for commit `d93f648d642f3eef102dff072a4bd6fabcd5b515` passed **657/657 on Windows and 657/657 on Ubuntu**, with zero failures and skips. The earlier 649/649 and 520/521 results above are historical checkpoints, not the current CI result.
-- The 343-case lab token-ID comparison against the active Ollama runner was separately performed by the user; CI's 343-case diagnostic uses Mistral Common as its reference. Production prompt-count calibration remains open (+2 long-System, +7 multi-line-User).
+- Current main head at this documentation review: `12e5da571c2bdba13ec14a386b3b8805ae1bec53`. GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) for that exact commit completed successfully: **657/657 on Windows and 657/657 on Ubuntu**, with zero failures and skips. Earlier #330 and #366 results remain historical checkpoints, not the latest CI result.
+- The Tokenizer Lab's 343-case token-ID comparison against the active Ollama runner was separately performed by the user and passed 343/343; CI's 343-case diagnostic uses Mistral Common as its reference. These are distinct checks. Production prompt-count calibration remains open (+2 long-System, +7 multi-line-User).
 
 ### Stage 7 — Real LLM provider integration (deferred; not started)
 
@@ -118,7 +119,7 @@ The current diagnostic model is `ministral-3:3b`; Qwen3 remains a comparison fal
 
 #### Tokenizer/context calibration track (current preparation focus)
 
-The official Tekken v13 asset is present (SHA-256 `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`). Controlled four-prompt comparisons show that the original Tekken pattern matches Mistral Common, while the current production JavaScript counter overcounts and Ollama reports a slightly different count. A built-in fallback `SYSTEM_PROMPT` in the Ollama template explains why User-only prompts are not directly comparable. The exact final-newline hypothesis is still being tested. Do not mark parity complete or change production tokenization until a reproducible test resolves the differences. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
+The official Tekken v13 asset is present (SHA-256 `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`). The lab implementation passed 343/343 exact token-ID comparisons against the active Ollama 0.32.6 runner on the tested corpus. The final LF in the explicit-System template branch is confirmed; the no-System fallback branch has no terminal LF. This explains the +1 delta in the four controlled explicit-System comparisons, but it does not resolve the production prompt counter's remaining +2 long-System and +7 multi-line-User deltas. Do not change production tokenization until those differences are localized. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
 Provider adapters must not gain direct access to core memory, permissions, or action internals. External requests must disclose the data being sent. A local provider path should remain possible where hardware and model licences permit.
 
@@ -191,7 +192,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Дублирующий репозиторий не считался резервной копией, поскольку он не был заполнен и проверен.
 - Рабочая память, журналы, локальные архивы и личные данные не должны попадать в систему контроля версий.
 
-### Этап 1 — Идентичность, жизненный цикл приложения и основа безопасности (реализовано; требуется дальнейшая проверка)
+### Этап 1 — Идентичность, жизненный цикл приложения и основа безопасности (основная реализация готова; остаются финальные проверки жизненного цикла и восстановления)
 
 Реализовано:
 - Идентичность помощника загружается из конфигурации.
@@ -201,9 +202,10 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Ошибки аудита блокируют защищённые изменения разрешений.
 
 Осталось:
-- Продолжать проверку всех точек входа и границ доверенного actor context.
-- Строковая метка actor не является криптографической аутентификацией.
-- Проверить завершение работы, жизненный цикл журналов, замену файлов и прерывание процессов на поддерживаемых платформах.
+- Проверка точек входа завершена для текущих CLI-команд, approval bridge и command surfaces. Повторять её при добавлении новых UI, плагинов, сервисов или иных host entry points; текущая проверка не является бессрочным разрешением для будущих интерфейсов.
+- Строковая метка actor/context — метка маршрутизации и аудита, а не криптографическая аутентификация и не доказательство личности вызывающего субъекта. Доверенный host обязан установить субъекта на внешней границе.
+- Осталось: добавить детерминированный тест жизненного цикла logger для ожидающих записей и shutdown/flush; добавить отдельный контролируемый тест аварийного прерывания процесса во время сохранения, затем проверить восстановление MemoryStore и очистку блокировки. Тесты замены файлов (включая simulated rename failure), restart lifecycle и конкуренции нескольких живых процессов уже существуют — не дублировать их и не считать проверкой аварийного прерывания.
+- Уточнение по logger: logger.flush() существует, CLI вызывает его после application.stop(), но сам Application.stop() не ожидает flush. У logger нет явных API rotate() или close(). Не утверждать, что ротация реализована, и не вводить её политику без отдельного решения.
 
 ### Этап 2 — Постоянная и рабочая память (реализовано; остаются платформенные проверки и восстановление)
 
@@ -263,22 +265,22 @@ Kapuna_Core задуман как доброжелательный, модуль
 - По умолчанию LLM отключена; пользователь может явно выбрать отдельный локальный профиль Ollama для экспериментов. Текущая диагностическая модель — `ministral-3:3b`; Qwen3 оставлена резервной для сравнений.
 
 Контрольная проверка:
-- Последний GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) для коммита `d93f648d642f3eef102dff072a4bd6fabcd5b515` прошёл **657/657 на Windows и 657/657 на Ubuntu**, ошибок и пропусков нет. Результаты 649/649 и 520/521 выше относятся к историческим контрольным точкам.
+- Текущий HEAD main на момент этой сверки: `12e5da571c2bdba13ec14a386b3b8805ae1bec53`. GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) для точного коммита прошёл **657/657 на Windows и 657/657 на Ubuntu**, ошибок и пропусков нет. Результаты #330 и #366 выше — исторические контрольные точки.
 - Отдельное сравнение лабораторного токенизатора с активным Ollama runner выполнено пользователем: 343/343 exact token-ID matches. CI использует Mistral Common как reference для своего 343-case теста. Калибровка production prompt counter остаётся открытой (+2 для длинного System, +7 для многострочного User).
 
 ### Этап 7 — Подключение реального LLM-провайдера (отложено; не начато)
 
-Для текущей диагностики выбрана `ministral-3:3b`; Qwen3 оставлена резервной для сравнений. Пользователь напрямую проверил русские запросы, структурированные tool calls и полный ручной round-trip через Ollama. Адаптер приложения ещё не проходил live-проверку с локальным экземпляром. Остаётся:
+Для текущей диагностики выбрана `ministral-3:3b`; Qwen3 оставлена резервной для сравнений. Пользователь напрямую проверил русские запросы, структурированные tool calls и полный ручной round-trip через Ollama. Адаптер приложения ещё не проходил live-проверку с локальным экземпляром. Лабораторная token-ID parity пройдена на 343/343 случаях против активного Ollama 0.32.6 runner; production prompt counter всё ещё расходится на +2 для длинного System и +7 для многострочного User. Остаётся:
 - провести контролируемый smoke test tool calling через Ollama adapter Kapuna_Core и CLI approval path;
 - проверить чтение памяти/знаний и предложения добавления с подтверждением на реальном провайдере;
 - повторить полный набор тестов в Windows PowerShell и запустить свежий GitHub Actions;
-- исследовать расход токенов и prompt-template в Ollama 0.32.6;
+- локализовать оставшиеся +2/+7 расхождения production prompt counter по точным rendered prompt bytes и token-ID arrays; лабораторные 343/343 не означают, что production counter полностью откалиброван;
 - оставить Thinking отложенной возможностью до разработки конфигурации с проверкой capabilities модели;
 - до расширения за пределы локального эксперимента проверить аутентификацию host, отмену, условия провайдера, конфиденциальность, лицензии моделей, расходы и хранение секретов.
 
 #### Калибровка токенизатора и контекста (текущий фокус подготовки)
 
-Официальный Tekken v13 asset включён (SHA-256 `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`). Контролируемые сравнения четырёх запросов показывают: исходный Tekken pattern совпадает с Mistral Common, текущий production JavaScript counter завышает значения, а Ollama сообщает немного другие counts. Встроенный fallback `SYSTEM_PROMPT` в шаблоне Ollama объясняет, почему User-only запросы нельзя сравнивать напрямую. Гипотеза о завершающем newline ещё проверяется. Не считать parity завершённой и не менять production tokenization, пока воспроизводимый тест не разрешит расхождения. Подробности — `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
+Официальный Tekken v13 asset включён (SHA-256 `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`). Лабораторная реализация прошла 343/343 exact token-ID comparison против активного Ollama 0.32.6 runner на проверенном корпусе. Финальный LF в ветке шаблона с явным System подтверждён; fallback без System завершается без terminal LF. Это объясняет +1 в четырёх контролируемых explicit-System сравнениях, но не закрывает оставшиеся расхождения production prompt counter (+2 для длинного System, +7 для многострочного User). Не менять production tokenization до локализации этих расхождений. Подробности — `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
 Адаптеры провайдеров не должны получать прямой доступ к внутренним объектам памяти, разрешений или действий. Перед внешними запросами необходимо раскрывать передаваемые данные. По возможности должна сохраняться возможность локального провайдера с учётом оборудования и лицензий моделей.
 

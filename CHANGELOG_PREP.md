@@ -307,3 +307,14 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 ## 2026-12-22 — CI after repository audit documentation
 
 GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923) passed for documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`: **657/657 on Windows and 657/657 on Ubuntu**, 0 failures and 0 skipped. The original Tekken 343-case Mistral Common comparison passed 343/343 on both OS jobs. The native b10242 compatibility-regex differential was informational (308/343, 35 differences) and configured with `continue-on-error: true`; it did not fail the workflow. This is separate from the user's direct 343/343 active-Ollama-runner result.
+
+
+## 2026-12-22 — актуальная сверка документации и контрольная точка Stage 1
+
+- Повторно проверен текущий GitHub `main`: HEAD `12e5da571c2bdba13ec14a386b3b8805ae1bec53`.
+- GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) прошёл для точного HEAD: 657/657 тестов на Windows и 657/657 на Ubuntu, ошибок и пропусков нет. Предыдущие #330 и #366 сохранены как исторические контрольные точки.
+- Исправлена устаревшая формулировка Roadmap: review завершён для текущих CLI, approval-bridge и command entry points; повторять его нужно при добавлении новых точек входа.
+- В SECURITY.md добавлено явное предупреждение: строковый actor label/context не является криптографической аутентификацией или доказательством личности.
+- Stage 1 не объявляется завершённым. Открыты детерминированный logger lifecycle/flush test и отдельный process-interruption/recovery test. Уже имеющиеся file-replacement (включая simulated rename failure), restart lifecycle и live multi-process conflict tests не считаются отсутствующими и не дублируются.
+- Уточнено, что logger.flush() существует и вызывается CLI после application.stop(), но сам Application.stop() не ожидает flush; API ротации/закрытия у logger нет.
+- Изменения этого документационного прохода не означают изменения runtime-кода, закрытия Stage 1 или начала LLM-интеграции.
