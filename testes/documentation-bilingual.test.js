@@ -19,7 +19,7 @@ function collectInfoFiles(directory) {
 
         if (entry.isDirectory()) {
             found.push(...collectInfoFiles(absolutePath));
-        } else if (entry.isFile() && entry.name.endsWith('_info.txt')) {
+        } else if (entry.isFile() && entry.name.endsWith('_info.md')) {
             found.push(absolutePath);
         }
     }
@@ -27,10 +27,10 @@ function collectInfoFiles(directory) {
     return found;
 }
 
-test('all *_info.txt guides contain explicit Russian and English sections', () => {
+test('all *_info.md guides contain explicit Russian and English sections', () => {
     const files = collectInfoFiles(projectRoot);
 
-    assert.ok(files.length > 0, 'At least one *_info.txt guide should exist.');
+    assert.ok(files.length > 0, 'At least one *_info.md guide should exist.');
 
     const hasRussianSection =
         /##\s*Русский|RUSSIAN GUIDE|🇷🇺\s*Русский/i;
@@ -55,6 +55,6 @@ test('all *_info.txt guides contain explicit Russian and English sections', () =
     assert.deepEqual(
         failures,
         [],
-        `Bilingual documentation requirements were not met:\n${failures.join('\n')}`
+        `Bilingual Markdown information-guide requirements were not met:\n${failures.join('\n')}`
     );
 });

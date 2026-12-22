@@ -64,3 +64,24 @@
 - [ ] Examples and commands match the current implementation. / Примеры и команды соответствуют текущей реализации.
 - [ ] Safety warnings and limitations are included in both languages. / Предупреждения и ограничения присутствуют на обоих языках.
 - [ ] No secrets or private runtime data are included. / Секреты и приватные рабочие данные отсутствуют.
+
+
+## File naming and language contract / Правила имён файлов и языков
+
+**English**
+- Human-facing information and file-guide documents use Markdown (.md). Do not create new .txt information guides.
+- A filename ending in _RU.md, _Ru.md, or .ru.md means the document contains Russian prose only. Technical identifiers, commands, code, product names, and quoted source text may remain unchanged.
+- A filename ending in _EN.md, _En.md, or .en.md means the document contains English prose only, with the same exception for exact technical identifiers and quoted source text.
+- A filename marked RU_EN, Ru_En, RU-EN, or an equivalent bilingual marker must contain complete Russian and English versions. Each language version must cover the same facts, steps, examples, warnings, and limitations. A translated title or short summary is not enough.
+- Unless a file is explicitly language-specific or is a standard legal/source artifact, human-facing Markdown documentation must be bilingual. The two versions may be placed in separate clearly marked sections; keep the language order consistent within a document.
+- Do not infer language compliance from filenames, headings, or a few Cyrillic characters. Review the actual prose in both sections.
+- Update links and tests whenever a documentation file is renamed or its extension changes.
+
+**Русский**
+- Информационные документы и справки к файлам, предназначенные для людей, ведутся в Markdown (.md). Новые информационные справки в .txt не создавать.
+- Имя с окончанием _RU.md, _Ru.md или .ru.md означает, что основной текст документа должен быть только на русском языке. Технические идентификаторы, команды, код, названия продуктов и цитируемый исходный текст сохраняются без перевода.
+- Имя с окончанием _EN.md, _En.md или .en.md означает, что основной текст документа должен быть только на английском языке; исключения для точных технических идентификаторов и цитат те же.
+- Имя с маркировкой RU_EN, Ru_En, RU-EN или аналогичным двуязычным обозначением означает, что документ содержит полноценные версии на русском и английском. Каждая версия должна охватывать одинаковые факты, шаги, примеры, предупреждения и ограничения. Переведённого заголовка или краткого резюме недостаточно.
+- Если документ явно не обозначен как одноязычный и не является стандартным юридическим/исходным артефактом, человекочитаемая Markdown-документация должна быть двуязычной. Версии размещаются в отдельных явно обозначенных разделах; порядок языков внутри документа должен быть последовательным.
+- Нельзя определять соответствие стандарту только по имени файла, заголовкам или нескольким кириллическим символам. Нужно проверять фактический текст обеих языковых версий.
+- При переименовании документа или смене расширения необходимо обновлять ссылки и тесты.
