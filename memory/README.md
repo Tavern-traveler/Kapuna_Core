@@ -6,7 +6,7 @@ This directory is reserved for local runtime memory data.
 
 Typical files:
 - `store.json` — the persistent MemoryStore data.
-- `store.json.backup` — a backup created by the application.
+- `store.json.backup` — a manually created backup, if the operator creates one. The application does not currently create backups automatically.
 - `working-memory.json` — short-lived tasks, promises, reminders, and temporary context managed by WorkingMemoryStore.
 - Temporary analysis and recovery files.
 
@@ -20,7 +20,7 @@ Do not manually edit runtime memory while the application is running. Do not pub
 
 Типичные файлы:
 - `store.json` — постоянные данные MemoryStore.
-- `store.json.backup` — резервная копия, создаваемая приложением.
+- `store.json.backup` — резервная копия, созданная вручную оператором. Приложение пока не создаёт резервные копии автоматически.
 - `working-memory.json` — краткосрочные задачи, обещания, напоминания и временный контекст, которыми управляет WorkingMemoryStore.
 - Временные файлы анализа и восстановления.
 

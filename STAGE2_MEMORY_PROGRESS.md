@@ -87,3 +87,13 @@ Test counts in older entries referred to their own checkpoints and are not curre
 - Deterministic tests cover sync-before-close-before-rename ordering and a sync failure that preserves the previous snapshot, cleans temporary/lock files, and allows a later write.
 - Windows-specific validation on the user's target volume is still required. Do not simulate physical power loss or risk real runtime memory during calibration.
 - The backup/migration/restore procedure remains open. No automatic backup creator or automatic backup selection has been implemented.
+
+
+## Stage 2 update after MemoryStore snapshot flush / Обновление Stage 2 после синхронизации снимка MemoryStore
+
+- Current main code/test commit: `2a467d153438abd1e57c24bb381c592cce99b542`.
+- GitHub Actions [Tests #440](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51133922443) completed successfully: **662/662 on Windows and 662/662 on Ubuntu**, 0 failures, 0 skipped.
+- MemoryStore now calls `FileHandle.sync()` on the completed temporary snapshot before rename. This flushes file contents but does not sync the containing directory after replacement; do not describe it as a complete power-loss guarantee.
+- WorkingMemoryStore still writes its temporary data file with `fs.writeFile()` and renames it without a separate data-file sync. Its lock metadata is synced. Decide whether to apply the same file-content flush contract after reviewing its lifecycle and short-lived data requirements.
+- `memory/README.md` previously described `store.json.backup` as application-created. No automatic backup creator exists in the source; the documentation is being corrected to describe manual backups only.
+- Remaining Stage 2 work: target-volume Windows validation, backup/restore/migration procedure, and the explicit hash-chain-not-signature security note in user-facing memory documentation.
