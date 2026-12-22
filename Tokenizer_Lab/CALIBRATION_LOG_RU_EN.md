@@ -364,3 +364,11 @@ Added four fixed prompt-shape regression tests using the exact strings from the 
 
 
 Updated .github/workflows/tests.yml to compile both Python tokenizer diagnostics with Python 3.11 on Ubuntu and Windows before running npm test. This validates Python syntax in CI without installing the Mistral Common package or contacting Ollama.
+
+
+## 2026-12-22 — Native pre-tokenizer differential
+
+The native C++ diagnostic now uses the exact generated Unicode category/whitespace tables from llama.cpp b10242 and the platform-specific `std::regex` flags. CI executed the 343-case corpus on both Ubuntu/clang++ and Windows/MSVC:
+- Native pinned compatibility path: 308/343 exact on both platforms (35 mismatches).
+- Original Tekken pattern + lab BPE vs Mistral Common 1.12.0: 343/343 exact, separately verified.
+This is a genuine distinction between the original Tekken pattern and llama.cpp's pinned compatibility regex, not a reason to force one pattern to imitate the other. Live Ollama prompt token-ID parity remains pending on the user's local runtime.
