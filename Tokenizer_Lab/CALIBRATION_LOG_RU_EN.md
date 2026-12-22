@@ -466,3 +466,66 @@ This CI result verifies the tested documentation checkpoint and unchanged code/t
 The unchanged runtime/source/test baseline on GitHub `main` is `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) completed successfully for this exact commit: **657/657 tests on Windows and 657/657 on Ubuntu**, with zero failures and zero skips. The subsequent main commits in this reconciliation are documentation-only. The last completed exact-head CI before this documentation-only follow-up was [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) on main commit `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 on Windows and Ubuntu, 0 failures and 0 skips. The runtime/source/test baseline remains `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. Earlier #330, #366, and #390 references in this log are historical checkpoints.
 
 The lab's 343/343 exact token-ID result against the active Ollama 0.32.6 runner remains separate from the CI diagnostic against Mistral Common. The production prompt counter remains open: short explicit-System fixtures match (29 and 25), long-System differs by +2 (206 vs 204), multi-line-User differs by +7 (120 vs 113), and the user-only fallback remains intentionally fail-closed in production. No production tokenizer change or real LLM activation is implied by the lab parity result.
+
+
+## Дополнение: русские версии поздних записей от 22.12.2026
+
+### Изолированная лабораторная реализация Tekken BPE
+
+Добавлены Tokenizer_Lab/tekken-bpe-lab.cjs и testes/tekken-bpe-lab.test.js без изменения production tokenizer. Лаборатория проверяет закреплённые хеши Tekken и merge-таблицы, декодирует операнды merge через GPT-2 byte alphabet, сохраняет исходные индексы merge-массива как приоритеты пар, использует однозначный ключ кортежа, повторяет порядок heap и проверки устаревших кандидатов llama.cpp b10242, а перед BPE выполняет Tekken whole-fragment vocabulary lookup.
+
+Первые тесты независимо проверяют приоритет известной пары (" ", "a"), равный 7, отдельно от vocabulary ID результата 261; проверяют прямой whole-fragment lookup и побайтное восстановление для многоязычных текстов и сложных пробельных последовательностей. Эти тесты являются только первым рубежом реализации: точное совпадение token ID с доверенным llama.cpp reference и live Ollama на тот момент ещё ожидало проверки.
+
+Матрица CI Node.js 22 прошла на ubuntu-latest и windows-latest для commit 553bdcd (workflow run 263). Добавлен отдельный детерминированный harness diagnose_token_id_parity.py для сравнения полных массивов token ID лабораторной JS-реализации с исходным Tekken tokenizer Mistral Common. Он подготовлен для локального Python-окружения и не обращается к Ollama. До запуска этого harness внешнее parity не заявлялось.
+
+Последующая проверка исходников уточнила выбор pre-tokenizer: Tekken compatibility branch llama.cpp b10242 использует собственное regex-выражение, а не исходный regex tokenizer.json буквально. Лабораторная реализация была переведена на выражение из закреплённого исходника. Сегментация Unicode между JavaScript и C++ оставалась непроверенной и была обозначена как отдельный дифференциальный рубеж.
+
+Аудит исходников GGUF conversion установил, что специальные токены Tekken занимают первые 1 000 token ID. Поэтому для получения окончательного GGUF token ID к обычному vocabulary rank нужно прибавлять 1 000. Лабораторная реализация стала возвращать смещённые ID и отдельно предоставлять vocabulary rank. Регрессия для пары (" ", "a"): merge priority 7, vocabulary rank 261, GGUF token ID 1261. Более ранние результаты лаборатории до этого исправления были ranks, а не окончательными model token IDs.
+
+Ранняя Windows-диагностика prompt ID использовала устаревшее поле context ответа /api/generate и считала его префикс исходными prompt ID. Позже выяснилось, что этот подход методологически неверен: Ollama заново токенизирует объединённые prompt и сгенерированный ответ. Исправленная диагностика обращается к активному runner endpoint /tokenize и проверяет версию Ollama 0.32.6 и точный SHA-256 шаблона перед сравнением. Старый метод не следует использовать как доказательство ошибки токенизатора.
+
+### Нативная дифференциальная проверка pre-tokenizer
+
+Нативная C++-диагностика использует точные сгенерированные Unicode category/whitespace tables из llama.cpp b10242 и платформенные флаги std::regex. CI выполнил корпус из 343 случаев на Ubuntu/clang++ и Windows/MSVC:
+- нативный pinned compatibility path: 308/343 точных совпадений на обеих платформах, 35 различий;
+- original Tekken pattern + lab BPE против Mistral Common 1.12.0: отдельно подтверждено 343/343.
+
+Это различие между оригинальным Tekken pattern и закреплённым compatibility regex llama.cpp, а не причина принудительно менять одно выражение под другое. Статус 308/343 был впоследствии дополнен прямой проверкой с активным Ollama runner, которая дала 343/343.
+
+### Сравнение production prompt counter с реальной Ollama: пять случаев
+
+Пользователь запустил diagnose_prompt_parity.py против Ollama 0.32.6, модели ministral-3:3b и endpoint /api/chat. Использовались num_predict=1 и temperature=0; num_ctx не задавался и не менялся, значение контекста оставалось 4096.
+
+| Сценарий | Mistral Common chat | Karina JS prompt | Ollama prompt_eval_count | JS − Ollama |
+|---|---:|---:|---:|---:|
+| system_plus_user_primary | 28 | 29 | 29 | 0 |
+| system_plus_user_alternate | 24 | 25 | 25 | 0 |
+| long_system_plus_user | 203 | 206 | 204 | +2 |
+| system_plus_multiline_user | 112 | 120 | 113 | +7 |
+| user_only_model_fallback_control | 13 | fail-closed | 563 | не сравнивается |
+
+Разбивка сырых подсчётов: для длинного System Mistral Common насчитал 188, Karina JS — 191; User — 10 против 10. Для многострочного случая System — 13 против 14, User — 94 против 101. Production JS намеренно отказывается считать запрос без явного System; Ollama использует model-level fallback и возвращает 563.
+
+Вывод: production counter совпадает с Ollama на двух коротких контрольных сценариях, но ещё не откалиброван для длинного System и многострочного User. Разницы +2 и +7 измерены, но не доказывают конкретную ошибку обработки LF или newline. Отдельное совпадение лабораторного encoder 343/343 с активным runner этим результатом не опровергается. Следующий шаг — отрендерить точные сообщения через Go-template Ollama v0.32.6 и сравнить полные байты и token-ID arrays с endpoint /tokenize. Production-код не менять до локализации расхождения.
+
+### Текущий GitHub CI и аудит production prompt counter
+
+На момент исторической записи проверенная база кода была d93f648d642f3eef102dff072a4bd6fabcd5b515. GitHub Actions Tests #330 успешно завершился: Windows — 657/657, Ubuntu — 657/657, без ошибок и пропусков. CI запускал Node.js 22 matrix, компилировал native regex harness, проверял выбранные Python-скрипты и выполнял исходный Tekken 343-case diagnostic против Mistral Common. Этот CI нельзя описывать как live-тест Ollama runner.
+
+Пользователь отдельно сравнил лабораторный tokenizer с активным Ollama 0.32.6 llama.cpp runner и получил 343/343 точных token-ID совпадений. Live prompt parity при этом оставалась частичной: короткие System — 29 и 25; длинный System — Ollama 204 против JS 206; многострочный User — Ollama 113 против JS 120; user-only fallback — Ollama 563, а production JS безопасно отказал в подсчёте.
+
+Конечный LF зависит от ветки: рендеринг с явным System заканчивается LF, fallback без System — нет. Сохранять num_ctx=4096. Реальная LLM-интеграция остаётся отложенной.
+
+### CI документационного checkpoint после аудита
+
+GitHub Actions Tests #366 успешно завершился для документационного checkpoint fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac: Windows — 657/657, Ubuntu — 657/657, ошибок и пропусков нет. Оба задания выполнили исходное сравнение Tekken с Mistral Common: 343/343.
+
+Отдельная нативная диагностика compatibility-regex b10242 показала 308/343 и 35 различий на обеих платформах. Шаг настроен как информационный через continue-on-error, поэтому ненулевой код скрипта не провалил CI. Это другой regex и другой эталон, не тот же результат, что локальное 343/343 сравнение с активным Ollama runner.
+
+Этот CI подтверждает указанный документационный checkpoint и неизменённое дерево кода/тестов. Последующие коммиты, только записывающие результаты аудита, меняли документацию; точный текущий HEAD следовало проверять отдельно.
+
+### Исправление CI-контрольной точки текущей main
+
+Неизменённая база runtime/исходников/тестов в GitHub main — ff718147f4c3ed909dc1562c19133a7e0d12c94c. GitHub Actions Tests #421 успешно завершился для этого коммита: 657/657 на Windows и Ubuntu, ошибок и пропусков нет. Последующие коммиты в этой сверке меняли только документацию. Последним завершённым точным CI до последующего документационного обновления был Tests #424 на main commit 922b9caad7090689affc649bf0f3e1d0438c8ff3: 657/657 на обеих ОС. Ссылки #330, #366 и #390 в журнале относятся к историческим checkpoint.
+
+Результат лабораторного сравнения 343/343 с активным Ollama 0.32.6 runner нужно отделять от CI-диагностики против Mistral Common. Production prompt counter остаётся открытым: короткие явные System совпадают (29 и 25), длинный System отличается на +2 (206 против 204), многострочный User — на +7 (120 против 113), а fallback только с User намеренно отклоняется production counter. Лабораторный parity не разрешает менять production tokenizer и не означает включение реальной LLM.

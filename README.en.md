@@ -58,7 +58,7 @@ The project is experimental and **not intended for independent use by children**
 - [Repository file index (RU/EN)](REPOSITORY_FILE_INDEX_RU_EN.md)
 - [LLM provider and model compatibility (RU/EN)](LLM_PROVIDER_MATRIX_RU_EN.md)
 - [Native tool-calling and CLI approval integration (RU/EN)](TOOL_CALLING_INTEGRATION_RU_EN.md)
-- [Vision and desktop viewing (RU)](VISION_DESKTOP_GUIDE_RU.md)
+- [Vision and desktop viewing (RU/EN)](VISION_DESKTOP_GUIDE_RU_EN.md)
 - [Ollama and GGUF import guide (RU/EN)](LLM_OLLAMA_SETUP_RU_EN.md)
 - [Bilingual documentation standard](DOCUMENTATION_STANDARD.md)
 - [Public project policy](PUBLIC_PROJECT_POLICY.md)

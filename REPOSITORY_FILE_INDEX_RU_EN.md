@@ -164,7 +164,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` — RU/EN: журнал проверок и нерешённых расхождений tokenizer/template parity. / Log of checks and unresolved tokenizer/template parity differences.
 
 ### Vision / Зрение
-- `VISION_DESKTOP_GUIDE_RU.md` — RU: руководство по независимому Vision-сервису и безопасному просмотру рабочего стола. EN: Guide to the independent Vision service and safe desktop viewing.
+- `VISION_DESKTOP_GUIDE_RU_EN.md` — RU/EN: руководство по независимому Vision-сервису и безопасному просмотру рабочего стола. / Guide to the independent Vision service and safe desktop viewing.
 - `src/vision/desktop-capture.js` — RU: выполняет разовый разрешённый захват рабочего стола Windows с временной очисткой. EN: Performs permission-gated one-shot Windows desktop capture with temporary cleanup.
 - `src/vision/index.js` — RU: экспортирует публичные компоненты подсистемы Vision. EN: Exports the public Vision subsystem components.
 - `src/vision/ollama-vision-provider.js` — RU: передаёт изображение локальной Visual-модели через Ollama. EN: Sends images to a local visual model through Ollama.

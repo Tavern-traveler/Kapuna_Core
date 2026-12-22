@@ -62,7 +62,7 @@ Kapuna_Core распространяется по лицензии [Apache Licen
 - [Интеграция вызова инструментов и CLI-подтверждения (RU/EN)](TOOL_CALLING_INTEGRATION_RU_EN.md)
 - [ContextManager и управление контекстом (RU/EN)](CONTEXT_MANAGER_RU_EN.md)
 - [Журнал калибровки токенизатора (RU/EN)](Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md)
-- [Зрение и просмотр рабочего стола (RU)](VISION_DESKTOP_GUIDE_RU.md)
+- [Зрение и просмотр рабочего стола (RU/EN)](VISION_DESKTOP_GUIDE_RU_EN.md)
 - [Руководство по Ollama и импорту GGUF (RU/EN)](LLM_OLLAMA_SETUP_RU_EN.md)
 - [Стандарт двуязычной документации](DOCUMENTATION_STANDARD.md)
 - [Политика открытого проекта](PUBLIC_PROJECT_POLICY.md)
