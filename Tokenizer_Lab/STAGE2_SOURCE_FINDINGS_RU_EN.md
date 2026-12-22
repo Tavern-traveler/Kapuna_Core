@@ -171,3 +171,28 @@ Added four prompt-ID encoder regression fixtures using the exact message strings
 
 
 The repository CI workflow now also runs Python 3.11 syntax compilation for both tokenizer diagnostic scripts on Ubuntu and Windows before the Node.js test suite. This checks diagnostic source integrity without installing Mistral Common or contacting Ollama.
+
+
+## 15. Exact llama.cpp b10242 Tekken regex execution path / Точный путь исполнения Tekken regex в llama.cpp b10242
+
+A source-level follow-up against the pinned \`b10242\` revision corrected an important interpretation. The \`LLAMA_VOCAB_PRE_TYPE_TEKKEN\` branch in \`src/llama-vocab.cpp\` installs the compatibility regex stored in \`TEKKEN_LLAMA_CPP_PATTERN\`. That expression is not handled by a dedicated hand-written Tekken splitter in \`src/unicode.cpp\`.
+
+The generic \`unicode_regex_split_custom()\` dispatcher has specialized implementations for several exact patterns (including GPT-2, Llama 3, Qwen2/Qwen3.5, Kimi K2, and others), but no matching Tekken case. The Tekken expression therefore falls through to \`unicode_regex_split()\`.
+
+For regexes containing Unicode property classes, the pinned implementation:
+1. decodes the input into Unicode code points;
+2. creates a one-byte-per-code-point collapsed string, preserving ASCII unchanged;
+3. maps non-ASCII whitespace to vertical tab (\`0x0B\`), and maps Unicode categories to marker bytes (Letter \`0xD2\`, Number \`0xD1\`, Mark \`0xD4\`, with other categories assigned their own markers or fallback);
+4. rewrites each \`\\p{...}\` property in the regex into the corresponding marker plus the relevant ASCII range (for example, \`\\p{L}\` becomes a class containing the Letter marker and \`A-Za-z\`);
+5. applies the transformed expression through C++ \`std::regex\` with ECMAScript syntax.
+
+This means a JavaScript regex applied directly to the original Unicode string is not a faithful reproduction of the pinned implementation, even if it uses JavaScript Unicode property escapes. The new \`diagnose_pretokenizer_collapsed.py\` diagnostic emulates the category-collapse and property-rewrite stages before running the transformed pattern in JavaScript. It compares both the pinned pattern and the experimental combining-mark lookahead variant against Mistral Common.
+
+A separate manual case-split implementation found in current \`master\`, \`unicode_split_flint_words()\`, belongs to the Flint pre-tokenizer, not Tekken. It must not be used as a Tekken implementation. Likewise, the current-master regex DSL is a newer implementation path and must not be conflated with the pinned \`b10242\` compatibility path used for this calibration.
+
+**Limitations:** the diagnostic uses JavaScript Unicode property tables and JavaScript's ECMAScript regex engine as an approximation of the pinned C++ Unicode table and \`std::regex\`. Exact parity still requires the differential result and, ultimately, comparison with the actual pinned C++ runtime or live Ollama token IDs. No production tokenizer, Ollama model, or \`num_ctx\` setting was changed.
+
+**Источники / Sources:**
+- llama.cpp \`b10242/src/llama-vocab.cpp\`: Tekken regex selection — https://github.com/ggml-org/llama.cpp/blob/b10242/src/llama-vocab.cpp
+- llama.cpp \`b10242/src/unicode.cpp\`: \`unicode_regex_split_custom\`, category collapse, regex rewriting and fallback to \`std::regex\` — https://github.com/ggml-org/llama.cpp/blob/b10242/src/unicode.cpp
+- llama.cpp current \`master/src/unicode.cpp\`: \`unicode_split_flint_words\` is explicitly Flint-specific — https://github.com/ggml-org/llama.cpp/blob/master/src/unicode.cpp
