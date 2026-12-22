@@ -45,7 +45,7 @@ jobs:
         run: g++ -std=c++17 -O2 Tokenizer_Lab/tekken-std-regex-harness.cpp Tokenizer_Lab/llama-b10242-unicode-data.cpp -o tekken-std-regex-harness
 
       - name: Check tokenizer diagnostic syntax
-        run: python -m py_compile Tokenizer_Lab/diagnose_token_id_parity.py Tokenizer_Lab/diagnose_ollama_token_id_parity.py Tokenizer_Lab/diagnose_pretokenizer_paths.py Tokenizer_Lab/diagnose_pretokenizer_collapsed.py Tokenizer_Lab/diagnose_pretokenizer_cpp_std_regex.py
+        run: python -m py_compile Tokenizer_Lab/diagnose_token_id_parity.py Tokenizer_Lab/diagnose_ollama_token_id_parity.py Tokenizer_Lab/diagnose_llama_runner_343_parity.py Tokenizer_Lab/diagnose_pretokenizer_paths.py Tokenizer_Lab/diagnose_pretokenizer_collapsed.py Tokenizer_Lab/diagnose_pretokenizer_cpp_std_regex.py
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
