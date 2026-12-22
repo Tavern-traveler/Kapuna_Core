@@ -31,7 +31,7 @@ The project is intended to remain free to use and self-host under Apache License
 - The duplicate repository was not treated as a backup because it had not been populated and verified.
 - Runtime memory, logs, local archives, and personal data are not intended for source control.
 
-### Stage 1 — Identity, application lifecycle, and security foundation (implemented; further review remains)
+### Stage 1 — Identity, application lifecycle, and security foundation (implementation in place; final lifecycle/recovery checks remain)
 
 Implemented:
 - Assistant identity is loaded from configuration.
@@ -41,9 +41,10 @@ Implemented:
 - Security audit failures block protected permission changes.
 
 Remaining:
-- Continue reviewing every host entry point and trusted actor boundary.
-- A string actor label is not cryptographic authentication.
-- Test shutdown, logger lifecycle, file replacement, and process interruption on supported platforms.
+- The entry-point review is complete for the current CLI, approval-bridge, and command surfaces. Repeat the review whenever a new UI, plugin, service, or other host entry point is added; do not treat the current review as permanent approval of future surfaces.
+- A string actor label/context is an audit/routing label, not cryptographic authentication or proof of the caller's identity. The trusted host must establish the principal at the boundary.
+- Remaining Stage 1 verification: add a deterministic logger lifecycle test for pending writes and shutdown/flush behaviour; add a separate controlled process-interruption test during persistence and verify MemoryStore recovery plus lock cleanup. Existing file-replacement/rename-failure, restart-lifecycle, and live multi-process conflict tests are already present and must not be duplicated or misclassified as crash-interruption coverage.
+- Logger nuance: logger.flush() exists and the CLI calls it after application.stop(), but Application.stop() itself does not own/await that flush. The logger has no explicit rotate() or close() API. Do not claim rotation is implemented or introduce a rotation policy without a separate design decision.
 
 ### Stage 2 — Persistent and working memory (implemented; platform and recovery review remains)
 
@@ -103,8 +104,8 @@ Implemented:
 - Default configuration leaves LLM disabled; the user may explicitly select a separate local Ollama profile for experiments. Current diagnostic model: `ministral-3:3b`; Qwen3 is the comparison fallback.
 
 Verification checkpoint:
-- Latest GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) for commit `d93f648d642f3eef102dff072a4bd6fabcd5b515` passed **657/657 on Windows and 657/657 on Ubuntu**, with zero failures and skips. The earlier 649/649 and 520/521 results above are historical checkpoints, not the current CI result.
-- The 343-case lab token-ID comparison against the active Ollama runner was separately performed by the user; CI's 343-case diagnostic uses Mistral Common as its reference. Production prompt-count calibration remains open (+2 long-System, +7 multi-line-User).
+- Current main head at this documentation review: `12e5da571c2bdba13ec14a386b3b8805ae1bec53`. GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) for that exact commit completed successfully: **657/657 on Windows and 657/657 on Ubuntu**, with zero failures and skips. Earlier #330 and #366 results remain historical checkpoints, not the latest CI result.
+- The Tokenizer Lab's 343-case token-ID comparison against the active Ollama runner was separately performed by the user and passed 343/343; CI's 343-case diagnostic uses Mistral Common as its reference. These are distinct checks. Production prompt-count calibration remains open (+2 long-System, +7 multi-line-User).
 
 ### Stage 7 — Real LLM provider integration (deferred; not started)
 
