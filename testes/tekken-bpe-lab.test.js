@@ -22,6 +22,7 @@ test('lab tokenizer loads the exact pinned Tekken and GGUF merge assets', () => 
     assert.equal(metadata.llamaCppRevision, 'b10242');
     assert.equal(metadata.ignoreMerges, true);
     assert.equal(metadata.specialTokenOffset, 1000);
+    assert.equal(metadata.specialTokenCount, 1000);
     assert.equal(metadata.preTokenizer, 'llama.cpp b10242 Tekken compatibility pattern');
 });
 
@@ -63,4 +64,18 @@ test('empty text produces no ordinary tokens and invalid inputs fail closed', ()
     assert.deepEqual(tokenizer.encodeText(''), []);
     assert.equal(tokenizer.countText(''), 0);
     assert.throws(() => tokenizer.encodeText(null), /strings only/);
+});
+
+
+test('rendered Ministral prompt IDs include control-token IDs and the verified terminal LF', () => {
+    const ids = tokenizer.encodeOllamaMinistral3Prompt([
+        { role: 'system', content: 'Ты — Карина Хитори, персональный помощник.' },
+        { role: 'user', content: 'Привет! Расскажи о себе.' }
+    ]);
+    assert.equal(ids[0], 1);
+    assert.deepEqual(ids.slice(-1), tokenizer.encodeText('\n'));
+    assert.ok(ids.length > 10);
+    assert.throws(() => tokenizer.encodeOllamaMinistral3Prompt([
+        { role: 'user', content: 'No explicit system.' }
+    ]), /explicit system/);
 });

@@ -54,6 +54,12 @@ function pairKey(leftBytes, rightBytes) {
     return JSON.stringify([leftBytes, rightBytes]);
 }
 
+function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\function pairKey(leftBytes, rightBytes) {
+    return JSON.stringify([leftBytes, rightBytes]);
+}');
+}
+
 function splitPreservingMatches(text, pattern) {
     if (text.length === 0) return [];
     const regex = new RegExp(pattern.source, pattern.flags);
@@ -72,6 +78,8 @@ class TekkenBpeLab {
     #tokenIds;
     #tokenBytesById;
     #specialTokenOffset;
+    #specialTokenIds;
+    #specialPattern;
     #mergePriorities;
     #preTokenizer;
     #metadata;
@@ -110,9 +118,19 @@ class TekkenBpeLab {
 
         this.#specialTokenOffset = tokenizer.config.default_num_special_tokens;
         if (!Number.isSafeInteger(this.#specialTokenOffset) || this.#specialTokenOffset < 0 ||
-            tokenizer.special_tokens.length !== this.#specialTokenOffset) {
+            !Array.isArray(tokenizer.special_tokens) || tokenizer.special_tokens.length !== this.#specialTokenOffset) {
             throw new Error('Tekken special-token offset does not match the verified asset.');
         }
+        this.#specialTokenIds = new Map();
+        for (const item of tokenizer.special_tokens) {
+            if (!item || typeof item.token_str !== 'string' || !Number.isSafeInteger(item.rank) ||
+                item.rank < 0 || item.rank >= this.#specialTokenOffset || this.#specialTokenIds.has(item.token_str)) {
+                throw new Error('Invalid or duplicate Tekken special-token record.');
+            }
+            this.#specialTokenIds.set(item.token_str, item.rank);
+        }
+        const specialSpellings = [...this.#specialTokenIds.keys()].sort((left, right) => right.length - left.length);
+        this.#specialPattern = new RegExp(specialSpellings.map(escapeRegex).join('|'), 'gu');
         this.#tokenIds = new Map();
         this.#tokenBytesById = new Map();
         for (let index = 0; index < tokenizer.vocab.length; index += 1) {
@@ -164,6 +182,7 @@ class TekkenBpeLab {
             ignoreMerges: true,
             vocabularyTokens: this.#tokenIds.size,
             specialTokenOffset: this.#specialTokenOffset,
+            specialTokenCount: this.#specialTokenIds.size,
             mergeRecords: this.#mergePriorities.size,
             tokenizerSha256: tokenizerHash,
             mergesSha256: mergesHash
@@ -307,6 +326,61 @@ class TekkenBpeLab {
             throw new Error('Tekken pre-tokenizer did not preserve the input text.');
         }
         return pieces.flatMap(piece => this.#encodePiece(piece));
+    }
+
+    encodeRenderedText(text) {
+        if (typeof text !== 'string') throw new TypeError('Rendered text must be a string.');
+        const normalized = Buffer.from(text, 'utf8').toString('utf8');
+        const output = [];
+        let offset = 0;
+        this.#specialPattern.lastIndex = 0;
+        for (const match of normalized.matchAll(this.#specialPattern)) {
+            if (match.index > offset) output.push(...this.encodeText(normalized.slice(offset, match.index)));
+            const tokenId = this.#specialTokenIds.get(match[0]);
+            if (tokenId === undefined) throw new Error('Unknown rendered special token: ' + match[0]);
+            output.push(tokenId);
+            offset = match.index + match[0].length;
+        }
+        if (offset < normalized.length) output.push(...this.encodeText(normalized.slice(offset)));
+        return output;
+    }
+
+    encodeOllamaMinistral3Prompt(messages) {
+        if (!Array.isArray(messages) || messages.length === 0) {
+            throw new TypeError('A non-empty messages array is required.');
+        }
+        const collated = [];
+        for (const [index, message] of messages.entries()) {
+            if (!message || !['system', 'user'].includes(message.role) || typeof message.content !== 'string') {
+                throw new TypeError('Only explicit system/user messages are supported by this first prompt-ID harness (index ' + index + ').');
+            }
+            const previous = collated[collated.length - 1];
+            if (previous && previous.role === message.role) previous.content += '\\n\\n' + message.content;
+            else collated.push({ role: message.role, content: message.content });
+        }
+        if (!collated.some(message => message.role === 'system')) {
+            throw new Error('An explicit system message is required; model-level fallback is not guessed.');
+        }
+        const special = token => {
+            const id = this.#specialTokenIds.get(token);
+            if (id === undefined) throw new Error('Required Ministral special token is missing: ' + token);
+            return id;
+        };
+        const output = [special('<s>')];
+        for (const message of collated) {
+            if (message.role === 'system') {
+                output.push(special('[SYSTEM_PROMPT]'));
+                output.push(...this.encodeRenderedText(message.content));
+                output.push(special('[/SYSTEM_PROMPT]'));
+            } else {
+                output.push(special('[INST]'));
+                output.push(...this.encodeRenderedText(message.content));
+                output.push(special('[/INST]'));
+            }
+        }
+        // The pinned Ollama template ends with one literal LF.
+        output.push(...this.encodeText('\\n'));
+        return output;
     }
 
     countText(text) { return this.encodeText(text).length; }
