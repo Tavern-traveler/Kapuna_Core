@@ -43,7 +43,7 @@
 
 ### Проверка
 
-Итоговый документационный коммит `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` прошёл GitHub Actions #366: **657/657 тестов на Windows и 657/657 на Ubuntu**, 0 ошибок и 0 пропусков. Тесты покрывают оба транспортных формата, нормализацию tool calls, продолжение диалога после одобрения/отклонения, несколько вызовов в одной партии, доступ к MemoryStore через разрешённое действие и отсутствие автоматического исполнения.
+Документационный checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` прошёл GitHub Actions #366: **657/657 тестов на Windows и 657/657 на Ubuntu**, 0 ошибок и 0 пропусков. Тесты покрывают оба транспортных формата, нормализацию tool calls, продолжение диалога после одобрения/отклонения, несколько вызовов в одной партии, доступ к MemoryStore через разрешённое действие и отсутствие автоматического исполнения.
 
 Пользователь напрямую проверил Ministral 3:3B через Ollama, включая структурированный tool call и ручной полный round-trip. Это не live-проверка адаптера внутри приложения Kapuna_Core. Последняя проверка GitHub Actions #330 — 657/657 на Windows и Ubuntu; запуск реальной модели через приложение остаётся отдельным рубежом.
 
@@ -88,6 +88,6 @@ If the model returns no tool call, this does **not** mean memory was read. The C
 
 ### Verification
 
-Latest exact-head verification: final documentation commit `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` passed GitHub Actions #366 with **657/657 tests on Windows and 657/657 on Ubuntu**, 0 failures and 0 skipped tests. Tests cover both transport formats, tool-call normalization, follow-up after approval/rejection, multiple calls per batch, permitted MemoryStore access, and prevention of automatic execution.
+Latest exact-head verification for the documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` passed GitHub Actions #366 with **657/657 tests on Windows and 657/657 on Ubuntu**, 0 failures and 0 skipped tests. Tests cover both transport formats, tool-call normalization, follow-up after approval/rejection, multiple calls per batch, permitted MemoryStore access, and prevention of automatic execution.
 
-The user directly tested Ministral 3:3B through Ollama, including a structured tool call and a complete manual round trip. This is not a live test of the adapter inside Kapuna_Core. The latest GitHub Actions #330 passed 657/657 on Windows and Ubuntu; a live model call through the application remains a separate gate.
+The user directly tested Ministral 3:3B through Ollama, including a structured tool call and a complete manual round trip. This is not a live test of the adapter inside Kapuna_Core. GitHub Actions #366 for documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` passed 657/657 on Windows and Ubuntu; a live model call through the application remains a separate gate.
