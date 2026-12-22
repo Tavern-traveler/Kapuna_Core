@@ -78,3 +78,8 @@ The four controlled explicit-System prompts now have a confirmed template-framin
 Source inspection of Ollama v0.32.6 and llama.cpp b10242 found that Mistral 3 compatibility handling can switch GGUF `default` to Tekken. The GGUF merge table uses pair indices as BPE priorities, separate from vocabulary token ranks. The validated export contains 269,443 unique valid pairs; its SHA-256 and detailed checks are recorded in `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
 
 The inspected JavaScript tokenizer's BPE priority lookup does not yet match llama.cpp semantics and lacks Tekken's early whole-fragment vocabulary lookup. This is a lab-only implementation target. Production code remains unchanged; full token-ID parity is not established; real LLM integration remains deferred. The 649/649 suite result is the previously verified baseline, not a fresh run after this documentation-only update. Fresh GitHub Actions must run on the resulting commit.
+
+
+## Windows checkout integrity / Целостность checkout Windows
+
+GitHub Actions on the first documentation commit passed 649/649 on Ubuntu but exposed a Windows-only line-ending conversion issue for `Tokenizer_Lab/tekken.json`: the working-tree SHA-256 differed from the pinned asset hash, and tokenizer-dependent tests fell back or failed. A path-specific `.gitattributes` rule now disables text conversion for this exact asset. The follow-up Windows CI result is pending; do not mark the fix verified until that run completes.

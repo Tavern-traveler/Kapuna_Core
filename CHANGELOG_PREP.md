@@ -272,3 +272,10 @@ The source-tree preparation removes runtime data, local archives, generated work
 - Validated the exported 269,443-pair merge table against the 131,072-entry Tekken vocabulary; recorded its SHA-256 and structural checks in the Tokenizer Lab.
 - Identified two lab implementation gaps: pair priority currently derives from vocabulary rank, and the Tekken whole-fragment lookup is missing.
 - Kept production tokenizer, Ollama configuration, `num_ctx`, and real LLM activation unchanged. Full token-ID parity remains open.
+
+
+## 2026-12-22 — Windows tokenizer asset integrity
+
+- GitHub Actions exposed a Windows-only checkout issue: automatic line-ending conversion changed the working bytes of `Tokenizer_Lab/tekken.json`, causing its pinned SHA-256 check to fail and forcing the context tokenizer into its character-guarded fallback.
+- Added a path-specific Git attribute to preserve the tokenizer asset byte-for-byte on Windows and other platforms.
+- This is a repository checkout-integrity fix; the tokenizer algorithm and model configuration are unchanged.

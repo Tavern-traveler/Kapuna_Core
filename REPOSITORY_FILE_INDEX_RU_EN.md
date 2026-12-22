@@ -24,6 +24,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md` — RU/EN: анализ исходников Ollama v0.32.6 и llama.cpp b10242, merge-таблицы GGUF и конкретных расхождений JS-токенизатора. / Source-level analysis of Ollama v0.32.6, llama.cpp b10242, the GGUF merge table, and concrete JS tokenizer mismatches.
 
 - `.gitignore` — RU: исключает локальные данные, журналы, секреты и другие файлы, которые нельзя добавлять в Git. EN: Excludes local data, logs, secrets, and other files that must not be committed.
+- `.gitattributes` — RU/EN: фиксирует байтовую целостность Tekken tokenizer asset, запрещая преобразование окончаний строк для `Tokenizer_Lab/tekken.json`. / Preserves the Tekken tokenizer asset byte-for-byte by disabling line-ending conversion for `Tokenizer_Lab/tekken.json`.
 - `02_COMMUNITY_CHARTER_RU_EN.md` — RU: двуязычная хартия ценностей и принципов сообщества. EN: Bilingual charter describing community values and principles.
 - `03_NAME_BRAND_POLICY_RU_EN.md` — RU: правила использования названий, бренда и идентичности проекта. EN: Policy for project names, branding, and identity use.
 - `ACCESSIBILITY_AND_ASSISTIVE_USE.md` — RU: рекомендации по доступности и корректному использованию помощника с ассистивными технологиями. EN: Accessibility guidance for using the assistant with assistive technologies.
