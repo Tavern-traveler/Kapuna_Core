@@ -124,3 +124,15 @@ test('controlled Ministral prompt shapes reproduce the previously measured Ollam
         assert.equal(tokenizer.encodeOllamaMinistral3Prompt(item.messages).length, item.expected);
     }
 });
+
+
+test('diagnostic pre-tokenizer override uses the same BPE and leaves the default path unchanged', () => {
+    const asset = require('../Tokenizer_Lab/tekken.json');
+    const { TEKKEN_LLAMA_CPP_PATTERN } = require('../Tokenizer_Lab/tekken-bpe-lab.cjs');
+    const text = 'العَرَبِيَّة हिन्दी';
+    const original = tokenizer.encodeTextWithPattern(text, asset.config.pattern);
+    const compatibility = tokenizer.encodeTextWithPattern(text, TEKKEN_LLAMA_CPP_PATTERN);
+    assert.ok(original.length > 0);
+    assert.ok(compatibility.length > 0);
+    assert.deepEqual(tokenizer.encodeText(text), compatibility);
+});
