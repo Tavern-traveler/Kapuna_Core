@@ -265,3 +265,13 @@ The Tokenizer Lab now records the confirmed final-LF differential, Ollama's effe
 - Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md — RU/EN: pinned Ollama/llama.cpp source audit and live 343-case runtime parity evidence. / Аудит закреплённых исходников Ollama/llama.cpp и результаты live runtime parity для 343 случаев.
 
 **Latest verification / Последняя проверка:** 2026-12-22 — four prompt fixtures exact; full corpus 343/343 exact token-ID matches, 0 mismatches against the active Ollama 0.32.6 runner. This closes the Stage 2 tokenization parity gate only for the tested corpus/runtime. Production tokenizer remains unchanged; full chat-template and Kapuna_Core application-path integration remain separate gates. / Четыре prompt fixtures совпали точно; полный корпус — 343/343 exact token-ID matches, 0 расхождений против активного runner Ollama 0.32.6. Это закрывает только рубеж tokenization parity Stage 2 для проверенного корпуса/runtime. Production-токенизатор не изменён; полная parity chat template и интеграция через приложение Kapuna_Core остаются отдельными рубежами.
+
+
+## 2026-12-22 — Prompt-count calibration status / Статус калибровки prompt count
+
+The latest user-run diagnostic `Tokenizer_Lab/diagnose_prompt_parity.py` compares Mistral Common, Karina JS, and live Ollama `prompt_eval_count` for five cases. Two short explicit-System fixtures match JS and Ollama exactly (29 and 25). The long-System case differs (JS 206, Ollama 204); the multi-line-User case differs (JS 120, Ollama 113). User-only fallback returns 563 from Ollama while the production counter fails closed without explicit System.
+
+The lab runner comparison remains 343/343 exact token-ID matches for its diagnostic corpus. These are separate verification gates. Production prompt counting is still under calibration; do not mark it complete.
+
+No new production code files were added or changed by this documentation update. The existing diagnostic scripts remain the source of reproducible checks. Next step: exact rendered-template bytes and token-ID comparison for the two divergent explicit-System cases.
+
