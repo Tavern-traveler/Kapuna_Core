@@ -2,7 +2,7 @@
 
 **Repository status / Статус репозитория:** Public / Публичный  
 **Default branch / Основная ветка:** `main`  
-**Verified code checkpoint / Проверенная контрольная точка кода:** `469027f`  
+**Audited code/CI baseline / Проверенная база кода и CI:** `d93f648d642f3eef102dff072a4bd6fabcd5b515` (later current-main commits in this audit are documentation-only).  
 **Last reviewed / Последняя проверка:** 2026-12-22
 
 This is a continuing maintenance checklist, not a claim that every security, legal, accessibility, or release review is complete. Checked items are limited to facts verified for the stated checkpoint. Revisit it whenever source code, dependencies, repository settings, or public-facing features change.
