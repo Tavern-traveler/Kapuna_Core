@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const projectRoot = path.resolve(__dirname, '..');
 
-function collectInfoFiles(directory) {
+function collectFilesBySuffix(directory, suffix) {
     const found = [];
 
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -18,8 +18,8 @@ function collectInfoFiles(directory) {
         const absolutePath = path.join(directory, entry.name);
 
         if (entry.isDirectory()) {
-            found.push(...collectInfoFiles(absolutePath));
-        } else if (entry.isFile() && entry.name.endsWith('_info.md')) {
+            found.push(...collectFilesBySuffix(absolutePath, suffix));
+        } else if (entry.isFile() && entry.name.endsWith(suffix)) {
             found.push(absolutePath);
         }
     }
@@ -28,7 +28,7 @@ function collectInfoFiles(directory) {
 }
 
 test('all *_info.md guides contain explicit Russian and English sections', () => {
-    const files = collectInfoFiles(projectRoot);
+    const files = collectFilesBySuffix(projectRoot, '_info.md');
 
     assert.ok(files.length > 0, 'At least one *_info.md guide should exist.');
 
@@ -56,5 +56,16 @@ test('all *_info.md guides contain explicit Russian and English sections', () =>
         failures,
         [],
         `Bilingual Markdown information-guide requirements were not met:\n${failures.join('\n')}`
+    );
+});
+
+
+test('no legacy *_info.txt documentation guides remain', () => {
+    const files = collectFilesBySuffix(projectRoot, '_info.txt');
+
+    assert.deepEqual(
+        files,
+        [],
+        `Legacy .txt information guides must be migrated to Markdown:\n${files.map(file => path.relative(projectRoot, file)).join('\n')}`
     );
 });
