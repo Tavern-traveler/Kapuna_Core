@@ -47,7 +47,7 @@ Status: **Native tool-call transport and the approval-gated follow-up cycle are 
 1. The initial actor-context review is complete: CLI assigns `user`, model arguments cannot replace the actor, and `assistant`/`system` are rejected. Final authentication remains the responsibility of the trusted host/composition root; a string label is not cryptographic proof.
 2. The CLI approval bridge and trusted tool-request orchestration are implemented. GUI confirmation and accessible interactive dialogs remain future work.
 3. The full suite passed locally on Windows and Linux (569/569 in each environment); tests include temporary-write failures, rename failures, cleanup after lock-metadata creation failure, and process concurrency. This does not replace verification on every target filesystem.
-4. Run and review GitHub Actions for every subsequent code commit. The inspected baseline commit passed the Ubuntu/Windows matrix in Tests #330; later documentation-only commits are not a new code verification.
+4. Run and review GitHub Actions for every subsequent code or documentation commit. Current main HEAD `12e5da571c2bdba13ec14a386b3b8805ae1bec53` passed the exact-head Windows/Ubuntu matrix in [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062); each later commit still requires its own CI result.
 5. Complete the trusted-host authentication review and define an accessible approval interface before expanding beyond the CLI bridge.
 6. Define backup, recovery, and user-data migration procedures.
 7. Review additional real providers only through a separate decision, including secret storage and network-access policy.
@@ -81,7 +81,7 @@ Provider adapters receive only a frozen normalized request and an internal Abort
 
 ## Conclusion
 
-Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. The documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` passed GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923): **657/657 tests on Ubuntu and 657/657 on Windows**, with no failures or skips. Direct user tests of Ministral 3:3B through Ollama do not constitute a live test of the Kapuna_Core application adapter; real LLM integration remains deferred. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
+Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. Current main HEAD `12e5da571c2bdba13ec14a386b3b8805ae1bec53` passed GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062): **657/657 tests on Ubuntu and 657/657 on Windows**, with no failures or skips. Direct user tests of Ministral 3:3B through Ollama do not constitute a live test of the Kapuna_Core application adapter; real LLM integration remains deferred. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
 
 ## Public source-tree cleanup
 
@@ -138,7 +138,7 @@ Tokenizer parity is not yet complete. In four controlled System-present scenario
 
 For a User-only request, Mistral Common counted 13 while Ollama reported 563. The inspected Ollama template contains a built-in long `SYSTEM_PROMPT` fallback when no SystemMessage is supplied. This explains why the two requests are not equivalent, but exact token-by-token reproduction of the fallback is still pending. Template SHA-256: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
 
-The documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` passed GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923): **657/657 on Ubuntu and 657/657 on Windows**, with no failures or skips. Live Ollama `prompt_eval_count` has been measured for five cases: production JS matches the two short controls (29 and 25), differs by +2 for long System and +7 for multi-line User, and intentionally fails closed without explicit System while Ollama reports 563 for its fallback. The lab implementation separately passed 343/343 exact token-ID comparisons against the active Ollama runner. Do not change production tokenizer/count logic until the divergent token sequences are localized.
+Current main HEAD `12e5da571c2bdba13ec14a386b3b8805ae1bec53` passed GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062): **657/657 on Ubuntu and 657/657 on Windows**, with no failures or skips. Live Ollama `prompt_eval_count` has been measured for five cases: production JS matches the two short controls (29 and 25), differs by +2 for long System and +7 for multi-line User, and intentionally fails closed without explicit System while Ollama reports 563 for its fallback. The lab implementation separately passed 343/343 exact token-ID comparisons against the active Ollama runner. Do not change production tokenizer/count logic until the divergent token sequences are localized.
 
 ## 2026-12-22 tokenizer calibration update
 
