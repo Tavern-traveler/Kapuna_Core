@@ -1,5 +1,7 @@
 # Stage 2 tokenizer research — source findings / Исследование токенизатора Stage 2 — результаты анализа исходников
 
+## English version / Английская версия
+
 **Updated / Обновлено:** 2026-12-22  
 **Model / Модель:** `ministral-3:3b`  
 **Runtime / Среда:** Ollama `0.32.6`; pinned llama.cpp revision `b10242`  

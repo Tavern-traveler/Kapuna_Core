@@ -1,5 +1,7 @@
 # Tokenizer calibration log / Журнал калибровки токенизатора
 
+## English version / Английская версия
+
 ## Scope / Назначение
 
 This log records reproducible tokenizer and Ollama prompt-count experiments for the `ministral-3:3b` tag. It separates user-run measurements, independent repository tests, and hypotheses. No model settings or `num_ctx` values are changed by the calibration work.

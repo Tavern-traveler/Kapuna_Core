@@ -97,3 +97,24 @@ Test counts in older entries referred to their own checkpoints and are not curre
 - WorkingMemoryStore still writes its temporary data file with `fs.writeFile()` and renames it without a separate data-file sync. Its lock metadata is synced. Decide whether to apply the same file-content flush contract after reviewing its lifecycle and short-lived data requirements.
 - `memory/README.md` previously described `store.json.backup` as application-created. No automatic backup creator exists in the source; the documentation is being corrected to describe manual backups only.
 - Remaining Stage 2 work: target-volume Windows validation, backup/restore/migration procedure, and the explicit hash-chain-not-signature security note in user-facing memory documentation.
+
+
+## Русская версия дополнительных обновлений Stage 2
+
+### Текущая контрольная точка реализации Stage 2
+
+- Stage 1 был закрыт 22.12.2026. Его commit кода/тестов 48cec0783b1769e3581d14b4b9b8a80135c44cd1 прошёл GitHub Actions #438 с результатом 660/660 на Windows и Ubuntu.
+- Теперь MemoryStore синхронизирует готовый временный снимок через FileHandle.sync() до его переименования поверх основного файла. Временный handle закрывается до rename.
+- Это повышает надёжность записи содержимого файла, но не синхронизирует родительский каталог после rename. Нельзя описывать это как полную гарантию сохранности при отключении питания.
+- Детерминированные тесты проверяют порядок sync → close → rename и ошибку sync: прежний снимок сохраняется, временные/lock-файлы очищаются, последующая запись возможна.
+- Требуется отдельная Windows-проверка на целевом томе пользователя. Не нужно симулировать физическое отключение питания или рисковать реальными runtime-данными памяти.
+- Процедура backup/migration/restore остаётся открытой. Автоматическое создание резервной копии и автоматический выбор backup не реализованы.
+
+### Обновление после синхронизации снимка MemoryStore
+
+- Текущий на тот момент commit кода/тестов main: 2a467d153438abd1e57c24bb381c592cce99b542.
+- GitHub Actions [Tests #440](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51133922443) завершился успешно: 662/662 на Windows и 662/662 на Ubuntu, 0 ошибок, 0 пропусков.
+- MemoryStore вызывает FileHandle.sync() для готового временного снимка до rename. Это сбрасывает содержимое файла, но не синхронизирует родительский каталог после замены; это не полная гарантия при отключении питания.
+- WorkingMemoryStore по-прежнему записывает временный файл данных через fs.writeFile() и переименовывает его без отдельного sync самого файла данных. Метаданные блокировки синхронизируются. Решение о распространении такого же контракта flush на временные данные нужно принимать после проверки жизненного цикла и требований к краткосрочным данным.
+- Ранее memory/README.md описывал store.json.backup как файл, создаваемый приложением. В исходном коде нет автоматического создателя резервной копии; документация исправляется так, чтобы описывать только ручное создание.
+- Оставшаяся работа Stage 2: Windows-проверка на целевом томе, процедура резервного копирования/восстановления/миграции и явное предупреждение в пользовательской документации, что hash-chain не является цифровой подписью.

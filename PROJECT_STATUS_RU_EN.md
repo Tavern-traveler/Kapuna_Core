@@ -1,5 +1,7 @@
 # Kapuna_Core — Project status / Статус проекта
 
+## English version / Английская версия
+
 
 
 **Checkpoint / Контрольная точка:** 2026-12-22

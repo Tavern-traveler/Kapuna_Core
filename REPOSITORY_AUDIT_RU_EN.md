@@ -1,5 +1,7 @@
 # Repository audit / Аудит репозитория
 
+## English version / Английская версия
+
 **Audit date / Дата аудита:** 2026-12-22  
 **Repository / Репозиторий:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)  
 **Audited branch / Проверенная ветка:** `main`  
