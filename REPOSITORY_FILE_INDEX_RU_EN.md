@@ -1,6 +1,6 @@
 # Repository File Index / Каталог файлов репозитория
 
-**Publication base / База публикации:** `main` at `d93f648d642f3eef102dff072a4bd6fabcd5b515` (2026-12-22). The entries below describe the published tree at this commit. / База публикации — `main` на `d93f648d642f3eef102dff072a4bd6fabcd5b515` (2026-12-22). Перечень ниже описывает опубликованное дерево на этом коммите.
+**Audited code/CI baseline / Проверенная база кода и CI:** `d93f648d642f3eef102dff072a4bd6fabcd5b515` (2026-12-22). Subsequent commits on current `main` during this audit update documentation only. / Проверенная база кода и CI — `d93f648d642f3eef102dff072a4bd6fabcd5b515` (2026-12-22). Последующие коммиты текущей `main` в ходе аудита обновляют только документацию.
 
 This index explains what each tracked file is for. It describes file purpose, not the commit that last changed it. Runtime data, local model files, and private archives are intentionally not listed.
 
