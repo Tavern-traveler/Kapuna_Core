@@ -291,3 +291,14 @@ The source-tree preparation removes runtime data, local archives, generated work
 ## Final GitHub Actions verification — 2026-12-22
 
 The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` passed the GitHub Actions matrix: **649/649 passed, 0 failed on Ubuntu; 649/649 passed, 0 failed on Windows**. Workflow run: [Tests #258](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001803641). The byte-exact merge-table parts, restoration script, provenance note, and documentation updates are included in this tested commit.
+
+
+## 2026-12-22 — current GitHub audit and prompt-count calibration
+
+- Reconciled the current repository snapshot with GitHub `main` at the audited code/CI baseline `d93f648d642f3eef102dff072a4bd6fabcd5b515`; the documentation audit commits follow that baseline.
+- GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) passed on that exact baseline: 657/657 on Windows and 657/657 on Ubuntu, with no failures or skipped tests. Earlier 649/649 results in this changelog remain historical checkpoint results.
+- The Tokenizer Lab's user-run comparison against the active Ollama 0.32.6 runner remains 343/343 exact token-ID matches. CI's 343-case diagnostic uses Mistral Common as its reference; these two checks are distinct.
+- Live production prompt-count comparison: Ollama reports 29, 25, 204, 113, and 563 across the five cases; Karina JS reports 29, 25, 206, 120, and fails closed on user-only fallback. The +2 and +7 deltas remain open.
+- Corrected the template note: terminal LF is present in the explicit-System rendered branch but absent from the no-System fallback branch.
+- Repository branch inventory: `main`, `docs/public-readiness-refresh`, `fix/karina-khitory-name`. The two non-main branches are divergent; no branch was merged or deleted.
+- No production source code or tokenizer logic was changed in this documentation reconciliation.
