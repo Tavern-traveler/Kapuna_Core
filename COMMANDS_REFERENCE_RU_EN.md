@@ -78,7 +78,7 @@
 | memory.delete; memory.unlink | memory.delete |
 | working-memory.cancel | memory.delete |
 
-Операции WorkingMemoryStore и KnowledgeEngine не имеют отдельных верхнеуровневых CLI-команд: они доступны через «выполнить» и через ограниченный набор инструментов там, где он объявлен для запроса.
+Операции WorkingMemoryStore и KnowledgeEngine не имеют отдельных верхнеуровневых CLI-команд. Ограниченный контекст чтения из них также автоматически передаётся обычному диалогу через доверенные read-действия; прямой запуск операций доступен через «выполнить» и через ограниченный набор инструментов там, где он объявлен для запроса.
 
 ## English
 
@@ -156,7 +156,7 @@ Example: выполнить knowledge.context {"query":"topic","limit":8}
 | memory.delete; memory.unlink | memory.delete |
 | working-memory.cancel | memory.delete |
 
-WorkingMemoryStore and KnowledgeEngine do not have separate top-level CLI commands. Their actions are available through «выполнить» and through the restricted tool set when declared for a request.
+WorkingMemoryStore and KnowledgeEngine do not have separate top-level CLI commands. Their bounded read context is also supplied automatically to ordinary dialogue through trusted read actions; direct action execution is available through «выполнить» and through the restricted tool set when declared for a request.
 
 ## Permission notes / Примечания о разрешениях
 
