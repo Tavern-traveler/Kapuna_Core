@@ -1,7 +1,7 @@
 # Karina Hitori / Kapuna_Core — Development Roadmap
 # План развития Карины Хитори / Kapuna_Core
 
-Checkpoint / Контрольная точка: 2026-12-21
+Checkpoint / Контрольная точка: 2026-12-22
 
 ## English
 
@@ -103,8 +103,8 @@ Implemented:
 - Default configuration leaves LLM disabled; the user may explicitly select a separate local Ollama profile for experiments. Current diagnostic model: `ministral-3:3b`; Qwen3 is the comparison fallback.
 
 Verification checkpoint:
-- The current prepared publication copy passed **649/649 in Windows PowerShell**; the same prepared snapshot also passed **649/649 in the Linux environment**. Fresh GitHub Actions for this updated snapshot remain pending.
-- Fresh GitHub Actions for this snapshot have not yet run; the workflow matrix targets Ubuntu and Windows. The older 520/521 results above were historical checkpoints, not verification of the current snapshot.
+- Latest GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) for commit `d93f648d642f3eef102dff072a4bd6fabcd5b515` passed **657/657 on Windows and 657/657 on Ubuntu**, with zero failures and skips. The earlier 649/649 and 520/521 results above are historical checkpoints, not the current CI result.
+- The 343-case lab token-ID comparison against the active Ollama runner was separately performed by the user; CI's 343-case diagnostic uses Mistral Common as its reference. Production prompt-count calibration remains open (+2 long-System, +7 multi-line-User).
 
 ### Stage 7 — Real LLM provider integration (deferred; not started)
 
@@ -263,8 +263,8 @@ Kapuna_Core задуман как доброжелательный, модуль
 - По умолчанию LLM отключена; пользователь может явно выбрать отдельный локальный профиль Ollama для экспериментов. Текущая диагностическая модель — `ministral-3:3b`; Qwen3 оставлена резервной для сравнений.
 
 Контрольная проверка:
-- Последний подготовленный исходный снимок прошёл **649/649 в Windows PowerShell**; тот же подготовленный снимок прошёл **649/649 в Linux-среде**. Свежий GitHub Actions для этого состояния ещё не запускался.
-- Новый GitHub Actions для этого снимка ещё не запускался; workflow проверяет Ubuntu и Windows. Результаты 520/521 выше относятся к историческим контрольным точкам, а не к текущему снимку.
+- Последний GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) для коммита `d93f648d642f3eef102dff072a4bd6fabcd5b515` прошёл **657/657 на Windows и 657/657 на Ubuntu**, ошибок и пропусков нет. Результаты 649/649 и 520/521 выше относятся к историческим контрольным точкам.
+- Отдельное сравнение лабораторного токенизатора с активным Ollama runner выполнено пользователем: 343/343 exact token-ID matches. CI использует Mistral Common как reference для своего 343-case теста. Калибровка production prompt counter остаётся открытой (+2 для длинного System, +7 для многострочного User).
 
 ### Этап 7 — Подключение реального LLM-провайдера (отложено; не начато)
 
