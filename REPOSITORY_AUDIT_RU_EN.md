@@ -112,3 +112,12 @@ npm --prefix $repo test
 Then compare the desired source and publication trees by SHA-256 for the exact files intended to be identical. Do not copy `.git`, local `.vs` metadata, logs, memory stores, credentials, model weights, archives, or virtual environments between trees.
 
 **Audit conclusion:** the inspected GitHub main snapshot has successful 657/657 Windows and Ubuntu CI, a verified 343/343 local lab-runtime tokenizer result, and several documentation inconsistencies that require correction. Production prompt-count parity and repository-wide security/local-integrity checks remain open. This is a bounded evidence-based audit, not a claim of literal 100% verification.
+
+
+## 8. Post-audit documentation checkpoint CI / CI документационного checkpoint после аудита
+
+GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923) completed successfully for documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`. Windows: **657 passed, 0 failed, 0 skipped**. Ubuntu: **657 passed, 0 failed, 0 skipped**. Both jobs also completed the 343-case original-Tekken/Mistral Common diagnostic with 343/343 exact token-ID matches.
+
+The native b10242 compatibility-regex differential reported 308/343 and 35 differences on both Windows/MSVC and Ubuntu/clang++; it is an informational `continue-on-error` step, so the script's exit code 1 does not fail the workflow. This is distinct from the separate user-run direct comparison against the active Ollama runner, which passed 343/343.
+
+The audit documentation checkpoint passed CI. Later commits that only update the audit record itself remain documentation-only; the final current-main head should be checked for its own workflow result before making an exact-head claim.
