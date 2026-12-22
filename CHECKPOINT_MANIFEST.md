@@ -1,13 +1,13 @@
 # Checkpoint manifest / Манифест контрольной точки
 
-**Дата / Date:** 2026-12-21
+**Дата / Date:** 2026-12-22
 **Репозиторий / Repository:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)
 **Видимость / Visibility:** Public / Публичный
 **Целевая ветка / Target branch:** `main`
-**База публикационной копии / Publication-copy base:** `ece5f6760b38df394d33ac74045be3d080a53db7`
+**База публикационной копии / Publication-copy base:** `b92cbe23e66faf5c321b5d8ecd6968939f031223`
 
-> Этот документ описывает подготовленное локальное рабочее состояние поверх актуальной `main`, а не уже опубликованный коммит. Изменения ещё не отправлены в GitHub; после итогового commit hash и CI-результаты нужно дополнить.
-> This manifest describes a prepared local working state based on current `main`, not an already published commit. Changes have not yet been pushed to GitHub; add the final commit hash and CI results after publication.
+> This checkpoint is being updated directly on top of the published GitHub main commit shown above. The final resulting commit and CI run should be recorded in the next checkpoint refresh.
+> Эта контрольная точка обновляется непосредственно поверх опубликованного коммита GitHub main, указанного выше. Итоговый commit и результат CI следует записать при следующем обновлении манифеста.
 
 ## Current verification / Текущая проверка
 
@@ -69,3 +69,12 @@
 2. Проверить `git status`, `git diff --check`, список удалений и staged diff; никаких force-push и массовых удалений.
 3. Выполнить один commit поверх актуальной `main` и отправить в `main` только после финальной проверки.
 4. Запустить GitHub Actions для нового commit и добавить его точный hash/результаты сюда.
+
+
+## 2026-12-22 — tokenizer calibration update
+
+The four controlled explicit-System prompts now have a confirmed template-framing explanation for the Ollama/Mistral Common +1 delta: the exact Ollama template preserves one final LF, and the user's with/without-LF test measured exactly one token difference in all four cases. This is not a universal correction.
+
+Source inspection of Ollama v0.32.6 and llama.cpp b10242 found that Mistral 3 compatibility handling can switch GGUF `default` to Tekken. The GGUF merge table uses pair indices as BPE priorities, separate from vocabulary token ranks. The validated export contains 269,443 unique valid pairs; its SHA-256 and detailed checks are recorded in `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
+
+The inspected JavaScript tokenizer's BPE priority lookup does not yet match llama.cpp semantics and lacks Tekken's early whole-fragment vocabulary lookup. This is a lab-only implementation target. Production code remains unchanged; full token-ID parity is not established; real LLM integration remains deferred. The 649/649 suite result is the previously verified baseline, not a fresh run after this documentation-only update. Fresh GitHub Actions must run on the resulting commit.

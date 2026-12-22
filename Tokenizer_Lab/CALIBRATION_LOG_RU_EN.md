@@ -167,3 +167,20 @@ Template SHA-256: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77
 5. Repeat the four controlled scenarios against the exact local Ollama tag/version and retain the complete raw diagnostic output.
 
 6. Only after the differences are explained, decide whether a production change is warranted and add regression fixtures for every confirmed case.
+
+
+## 2026-12-22 — Confirmed template LF and source-level BPE findings / Подтверждённый LF шаблона и анализ BPE по исходникам
+
+This update supersedes earlier entries in this log that described the final-newline explanation as unproven. For the four controlled explicit-System prompts, the user directly compared the same rendered bytes with and without the final LF. The counts were 29/28 (166 bytes), 25/24 (152 bytes), 204/203 (1419 bytes), and 113/112 (595 bytes). Every rendered prompt ended with LF; removing only that LF reduced the count by exactly one. With-LF counts match live Ollama; without-LF counts match Mistral Common. The template SHA-256 is `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`. This is a template-specific formatting token, not a universal tokenizer correction.
+
+Пользователь напрямую сравнил четыре одинаковых rendered prompt с завершающим LF и без него. Получены пары 29/28, 25/24, 204/203 и 113/112. Во всех случаях удаление только конечного LF уменьшило подсчёт ровно на один токен. Значения с LF совпадают с Ollama, без LF — с Mistral Common. Это особенность конкретного шаблона, а не универсальная поправка токенизатора.
+
+Source inspection against Ollama `v0.32.6` and its pinned llama.cpp `b10242` established that Ollama's Mistral 3 compatibility handler can replace GGUF `tokenizer.ggml.pre=default` with `tekken` before tokenizer loading. Thus `/api/show` metadata alone does not identify the effective loaded pre-tokenizer. The Tekken path uses `clean_spaces=false`, `ignore_merges=true`, and `add_bos=true`; it checks whether a complete pre-tokenized fragment is already a vocabulary token before byte-level BPE.
+
+Проверка исходников показала, что compatibility handler Ollama для Mistral 3 может заменить GGUF `default` на `tekken` до загрузки токенизатора. Поэтому метаданные `/api/show` сами по себе не показывают фактически выбранный runtime pre-tokenizer. Tekken path использует `clean_spaces=false`, `ignore_merges=true`, `add_bos=true` и сначала проверяет целый pre-tokenized fragment в словаре.
+
+The exported merge table contains 269,443 well-formed unique pairs (3,680,903 bytes; SHA-256 `7663C1C25DB059ED473AB21D85BA53F3DF50C48747296737990F0CFABE58AE30`). Every decoded operand and merged output exists in the 131,072-entry Tekken vocabulary. In llama.cpp, the original merge-array index is the BPE pair priority. Vocabulary token rank is a separate identifier; equality was found for only 4 of 269,443 records. The inspected JS implementation currently uses output-token vocabulary rank as pair priority and lacks the Tekken whole-fragment lookup. These are concrete lab implementation gaps, not permission to patch production without regression evidence.
+
+Экспортированная merge-таблица содержит 269 443 корректные уникальные пары; все декодированные операнды и результаты присутствуют в словаре Tekken из 131 072 записи. В llama.cpp приоритет пары — исходный индекс в merge-массиве. Rank итогового токена — отдельный идентификатор; совпадение найдено только у 4 из 269 443 записей. Проверенная JS-реализация использует rank итогового токена как приоритет и не выполняет раннюю проверку целого фрагмента. Исправления пока относятся только к лабораторной реализации.
+
+See [STAGE2_SOURCE_FINDINGS_RU_EN.md](STAGE2_SOURCE_FINDINGS_RU_EN.md) for detailed source findings, validation statistics, and next steps. Production tokenizer, Ollama configuration, `num_ctx`, and real LLM activation remain unchanged.

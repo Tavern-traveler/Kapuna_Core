@@ -1,6 +1,6 @@
 # Отчёт о готовности Kapuna_Core к подключению LLM
 
-**Текущая контрольная точка / 2026-12-21:** публикационная копия прошла **649/649 тестов** под Node.js 22.16.0 в Windows PowerShell; тот же подготовленный снимок прошёл 649/649 в Linux. База публикационной копии — GitHub `main` на `ece5f6760b38df394d33ac74045be3d080a53db7`. Обновлённые файлы ещё не закоммичены и не отправлены; свежий CI для текущего состояния не запускался. Независимая Vision-подсистема и ContextManager реализованы. Совместимость Tekken v13 tokenizer с Mistral Common и Ollama всё ещё исследуется; см. актуальный раздел калибровки ниже. Реальная LLM-интеграция отложена.
+**Текущая контрольная точка / 2026-12-22:** публикационная копия прошла **649/649 тестов** под Node.js 22.16.0 в Windows PowerShell; тот же подготовленный снимок прошёл 649/649 в Linux. База публикационной копии — GitHub `main` на `ece5f6760b38df394d33ac74045be3d080a53db7`. Обновлённые файлы ещё не закоммичены и не отправлены; свежий CI для текущего состояния не запускался. Независимая Vision-подсистема и ContextManager реализованы. Совместимость Tekken v13 tokenizer с Mistral Common и Ollama всё ещё исследуется; см. актуальный раздел калибровки ниже. Реальная LLM-интеграция отложена.
 
 
 [🇷🇺 Русский](LLM_READINESS_REPORT.md) | [🇬🇧 English](LLM_READINESS_REPORT.en.md)
@@ -166,3 +166,9 @@ The chat LLM adapters remain text-only, but the application now has a separate p
 Для User-only запроса Mistral Common насчитала 13 токенов, а Ollama сообщила 563. В изученном шаблоне Ollama есть встроенный длинный fallback `SYSTEM_PROMPT`, если SystemMessage отсутствует. Это объясняет, почему запросы не эквивалентны, но точное воспроизведение fallback token-by-token ещё не завершено. SHA-256 шаблона: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
 
 Полный автоматизированный набор проходит **649/649** в текущем подготовленном снимке под Node.js 22.16.0 и в Linux-среде, и в Windows PowerShell публикационной копии пользователя. Свежий GitHub Actions для этого состояния ещё не запускался. Live parity с `prompt_eval_count` и фактически выделенное runtime-окно пока не подтверждены. Не менять production pre-tokenizer на основании неполных сравнений.
+
+## 2026-12-22 — latest tokenizer calibration / Последняя калибровка токенизатора
+
+The terminal LF in the exact Ollama template is confirmed to account for the +1 prompt-count delta over Mistral Common in the four controlled explicit-System cases. Ollama v0.32.6 may change GGUF `default` to effective Tekken selection in its Mistral 3 compatibility handler. llama.cpp b10242 uses the original merge-table pair index as BPE priority, not the output token's vocabulary rank.
+
+The current JS implementation still has a confirmed algorithmic mismatch in its pair-priority lookup and lacks Tekken's whole-fragment vocabulary check. The next work is laboratory-only: implement and test the pair table, whole-fragment lookup, BPE tie/stale handling, and Unicode pre-tokenizer parity. Production tokenizer and real LLM integration remain untouched. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` and `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.

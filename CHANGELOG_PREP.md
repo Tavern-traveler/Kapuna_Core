@@ -262,3 +262,13 @@ The source-tree preparation removes runtime data, local archives, generated work
 Публикационная рабочая копия была приведена к актуальной GitHub `main` на `ece5f6760b38df394d33ac74045be3d080a53db7`. Из канонического рабочего дерева перенесено 47 файлов, не относящихся к документации: исходники, тесты и tokenizer assets. SHA-256 совпал для всех 47 файлов; перед заменой 26 существовавших файлов назначения сохранены в резервной копии. Файлы не удалялись, commit и push во время переноса не выполнялись.
 
 Публикационная копия прошла **649/649 тестов** под Node.js 22.16.0 в Windows PowerShell. Тот же подготовленный снимок прошёл 649/649 в Linux-среде. Свежий GitHub Actions для текущего состояния ещё не запускался. Сверка документации проводится отдельно, чтобы сохранить публичные политики и документы сообщества, имеющиеся только в GitHub.
+
+
+## 2026-12-22 — Stage 2 tokenizer/context calibration
+
+- Confirmed the final LF emitted by the exact Ollama template accounts for the +1 count over Mistral Common in all four controlled explicit-System prompts; no generic +1 correction is introduced.
+- Verified from Ollama v0.32.6 source that Mistral 3 compatibility handling can select Tekken even when the original GGUF metadata reports `default`.
+- Inspected llama.cpp b10242 BPE merge handling: merge-array pair index is the priority, distinct from the final token's vocabulary rank.
+- Validated the exported 269,443-pair merge table against the 131,072-entry Tekken vocabulary; recorded its SHA-256 and structural checks in the Tokenizer Lab.
+- Identified two lab implementation gaps: pair priority currently derives from vocabulary rank, and the Tekken whole-fragment lookup is missing.
+- Kept production tokenizer, Ollama configuration, `num_ctx`, and real LLM activation unchanged. Full token-ID parity remains open.

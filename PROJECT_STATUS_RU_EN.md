@@ -2,11 +2,11 @@
 
 
 
-**Checkpoint / Контрольная точка:** 2026-12-21
+**Checkpoint / Контрольная точка:** 2026-12-22
 
-**Publication base / База публикации:** `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`
+**Publication base / База публикации:** `main` at `b92cbe23e66faf5c321b5d8ecd6968939f031223`
 
-**Status / Статус:** locally verified preparation snapshot; not yet committed or pushed / подготовленный снимок проверен локально; ещё не закоммичен и не отправлен в GitHub.
+**Status / Статус:** documentation and calibration research update prepared for GitHub; production tokenizer parity remains open / обновление документации и исследований калибровки внесено в GitHub; эквивалентность production-токенизатора ещё не подтверждена.
 
 
 
@@ -169,3 +169,10 @@ Do not publish `node_modules`, Python `.venv`, `__pycache__`, runtime logs, memo
 4. Push to `main` and run GitHub Actions on the exact new commit.
 
 5. Keep real LLM integration deferred until tokenizer/context calibration and the remaining preparation gates are explicitly closed.
+
+
+## 2026-12-22 — latest tokenizer calibration / Последняя калибровка токенизатора
+
+The terminal LF in the exact Ollama template is confirmed to account for the +1 prompt-count delta over Mistral Common in the four controlled explicit-System cases. Ollama v0.32.6 may change GGUF `default` to effective Tekken selection in its Mistral 3 compatibility handler. llama.cpp b10242 uses the original merge-table pair index as BPE priority, not the output token's vocabulary rank.
+
+The current JS implementation still has a confirmed algorithmic mismatch in its pair-priority lookup and lacks Tekken's whole-fragment vocabulary check. The next work is laboratory-only: implement and test the pair table, whole-fragment lookup, BPE tie/stale handling, and Unicode pre-tokenizer parity. Production tokenizer and real LLM integration remain untouched. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` and `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.

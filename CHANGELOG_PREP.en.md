@@ -166,3 +166,13 @@ A trailing-newline explanation for the consistent System-present Ollama offset i
 The publication working copy was fast-forwarded to GitHub `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`. A total of 47 non-documentation files (source, tests, and tokenizer assets) were copied from the canonical working tree. SHA-256 verification matched for all 47 files; 26 pre-existing destination files were backed up before replacement. No files were deleted and no commit or push was performed during this transfer.
 
 The publication copy passed **649/649 tests** under Node.js 22.16.0 in Windows PowerShell. The same prepared snapshot passed 649/649 in the Linux environment. Fresh GitHub Actions for the current snapshot remain pending. Documentation reconciliation is being handled as a separate step so GitHub-only public policies and community documents are preserved.
+
+
+## 2026-12-22 — Stage 2 tokenizer/context calibration
+
+- Confirmed that the final LF emitted by the exact Ollama template explains the +1 count over Mistral Common in all four controlled explicit-System prompts; no generic +1 correction is introduced.
+- Verified from Ollama v0.32.6 source that Mistral 3 compatibility handling can select Tekken even when the original GGUF metadata reports `default`.
+- Inspected llama.cpp b10242 BPE merge handling: the merge-array pair index is the priority, distinct from the final token's vocabulary rank.
+- Validated the exported 269,443-pair merge table against the 131,072-entry Tekken vocabulary; its SHA-256 and structural checks are recorded in the Tokenizer Lab.
+- Identified two lab implementation gaps: pair priority currently derives from vocabulary rank, and the Tekken whole-fragment lookup is missing.
+- Production tokenizer, Ollama configuration, `num_ctx`, and real LLM activation remain unchanged. Full token-ID parity is still open.

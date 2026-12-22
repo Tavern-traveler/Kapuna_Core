@@ -1,0 +1,108 @@
+# Stage 2 tokenizer research — source findings / Исследование токенизатора Stage 2 — результаты анализа исходников
+
+**Updated / Обновлено:** 2026-12-22  
+**Model / Модель:** `ministral-3:3b`  
+**Runtime / Среда:** Ollama `0.32.6`; pinned llama.cpp revision `b10242`  
+**Scope / Область:** diagnostic research only; no production tokenizer or LLM activation changes.
+
+## 1. Confirmed terminal LF / Подтверждённый завершающий LF
+
+The exact Ollama template returned by `ollama show ministral-3:3b --template` has SHA-256 `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181` and ends with one literal LF. The user directly compared the same four rendered prompts with and without that final LF:
+
+| Scenario | Bytes | With LF | Without LF | Difference |
+|---|---:|---:|---:|---:|
+| Short primary | 166 | 29 | 28 | 1 |
+| Short alternate | 152 | 25 | 24 | 1 |
+| Long System | 1419 | 204 | 203 | 1 |
+| Multi-line User | 595 | 113 | 112 | 1 |
+
+With-LF counts match live Ollama `prompt_eval_count`; without-LF counts match Mistral Common chat counts. The four Mistral Common sequences already include BOS (first ID 1), so this is not an extra-BOS correction.
+
+**Conclusion:** for these four exact explicit-System prompts and this exact template, the Ollama/Common +1 delta is caused by the final rendered LF. It is template-specific. Never add a universal +1 correction.
+
+## 2. Effective Mistral 3 tokenizer selection / Фактический выбор токенизатора Mistral 3
+
+Source inspection against Ollama `v0.32.6` and llama.cpp `b10242` established:
+
+- Ollama's `handle_mistral3()` compatibility path changes `tokenizer.ggml.pre` to `tekken` when GGUF metadata is missing or says `default`.
+- `/api/show` exposes the original GGUF metadata. Therefore `tokenizer.ggml.pre=default` in that response does not prove that the loaded runtime continues using the generic default path after Ollama compatibility handling.
+- llama.cpp's Tekken path sets `clean_spaces=false`, `ignore_merges=true`, and `add_bos=true`.
+- With `ignore_merges`, each pre-tokenized fragment is first checked as a complete vocabulary token. If present, it is emitted as one token; otherwise it is split into byte symbols and BPE proceeds.
+
+## 3. GGUF merge table / Таблица merge из GGUF
+
+The user-exported file was validated locally:
+
+- File: `Tokenizer_Lab/ollama-ministral-3-3b-merges.json`
+- Size: **3,680,903 bytes**
+- SHA-256: `7663C1C25DB059ED473AB21D85BA53F3DF50C48747296737990F0CFABE58AE30`
+- Records: **269,443**
+- Malformed entries: **0**
+- Duplicate parsed (left, right) pairs: **0**
+- All decoded left operands, right operands, and concatenated results exist in the 131,072-entry Tekken vocabulary.
+- Vocabulary rank equals merge-table index for only **4 / 269,443** records.
+- Unique merged output byte strings: 129,816; 87,408 outputs have multiple pair decompositions; maximum decompositions for one output: 57.
+
+In llama.cpp `b10242`, each GPT-2 merge string is parsed into a (left-byte-string, right-byte-string) pair and the original array index `i` is stored as its BPE priority. `find_bpe_rank(left, right)` queries this pair table. The vocabulary rank of the concatenated output token is a separate identifier and is not the merge priority.
+
+**Asset handling:** the validated JSON export remains a local research asset at this checkpoint; this document records its exact checksum and validation. It is not a model weight. Before adding the 3.68 MB export to public Git, verify redistribution/provenance requirements for the exported model-derived data. Do not silently substitute a regenerated file without rechecking the SHA-256.
+
+## 4. Consequences for the JavaScript implementation / Последствия для JS
+
+The inspected `src/llm/tokenizers/tekken-v13.js` implementation uses the vocabulary rank of `left + right` as the priority of a candidate BPE merge. That does not match llama.cpp's pair-index priority table. It also lacks the Tekken `ignore_merges` early whole-fragment vocabulary lookup.
+
+The lab implementation needs two independent indexes:
+
+1. token byte string → token ID/rank, for vocabulary membership and final token resolution;
+2. (left byte string, right byte string) → original merge-table index, for BPE priority.
+
+The pair key must be unambiguous; do not concatenate arbitrary byte strings with an unescaped separator. Before accepting a lab implementation, compare heap ordering/tie handling, stale-pair checks, and Unicode pre-tokenizer behavior against llama.cpp.
+
+## 5. Template and tool serialization / Шаблон и сериализация инструментов
+
+The inspected Ollama `v0.32.6` template:
+
+- inserts a built-in long `SYSTEM_PROMPT` when no explicit System message exists;
+- inserts `[AVAILABLE_TOOLS]...` into the last User message when tools are present;
+- renders User messages as `[INST]...[/INST]`;
+- renders tool calls under `[TOOL_CALLS]` and tool results under `[TOOL_RESULTS]`;
+- preserves the final template LF for the tested explicit-System path.
+
+Ollama's template execution passes `convertToolsForTemplate(v.Tools)`; `templateTools.String()` serializes compact JSON with `json.Marshal`. Tool-call function arguments use an ordered map and serialize as compact JSON, preserving insertion order. This closes the earlier uncertainty about whitespace and key ordering in these template fields.
+
+The User-only count (Mistral Common 13; Ollama 563) is a separate fallback-template case. The large embedded system prompt explains why the requests are not equivalent, but exact token-by-token reproduction of the complete fallback remains pending.
+
+## 6. Calibration status / Статус калибровки
+
+**Confirmed:**
+- terminal LF explains the +1 delta for the four controlled explicit-System prompts;
+- Ollama's Mistral 3 compatibility handler can switch GGUF `default` to effective Tekken selection;
+- GGUF merge-table indices, not vocabulary ranks, are BPE pair priorities;
+- the inspected JS priority lookup and missing whole-fragment check do not reproduce those llama.cpp semantics;
+- merge-table structure and vocabulary references passed the validation listed above.
+
+**Not yet established:**
+- exact token-ID parity of a corrected JS implementation across a broad corpus;
+- all Unicode/pre-tokenizer edge cases and BPE tie conditions;
+- complete prompt parity for every role, history shape, tool schema, and fallback case;
+- actual context allocated by the running Ollama process.
+
+## 7. Required next steps / Следующие шаги
+
+1. Keep changes laboratory-only; do not patch production yet.
+2. Build the pair-priority lookup from the validated merge table and implement Tekken whole-fragment lookup.
+3. Compare BPE heap/tie/stale-node behavior with llama.cpp.
+4. Build differential fixtures for punctuation, Unicode letters, digits, whitespace, CR/LF, and multiline text.
+5. Compare exact token IDs, not only counts, against a trusted reference and the pinned llama.cpp behavior.
+6. Re-run the four prompt scenarios, retaining the final LF, and add regression fixtures.
+7. Keep real LLM integration deferred until tokenizer/context calibration and preparation gates are explicitly complete.
+
+## 8. Source references / Исходники
+
+- Ollama `v0.32.6`: `llama/compat/llama-ollama-compat.cpp` — Mistral 3 compatibility and Tekken selection.
+- Ollama `v0.32.6`: `template/template.go` — template execution and tool serialization.
+- Ollama `v0.32.6`: `api/types.go` — ordered tool-call arguments and JSON serialization.
+- llama.cpp `b10242`: `src/llama-vocab.cpp` — Tekken selection, merge parsing, pair priorities, whole-fragment lookup.
+- llama.cpp `b10242`: `src/unicode.cpp` — Unicode pre-tokenizer splitting.
+
+No production source code, model configuration, Ollama `num_ctx`, or real LLM activation was changed by this research.
