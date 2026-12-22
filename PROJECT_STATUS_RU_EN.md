@@ -4,9 +4,9 @@
 
 **Checkpoint / Контрольная точка:** 2026-12-22
 
-**Publication base / База публикации:** `main` at `b92cbe23e66faf5c321b5d8ecd6968939f031223`
+**Publication base / База публикации:** `main` at `d93f648d642f3eef102dff072a4bd6fabcd5b515`
 
-**Status / Статус:** Stage 2 lab tokenization parity passed for the pinned 343-case corpus against the active Ollama 0.32.6 runner; production tokenizer and real LLM activation remain unchanged/deferred / лабораторная tokenization parity Stage 2 подтверждена для корпуса из 343 случаев против активного runner Ollama 0.32.6; production-токенизатор не изменён, реальная LLM-интеграция отложена.
+**Status / Статус:** lab token-ID parity is confirmed for the 343-case corpus against the active Ollama runner; production prompt counting still has unresolved +2/+7 deltas on long/multiline fixtures; production tokenizer is unchanged and real LLM activation remains deferred. / Лабораторная token-ID parity подтверждена на корпусе из 343 случаев против активного Ollama runner; в production prompt counter остаются расхождения +2/+7 на длинном и многострочном сценариях; production-токенизатор не изменён, реальная LLM-интеграция отложена.
 
 
 
@@ -24,21 +24,15 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 ## 2. Current verification / Текущая проверка
 
-
-
-- **649/649 tests passed** under Node.js 22.16.0 in the Linux environment.
-
-- **649/649 tests passed** under Node.js 22.16.0 in Windows PowerShell, directly in the publication copy.
-
-- All 47 transferred code, test, and tokenizer files matched their source SHA-256 hashes.
-
+- Latest GitHub Actions: [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575), exact commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`.
+- Workflow conclusion: **success**; Windows matrix job: **657/657 passed, 0 failed, 0 skipped**; Ubuntu matrix job: **657/657 passed, 0 failed, 0 skipped**.
+- Workflow uses the Node.js 22 matrix, installs dependencies with `npm ci`, compiles the pinned C++ regex harness on each OS, runs Python syntax checks, runs `npm test`, and runs the original Tekken 343-case Mistral Common parity diagnostic.
+- The CI 343-case diagnostic is against Mistral Common/original Tekken pattern. The separate user-run 343/343 comparison against the active Ollama llama.cpp runner was performed locally and is recorded in the Tokenizer Lab; it is not an Ollama-backed CI test.
 - `Tokenizer_Lab/tekken.json` SHA-256: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`.
-
-- `git diff --check` reported no whitespace errors. LF/CRLF notices are line-ending conversion warnings.
-
-- Fresh GitHub Actions for the current snapshot have not run. Historical CI for commit `469027f` (569/569 on Ubuntu and Windows) is not evidence for the current snapshot.
-
-
+- The production prompt counter matches Ollama on two short explicit-System fixtures (29 and 25), but differs by +2 on the long-System fixture (206 JS vs 204 Ollama) and +7 on the multiline-User fixture (120 JS vs 113 Ollama). User-only fallback is rejected by the production counter while Ollama reports 563.
+- Runtime tested by the user: Ollama 0.32.6, `ministral-3:3b`, `num_ctx=4096`; do not change context size.
+- The informational native compatibility-regex differential step is configured with `continue-on-error: true`; its non-zero diagnostic result does not change the successful workflow conclusion. See the audit report for scope and limitations.
+- Earlier local transfer checks (47 source/test/tokenizer file hashes and `git diff --check`) are historical checks of the publication-copy transfer, not fresh verification of every file in the current GitHub tree.
 
 ## 3. Implemented foundations / Реализованные основы
 
