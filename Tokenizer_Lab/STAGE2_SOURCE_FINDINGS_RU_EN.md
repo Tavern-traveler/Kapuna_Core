@@ -237,3 +237,16 @@ This is a materially better runtime oracle because it uses the same loaded llama
 - Ollama `v0.32.6/server/routes.go`: `/api/generate` retokenizes `prompt + generated response` to populate `res.Context` — https://github.com/ollama/ollama/blob/v0.32.6/server/routes.go
 - Ollama `v0.32.6/llm/llama_server.go`: runner `Tokenize` uses `/tokenize` with `add_special=false`; direct runner port is launched with `--port` — https://github.com/ollama/ollama/blob/v0.32.6/llm/llama_server.go
 - llama.cpp server `/tokenize` endpoint semantics: `add_special` controls BOS/EOS insertion and `parse_special` controls recognition of special-token spellings — https://github.com/ggml-org/llama.cpp/blob/b10242/examples/server/README.md
+
+
+## 19. Full-corpus live runner differential / Полное сравнение корпуса с работающим runner
+
+Added `diagnose_llama_runner_343_parity.py`. It reuses the native compatibility-regex pipeline and submits every one of the 343 diagnostic texts to the active Ollama llama.cpp runner's `/tokenize` endpoint. The direct requests use `add_special=false` and `parse_special=true`, matching the Ollama v0.32.6 runner's own `Tokenize(content)` call (`add_special=false`, with the runner's default special-token parsing). The returned IDs are compared exactly with the lab IDs assembled from pinned b10242 Unicode collapse, native platform `std::regex`, and the calibrated Tekken BPE tables.
+
+This test is the missing discriminator for the 308/343 observation:
+- If it returns **343/343**, the native lab compatibility path matches the active runtime on the complete corpus. The 308/343 difference is then solely the expected difference from Mistral Common's original Tekken pattern.
+- If it returns fewer matches, the mismatch report identifies case, token counts, first differing position, nearby IDs, and native lab pre-tokenized pieces. That will isolate a remaining compatibility/BPE/runtime discrepancy rather than conflating two pre-tokenizers.
+
+The script requires the model to be loaded in Ollama, the matching local runner to be active, a Windows PowerShell process query (or an explicit `--runner-port`), and a C++17 compiler. It uses a bounded worker pool for local requests and does not invoke generation or alter `num_ctx`. CI compiles this script but does not run it because GitHub-hosted CI cannot access the user's local Ollama runner.
+
+This is the final live parity gate before treating the Stage 2 compatibility path as runtime-confirmed. The local execution result must be recorded after the user runs the command against their own `ministral-3:3b` instance.
