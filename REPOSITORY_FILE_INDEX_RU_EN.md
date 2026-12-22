@@ -1,6 +1,6 @@
 # Repository File Index / Каталог файлов репозитория
 
-**Audited code/CI baseline / Проверенная база кода и CI:** `d93f648d642f3eef102dff072a4bd6fabcd5b515` (2026-12-22). Subsequent commits on current `main` during this audit update documentation only. / Проверенная база кода и CI — `d93f648d642f3eef102dff072a4bd6fabcd5b515` (2026-12-22). Последующие коммиты текущей `main` в ходе аудита обновляют только документацию.
+**Current main head / Текущий HEAD main:** `12e5da571c2bdba13ec14a386b3b8805ae1bec53` (2026-12-22). Code baseline / База кода: `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent commits through this head are documentation-only. / Последующие коммиты до этого HEAD меняют только документацию.
 
 This index explains what each tracked file is for. It describes file purpose, not the commit that last changed it. Runtime data, local model files, and private archives are intentionally not listed.
 
@@ -252,10 +252,10 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 ## Current verification note / Примечание о текущей проверке
 
-GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) for current main head `12e5da571c2bdba13ec14a386b3b8805ae1bec53` passed 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and skips. The separate user-run lab comparison against the active Ollama runner passed 343/343; production prompt-count calibration remains open. See `REPOSITORY_AUDIT_RU_EN.md` for exact scope and limitations. / GitHub Actions #366 для документационного checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` прошёл 657/657 на Windows и 657/657 на Ubuntu, ошибок и пропусков нет. Отдельная пользовательская проверка лабораторной реализации против активного Ollama runner прошла 343/343; калибровка production prompt counter остаётся открытой. Точные границы проверки описаны в `REPOSITORY_AUDIT_RU_EN.md`.
+GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) for current main head `12e5da571c2bdba13ec14a386b3b8805ae1bec53` passed 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and skips. The separate user-run lab comparison against the active Ollama runner passed 343/343; production prompt-count calibration remains open. See `REPOSITORY_AUDIT_RU_EN.md` for exact scope and limitations. / GitHub Actions #390 для текущего HEAD main `12e5da571c2bdba13ec14a386b3b8805ae1bec53` прошёл 657/657 на Windows и 657/657 на Ubuntu, ошибок и пропусков нет. Отдельная пользовательская проверка лабораторной реализации против активного Ollama runner прошла 343/343; калибровка production prompt counter остаётся открытой. Точные границы проверки описаны в `REPOSITORY_AUDIT_RU_EN.md`.
 ## 2026-12-22 calibration documentation / Документация калибровки
 
-The Tokenizer Lab now records the confirmed final-LF differential, Ollama's effective Mistral 3 Tekken selection, GGUF merge-pair priority semantics, merge-table validation, and the remaining laboratory-only implementation work. Full token-ID parity is not claimed.
+The Tokenizer Lab records the confirmed final-LF differential, Ollama's effective Mistral 3 Tekken selection, GGUF merge-pair priority semantics, merge-table validation, and 343/343 exact token-ID matches against the active Ollama runner for the tested corpus. Production prompt-count calibration remains open (+2/+7); universal prompt/template parity is not claimed.
 
 ## 2026-12-22 — Tokenizer Lab Stage 2 parity update / Обновление parity Stage 2
 
