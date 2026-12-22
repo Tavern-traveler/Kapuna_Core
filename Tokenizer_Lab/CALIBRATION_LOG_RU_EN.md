@@ -459,3 +459,10 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 The separate native b10242 compatibility-regex differential reported 308/343 exact cases and 35 differences on both compiler families. This diagnostic is explicitly informational with `continue-on-error: true`; its non-zero script exit is not a failed CI job. It compares a different pinned compatibility regex with the original Tekken/Mistral Common reference and must not be conflated with the user's separate 343/343 direct active-runner comparison.
 
 This CI result verifies the tested documentation checkpoint and unchanged code/test tree. Subsequent commits that only record audit evidence are documentation-only; the current main head should be checked independently before claiming exact-head CI.
+
+
+## 2026-12-22 — Current main-head CI correction / Исправление текущей CI-контрольной точки
+
+The current GitHub `main` HEAD is `12e5da571c2bdba13ec14a386b3b8805ae1bec53`. GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) completed successfully for this exact commit: **657/657 tests on Windows and 657/657 on Ubuntu**, with zero failures and zero skips. Earlier #330 and #366 references in this log are historical checkpoints, not the latest run.
+
+The lab's 343/343 exact token-ID result against the active Ollama 0.32.6 runner remains separate from the CI diagnostic against Mistral Common. The production prompt counter remains open: short explicit-System fixtures match (29 and 25), long-System differs by +2 (206 vs 204), multi-line-User differs by +7 (120 vs 113), and the user-only fallback remains intentionally fail-closed in production. No production tokenizer change or real LLM activation is implied by the lab parity result.
