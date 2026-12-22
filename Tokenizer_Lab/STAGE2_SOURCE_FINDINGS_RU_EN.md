@@ -150,16 +150,14 @@ A second source check against llama.cpp b10242 gguf-py/gguf/vocab.py established
 The regression fixture explicitly checks the known pair (" ", "a"): merge priority 7, ordinary vocabulary rank 261, final GGUF token ID 1261. This distinction is essential for exact token-ID comparison; earlier lab-only return values before this correction were ranks, not model token IDs.
 
 
-## 14. Live Ollama token-ID probe / Проверка token ID через локальную Ollama
+## 14. Historical probe — superseded / Историческая probe — заменена
 
-Added Tokenizer_Lab/diagnose_ollama_token_id_parity.py for the final Windows runtime gate. Ollama v0.32.6 /api/generate returns a deprecated context array of token IDs when raw=false. The handler also returns prompt_eval_count. The diagnostic sends deterministic one-token requests, takes the first prompt_eval_count IDs from context, and compares that exact prefix with the lab's encoded Ministral prompt sequence, including BOS, explicit System/User control tokens, and the verified terminal LF.
-
-This is a runtime diagnostic, not yet executed. It does not set num_ctx. It requires the user's local Ollama endpoint and model ministral-3:3b. If the context array is omitted or shorter than prompt_eval_count, the script fails closed instead of inferring token IDs from counts.
+The earlier `diagnose_ollama_token_id_parity.py` attempted to compare prompt IDs with `context[:prompt_eval_count]` returned by `/api/generate`. This method was later found methodologically invalid: Ollama v0.32.6 constructs the deprecated `context` field by re-tokenizing prompt plus generated response, so that array is not the exact prompt sequence evaluated by the runner. Do not use this script as the exact token-ID oracle. The corrected diagnostic is `diagnose_llama_runner_343_parity.py`, which calls the active runner's `/tokenize` endpoint directly. The historical script remains in the repository as a record of the earlier approach; no production code depends on it.
 
 
 ## 15. Cross-platform lab test status / Статус кроссплатформенных тестов
 
-The latest Node.js 22 workflow completed successfully on both ubuntu-latest and windows-latest for commit 6cd759144e17d82fa578005cfe4d0a41fc0019dd (workflow run 270). This includes the isolated BPE lab tests and the prompt-ID encoder regression covering special-token IDs and the terminal LF. The Python differential diagnostics are not executed by this Node-only workflow; their Mistral Common and local Ollama comparisons remain pending.
+Historical CI checkpoint: the Node.js 22 workflow completed on both ubuntu-latest and windows-latest for commit 6cd759144e17d82fa578005cfe4d0a41fc0019dd (run 270). At that earlier point the Python differential diagnostics and local Ollama comparisons were still pending. Later current evidence is recorded in Sections 19 and 21.
 
 
 The Ollama token-ID probe now performs a strict preflight before sending generation requests: it requires Ollama v0.32.6 and the exact model-template SHA-256 recorded during calibration. It refuses to compare if either differs, preventing a template or runtime change from being mistaken for a tokenizer regression.
@@ -167,7 +165,7 @@ The Ollama token-ID probe now performs a strict preflight before sending generat
 
 ## 16. Controlled prompt-count regression fixtures / Контрольные регрессионные сценарии prompt
 
-Added four prompt-ID encoder regression fixtures using the exact message strings from the user's Windows calibration. Expected full-prompt counts include the terminal LF and are the previously observed live Ollama values: 29, 25, 204, and 113. These fixtures make the known prompt shapes part of the cross-platform Node test suite. Passing them is a useful local regression gate, but exact token-ID parity still requires the prepared Windows Ollama probe.
+Added four prompt-ID encoder regression fixtures using the exact message strings from the user's Windows calibration. Expected full-prompt counts include the terminal LF and are the previously observed live Ollama values: 29, 25, 204, and 113. These fixtures remain part of the cross-platform Node test suite. The live Windows Ollama probe was subsequently completed; see Section 19 and the 2026-12-22 runtime result.
 
 
 The repository CI workflow now also runs Python 3.11 syntax compilation for both tokenizer diagnostic scripts on Ubuntu and Windows before the Node.js test suite. This checks diagnostic source integrity without installing Mistral Common or contacting Ollama.
@@ -249,7 +247,7 @@ This test is the missing discriminator for the 308/343 observation:
 
 The script requires the model to be loaded in Ollama, the matching local runner to be active, a Windows PowerShell process query (or an explicit `--runner-port`), and a C++17 compiler. It uses a bounded worker pool for local requests and does not invoke generation or alter `num_ctx`. CI compiles this script but does not run it because GitHub-hosted CI cannot access the user's local Ollama runner.
 
-This is the final live parity gate before treating the Stage 2 compatibility path as runtime-confirmed. The local execution result must be recorded after the user runs the command against their own `ministral-3:3b` instance.
+**Completed result (2026-12-22):** the user ran `diagnose_llama_runner_343_parity.py --runner-port 62345` against the active Windows llama.cpp runner for `ministral-3:3b`, Ollama 0.32.6. Result: **343 cases, 343 exact token-ID matches, 0 mismatches**. The four explicit-System prompt-ID fixtures also matched exactly (29, 25, 204, 113). The runner port was dynamic and must be rediscovered for any future run. This closes the Stage 2 lab token-ID parity gate for the tested corpus/runtime, not production prompt-count parity or every template branch.
 
 
 ## 20. Audit of the native Tekken splitter against b10242 / Сверка нативного splitter с b10242
