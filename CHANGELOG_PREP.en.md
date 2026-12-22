@@ -211,3 +211,14 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 ## 2026-12-22 — CI after repository audit documentation
 
 GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923) passed for documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`: **657/657 on Windows and 657/657 on Ubuntu**, 0 failures and 0 skipped. The original Tekken 343-case Mistral Common comparison passed 343/343 on both OS jobs. The native b10242 compatibility-regex differential was informational (308/343, 35 differences) and configured with `continue-on-error: true`; it did not fail the workflow. This is separate from the user's direct 343/343 active-Ollama-runner result.
+
+
+## 2026-12-22 — documentation reconciliation and Stage 1 checkpoint
+
+- Re-verified GitHub `main` at HEAD `12e5da571c2bdba13ec14a386b3b8805ae1bec53`.
+- GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) passed for the exact HEAD: 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and skips. Earlier #330 and #366 results remain historical checkpoints.
+- Corrected the stale Roadmap wording: the review is complete for the current CLI, approval-bridge, and command entry points; repeat it when new entry points are added.
+- Added the explicit SECURITY.md caveat that a string actor label/context is not cryptographic authentication or proof of identity.
+- Stage 1 is not marked complete. A deterministic logger lifecycle/flush test and a separate process-interruption/recovery test remain open. Existing file-replacement (including simulated rename failure), restart-lifecycle, and live multi-process conflict tests are already covered and are not duplicated or misclassified as missing.
+- Clarified that logger.flush() exists and is called by the CLI after application.stop(), but Application.stop() does not itself await the flush; the logger has no rotation/close API.
+- This documentation pass does not imply runtime-code changes, Stage 1 completion, or the start of real LLM integration.
