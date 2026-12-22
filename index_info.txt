@@ -1,69 +1,17 @@
-# Application entry point — справка / file guide
+# Application entry point — краткая справка / Short file guide
 
 ## Русский
 
-### Назначение
-Корневой `src/index.js` — точка сборки приложения (composition root). Здесь загружаются конфигурации, создаются зависимости и связываются компоненты ядра, LLM boundary и CLI.
+Корневой `src/index.js` — точка сборки приложения (composition root). Она загружает конфигурации помощника, разрешений, памяти, LLM и Vision, создаёт сервисы и реестры, связывает approval bridge, CLI и Application.
 
-### initializeComponents(options)
-Функция:
-- загружает конфигурацию помощника;
-- создаёт application logger и security logger;
-- загружает начальный набор разрешений и создаёт PermissionManager;
-- создаёт MemoryStore, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder и read-only MemoryRecallEngine;
-- загружает `config/llm.json` или явно указанный `llmConfigPath`;
-- создаёт LLMProviderRegistry и регистрирует Mock, Ollama и OpenAI-compatible adapters;
-- создаёт LLMClient, текстовую LLMConversationSession и LLMToolRequestOrchestrator;
-- создаёт ActionRegistry и регистрирует базовые действия;
-- создаёт приватные LLMToolApprovalGate и CLI approval bridge;
-- создаёт CommandRegistry и CLI;
-- возвращает компоненты для Application и тестов.
+Этот файл — краткая навигационная справка. Подробный порядок инициализации, связи компонентов, LLM/Vision boundary и ограничения безопасности описаны в `src/index_info.txt`. Справочник пользовательских CLI-команд находится в `COMMANDS_REFERENCE_RU_EN.md`.
 
-### LLM boundary
-Штатный `config/llm.json` содержит `enabled: false`. Профиль `config/llm.mock.json` выбирается явно командой `npm run start:mock`; обычный `npm start` оставляет LLM выключенной. Адаптеры реальных провайдеров регистрируются, но сетевой запрос не отправляется без явно включённого профиля и пользовательской команды.
-
-LLMClient не получает прямых ссылок на MemoryStore, ActionRegistry, PermissionManager, Gate или CLI approval bridge. Текстовая сессия хранит ограниченную историю в памяти процесса, не объявляет инструменты и не имеет доступа к памяти или действиям. Оркестратор принимает текст пользователя, добавляет фиксированную системную инструкцию и формирует неизменяемый allowlist: чтение (`memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`) и узкие предложения добавления (`memory.add`, `working-memory.add`). Тот же список используется для запроса и проверки tool calls. Все вызовы становятся предложениями; выполнение требует отдельного CLI-подтверждения. После решения по всей партии результат возвращается модели для следующего хода. Остальные update/confirm/reject/delete/link/unlink действия не объявляются. Gate и authorizer остаются приватными; подтверждение проходит через CLI-мост с одноразовым permit.
-
-### main(argv)
-Принимает только явный `--llm-config <path>` или `--llm-config=<path>`. Без этих аргументов используются штатные конфигурации с выключенной LLM. Затем собираются компоненты, инициализируется память, запускаются Application и CLI. Ошибки и завершение приложения обрабатываются на уровне точки входа.
-
-### Безопасность и ограничения
-- Конфигурация LLM проверяется до создания клиента; некорректный файл останавливает инициализацию.
-- Секреты провайдеров не хранятся в JSON-конфигурации.
-- Чтение памяти через инструменты требует `memory.read`.
-- Подтверждённое выполнение повторно проверяется ActionRegistry и PermissionManager.
-- Точка сборки является доверенной границей приложения; не передавайте её внутренние объекты адаптерам модели.
+Точка сборки связывает компоненты, но не должна становиться местом реализации бизнес-логики отдельных модулей. Не передавайте её внутренние объекты недоверенным адаптерам.
 
 ## English
 
-### Purpose
-The root `src/index.js` is the application composition root. It loads configuration, creates dependencies, and wires the core, LLM boundary, and CLI components together.
+The root `src/index.js` is the application composition root. It loads assistant, permission, memory, LLM, and Vision configuration; creates services and registries; and wires the approval bridge, CLI, and Application together.
 
-### initializeComponents(options)
-The function:
-- loads assistant configuration;
-- creates the application logger and security logger;
-- loads the initial permission set and creates PermissionManager;
-- creates MemoryStore, WorkingMemoryStore, KnowledgeEngine, KnowledgeContextBuilder, and read-only MemoryRecallEngine;
-- loads `config/llm.json` or an explicitly supplied `llmConfigPath`;
-- creates LLMProviderRegistry and registers Mock, Ollama, and OpenAI-compatible adapters;
-- creates LLMClient, the text-only LLMConversationSession, and LLMToolRequestOrchestrator;
-- creates ActionRegistry and registers core actions;
-- creates private LLMToolApprovalGate and CLI approval bridge instances;
-- creates CommandRegistry and the CLI;
-- returns components for Application and tests.
+This file is a short navigation guide. Detailed initialization order, component relationships, LLM/Vision boundaries, and security limitations are documented in `src/index_info.txt`. The user-facing CLI command reference is `COMMANDS_REFERENCE_RU_EN.md`.
 
-### LLM boundary
-The standard `config/llm.json` has `enabled: false`. The `config/llm.mock.json` profile is selected explicitly with `npm run start:mock`; ordinary `npm start` leaves LLM disabled. Real adapters are registered, but no network request is made unless an explicitly enabled provider profile is selected and a request is sent.
-
-LLMClient receives no direct references to MemoryStore, ActionRegistry, PermissionManager, the Gate, or the CLI approval bridge. The text session keeps bounded history in process memory, declares no tools, and has no access to memory or actions. The orchestrator accepts user text, adds a fixed system instruction, and builds an immutable allowlist: read actions (`memory.recall`, `memory.search`, `memory.list`, `memory.get`, `working-memory.list`, `knowledge.context`) plus narrow add proposals (`memory.add`, `working-memory.add`). The same list is used for the request and tool-call validation. Every call becomes a proposal and requires separate CLI approval. After all proposals in a batch are resolved, results return to the model for a follow-up turn. Other update/confirm/reject/delete/link/unlink actions are not advertised. The Gate and authorizer remain private; approval goes through the CLI bridge using a one-use permit.
-
-### main(argv)
-Accepts only an explicit `--llm-config <path>` or `--llm-config=<path>`. Without either option, the standard configuration is used and LLM remains disabled. The entry point then assembles components, initializes memory, and starts Application and the CLI. Errors and shutdown are handled at the entry-point level.
-
-### Security and limitations
-- LLM configuration is validated before the client is created; invalid configuration stops initialization.
-- Provider secrets are not stored in JSON configuration.
-- Memory reads through tools require `memory.read`.
-- Approved execution is revalidated by ActionRegistry and PermissionManager.
-- The composition root is a trusted application boundary; do not expose its internal objects to model adapters.
+The composition root wires components together; it should not become the place where individual modules implement their business logic. Do not expose its internal objects to untrusted adapters.

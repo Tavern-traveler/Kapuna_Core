@@ -27,14 +27,15 @@ function collectInfoFiles(directory) {
     return found;
 }
 
-test('all *_info.txt guides contain Russian and English documentation', () => {
+test('all *_info.txt guides contain explicit Russian and English sections', () => {
     const files = collectInfoFiles(projectRoot);
 
     assert.ok(files.length > 0, 'At least one *_info.txt guide should exist.');
 
-    const hasRussianText = /[А-Яа-яЁё]/;
+    const hasRussianSection =
+        /##\s*Русский|RUSSIAN GUIDE|🇷🇺\s*Русский/i;
     const hasEnglishSection =
-        /ENGLISH GUIDE|##\s*English|English guide|🇬🇧\s*English/i;
+        /##\s*English|ENGLISH GUIDE|🇬🇧\s*English/i;
 
     const failures = [];
 
@@ -42,8 +43,8 @@ test('all *_info.txt guides contain Russian and English documentation', () => {
         const content = fs.readFileSync(file, 'utf8');
         const relativePath = path.relative(projectRoot, file);
 
-        if (!hasRussianText.test(content)) {
-            failures.push(`${relativePath}: missing Russian text`);
+        if (!hasRussianSection.test(content)) {
+            failures.push(`${relativePath}: missing an explicit Russian section marker`);
         }
 
         if (!hasEnglishSection.test(content)) {

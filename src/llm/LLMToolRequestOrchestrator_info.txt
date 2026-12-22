@@ -1,89 +1,33 @@
-# LLMToolRequestOrchestrator — trusted tool request / доверенный запрос инструментов
+# LLMToolRequestOrchestrator — справка / file guide
 
-Implementation: `src/llm/tool-request-orchestrator.js`.
+Implementation / Файл реализации: `src/llm/tool-request-orchestrator.js`.
 
 ## Русский
 
 ### Назначение
+Оркестратор принимает текст пользователя, добавляет фиксированную системную инструкцию, получает ограниченный allowlist действий из ActionRegistry и передаёт его провайдеру. Вызовы модели рассматриваются как недоверенные предложения. Оркестратор передаёт их приватному approval gate и возвращает модели результаты только после решения пользователя по всей партии.
 
-Оркестратор выполняет ограниченный цикл tool calling: формирует фиксированный запрос, добавляет доверенные сведения о настроенном provider/model tag (без вывода разработчика или архитектуры), объявляет только allowlist из ActionRegistry, принимает вызовы модели как недоверенные предложения, передаёт их в approval gate и после решения человека возвращает результат модели для следующего хода.
+### Граница доверия
+- Модель получает только ограниченные операции чтения и два предложения добавления: `memory.add` и `working-memory.add`.
+- Чтение выполняется через проверяемые действия и требует `memory.read`.
+- Предложения добавления требуют `memory.write` и отдельного подтверждения в CLI.
+- Другие операции изменения, подтверждения достоверности, удаления и управления отношениями модели не объявляются.
+- Оркестратор сам не исполняет действия и не передаёт модели Gate, approval bridge, ActionRegistry, MemoryStore или PermissionManager.
 
-### Разрешённый каталог
-
-Текущий allowlist:
-- `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `knowledge.context`, `working-memory.list` — чтение;
-- `memory.add`, `working-memory.add` — узко ограниченные предложения добавления.
-
-Остальные write/update/confirm/reject/delete/link/unlink/history actions не объявляются модели. `memory.add` и `working-memory.add` не исполняются автоматически: они требуют `memory.write`, повторной проверки ActionRegistry и отдельного подтверждения в CLI. Новые долговременные записи создаются как `unverified`.
-
-### Полный цикл
-
-1. Оркестратор сам добавляет системную инструкцию и получает неизменяемые tool definitions из ActionRegistry.
-2. Тот же список передаётся LLMClient и валидатору предложений.
-3. Provider adapter преобразует общий контракт в нативный формат Ollama `/api/chat` или OpenAI-compatible `/v1/chat/completions`.
-4. Ответные tool calls проверяются по объявленному списку и схемам; каждый становится pending proposal с TTL.
-5. `предложения` показывает ID, точные аргументы, требуемое разрешение и срок действия.
-6. `подтвердить ID` использует одноразовый CLI permit. Gate повторно проверяет схему и разрешение, записывает аудит и выполняет ровно одно действие от actor `user`.
-7. `отклонить ID` не выполняет действие, но передаёт модели факт отказа.
-8. Когда все вызовы одной партии решены, их результаты передаются модели в корректной последовательности assistant tool-calls/tool-result. Модель может сформировать итоговый ответ или следующую партию предложений; новая партия снова требует подтверждения.
-
-Ни провайдер, ни модель не получают Gate, approval bridge, ActionRegistry, MemoryStore или PermissionManager. Оркестратор не исполняет действия самостоятельно.
-
-### Ограничения и ошибки
-
-- Поддержка native tool calling зависит от конкретной модели и сервера, даже если протокол адаптера поддерживает эту возможность. Явный отказ провайдера возвращается как `LLM_CAPABILITY_UNSUPPORTED`.
-- Ollama может не возвращать ID вызова; адаптер создаёт локальный ID для сопоставления результата.
-- Результаты инструментов ограничены по размеру; чрезмерно большой результат не передаётся модели.
-- Незавершённые партии и предложения хранятся только в памяти процесса, имеют короткий TTL и теряются при перезапуске.
-- При нескольких вызовах модель продолжает работу только после решения по каждому предложению партии.
-- Ни один вызов модели не считается исполненным до успешного результата Gate.
-
-### Команды
-
-- `инструменты <сообщение>` — отправить запрос с ограниченным каталогом;
-- `предложения` — посмотреть ожидающие предложения;
-- `подтвердить ID` — подтвердить ровно одно предложение;
-- `отклонить ID` — отклонить ровно одно предложение.
+### Ограничения
+Партии и предложения хранятся только в памяти процесса и теряются при перезапуске. Поддержка native tool calling зависит от выбранной модели и сервера. Подробный поток взаимодействия описан в `TOOL_CALLING_INTEGRATION_RU_EN.md`; пользовательские команды и разрешения перечислены в `COMMANDS_REFERENCE_RU_EN.md`.
 
 ## English
 
 ### Purpose
+The orchestrator accepts user text, adds a fixed system instruction, obtains a restricted action allowlist from ActionRegistry, and passes it to the provider. Model calls are treated as untrusted proposals. The orchestrator sends them through the private approval gate and returns results to the model only after the user has resolved the entire batch.
 
-The orchestrator implements a bounded tool-calling cycle: it creates a fixed request, adds trusted configured provider/model-tag metadata (without inferring developer or architecture), derives an allowlist from ActionRegistry, treats model calls as untrusted proposals, sends them through the approval gate, and returns human-approved/rejected results to the model for a follow-up turn.
+### Trust boundary
+- The model receives only bounded read operations and two add proposals: `memory.add` and `working-memory.add`.
+- Reads use permission-checked actions and require `memory.read`.
+- Add proposals require `memory.write` and separate CLI approval.
+- Other mutation, confidence-decision, deletion, and relation-management operations are not advertised to the model.
+- The orchestrator never executes actions itself and does not expose the Gate, approval bridge, ActionRegistry, MemoryStore, or PermissionManager to the model.
 
-### Allowed catalog
-
-Current allowlist:
-- `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `knowledge.context`, `working-memory.list` — read operations;
-- `memory.add`, `working-memory.add` — narrowly scoped add proposals.
-
-Other write/update/confirm/reject/delete/link/unlink/history actions are not advertised. The two add actions are never automatic: they require `memory.write`, ActionRegistry revalidation, and separate CLI approval. New long-term entries default to `unverified`.
-
-### Full cycle
-
-1. The orchestrator adds its own system instruction and obtains immutable tool definitions from ActionRegistry.
-2. The same declarations are passed to LLMClient and proposal validation.
-3. Provider adapters translate the normalized contract to native Ollama `/api/chat` or OpenAI-compatible `/v1/chat/completions` formats.
-4. Returned tool calls are validated against the declared tools and schemas; each becomes a pending proposal with a TTL.
-5. `предложения` displays the ID, exact arguments, required permission, and expiry.
-6. `подтвердить ID` uses a one-use CLI permit. The Gate revalidates schema and permission, audits, and executes exactly one action as actor `user`.
-7. `отклонить ID` performs no action and passes the rejection result to the model.
-8. After every proposal in a batch is resolved, tool results are returned in the correct assistant tool-call/tool-result message sequence. Replaying a consumed result returns `LLM_TOOL_PROPOSAL_ALREADY_USED`; a short-lived tombstone remains after batch completion. The model may produce a final answer or another proposal batch; every new batch again requires approval.
-
-Neither provider nor model receives the Gate, approval bridge, ActionRegistry, MemoryStore, or PermissionManager. The orchestrator never executes actions itself.
-
-### Limits and errors
-
-- Native tool-calling support depends on the selected model and server even when the adapter protocol supports it. Explicit provider rejection maps to `LLM_CAPABILITY_UNSUPPORTED`.
-- Ollama may omit tool-call IDs; the adapter creates local IDs for shared sequence validation. Ollama native tool-result messages use `tool_name`; the shared `toolCallId` is validated before adapter mapping.
-- Tool results are size-bounded both individually and across the full batch; space is reserved for each unresolved call so later results cannot push the aggregate over its limit.
-- Pending batches and proposals are process-memory only, short-lived, and lost on restart.
-- With multiple calls, the model continues only after every proposal in that batch is resolved.
-- A model call is never treated as executed until the Gate returns a successful execution result.
-
-### Commands
-
-- `инструменты <message>` — send a request with the restricted catalog;
-- `предложения` — inspect pending proposals;
-- `подтвердить ID` — approve exactly one proposal;
-- `отклонить ID` — reject exactly one proposal.
+### Limitations
+Batches and proposals exist only in process memory and are lost on restart. Native tool-calling support depends on the selected model and server. The detailed interaction flow is documented in `TOOL_CALLING_INTEGRATION_RU_EN.md`; user-facing commands and permissions are listed in `COMMANDS_REFERENCE_RU_EN.md`.

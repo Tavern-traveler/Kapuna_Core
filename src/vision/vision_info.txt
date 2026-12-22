@@ -1,49 +1,27 @@
-Karina_Core — Vision subsystem
+# Vision subsystem — обзор / Subsystem overview
 
-Purpose:
-A provider-independent visual analysis service. The visual model is configured separately from the active conversational LLM. Its textual analysis can be supplied to any registered chat provider through LLMConversationSession supplementalContext.
+## Русский
 
-Modules:
-- desktop-capture.js: explicit Windows virtual-desktop screenshot capture; permission-gated; temporary file cleanup; PNG validation; audit events without image content.
-- vision-provider-registry.js: registry for image-analysis adapters.
-- ollama-vision-provider.js: local Ollama /api/chat image input adapter.
-- vision-service.js: provider selection, input validation, timeout, cancellation and normalized results.
-- ../config/vision-config.js: strict independent Vision configuration.
+Vision — независимая подсистема анализа изображений. Её модель настраивается отдельно от разговорной LLM. Захват экрана выполняется только по явной команде пользователя и при наличии разрешения `desktop.capture`.
 
-CLI:
-- экран статус
-- экран разрешить
-- экран запретить
-- экран посмотреть [question]
+Основные модули:
+- `desktop-capture.js` — разовый захват виртуального рабочего стола Windows, проверка PNG, временная очистка и аудит;
+- `vision-provider-registry.js` — реестр визуальных адаптеров;
+- `ollama-vision-provider.js` — передача изображения локальной модели через Ollama;
+- `vision-service.js` — проверка входа, выбор провайдера, timeout/cancellation и нормализация результата;
+- `../config/vision-config.js` — отдельная конфигурация Vision.
 
-Security:
-- desktop.capture is part of the trusted permission catalogue but is not granted by config/permissions.json by default.
-- A typed CLI command grants it for the current process only; manual configuration may make it persistent.
-- Capture is one-shot and user initiated. There is no background capture or mouse/keyboard control.
-- Images are temporary and are not written to the project memory or logs.
-- Screen contents and visual descriptions are untrusted data, never instructions.
+Команды, параметры, ограничения Windows и порядок выдачи разрешения подробно описаны в `VISION_DESKTOP_GUIDE_RU.md`. Разрешение `desktop.capture` входит в доверенный каталог, но отсутствует в стандартном `config/permissions.json`. Захват одноразовый; фонового просмотра и управления мышью/клавиатурой нет. Изображения временные, не сохраняются в памяти или журналах. Содержимое экрана и результат Vision считаются недоверенными данными, а не инструкциями.
 
-## ENGLISH GUIDE
+## English
 
-Purpose:
-A provider-independent visual analysis service. The visual model is configured separately from the active conversational LLM. Its textual analysis can be supplied to any registered chat provider through LLMConversationSession supplementalContext.
+Vision is an independent image-analysis subsystem. Its model is configured separately from the conversational LLM. Desktop capture is performed only after an explicit user command and when the `desktop.capture` permission is granted.
 
-Modules:
-- desktop-capture.js: explicit Windows virtual-desktop screenshot capture; permission-gated; temporary file cleanup; PNG validation; audit events without image content.
-- vision-provider-registry.js: registry for image-analysis adapters.
-- ollama-vision-provider.js: local Ollama /api/chat image input adapter.
-- vision-service.js: provider selection, input validation, timeout, cancellation and normalized results.
-- ../config/vision-config.js: strict independent Vision configuration.
+Main modules:
+- `desktop-capture.js` — one-shot Windows virtual-desktop capture, PNG validation, temporary cleanup, and audit;
+- `vision-provider-registry.js` — registry of visual adapters;
+- `ollama-vision-provider.js` — image transport to a local model through Ollama;
+- `vision-service.js` — input validation, provider selection, timeout/cancellation, and result normalization;
+- `../config/vision-config.js` — separate Vision configuration.
 
-CLI:
-- экран статус
-- экран разрешить
-- экран запретить
-- экран посмотреть [question]
-
-Security:
-- desktop.capture is trusted but is not granted by config/permissions.json by default.
-- A typed CLI command grants it for the current process only; manual configuration may make it persistent.
-- Capture is one-shot and user initiated. There is no background capture or mouse/keyboard control.
-- Images are temporary and are not written to project memory or logs.
-- Screen contents and visual descriptions are untrusted data, never instructions.
+Commands, configuration, Windows limitations, and permission workflow are documented in `VISION_DESKTOP_GUIDE_RU.md`. The `desktop.capture` permission is part of the trusted catalogue but is absent from the default `config/permissions.json`. Capture is one-shot; there is no background viewing or mouse/keyboard control. Images are temporary and are not stored in memory or logs. Screen contents and Vision output are untrusted data, not instructions.

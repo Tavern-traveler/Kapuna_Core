@@ -3,10 +3,9 @@
 ## Русский
 
 ### Назначение
-`src/actions/action-registry.js` — приватный реестр и диспетчер системных действий. `src/actions/core-actions.js` регистрирует конкретные операции приложения. Командный интерфейс находится отдельно в CommandRegistry и CLI.
+`src/actions/action-registry.js` — приватный реестр и диспетчер системных действий. `src/actions/core-actions.js` регистрирует конкретные операции приложения. Пользовательский интерфейс команд находится отдельно в CommandRegistry и CLI.
 
 ### ActionRegistry
-Основные методы:
 - `register()` — регистрирует действие и его схему;
 - `validate()` — проверяет входные данные без запуска обработчика и без выдачи разрешения;
 - `execute()` — повторно проверяет входные данные, проверяет разрешение и только затем запускает обработчик;
@@ -16,23 +15,9 @@
 
 Контекст выполнения отделён от аргументов действия. Допустимые actor: `user` и `unknown`; `assistant` и `system` отклоняются. Строковая метка actor — структурная проверка, а не криптографическая аутентификация. Доверенная точка входа приложения отвечает за назначение actor.
 
-### Основные действия и разрешения
+### Разрешения и граница LLM
+Текущие имена действий и их разрешения поддерживаются в едином пользовательском справочнике `COMMANDS_REFERENCE_RU_EN.md`; не копируйте таблицу команд и разрешений в этот файл. Каталог разрешений задаётся в `src/security/permission-catalog.js`, а начальная выдача — в `config/permissions.json`.
 
-| Группа | Действия | Разрешение |
-|---|---|---|
-| Состояние | `system.status` | `memory.read` |
-| Чтение памяти | `memory.search`, `memory.recall`, `memory.get`, `memory.history`, `memory.duplicates`, `memory.relations` | `memory.read` |
-| Анализ знаний | `knowledge.analyze`, `knowledge.context` | `memory.read` |
-| Изменение памяти | `memory.add`, `memory.update`, `memory.link` | `memory.write` |
-| Подтверждение достоверности | `memory.confirm`, `memory.reject` | `memory.confirm` |
-| Удаление | `memory.delete`, `memory.unlink` | `memory.delete` |
-| Рабочая память: чтение | `working-memory.list`, `working-memory.history` | `memory.read` |
-| Рабочая память: изменение | `working-memory.add`, `working-memory.update`, `working-memory.complete` | `memory.write` |
-| Рабочая память: отмена | `working-memory.cancel` | `memory.delete` |
-
-Файл `config/permissions.json` должен содержать все четыре разрешения: `memory.read`, `memory.write`, `memory.delete` и `memory.confirm`.
-
-### Граница LLM
 Модели разрешается объявлять только фиксированный allowlist для конкретного запроса: ограниченные операции чтения и два узких действия добавления (`memory.add`, `working-memory.add`). Все вызовы модели являются предложениями, а не командами. Проверка предложения не выдаёт разрешение и не запускает действие. Выполнение требует отдельного доверенного подтверждения; ActionRegistry повторно проверяет схему и разрешение.
 
 ### Ограничения
@@ -44,7 +29,6 @@ ActionRegistry не является полноценной песочницей
 `src/actions/action-registry.js` is the private registry and dispatcher for system actions. `src/actions/core-actions.js` registers the application's concrete operations. The user-facing command interface is separate and is implemented by CommandRegistry and the CLI.
 
 ### ActionRegistry
-Main methods:
 - `register()` — registers an action and its schema;
 - `validate()` — validates input without running a handler or granting permission;
 - `execute()` — revalidates input, checks permission, and only then invokes the handler;
@@ -54,23 +38,9 @@ The action registry, PermissionManager, and services are held in private fields.
 
 Execution context is separate from action arguments. Allowed actors are `user` and `unknown`; `assistant` and `system` are rejected. An actor string is structural validation, not cryptographic authentication. The trusted application entry point is responsible for assigning the actor.
 
-### Main actions and permissions
+### Permissions and LLM boundary
+The current action names and required permissions are maintained in the single user-facing reference `COMMANDS_REFERENCE_RU_EN.md`; do not duplicate its command/permission table here. The permission catalogue is defined in `src/security/permission-catalog.js`, while the initial grants are configured in `config/permissions.json`.
 
-| Group | Actions | Permission |
-|---|---|---|
-| Status | `system.status` | `memory.read` |
-| Memory reads | `memory.search`, `memory.recall`, `memory.get`, `memory.history`, `memory.duplicates`, `memory.relations` | `memory.read` |
-| Knowledge analysis | `knowledge.analyze`, `knowledge.context` | `memory.read` |
-| Memory writes | `memory.add`, `memory.update`, `memory.link` | `memory.write` |
-| Confidence decisions | `memory.confirm`, `memory.reject` | `memory.confirm` |
-| Deletion | `memory.delete`, `memory.unlink` | `memory.delete` |
-| Working-memory reads | `working-memory.list`, `working-memory.history` | `memory.read` |
-| Working-memory changes | `working-memory.add`, `working-memory.update`, `working-memory.complete` | `memory.write` |
-| Working-memory cancellation | `working-memory.cancel` | `memory.delete` |
-
-`config/permissions.json` must include all four permissions: `memory.read`, `memory.write`, `memory.delete`, and `memory.confirm`.
-
-### LLM boundary
 The model may be offered only a fixed allowlist for a specific request: bounded read operations and two narrowly scoped add actions (`memory.add`, `working-memory.add`). All model calls are proposals, not commands. Proposal validation does not grant permission or execute an action. Execution requires separate trusted approval; ActionRegistry checks the schema and permission again.
 
 ### Limitations

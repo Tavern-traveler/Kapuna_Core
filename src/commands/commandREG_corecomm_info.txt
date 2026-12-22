@@ -15,8 +15,8 @@
 
 Внутренний Map, PermissionManager и обработчик ошибок хранятся в приватных полях. Контекст передаётся обработчику напрямую; CommandRegistry не замораживает его и не проверяет его структуру. Аргументы CLI разбираются выше по стеку — в парсере и конкретных обработчиках, а не в самом реестре.
 
-### Основные команды
-Набор команд регистрируется через `registerCoreCommands()`. Он включает справку, статус, выполнение системных действий, операции с памятью, просмотр действий и разрешений, диалог через настроенный LLM-профиль и ограниченный запрос инструментов чтения и предложений добавления с CLI-подтверждением. Точный актуальный список задаёт `src/commands/core-commands.js`.
+### Список команд
+Единственный актуальный пользовательский список команд, их назначение, разрешения и пути реализации находится в `COMMANDS_REFERENCE_RU_EN.md`. Этот файл описывает реализацию реестра, а не дублирует справочник CLI.
 
 ### Границы и ограничения
 CommandRegistry не является песочницей. Обработчики и вызывающий код должны оставаться внутри доверенной границы приложения. Не передавайте недоверенному коду прямой доступ к реестру, менеджеру разрешений или внутренним обработчикам. Командный интерфейс не заменяет проверки схем и разрешений в ActionRegistry.
@@ -36,8 +36,8 @@ Main methods:
 
 The internal Map, PermissionManager, and error handler are held in private fields. Context is passed directly to the handler; CommandRegistry does not freeze it or validate its structure. CLI arguments are parsed higher in the call stack by the parser and individual handlers, not by the registry itself.
 
-### Main commands
-The command set is registered through `registerCoreCommands()`. It includes help, status, system-action execution, memory operations, action and permission listings, dialogue through the selected LLM profile, and restricted read requests and approval-gated add proposals. The exact current list is defined by `src/commands/core-commands.js`.
+### Command list
+The single current user-facing list of commands, their purposes, permissions, and implementation paths is maintained in `COMMANDS_REFERENCE_RU_EN.md`. This file documents the registry implementation and does not duplicate the CLI reference.
 
 ### Boundaries and limitations
 CommandRegistry is not a sandbox. Handlers and callers must remain inside the trusted application boundary. Do not give untrusted code direct access to the registry, permission manager, or internal handlers. The command interface does not replace schema and permission checks in ActionRegistry.
