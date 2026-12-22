@@ -37,20 +37,27 @@
 
 ## Tokenizer calibration / Калибровка токенизатора
 
-Четыре контролируемых System-сценария дали следующие counts:
+**Stage 2 tokenization parity gate: PASS for the tested corpus and pinned runtime.**
 
-| Scenario | Mistral Common chat | Original Tekken pattern | Karina JS production | Ollama `prompt_eval_count` |
-|---|---:|---:|---:|---:|
-| Short System + User | 28 | 28 | 29 | 29 |
-| Alternative User | 24 | 24 | 25 | 25 |
-| Long System + User | 203 | 203 | 206 | 204 |
-| System + multiline User | 112 | 112 | 120 | 113 |
+On 2026-12-22, the user ran both diagnostics against the active Windows llama-server.exe for ministral-3:3b, Ollama 0.32.6.
 
-Исходный Tekken pattern совпал с Mistral Common на этих четырёх сценариях и на восьми проверенных текстовых фрагментах. Production JS default pre-tokenizer завышал эти четыре значения. Для Ollama в этих System-сценариях наблюдалось +1 относительно Mistral Common; гипотеза о завершающем newline ещё проверяется. Все четыре Mistral token-ID sequences начинаются с BOS ID 1 и заканчиваются ID 4, поэтому простой BOS-offset не объясняет разницу.
+| Diagnostic | Reference | Exact result |
+|---|---|---:|
+| Four explicit-System prompt fixtures | Active runner POST /tokenize, add_special=true, parse_special=true | **4/4** (29, 25, 204, 113) |
+| Full 343-case diagnostic corpus | Active runner POST /tokenize, add_special=false, parse_special=true | **343/343**, 0 mismatches |
 
-В User-only сценарии Mistral Common дала 13 токенов, тогда как Ollama сообщила 563. Полученный Ollama template содержит встроенный длинный `SYSTEM_PROMPT`, который используется при отсутствии SystemMessage. Это объясняет, почему User-only prompt нельзя сравнивать как изолированное сообщение, но точное token-by-token воспроизведение fallback ещё не завершено. SHA-256 template: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
+Full-corpus run details:
+- Runner URL during this test: http://127.0.0.1:62345/tokenize (dynamic port; not a persistent setting).
+- Runner health: status=ok.
+- Native compatibility harness compiler: MSVC cl 19.52.37032, Visual Studio 2026 Developer Command Prompt.
+- Loaded model: ministral-3:3b; Ollama version: 0.32.6.
+- Runtime context: 4096; no num_ctx change was made.
+- Tekken asset SHA-256: 600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843.
+- Merge table SHA-256: 7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30.
 
-**Вывод:** tokenizer/template parity остаётся открытой исследовательской задачей. Не считать текущие расхождения исправленными и не менять production pre-tokenizer без воспроизводимого подтверждения.
+The result closes the Stage 2 tokenization parity gate for the exact diagnostic corpus and four controlled prompt fixtures against this Ollama 0.32.6 / Ministral 3 runner. It does not establish universal parity for arbitrary input, every runtime version, fallback system prompt, tools, images, arbitrary multi-turn histories, or full Kapuna_Core application integration. It is not a complete chat-template parity claim.
+
+**Production tokenizer remains unchanged. Real LLM activation remains deferred.** The detailed evidence and command outputs are in Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md and Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md.
 
 ## Children, older adults, and accessibility / Дети, пожилые люди и доступность
 
