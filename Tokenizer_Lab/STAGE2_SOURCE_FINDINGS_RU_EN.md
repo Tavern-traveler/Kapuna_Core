@@ -150,9 +150,9 @@ A second source check against llama.cpp b10242 gguf-py/gguf/vocab.py established
 The regression fixture explicitly checks the known pair (" ", "a"): merge priority 7, ordinary vocabulary rank 261, final GGUF token ID 1261. This distinction is essential for exact token-ID comparison; earlier lab-only return values before this correction were ranks, not model token IDs.
 
 
-## 14. Historical probe — superseded / Историческая probe — заменена
+## 14. Corrected four-fixture Ollama token-ID probe / Исправленная проверка четырёх prompt fixtures
 
-The earlier `diagnose_ollama_token_id_parity.py` attempted to compare prompt IDs with `context[:prompt_eval_count]` returned by `/api/generate`. This method was later found methodologically invalid: Ollama v0.32.6 constructs the deprecated `context` field by re-tokenizing prompt plus generated response, so that array is not the exact prompt sequence evaluated by the runner. Do not use this script as the exact token-ID oracle. The corrected diagnostic is `diagnose_llama_runner_343_parity.py`, which calls the active runner's `/tokenize` endpoint directly. The historical script remains in the repository as a record of the earlier approach; no production code depends on it.
+An earlier version of `diagnose_ollama_token_id_parity.py` incorrectly treated `context[:prompt_eval_count]` from `/api/generate` as the original prompt token sequence. That approach was invalid because Ollama v0.32.6 rebuilds the deprecated `context` field by re-tokenizing prompt plus generated response. The current checked-in version of `diagnose_ollama_token_id_parity.py` has been corrected: it discovers the active runner and calls its `/tokenize` endpoint directly with `add_special=true` and `parse_special=true` for the four calibrated explicit-System fixtures. The separate `diagnose_llama_runner_343_parity.py` extends the direct-runner comparison to all 343 corpus cases. Both corrected diagnostics avoid the deprecated `context` field and do not change `num_ctx`.
 
 
 ## 15. Cross-platform lab test status / Статус кроссплатформенных тестов
