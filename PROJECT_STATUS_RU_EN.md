@@ -4,7 +4,7 @@
 
 **Checkpoint / Контрольная точка:** 2026-12-22
 
-**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Verified code/test baseline / Проверенная база кода и тестов:** `ff718147f4c3ed909dc1562c19133a7e0d12c94c`; the current documentation updates do not change runtime source or tests.
+**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), HEAD `922b9caad7090689affc649bf0f3e1d0438c8ff3`. **Current exact-head CI / CI текущего HEAD:** [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) — success, 657/657 on Windows and Ubuntu, 0 failures, 0 skipped. **Verified code/test baseline / Проверенная база кода и тестов:** `ff718147f4c3ed909dc1562c19133a7e0d12c94c`; the current documentation updates do not change runtime source or tests.
 
 **Status / Статус:** lab token-ID parity is confirmed for the 343-case corpus against the active Ollama runner; production prompt counting still has unresolved +2/+7 deltas on long/multiline fixtures; production tokenizer is unchanged and real LLM activation remains deferred. / Лабораторная token-ID parity подтверждена на корпусе из 343 случаев против активного Ollama runner; в production prompt counter остаются расхождения +2/+7 на длинном и многострочном сценариях; production-токенизатор не изменён, реальная LLM-интеграция отложена.
 
