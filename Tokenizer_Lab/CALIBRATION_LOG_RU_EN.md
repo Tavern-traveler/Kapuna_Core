@@ -333,3 +333,10 @@ The exported merge table contains 269,443 well-formed unique pairs (3,680,903 by
 Экспортированная merge-таблица содержит 269 443 корректные уникальные пары; все декодированные операнды и результаты присутствуют в словаре Tekken из 131 072 записи. В llama.cpp приоритет пары — исходный индекс в merge-массиве. Rank итогового токена — отдельный идентификатор; совпадение найдено только у 4 из 269 443 записей. Проверенная JS-реализация использует rank итогового токена как приоритет и не выполняет раннюю проверку целого фрагмента. Исправления пока относятся только к лабораторной реализации.
 
 See [STAGE2_SOURCE_FINDINGS_RU_EN.md](STAGE2_SOURCE_FINDINGS_RU_EN.md) for detailed source findings, validation statistics, and next steps. Production tokenizer, Ollama configuration, `num_ctx`, and real LLM activation remain unchanged.
+
+
+## 2026-12-22 — Isolated Tekken BPE lab implementation
+
+Added Tokenizer_Lab/tekken-bpe-lab.cjs and testes/tekken-bpe-lab.test.js without modifying the production tokenizer. The lab verifies the pinned Tekken and merge-table hashes, decodes merge operands through the GPT-2 byte alphabet, stores original merge-table indices as pair priorities, uses an unambiguous tuple key, mirrors the llama.cpp b10242 heap ordering/stale-candidate checks, and applies the Tekken whole-fragment vocabulary lookup before BPE.
+
+The initial tests assert the known (" ", "a") pair priority of 7 independently of output vocabulary ID 261, verify direct whole-fragment lookup, and check byte-preserving reconstruction across multilingual and whitespace edge cases. These tests are a first implementation gate only; exact token-ID parity against a trusted llama.cpp reference and live Ollama remains outstanding.

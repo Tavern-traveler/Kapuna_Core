@@ -1,0 +1,63 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {
+    TekkenBpeLab,
+    EXPECTED_TEKKEN_SHA256,
+    EXPECTED_MERGES_SHA256,
+    EXPECTED_MERGE_COUNT
+} = require('../Tokenizer_Lab/tekken-bpe-lab.cjs');
+
+const tokenizer = new TekkenBpeLab({
+    tokenizerPath: path.join(__dirname, '..', 'Tokenizer_Lab', 'tekken.json'),
+    mergesPath: path.join(__dirname, '..', 'Tokenizer_Lab', 'ollama-ministral-3-3b-merges.json')
+});
+
+test('lab tokenizer loads the exact pinned Tekken and GGUF merge assets', () => {
+    const metadata = tokenizer.getMetadata();
+    assert.equal(metadata.tokenizerSha256, EXPECTED_TEKKEN_SHA256);
+    assert.equal(metadata.mergesSha256, EXPECTED_MERGES_SHA256);
+    assert.equal(metadata.mergeRecords, EXPECTED_MERGE_COUNT);
+    assert.equal(metadata.llamaCppRevision, 'b10242');
+    assert.equal(metadata.ignoreMerges, true);
+});
+
+test('merge priority is the original merge-table index, not the output vocabulary rank', () => {
+    assert.equal(tokenizer.getMergePriority(' ', 'a'), 7);
+    assert.equal(tokenizer.getTokenIdForBytes(' a'), 261);
+    assert.notEqual(tokenizer.getMergePriority(' ', 'a'), tokenizer.getTokenIdForBytes(' a'));
+});
+
+test('Tekken whole-fragment vocabulary lookup emits a complete token directly', () => {
+    assert.deepEqual(tokenizer.encodeText('a'), [97]);
+    assert.deepEqual(tokenizer.encodeText(' a'), [261]);
+});
+
+test('lab BPE output reconstructs ASCII, Cyrillic, punctuation, digits, whitespace and Unicode bytes', () => {
+    const samples = [
+        'Hello world',
+        'Привет! Расскажи о себе.',
+        'Ты — Карина Хитори.',
+        '1234567890',
+        'Tabs\tand  repeated   spaces',
+        'CRLF\r\nand LF\n\n',
+        'Emoji 🙂 and combining e\u0301',
+        'العربية 中文 日本語'
+    ];
+    for (const sample of samples) {
+        const ids = tokenizer.encodeText(sample);
+        const reconstructed = Buffer.concat(ids.map(id => {
+            const bytes = tokenizer.getTokenBytes(id);
+            assert.ok(bytes, 'Missing token bytes for token ID ' + id);
+            return bytes;
+        })).toString('utf8');
+        assert.equal(reconstructed, sample);
+    }
+});
+
+test('empty text produces no ordinary tokens and invalid inputs fail closed', () => {
+    assert.deepEqual(tokenizer.encodeText(''), []);
+    assert.equal(tokenizer.countText(''), 0);
+    assert.throws(() => tokenizer.encodeText(null), /strings only/);
+});

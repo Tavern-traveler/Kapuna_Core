@@ -111,3 +111,17 @@ No production source code, model configuration, Ollama `num_ctx`, or real LLM ac
 ## 9. Merge-table asset preservation / Сохранение merge-таблицы
 
 The complete original merge-table export is committed as byte-exact ordered parts. The assembly script verifies SHA-256 `7663C1C25DB059ED473AB21D85BA53F3DF50C48747296737990F0CFABE58AE30` and 269,443 records before writing the reconstructed JSON. See [MERGE_TABLE_PROVENANCE.md](MERGE_TABLE_PROVENANCE.md).
+
+## 10. First isolated lab implementation / Первая изолированная лабораторная реализация
+
+A separate lab-only implementation was added as Tokenizer_Lab/tekken-bpe-lab.cjs; the production tokenizer under src/llm/tokenizers/tekken-v13.js remains unchanged. The lab loader verifies both pinned asset SHA-256 values before building indexes.
+
+The implementation builds two independent indexes:
+- raw token bytes → vocabulary token ID;
+- decoded (left bytes, right bytes) pair → original merge-table array index.
+
+Merge records are decoded through the GPT-2 byte alphabet and split using the same first-space-from-offset-one rule as llama.cpp b10242. Pair keys use JSON-encoded tuples so arbitrary byte strings cannot collide through a separator. The BPE heap orders by merge-table priority and then left-symbol index, matching the pinned comparator. Stale candidates are rejected using live-symbol and concatenated-text checks. The Tekken pre-tokenizer pattern is loaded from the verified v13 asset, and the complete pre-tokenized fragment is checked against the vocabulary before BPE, matching ignore_merges=true.
+
+Initial Node tests cover asset integrity, the known pair (" ", "a") (merge priority 7 versus output vocabulary ID 261), whole-fragment lookup, and byte-preserving round trips across ASCII, Cyrillic, punctuation, digits, whitespace, CR/LF, combining marks, emoji, Arabic, and CJK.
+
+Scope limitation: this is a first lab implementation and its tests are internal consistency checks, not yet proof of exact token-ID parity with llama.cpp or live Ollama. In particular, JavaScript's Unicode regular-expression engine must still be differentially checked against llama.cpp's custom Unicode splitter. No production source, model configuration, or Ollama settings were changed.
