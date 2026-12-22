@@ -216,9 +216,15 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 ## 2026-12-22 — documentation reconciliation and Stage 1 checkpoint
 
 - Re-verified GitHub [`main`](https://github.com/Tavern-traveler/Kapuna_Core/tree/main); the verified runtime/source/test baseline is `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. The subsequent changes in this pass affect documentation only.
-- GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) passed for the exact HEAD: 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and skips. Earlier #330 and #366 results remain historical checkpoints.
+- Historical exact-head verification for the earlier checkpoint: GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) passed 657/657 on Windows and Ubuntu. This is no longer the latest main verification.
 - Corrected the stale Roadmap wording: the review is complete for the current CLI, approval-bridge, and command entry points; repeat it when new entry points are added.
 - Added the explicit SECURITY.md caveat that a string actor label/context is not cryptographic authentication or proof of identity.
 - Stage 1 is not marked complete. A deterministic logger lifecycle/flush test and a separate process-interruption/recovery test remain open. Existing file-replacement (including simulated rename failure), restart-lifecycle, and live multi-process conflict tests are already covered and are not duplicated or misclassified as missing.
 - Clarified that logger.flush() exists and is called by the CLI after application.stop(), but Application.stop() does not itself await the flush; the logger has no rotation/close API.
 - This documentation pass does not imply runtime-code changes, Stage 1 completion, or the start of real LLM integration.
+
+
+## 2026-12-22 — CI checkpoint before documentation-only follow-up
+
+- The last completed exact-head CI before this documentation-only follow-up was [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) on main commit `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 on Windows and Ubuntu, 0 failures and 0 skips. The runtime/source/test baseline remains `ff718147f4c3ed909dc1562c19133a7e0d12c94c`.
+- The subsequent changes in this pass affect documentation only; runtime/source/tests are unchanged.

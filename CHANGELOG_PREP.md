@@ -312,9 +312,15 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 ## 2026-12-22 — актуальная сверка документации и контрольная точка Stage 1
 
 - Повторно проверена ветка GitHub [`main`](https://github.com/Tavern-traveler/Kapuna_Core/tree/main); проверенная база runtime/исходников/тестов — `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. Последующие изменения в этом проходе затрагивают только документацию.
-- GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) прошёл для точного HEAD: 657/657 тестов на Windows и 657/657 на Ubuntu, ошибок и пропусков нет. Предыдущие #330 и #366 сохранены как исторические контрольные точки.
+- Историческая точная проверка предыдущего HEAD: GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) прошёл 657/657 на Windows и Ubuntu. Этот запуск больше не является последней проверкой main.
 - Исправлена устаревшая формулировка Roadmap: review завершён для текущих CLI, approval-bridge и command entry points; повторять его нужно при добавлении новых точек входа.
 - В SECURITY.md добавлено явное предупреждение: строковый actor label/context не является криптографической аутентификацией или доказательством личности.
 - Stage 1 не объявляется завершённым. Открыты детерминированный logger lifecycle/flush test и отдельный process-interruption/recovery test. Уже имеющиеся file-replacement (включая simulated rename failure), restart lifecycle и live multi-process conflict tests не считаются отсутствующими и не дублируются.
 - Уточнено, что logger.flush() существует и вызывается CLI после application.stop(), но сам Application.stop() не ожидает flush; API ротации/закрытия у logger нет.
 - Изменения этого документационного прохода не означают изменения runtime-кода, закрытия Stage 1 или начала LLM-интеграции.
+
+
+## 2026-12-22 — CI checkpoint before documentation-only follow-up
+
+- Последний завершённый CI точного HEAD перед этим документационным обновлением — [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) для коммита main `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 на Windows и Ubuntu, 0 ошибок и 0 пропусков. База runtime/исходников/тестов остаётся `ff718147f4c3ed909dc1562c19133a7e0d12c94c`.
+- Последующие изменения этого прохода затрагивают только документацию; runtime/исходники/тесты не менялись.
