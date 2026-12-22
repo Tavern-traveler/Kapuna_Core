@@ -169,3 +169,13 @@ The follow-up commit `01fd5978af7dad838a0832c35684bba9ec1a5d60` passed the full 
 ## Final GitHub Actions verification — 2026-12-22
 
 The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` passed the GitHub Actions matrix: **649/649 passed, 0 failed on Ubuntu; 649/649 passed, 0 failed on Windows**. Workflow run: [Tests #258](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001803641). The byte-exact merge-table parts, restoration script, provenance note, and documentation updates are included in this tested commit.
+
+
+## 2026-12-22 — Tokenizer Lab Stage 2 update / Обновление Tokenizer Lab Stage 2
+
+**Confirmed laboratory result:** `diagnose_llama_runner_343_parity.py --runner-port 62345` returned 343 cases, 343 exact token-ID matches, and 0 mismatches against the active Ollama 0.32.6 llama.cpp runner `/tokenize` endpoint. The tested model was `ministral-3:3b`; the Tekken asset SHA-256 was `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`; merge-table SHA-256 was `7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30`. This confirms parity for the tested corpus and runtime, not universal input coverage.
+
+**New production prompt-count result:** a live five-case `diagnose_prompt_parity.py` run showed exact JS/Ollama counts on the two short explicit-System cases (29/29 and 25/25), but differences on the long-System case (JS 206, Ollama 204) and multi-line-User case (JS 120, Ollama 113). The user-only fallback control returned 563 from Ollama while the production counter failed closed because no explicit System message was supplied.
+
+**Readiness:** Stage 2 laboratory token-ID parity is confirmed for the 343-case corpus. Production prompt-count calibration is still open. Do not describe the production counter as fully calibrated and do not begin the real LLM integration gate yet. The next task is exact rendered-template and token-ID differential analysis; no production tokenizer changes are authorized before localization.
+
