@@ -4,7 +4,7 @@
 
 **Checkpoint / Контрольная точка:** 2026-12-22
 
-**Publication base / База публикации:** `main` at `d93f648d642f3eef102dff072a4bd6fabcd5b515`
+**Audited code/CI baseline / Проверенная база кода и CI:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent commits in current `main` are documentation-only audit updates.
 
 **Status / Статус:** lab token-ID parity is confirmed for the 343-case corpus against the active Ollama runner; production prompt counting still has unresolved +2/+7 deltas on long/multiline fixtures; production tokenizer is unchanged and real LLM activation remains deferred. / Лабораторная token-ID parity подтверждена на корпусе из 343 случаев против активного Ollama runner; в production prompt counter остаются расхождения +2/+7 на длинном и многострочном сценариях; production-токенизатор не изменён, реальная LLM-интеграция отложена.
 
