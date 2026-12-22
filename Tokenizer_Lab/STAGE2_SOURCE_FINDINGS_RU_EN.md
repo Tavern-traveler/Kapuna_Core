@@ -125,3 +125,12 @@ Merge records are decoded through the GPT-2 byte alphabet and split using the sa
 Initial Node tests cover asset integrity, the known pair (" ", "a") (merge priority 7 versus output vocabulary ID 261), whole-fragment lookup, and byte-preserving round trips across ASCII, Cyrillic, punctuation, digits, whitespace, CR/LF, combining marks, emoji, Arabic, and CJK.
 
 Scope limitation: this is a first lab implementation and its tests are internal consistency checks, not yet proof of exact token-ID parity with llama.cpp or live Ollama. In particular, JavaScript's Unicode regular-expression engine must still be differentially checked against llama.cpp's custom Unicode splitter. No production source, model configuration, or Ollama settings were changed.
+
+
+## 11. Independent token-ID differential harness / Дифференциальная проверка token ID
+
+Added Tokenizer_Lab/diagnose_token_id_parity.py. It compares the complete token-ID sequence from the isolated JavaScript lab implementation against the raw Tekken tokenizer exposed by Mistral Common, with BOS and EOS disabled on both sides. The deterministic corpus covers English and Russian, punctuation, digit runs, tabs, repeated spaces, LF/CRLF, combining marks, multiple scripts, emoji, symbols, and seeded mixed strings.
+
+This diagnostic does not contact Ollama. It is intended to establish or reject exact tokenizer-level parity against the independently installed Mistral Common reference before the separate live-runtime prompt checks. Any mismatch is reported with the input and leading token IDs; a non-zero exit code prevents a false pass.
+
+The first lab implementation and its tests passed the repository Node.js 22 CI matrix on both ubuntu-latest and windows-latest (workflow run 263, commit 553bdcd). This CI result verifies the repository test suite and cross-platform execution, not exact parity with the external reference.

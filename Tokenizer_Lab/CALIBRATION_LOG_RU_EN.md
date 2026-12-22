@@ -340,3 +340,6 @@ See [STAGE2_SOURCE_FINDINGS_RU_EN.md](STAGE2_SOURCE_FINDINGS_RU_EN.md) for detai
 Added Tokenizer_Lab/tekken-bpe-lab.cjs and testes/tekken-bpe-lab.test.js without modifying the production tokenizer. The lab verifies the pinned Tekken and merge-table hashes, decodes merge operands through the GPT-2 byte alphabet, stores original merge-table indices as pair priorities, uses an unambiguous tuple key, mirrors the llama.cpp b10242 heap ordering/stale-candidate checks, and applies the Tekken whole-fragment vocabulary lookup before BPE.
 
 The initial tests assert the known (" ", "a") pair priority of 7 independently of output vocabulary ID 261, verify direct whole-fragment lookup, and check byte-preserving reconstruction across multilingual and whitespace edge cases. These tests are a first implementation gate only; exact token-ID parity against a trusted llama.cpp reference and live Ollama remains outstanding.
+
+
+The repository Node.js 22 CI matrix completed successfully on both ubuntu-latest and windows-latest for commit 553bdcd (workflow run 263). Added a separate deterministic differential harness, diagnose_token_id_parity.py, to compare exact JavaScript lab token-ID arrays with Mistral Common raw Tekken token IDs. It is prepared for the local Python environment and does not call Ollama. Its result has not yet been run; no external parity claim is made.
