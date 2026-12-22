@@ -238,3 +238,9 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Stage 1 is closed for the current CLI/approval-bridge/command surfaces and the documented lifecycle/recovery scope.
 - GitHub Actions [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699): **660/660 on Windows and Ubuntu**, 0 failures, 0 skipped.
 - Stale/unknown locks remain fail-closed; automatic lock deletion was not added. Logger rotation/close APIs were not added.
+
+## 2026-12-22 — Stage 1 completed
+
+- Stage 1 is complete: added deterministic logger/flush lifecycle coverage and a controlled process-interruption test for MemoryStore persistence.
+- SECURITY.md now states that a string actor label/context is not cryptographic authentication or proof of identity.
+- PROJECT_ROADMAP.md records Stage 1 as completed and Stage 2 as in progress.
