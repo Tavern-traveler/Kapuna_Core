@@ -358,3 +358,6 @@ The Node.js 22 CI matrix passed on Ubuntu and Windows for commit 6cd759144e17d82
 
 
 The local Ollama token-ID diagnostic now checks /api/version and /api/show before testing. It requires Ollama 0.32.6 and the exact template SHA-256 24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181, and fails closed if either does not match the pinned calibration environment.
+
+
+Added four fixed prompt-shape regression tests using the exact strings from the earlier Windows calibration. Expected full-prompt token counts, including the final template LF, are 29, 25, 204, and 113. The tests now check whether the isolated lab encoder reproduces these observed Ollama counts before the live token-ID probe.

@@ -87,3 +87,40 @@ test('rendered Ministral prompt IDs include control-token IDs and the verified t
         { role: 'user', content: 'No explicit system.' }
     ]), /explicit system/);
 });
+
+
+test('controlled Ministral prompt shapes reproduce the previously measured Ollama token counts', () => {
+    const system = 'Ты — Карина Хитори, персональный помощник.';
+    const longSystem = [
+        'Ты — Карина Хитори, персональный помощник. ',
+        'Твоя задача — помогать пользователю внимательно, честно и последовательно. ',
+        'Перед выполнением потенциально опасных или необратимых действий проверяй ',
+        'контекст и необходимые разрешения. Если данных недостаточно, прямо сообщай ',
+        'об этом и задавай один уточняющий вопрос. Не выдумывай факты, результаты ',
+        'проверок или возможности инструментов. Сохраняй историю диалога в рамках ',
+        'переданного контекста, различай подтверждённые сведения и предположения, ',
+        'а при обнаружении противоречий указывай на них. Отвечай на русском языке, ',
+        'если пользователь не попросил другой язык.\\n',
+        'Дополнительное правило: не изменяй настройки модели и не выполняй ',
+        'внешние действия без соответствующего разрешения.'
+    ].join('');
+    const multilineUser = [
+        'Проверь, что сообщение с несколькими строками считается корректно.\\n',
+        'Список требований:\\n',
+        '- сохрани переносы строк;\\n',
+        '- учти кириллицу, числа 1234567890 и знаки препинания;\\n',
+        '- не потеряй символы: ё, —, €, 🙂.\\n\\n',
+        'В конце дай короткий вывод и перечисли обнаруженные ограничения.'
+    ].join('');
+
+    const cases = [
+        { messages: [{ role: 'system', content: system }, { role: 'user', content: 'Привет! Расскажи о себе.' }], expected: 29 },
+        { messages: [{ role: 'system', content: system }, { role: 'user', content: 'Назови своё имя.' }], expected: 25 },
+        { messages: [{ role: 'system', content: longSystem }, { role: 'user', content: 'Привет! Расскажи о себе.' }], expected: 204 },
+        { messages: [{ role: 'system', content: system }, { role: 'user', content: multilineUser }], expected: 113 }
+    ];
+
+    for (const item of cases) {
+        assert.equal(tokenizer.encodeOllamaMinistral3Prompt(item.messages).length, item.expected);
+    }
+});

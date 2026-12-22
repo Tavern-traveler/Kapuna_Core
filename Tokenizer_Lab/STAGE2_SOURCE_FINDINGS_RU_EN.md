@@ -163,3 +163,8 @@ The latest Node.js 22 workflow completed successfully on both ubuntu-latest and 
 
 
 The Ollama token-ID probe now performs a strict preflight before sending generation requests: it requires Ollama v0.32.6 and the exact model-template SHA-256 recorded during calibration. It refuses to compare if either differs, preventing a template or runtime change from being mistaken for a tokenizer regression.
+
+
+## 16. Controlled prompt-count regression fixtures / Контрольные регрессионные сценарии prompt
+
+Added four prompt-ID encoder regression fixtures using the exact message strings from the user's Windows calibration. Expected full-prompt counts include the terminal LF and are the previously observed live Ollama values: 29, 25, 204, and 113. These fixtures make the known prompt shapes part of the cross-platform Node test suite. Passing them is a useful local regression gate, but exact token-ID parity still requires the prepared Windows Ollama probe.
