@@ -346,3 +346,6 @@ The repository Node.js 22 CI matrix completed successfully on both ubuntu-latest
 
 
 Follow-up source review corrected the lab pre-tokenizer selection: llama.cpp b10242's Tekken compatibility branch uses its own regex expression, not the original tokenizer.json regex verbatim. The lab now uses the exact expression from the pinned source. JavaScript-versus-C++ Unicode segmentation remains unverified and is explicitly left as a differential-test gate.
+
+
+Follow-up audit of the pinned llama.cpp GGUF conversion source found that Tekken special tokens occupy the first 1,000 token IDs. Ordinary vocabulary rank must therefore be offset by 1,000 to obtain the final GGUF token ID. The lab now stores/returns offset IDs while exposing vocabulary rank separately. Regression: pair (" ", "a") has merge priority 7, vocabulary rank 261, and GGUF token ID 1261. Any earlier lab outputs before this correction were vocabulary ranks, not final model token IDs.

@@ -141,3 +141,10 @@ The first lab implementation and its tests passed the repository Node.js 22 CI m
 A source re-check found that llama.cpp b10242 does not execute the original Tekken tokenizer.json regex verbatim. Its LLAMA_VOCAB_PRE_TYPE_TEKKEN branch installs a compatibility expression in src/llama-vocab.cpp. The isolated lab was corrected to use that exact pinned expression. The original tokenizer.json pattern is still structurally validated as part of the asset, but it is not treated as the effective llama.cpp runtime regex.
 
 The JavaScript Unicode-regex engine is still only a candidate port of the pinned C++ regex behavior. Exact segmentation and token-ID parity remain subject to the independent differential run; this correction does not itself establish parity.
+
+
+## 13. Correct Tekken token-ID offset / Поправка смещения ID обычных токенов
+
+A second source check against llama.cpp b10242 gguf-py/gguf/vocab.py established that GGUF token IDs place the 1,000 Tekken special tokens first, followed by ordinary mergeable tokens. The JSON vocabulary rank is therefore not the final GGUF token ID: ordinary token ID = vocabulary rank + num_special_tokens (1,000 for this asset). The lab implementation now applies this offset when returning token IDs and retains a separate vocabulary-rank accessor for diagnostics.
+
+The regression fixture explicitly checks the known pair (" ", "a"): merge priority 7, ordinary vocabulary rank 261, final GGUF token ID 1261. This distinction is essential for exact token-ID comparison; earlier lab-only return values before this correction were ranks, not model token IDs.

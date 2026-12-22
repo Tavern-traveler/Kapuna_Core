@@ -71,6 +71,7 @@ function splitPreservingMatches(text, pattern) {
 class TekkenBpeLab {
     #tokenIds;
     #tokenBytesById;
+    #specialTokenOffset;
     #mergePriorities;
     #preTokenizer;
     #metadata;
@@ -107,6 +108,11 @@ class TekkenBpeLab {
             throw new Error('Tekken v13 pre-tokenizer pattern is missing.');
         }
 
+        this.#specialTokenOffset = tokenizer.config.default_num_special_tokens;
+        if (!Number.isSafeInteger(this.#specialTokenOffset) || this.#specialTokenOffset < 0 ||
+            tokenizer.special_tokens.length !== this.#specialTokenOffset) {
+            throw new Error('Tekken special-token offset does not match the verified asset.');
+        }
         this.#tokenIds = new Map();
         this.#tokenBytesById = new Map();
         for (let index = 0; index < tokenizer.vocab.length; index += 1) {
@@ -118,8 +124,9 @@ class TekkenBpeLab {
             if (this.#tokenIds.has(bytes)) {
                 throw new Error('Duplicate token byte sequence at vocabulary index ' + index + '.');
             }
-            this.#tokenIds.set(bytes, item.rank);
-            this.#tokenBytesById.set(item.rank, bytes);
+            const tokenId = item.rank + this.#specialTokenOffset;
+            this.#tokenIds.set(bytes, tokenId);
+            this.#tokenBytesById.set(tokenId, bytes);
         }
 
         this.#mergePriorities = new Map();
@@ -156,6 +163,7 @@ class TekkenBpeLab {
             preTokenizer: 'llama.cpp b10242 Tekken compatibility pattern',
             ignoreMerges: true,
             vocabularyTokens: this.#tokenIds.size,
+            specialTokenOffset: this.#specialTokenOffset,
             mergeRecords: this.#mergePriorities.size,
             tokenizerSha256: tokenizerHash,
             mergesSha256: mergesHash
@@ -176,6 +184,11 @@ class TekkenBpeLab {
         if (typeof bytes !== 'string') throw new TypeError('Token bytes must be a latin1 string.');
         const tokenId = this.#tokenIds.get(bytes);
         return tokenId === undefined ? null : tokenId;
+    }
+
+    getVocabularyRankForBytes(bytes) {
+        const tokenId = this.getTokenIdForBytes(bytes);
+        return tokenId === null ? null : tokenId - this.#specialTokenOffset;
     }
 
     getTokenBytes(tokenId) {

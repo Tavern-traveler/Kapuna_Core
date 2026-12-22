@@ -21,18 +21,20 @@ test('lab tokenizer loads the exact pinned Tekken and GGUF merge assets', () => 
     assert.equal(metadata.mergeRecords, EXPECTED_MERGE_COUNT);
     assert.equal(metadata.llamaCppRevision, 'b10242');
     assert.equal(metadata.ignoreMerges, true);
+    assert.equal(metadata.specialTokenOffset, 1000);
     assert.equal(metadata.preTokenizer, 'llama.cpp b10242 Tekken compatibility pattern');
 });
 
 test('merge priority is the original merge-table index, not the output vocabulary rank', () => {
     assert.equal(tokenizer.getMergePriority(' ', 'a'), 7);
-    assert.equal(tokenizer.getTokenIdForBytes(' a'), 261);
-    assert.notEqual(tokenizer.getMergePriority(' ', 'a'), tokenizer.getTokenIdForBytes(' a'));
+    assert.equal(tokenizer.getVocabularyRankForBytes(' a'), 261);
+    assert.equal(tokenizer.getTokenIdForBytes(' a'), 1261);
+    assert.notEqual(tokenizer.getMergePriority(' ', 'a'), tokenizer.getVocabularyRankForBytes(' a'));
 });
 
 test('Tekken whole-fragment vocabulary lookup emits a complete token directly', () => {
-    assert.deepEqual(tokenizer.encodeText('a'), [97]);
-    assert.deepEqual(tokenizer.encodeText(' a'), [261]);
+    assert.deepEqual(tokenizer.encodeText('a'), [1097]);
+    assert.deepEqual(tokenizer.encodeText(' a'), [1261]);
 });
 
 test('lab BPE output reconstructs ASCII, Cyrillic, punctuation, digits, whitespace and Unicode bytes', () => {
