@@ -258,7 +258,7 @@ def main() -> int:
         totals["original_piece_equal_to_collapsed"] += int(item["pieces_equal_original_collapsed"])
         totals["original_vs_collapsed_ids_equal"] += int(item["ids_equal_original_collapsed"])
 
-        if not original_equal or not collapsed_equal:
+        if not original_equal or not collapsed_equal or not marks_collapsed_equal:
             mismatches.append({
                 "case": item["name"],
                 "text": item["text"],
