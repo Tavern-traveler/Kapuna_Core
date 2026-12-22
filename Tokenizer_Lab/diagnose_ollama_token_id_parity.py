@@ -10,12 +10,17 @@ prefix. It sends one-token deterministic generations and does not change num_ctx
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from diagnose_prompt_parity import CASES, MODEL, OLLAMA_URL, ROOT
+
+EXPECTED_OLLAMA_VERSION = "0.32.6"
+EXPECTED_TEMPLATE_SHA256 = "24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181"
+API_BASE = OLLAMA_URL.rsplit("/", 1)[0]
 
 JS_HARNESS = r"""
 const { TekkenBpeLab } = require('./Tokenizer_Lab/tekken-bpe-lab.cjs');
@@ -81,17 +86,33 @@ def main() -> int:
             print(error.stderr, file=sys.stderr)
         return 3
 
-    generate_url = OLLAMA_URL.rsplit("/", 1)[0] + "/generate"
+    generate_url = API_BASE + "/generate"
     try:
-        version = get_json(OLLAMA_URL.rsplit("/", 1)[0] + "/version")
-    except Exception:
-        version = {"unavailable": True}
+        version = get_json(API_BASE + "/version")
+        show = post_json(API_BASE + "/show", {"model": MODEL, "verbose": True})
+    except Exception as error:
+        print("Ollama preflight failed: {}".format(error), file=sys.stderr)
+        return 4
 
+    template = show.get("template")
+    template_hash = hashlib.sha256(template.encode("utf-8")).hexdigest() if isinstance(template, str) else None
     print("Model: {}".format(MODEL))
     print("Ollama endpoint: {}".format(generate_url))
     print("Ollama version: {}".format(version.get("version", "unknown")))
+    print("Template SHA-256: {}".format(template_hash or "missing"))
     print("Options: num_predict=1, temperature=0; num_ctx is not changed.")
     print("Token IDs are taken from context[:prompt_eval_count] in /api/generate.")
+
+    if version.get("version") != EXPECTED_OLLAMA_VERSION:
+        print("Expected Ollama {}, got {}. Refusing to compare against a different runtime.".format(
+            EXPECTED_OLLAMA_VERSION, version.get("version")
+        ), file=sys.stderr)
+        return 4
+    if template_hash != EXPECTED_TEMPLATE_SHA256:
+        print("The loaded model template does not match the pinned calibration hash. Refusing to compare.".format(
+            template_hash
+        ), file=sys.stderr)
+        return 4
 
     mismatches = []
     for case in cases:

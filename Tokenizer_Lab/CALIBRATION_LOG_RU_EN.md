@@ -355,3 +355,6 @@ Added the final Windows-only exact prompt-ID diagnostic. It uses Ollama v0.32.6 
 
 
 The Node.js 22 CI matrix passed on Ubuntu and Windows for commit 6cd759144e17d82fa578005cfe4d0a41fc0019dd (workflow run 270), including the lab BPE and prompt-ID encoder tests. Python diagnostics have not been executed in CI or on the user's machine.
+
+
+The local Ollama token-ID diagnostic now checks /api/version and /api/show before testing. It requires Ollama 0.32.6 and the exact template SHA-256 24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181, and fails closed if either does not match the pinned calibration environment.

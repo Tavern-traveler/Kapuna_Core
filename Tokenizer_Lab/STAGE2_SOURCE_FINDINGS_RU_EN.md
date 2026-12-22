@@ -160,3 +160,6 @@ This is a runtime diagnostic, not yet executed. It does not set num_ctx. It requ
 ## 15. Cross-platform lab test status / Статус кроссплатформенных тестов
 
 The latest Node.js 22 workflow completed successfully on both ubuntu-latest and windows-latest for commit 6cd759144e17d82fa578005cfe4d0a41fc0019dd (workflow run 270). This includes the isolated BPE lab tests and the prompt-ID encoder regression covering special-token IDs and the terminal LF. The Python differential diagnostics are not executed by this Node-only workflow; their Mistral Common and local Ollama comparisons remain pending.
+
+
+The Ollama token-ID probe now performs a strict preflight before sending generation requests: it requires Ollama v0.32.6 and the exact model-template SHA-256 recorded during calibration. It refuses to compare if either differs, preventing a template or runtime change from being mistaken for a tokenizer regression.
