@@ -77,3 +77,13 @@ Test counts in older entries referred to their own checkpoints and are not curre
 ### История проверок
 
 Число тестов в старых записях относится к соответствующим контрольным точкам и не является текущим итогом. Более поздняя контрольная точка CI на коммите `cb33f9d` прошла с результатом 520/520 на Ubuntu и Windows. После последующих изменений документации перед слиянием требуется новый запуск CI.
+
+
+## Stage 2 current implementation checkpoint / Текущая контрольная точка реализации Stage 2
+
+- Stage 1 was closed on 2026-12-22. Its code/test commit `48cec0783b1769e3581d14b4b9b8a80135c44cd1` passed GitHub Actions #438 with 660/660 tests on Windows and Ubuntu.
+- MemoryStore persistence now flushes the completed temporary snapshot with `FileHandle.sync()` before renaming it over the primary file. The temporary handle is closed before rename.
+- This improves the durability boundary for file contents, but does not sync the containing directory after rename and must not be described as a complete power-loss guarantee.
+- Deterministic tests cover sync-before-close-before-rename ordering and a sync failure that preserves the previous snapshot, cleans temporary/lock files, and allows a later write.
+- Windows-specific validation on the user's target volume is still required. Do not simulate physical power loss or risk real runtime memory during calibration.
+- The backup/migration/restore procedure remains open. No automatic backup creator or automatic backup selection has been implemented.

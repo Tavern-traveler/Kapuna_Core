@@ -621,3 +621,110 @@ test(
         );
     }
 );
+
+
+test(
+    'временный снимок синхронизируется и закрывается до атомарной замены основного файла',
+    async t => {
+        const directory = await createDirectory(t);
+        const { filePath, store } = await createInitializedStore(directory);
+        const originalOpen = fs.open;
+        const originalRename = fs.rename;
+        const operations = [];
+
+        t.mock.method(fs, 'open', async (...args) => {
+            const [target, flags] = args;
+            const handle = await originalOpen(...args);
+
+            if (flags === 'r+' && isTemporaryFile(target, filePath)) {
+                return {
+                    sync: async () => {
+                        operations.push('sync');
+                        return handle.sync();
+                    },
+                    close: async () => {
+                        operations.push('close');
+                        return handle.close();
+                    }
+                };
+            }
+
+            return handle;
+        });
+
+        t.mock.method(fs, 'rename', async (...args) => {
+            operations.push('rename');
+            return originalRename(...args);
+        });
+
+        await store.add(
+            { type: 'fact', content: 'Данные перед rename должны быть сброшены', source: 'test' },
+            METADATA
+        );
+
+        assert.deepEqual(
+            operations,
+            ['sync', 'close', 'rename'],
+            'Содержимое временного файла должно быть синхронизировано, а handle закрыт до rename.'
+        );
+    }
+);
+
+test(
+    'ошибка sync временного снимка сохраняет старое хранилище, очищает временные файлы и допускает повтор',
+    async t => {
+        const directory = await createDirectory(t);
+        const { filePath, store } = await createInitializedStore(directory);
+        const stable = await store.add(
+            { type: 'fact', content: 'Стабильная запись до sync', source: 'test' },
+            METADATA
+        );
+        const originalFile = await fs.readFile(filePath, 'utf8');
+        const originalState = await captureState(store);
+        const originalOpen = fs.open;
+        let failNextSync = true;
+
+        t.mock.method(fs, 'open', async (...args) => {
+            const [target, flags] = args;
+            const handle = await originalOpen(...args);
+
+            if (flags === 'r+' && isTemporaryFile(target, filePath)) {
+                return {
+                    sync: async () => {
+                        if (failNextSync) {
+                            failNextSync = false;
+                            const error = new Error('Имитация ошибки sync временного снимка');
+                            error.code = 'EIO';
+                            throw error;
+                        }
+                        return handle.sync();
+                    },
+                    close: (...closeArgs) => handle.close(...closeArgs)
+                };
+            }
+
+            return handle;
+        });
+
+        await assert.rejects(
+            () => store.add(
+                { type: 'note', content: 'Не должна сохраниться', source: 'test' },
+                METADATA
+            ),
+            error => error.code === 'EIO'
+        );
+
+        await assertPersistenceUnchanged(store, filePath, originalFile, originalState);
+        assert.deepEqual(await fs.readdir(directory), ['store.json']);
+
+        const recovered = await store.add(
+            { type: 'note', content: 'Повтор после sync failure', source: 'test' },
+            METADATA
+        );
+
+        assert.ok(recovered.id);
+        assert.notEqual(recovered.id, stable.id);
+        assert.equal((await store.verifyIntegrity()).isValid, true);
+        assert.deepEqual(await fs.readdir(directory), ['store.json']);
+    }
+);

@@ -1018,6 +1018,15 @@ class MemoryStore {
                     }
                 );
 
+                // Flush the complete temporary snapshot before publishing it.
+                // The handle must be closed before rename for Windows compatibility.
+                const temporaryHandle = await fs.open(temporaryPath, 'r+');
+                try {
+                    await temporaryHandle.sync();
+                } finally {
+                    await temporaryHandle.close();
+                }
+
                 await fs.rename(temporaryPath, this.#filePath);
                 this.#fileRevision = nextRevision;
             } catch (error) {

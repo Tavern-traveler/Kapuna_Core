@@ -41,7 +41,7 @@ MemoryStore хранит записи и связи, ведёт современ
 - После конфликта экземпляр нужно создать заново, чтобы прочитать актуальное состояние перед повтором.
 - Неизвестная блокировка приводит к тайм-ауту и отказу от записи.
 - Ручное редактирование и внешние писатели, игнорирующие lock, не координируются с MemoryStore.
-- Нет `fsync`; атомарное переименование не гарантирует сохранность при отключении питания.
+- Перед `rename()` содержимое временного снимка синхронизируется через `FileHandle.sync()`. Каталог после замены отдельно не синхронизируется; это не является полной гарантией сохранности метаданных при внезапном отключении питания. Поведение необходимо проверить на целевой Windows-системе.
 - Hash-chain обнаруживает некоторые изменения, но не защищает от злоумышленника, который переписывает весь файл и пересчитывает хеши.
 - Baseline checksum не является внешней криптографической подписью.
 - Legacy-история намеренно не нормализуется и не доказывает полный жизненный цикл записей.
@@ -88,7 +88,7 @@ Writes within one instance are serialized through a queue. Across processes, an 
 - After a conflict, recreate the instance to load the latest state before retrying.
 - An unknown lock causes a timeout and blocks the write.
 - Manual edits and external writers that ignore the lock are not coordinated with MemoryStore.
-- There is no `fsync`; atomic rename does not guarantee durability after power loss.
+- The temporary snapshot contents are flushed with `FileHandle.sync()` before `rename()`. The containing directory is not separately synced after replacement; this is not a full guarantee that directory metadata survives sudden power loss. The behaviour still requires validation on the target Windows system.
 - A hash chain detects certain changes but does not protect against an attacker who rewrites the entire file and recalculates hashes.
 - The baseline checksum is not an external cryptographic signature.
 - Legacy history is intentionally not normalized and does not prove a complete record lifecycle.
