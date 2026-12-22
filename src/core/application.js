@@ -144,7 +144,12 @@ class Application {
 
         this.isRunning = false;
 
-        await safeLog(this.logger, 'info', `Ядро ${this.config.name} остановлено.`);
+        await safeLog(this.logger, 'info', `Ядро ${this.config.name} остановлено.`);        
+        // Application owns the running-instance shutdown boundary: do not
+        // report a completed stop while the logger still has queued writes.
+        if (this.logger && typeof this.logger.flush === 'function') {
+            await this.logger.flush();
+        }
     } finally {
         this.isStopping = false;
     }
