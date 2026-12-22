@@ -44,18 +44,14 @@ const marksPattern = TEKKEN_LLAMA_CPP_PATTERN.replaceAll(marksNeedle, '[\\p{L}\\
 const tests = {
   number: /^\p{N}$/u,
   letter: /^\p{L}$/u,
-  punctuation: /^\p{P}$/u,
   mark: /^\p{M}$/u,
-  symbol: /^\p{S}$/u,
   whitespace: /^\p{White_Space}$/u
 };
 
 const CATEGORY = {
   number: { marker: '\u00D1', ascii: '0-9' },
   letter: { marker: '\u00D2', ascii: 'A-Za-z' },
-  punctuation: { marker: '\u00D3', ascii: '\\x21-\\x23\\x25-\\x2A\\x2C-\\x2F\\x3A-\\x3B\\x3F-\\x40\\\\\\x5B-\\\\\\x5D\\x5F\\\\\\x7B\\\\\\x7D' },
-  mark: { marker: '\u00D4', ascii: '' },
-  symbol: { marker: '\u00D5', ascii: '\\x24\\x2B\\x3C-\\x3E\\x5E\\x60\\x7C' }
+  mark: { marker: '\u00D4', ascii: '' }
 };
 
 function collapseCodePoint(character) {
@@ -64,9 +60,7 @@ function collapseCodePoint(character) {
   if (tests.whitespace.test(character)) return '\u000B';
   if (tests.number.test(character)) return CATEGORY.number.marker;
   if (tests.letter.test(character)) return CATEGORY.letter.marker;
-  if (tests.punctuation.test(character)) return CATEGORY.punctuation.marker;
   if (tests.mark.test(character)) return CATEGORY.mark.marker;
-  if (tests.symbol.test(character)) return CATEGORY.symbol.marker;
   return '\u00D0';
 }
 
@@ -97,9 +91,7 @@ function collapsePattern(pattern) {
           : property === '\\p{L}' || property === '\\p{Lu}' ||
             property === '\\p{Ll}' || property === '\\p{Lt}' ||
             property === '\\p{Lm}' || property === '\\p{Lo}' ? 'letter'
-          : property === '\\p{P}' ? 'punctuation'
           : property === '\\p{M}' ? 'mark'
-          : property === '\\p{S}' ? 'symbol'
           : ''];
         if (info) {
           if (!insideClass) output += '[';
