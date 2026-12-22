@@ -263,3 +263,27 @@ A line-by-line audit of `tekken-std-regex-harness.cpp` and `diagnose_pretokenize
 - The lab then maps those boundaries back to original UTF-8 fragments and applies the calibrated Tekken BPE. The runtime 343-case diagnostic compares those IDs directly with the active runner, avoiding any assumption that Mistral Common's original regex is the llama.cpp compatibility reference.
 
 This audit establishes a faithful isolated port of the relevant b10242 splitting path for the pinned Tekken expression, not a claim that the harness links the full llama.cpp binary. The direct live-runner comparison remains the decisive verification of runtime behavior.
+
+## 21. Live runner result — Stage 2 parity gate passed / Результат live runner — рубеж Stage 2 пройден
+
+On 2026-12-22 the user executed both runtime diagnostics against the active Windows Ollama runner for ministral-3:3b (Ollama 0.32.6).
+
+**Controlled prompt diagnostic:** diagnose_ollama_token_id_parity.py --runner-port 62345 passed all four explicit-System fixtures with exact token-ID arrays: 29, 25, 204, and 113 tokens respectively. The request used runner POST /tokenize with add_special=true and parse_special=true. Preflight confirmed the calibrated template SHA-256 24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181.
+
+**Full diagnostic corpus:** diagnose_llama_runner_343_parity.py --runner-port 62345 passed:
+
+    cases: 343
+    exact_token_id_matches: 343
+    mismatches: 0
+    runner_endpoint: http://127.0.0.1:62345/tokenize
+    native_compiler: cl
+
+The runner health endpoint returned status=ok. The native harness was compiled using MSVC cl, compiler version 19.52.37032, from Visual Studio 2026 Developer Command Prompt. The loaded model was ministral-3:3b; the active server command retained -c 4096. No generation was used by the direct tokenization diagnostic and num_ctx was not changed.
+
+Pinned assets verified by the diagnostic:
+- tekken.json: SHA-256 600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843.
+- Merge table: SHA-256 7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30.
+
+**Interpretation:** this closes the Stage 2 tokenization parity gate for the exact 343-case diagnostic corpus and four controlled prompt fixtures against this specific Ollama 0.32.6 / Ministral 3 runner configuration. It does not establish universal parity for arbitrary text, all runtime versions, fallback-system rendering, tools, images, or arbitrary multi-turn conversations. It does not prove full chat-template parity or the full Kapuna_Core application integration path. The earlier 308/343 comparison against Mistral Common remains a comparison between distinct original-Tekken and llama.cpp compatibility pre-tokenizer paths; it is not a live-runner failure.
+
+**No production tokenizer changes were made.** Real LLM activation remains deferred. Runtime context remained 4096. Port 62345 was assigned dynamically and is not a stable configuration value.
