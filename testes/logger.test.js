@@ -252,7 +252,7 @@ test('flush ожидает завершения всех ожидающих за
 
         const lines = (await fs.readFile(temp.file, 'utf8'))
             .trim()
-            .split('\\n');
+            .split('\n');
 
         assert.equal(lines.length, 2);
         assert.equal(JSON.parse(lines[0]).message, 'Первое событие');
