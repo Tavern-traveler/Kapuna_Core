@@ -119,7 +119,7 @@ The current diagnostic model is `ministral-3:3b`; Qwen3 remains a comparison fal
 
 #### Tokenizer/context calibration track (current preparation focus)
 
-The official Tekken v13 asset is present (SHA-256 `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`). Controlled four-prompt comparisons show that the original Tekken pattern matches Mistral Common, while the current production JavaScript counter overcounts and Ollama reports a slightly different count. A built-in fallback `SYSTEM_PROMPT` in the Ollama template explains why User-only prompts are not directly comparable. The exact final-newline hypothesis is still being tested. Do not mark parity complete or change production tokenization until a reproducible test resolves the differences. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
+The official Tekken v13 asset is present (SHA-256 `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`). The lab implementation passed 343/343 exact token-ID comparisons against the active Ollama 0.32.6 runner on the tested corpus. The final LF in the explicit-System template branch is confirmed; the no-System fallback branch has no terminal LF. This explains the +1 delta in the four controlled explicit-System comparisons, but it does not resolve the production prompt counter's remaining +2 long-System and +7 multi-line-User deltas. Do not change production tokenization until those differences are localized. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
 Provider adapters must not gain direct access to core memory, permissions, or action internals. External requests must disclose the data being sent. A local provider path should remain possible where hardware and model licences permit.
 
