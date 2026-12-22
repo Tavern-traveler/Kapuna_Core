@@ -13,6 +13,7 @@ the platform std::regex branch, and the calibrated Tekken BPE assets.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import tempfile
@@ -29,9 +30,18 @@ from diagnose_ollama_token_id_parity import (
 )
 
 API_BASE = OLLAMA_URL.rsplit("/", 1)[0]
+EXPECTED_TEKKEN_SHA256 = "600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843"
+EXPECTED_MERGES_SHA256 = "7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30"
 
 
 def build_native_reference():
+    tekken_sha = hashlib.sha256(native_diag.ASSET.read_bytes()).hexdigest()
+    merges_path = native_diag.LAB / "ollama-ministral-3-3b-merges.json"
+    merges_sha = hashlib.sha256(merges_path.read_bytes()).hexdigest()
+    if tekken_sha != EXPECTED_TEKKEN_SHA256:
+        raise RuntimeError("Tekken asset SHA-256 mismatch: " + tekken_sha)
+    if merges_sha != EXPECTED_MERGES_SHA256:
+        raise RuntimeError("Merge table SHA-256 mismatch: " + merges_sha)
     cases = native_diag.corpus.build_corpus()
     prepared = native_diag.run_node(native_diag.PREPARE_JS, cases)
     with tempfile.TemporaryDirectory(prefix="tekken-live-runner-") as directory:
@@ -127,6 +137,8 @@ def main() -> int:
         print("Native reference preparation failed: {}".format(error), file=sys.stderr)
         return 4
 
+    print("Tekken asset SHA-256: {}".format(EXPECTED_TEKKEN_SHA256))
+    print("Merge table SHA-256: {}".format(EXPECTED_MERGES_SHA256))
     print("Native compiler: {}".format(compiler))
     print("Diagnostic corpus: {}".format(len(cases)))
 
