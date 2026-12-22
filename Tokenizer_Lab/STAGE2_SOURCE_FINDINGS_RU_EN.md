@@ -207,3 +207,14 @@ This removes the JS Unicode-property classification approximation from the nativ
 Pinned upstream inputs:
 - `https://github.com/ggml-org/llama.cpp/blob/b10242/src/unicode-data.h`
 - `https://github.com/ggml-org/llama.cpp/blob/b10242/src/unicode-data.cpp`
+
+
+## 17. Native differential result on both compiler families / Нативный результат на обеих платформах
+
+The full 343-case native diagnostic was executed in GitHub Actions with the pinned Unicode tables and native compiler paths:
+- Ubuntu runner: `clang++`, `std::regex_constants::optimize | nosubs` — **308/343 exact**, 35 mismatches.
+- Windows runner: MSVC `cl`, `std::regex_constants::ECMAScript` — **308/343 exact**, 35 mismatches.
+
+The two platform branches produced the same exact-match count on this corpus. The first mismatches include Arabic and Devanagari combining-mark sequences, followed by mixed-script/case-boundary examples. This confirms that the 308/343 result is not caused by the former JavaScript Unicode-category approximation: the native harness now uses the pinned generated Unicode category/whitespace tables and executes native `std::regex`.
+
+The separate original Tekken tokenizer pattern remains **343/343** against Mistral Common 1.12.0. These are different pre-tokenizer definitions and must remain separately labelled. Do not claim that 308/343 is an implementation failure or change the pinned llama.cpp expression to force 343/343. The decisive runtime reference for the model is still the user's local Ollama token-ID diagnostic; source-level parity with llama.cpp and parity with Mistral Common are separate claims.
