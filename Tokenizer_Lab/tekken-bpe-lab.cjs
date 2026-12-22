@@ -54,11 +54,6 @@ function pairKey(leftBytes, rightBytes) {
     return JSON.stringify([leftBytes, rightBytes]);
 }
 
-function escapeRegex(value) {
-    return value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\function pairKey(leftBytes, rightBytes) {
-    return JSON.stringify([leftBytes, rightBytes]);
-}');
-}
 
 function splitPreservingMatches(text, pattern) {
     if (text.length === 0) return [];
@@ -79,7 +74,7 @@ class TekkenBpeLab {
     #tokenBytesById;
     #specialTokenOffset;
     #specialTokenIds;
-    #specialPattern;
+    #specialSpellings;
     #mergePriorities;
     #preTokenizer;
     #metadata;
@@ -130,7 +125,7 @@ class TekkenBpeLab {
             this.#specialTokenIds.set(item.token_str, item.rank);
         }
         const specialSpellings = [...this.#specialTokenIds.keys()].sort((left, right) => right.length - left.length);
-        this.#specialPattern = new RegExp(specialSpellings.map(escapeRegex).join('|'), 'gu');
+        this.#specialSpellings = specialSpellings;
         this.#tokenIds = new Map();
         this.#tokenBytesById = new Map();
         for (let index = 0; index < tokenizer.vocab.length; index += 1) {
@@ -333,15 +328,27 @@ class TekkenBpeLab {
         const normalized = Buffer.from(text, 'utf8').toString('utf8');
         const output = [];
         let offset = 0;
-        this.#specialPattern.lastIndex = 0;
-        for (const match of normalized.matchAll(this.#specialPattern)) {
-            if (match.index > offset) output.push(...this.encodeText(normalized.slice(offset, match.index)));
-            const tokenId = this.#specialTokenIds.get(match[0]);
-            if (tokenId === undefined) throw new Error('Unknown rendered special token: ' + match[0]);
+        while (offset < normalized.length) {
+            let nextIndex = -1;
+            let nextToken = null;
+            for (const spelling of this.#specialSpellings) {
+                const index = normalized.indexOf(spelling, offset);
+                if (index >= 0 && (nextIndex < 0 || index < nextIndex)) {
+                    nextIndex = index;
+                    nextToken = spelling;
+                }
+            }
+            if (nextIndex < 0) {
+                output.push(...this.encodeText(normalized.slice(offset)));
+                offset = normalized.length;
+                break;
+            }
+            if (nextIndex > offset) output.push(...this.encodeText(normalized.slice(offset, nextIndex)));
+            const tokenId = this.#specialTokenIds.get(nextToken);
+            if (tokenId === undefined) throw new Error('Unknown rendered special token: ' + nextToken);
             output.push(tokenId);
-            offset = match.index + match[0].length;
+            offset = nextIndex + nextToken.length;
         }
-        if (offset < normalized.length) output.push(...this.encodeText(normalized.slice(offset)));
         return output;
     }
 
@@ -355,7 +362,7 @@ class TekkenBpeLab {
                 throw new TypeError('Only explicit system/user messages are supported by this first prompt-ID harness (index ' + index + ').');
             }
             const previous = collated[collated.length - 1];
-            if (previous && previous.role === message.role) previous.content += '\\n\\n' + message.content;
+            if (previous && previous.role === message.role) previous.content += "\n\n" + message.content;
             else collated.push({ role: message.role, content: message.content });
         }
         if (!collated.some(message => message.role === 'system')) {
@@ -379,7 +386,7 @@ class TekkenBpeLab {
             }
         }
         // The pinned Ollama template ends with one literal LF.
-        output.push(...this.encodeText('\\n'));
+        output.push(...this.encodeText("\n"));
         return output;
     }
 
