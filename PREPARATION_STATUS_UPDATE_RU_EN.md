@@ -2,7 +2,7 @@
 
 **Date / Дата:** 2026-12-22
 **Audited code/CI baseline / Проверенная база кода и CI:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent current-main commits in this audit are documentation-only.
-**Status / Статус:** repository documentation has been reconciled against the verified code/CI baseline; the final documentation-only commit still requires exact-head CI; production prompt-count calibration remains open / документация сверена с проверенной базой кода и CI; для итогового документационного коммита ещё требуется CI; калибровка production prompt counter остаётся открытой.
+**Status / Статус:** repository documentation has been reconciled against the verified code/CI baseline; the documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` passed exact-head CI #366; later audit-record commits are documentation-only and have no separate exact-head run exposed; production prompt-count calibration remains open / документация сверена с проверенной базой кода и CI; документационный checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` прошёл точный CI #366; последующие коммиты записи аудита меняют только документацию и отдельный exact-head run для них пока не отображён; калибровка production prompt counter остаётся открытой.
 
 ## Superseding verification / Актуальная проверка (2026-12-22)
 
