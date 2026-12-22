@@ -1,12 +1,12 @@
 # Preparation status update / Обновление статуса подготовки
 
 **Date / Дата:** 2026-12-22
-**Publication base / База публикации:** `main` at `d93f648d642f3eef102dff072a4bd6fabcd5b515`
+**Audited code/CI baseline / Проверенная база кода и CI:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent current-main commits in this audit are documentation-only.
 **Status / Статус:** current main documentation and CI have been reconciled; production prompt-count calibration remains open / документация и CI актуальной main сверены; калибровка production prompt counter остаётся открытой.
 
 ## Superseding verification / Актуальная проверка (2026-12-22)
 
-The latest published main commit is `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) completed successfully: 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and zero skipped tests. This supersedes the earlier local 649/649 checkpoint below; that earlier count remains historical.
+The audited code/CI baseline on main was `d93f648d642f3eef102dff072a4bd6fabcd5b515`; the documentation-only audit commits follow that baseline. GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) completed successfully: 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and zero skipped tests. This supersedes the earlier local 649/649 checkpoint below; that earlier count remains historical.
 
 The Tokenizer Lab's separate user-run direct comparison against the active Ollama 0.32.6 runner matched all 343 diagnostic cases exactly. The production prompt counter is still not fully calibrated: 29/29 and 25/25 on short explicit-System cases; 206 vs 204 for long System; 120 vs 113 for multi-line User; user-only fallback is fail-closed in production JS while Ollama reports 563.
 
