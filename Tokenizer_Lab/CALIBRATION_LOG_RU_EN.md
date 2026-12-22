@@ -361,3 +361,6 @@ The local Ollama token-ID diagnostic now checks /api/version and /api/show befor
 
 
 Added four fixed prompt-shape regression tests using the exact strings from the earlier Windows calibration. Expected full-prompt token counts, including the final template LF, are 29, 25, 204, and 113. The tests now check whether the isolated lab encoder reproduces these observed Ollama counts before the live token-ID probe.
+
+
+Updated .github/workflows/tests.yml to compile both Python tokenizer diagnostics with Python 3.11 on Ubuntu and Windows before running npm test. This validates Python syntax in CI without installing the Mistral Common package or contacting Ollama.

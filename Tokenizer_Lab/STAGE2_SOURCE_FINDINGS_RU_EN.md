@@ -168,3 +168,6 @@ The Ollama token-ID probe now performs a strict preflight before sending generat
 ## 16. Controlled prompt-count regression fixtures / Контрольные регрессионные сценарии prompt
 
 Added four prompt-ID encoder regression fixtures using the exact message strings from the user's Windows calibration. Expected full-prompt counts include the terminal LF and are the previously observed live Ollama values: 29, 25, 204, and 113. These fixtures make the known prompt shapes part of the cross-platform Node test suite. Passing them is a useful local regression gate, but exact token-ID parity still requires the prepared Windows Ollama probe.
+
+
+The repository CI workflow now also runs Python 3.11 syntax compilation for both tokenizer diagnostic scripts on Ubuntu and Windows before the Node.js test suite. This checks diagnostic source integrity without installing Mistral Common or contacting Ollama.
