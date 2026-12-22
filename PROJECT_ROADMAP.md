@@ -27,7 +27,7 @@ The project is intended to remain free to use and self-host under Apache License
 
 - Initial archive and repository structure were inventoried.
 - The initial source test baseline was 408/408.
-- A separate working branch was created for the preparation work; the work is published through PR #10 and has not been merged into `main`.
+- Preparation work was published through PR #10 and merged into `main` on 2026-12-20.
 - The duplicate repository was not treated as a backup because it had not been populated and verified.
 - Runtime memory, logs, local archives, and personal data are not intended for source control.
 
@@ -51,7 +51,7 @@ Operational boundary:
 - MemoryStore remains fail-closed for stale/unknown locks. The crash test performs explicit, owner-verified cleanup after the child has exited; it does not claim that MemoryStore automatically removes stale locks.
 - The current logger has no rotation or close API. Do not introduce a rotation policy without a separate design decision.
 
-### Stage 2 — Persistent and working memory (implemented; platform and recovery review remains)
+### Stage 2 — Persistent and working memory (in progress)
 
 Implemented:
 - MemoryStore v4 separates modern hash-chain history, preserved legacy history, and baseline state.
@@ -193,7 +193,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 
 - Проведена инвентаризация исходного архива и структуры репозитория.
 - Исходный набор тестов проекта составлял 408/408.
-- Для подготовительных изменений создана отдельная рабочая ветка; работа опубликована через PR №10 и ещё не слита в `main`.
+- Подготовительная работа была опубликована через PR №10 и слита в `main` 2026-12-20.
 - Дублирующий репозиторий не считался резервной копией, поскольку он не был заполнен и проверен.
 - Рабочая память, журналы, локальные архивы и личные данные не должны попадать в систему контроля версий.
 
@@ -217,7 +217,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - MemoryStore сохраняет fail-closed поведение для устаревших и неизвестных блокировок. Crash-тест выполняет явную очистку после подтверждения завершения и владельца процесса; автоматическое удаление stale lock самим MemoryStore не заявляется.
 - У logger нет API ротации или закрытия. Не вводить политику ротации без отдельного архитектурного решения.
 
-### Этап 2 — Постоянная и рабочая память (реализовано; остаются платформенные проверки и восстановление)
+### Этап 2 — Постоянная и рабочая память (в процессе)
 
 Реализовано:
 - MemoryStore v4 разделяет современную историю с hash-chain, сохранённую legacy-историю и baseline.
