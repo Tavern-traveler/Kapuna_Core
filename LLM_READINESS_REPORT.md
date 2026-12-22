@@ -190,3 +190,13 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 Four separate explicit-System prompt fixtures also matched exactly (29, 25, 204, 113 token IDs) using add_special=true and parse_special=true. Verified Tekken SHA-256: 600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843. Verified merge-table SHA-256: 7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30.
 
 This closes the Stage 2 tokenization parity gate only for the tested corpus and pinned runtime configuration. It does not prove universal input parity, full fallback-system/tool/image/multi-turn chat-template parity, or live execution through the Kapuna_Core application. Production tokenizer remains unchanged; real LLM activation remains deferred; runtime context stayed 4096 and num_ctx was not changed. See Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md and Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md.
+
+
+## 2026-12-22 — Readiness gate update
+
+The laboratory Tekken implementation has passed a 343-case exact token-ID comparison against the active Ollama 0.32.6 llama.cpp runner. This is a bounded corpus/runtime result, not a universal guarantee.
+
+The production prompt counter is **not yet fully calibrated**. A live five-case Ollama run matched two short explicit-System fixtures exactly (29 and 25 tokens), but differed by +2 on a long-System fixture (206 JS vs 204 Ollama) and +7 on a multi-line-User fixture (120 JS vs 113 Ollama). The user-only fallback control produced 563 tokens in Ollama; production JS intentionally fails closed without an explicit System message.
+
+**Readiness decision:** do not mark tokenizer/prompt handling fully ready and do not start real LLM integration yet. First compare exact Ollama-template rendered bytes and token-ID arrays for the divergent fixtures. Keep `num_ctx=4096`; no production tokenizer changes until the discrepancy is localized.
+
