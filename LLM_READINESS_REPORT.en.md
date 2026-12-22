@@ -47,7 +47,7 @@ Status: **Native tool-call transport and the approval-gated follow-up cycle are 
 1. The initial actor-context review is complete: CLI assigns `user`, model arguments cannot replace the actor, and `assistant`/`system` are rejected. Final authentication remains the responsibility of the trusted host/composition root; a string label is not cryptographic proof.
 2. The CLI approval bridge and trusted tool-request orchestration are implemented. GUI confirmation and accessible interactive dialogs remain future work.
 3. The full suite passed locally on Windows and Linux (569/569 in each environment); tests include temporary-write failures, rename failures, cleanup after lock-metadata creation failure, and process concurrency. This does not replace verification on every target filesystem.
-4. Run fresh GitHub Actions on Ubuntu and Windows for the published commit; this CI has not yet run.
+4. Run and review GitHub Actions for every subsequent code commit. The inspected baseline commit passed the Ubuntu/Windows matrix in Tests #330; later documentation-only commits are not a new code verification.
 5. Complete the trusted-host authentication review and define an accessible approval interface before expanding beyond the CLI bridge.
 6. Define backup, recovery, and user-data migration procedures.
 7. Review additional real providers only through a separate decision, including secret storage and network-access policy.
