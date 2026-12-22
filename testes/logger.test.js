@@ -201,28 +201,64 @@ test('Ошибка одной записи не блокирует послед�
     }
 });
 
-test('flush ожидает завершения очереди записи', async () => {
+test('flush ожидает завершения всех ожидающих записей перед возвратом', async () => {
     const temp = await createTempLogPath();
 
+    let releaseWrites;
+    const writesReleased = new Promise(resolve => {
+        releaseWrites = resolve;
+    });
+
+    let notifyAppendStarted;
+    const appendStarted = new Promise(resolve => {
+        notifyAppendStarted = resolve;
+    });
+
     try {
+        const fileSystem = {
+            mkdir: (...args) => fs.mkdir(...args),
+            appendFile(...args) {
+                notifyAppendStarted();
+                return writesReleased.then(() => fs.appendFile(...args));
+            }
+        };
+
         const logger = createLogger({
             logFile: temp.file,
+            fileSystem,
             output: null
         });
 
         const firstWrite = logger.info('Первое событие');
         const secondWrite = logger.info('Второе событие');
 
-        await logger.flush();
+        await appendStarted;
 
-        await Promise.all([firstWrite, secondWrite]);
+        let flushCompleted = false;
+        const flushing = logger.flush().then(() => {
+            flushCompleted = true;
+        });
+
+        await new Promise(resolve => setImmediate(resolve));
+
+        assert.equal(
+            flushCompleted,
+            false,
+            'flush не должен завершаться, пока запись ожидает завершения.'
+        );
+
+        releaseWrites();
+        await Promise.all([firstWrite, secondWrite, flushing]);
 
         const lines = (await fs.readFile(temp.file, 'utf8'))
             .trim()
-            .split('\n');
+            .split('\\n');
 
         assert.equal(lines.length, 2);
+        assert.equal(JSON.parse(lines[0]).message, 'Первое событие');
+        assert.equal(JSON.parse(lines[1]).message, 'Второе событие');
     } finally {
+        releaseWrites?.();
         await removeTempDirectory(temp.directory);
     }
 });
