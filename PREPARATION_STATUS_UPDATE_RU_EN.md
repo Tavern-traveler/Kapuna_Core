@@ -2,7 +2,7 @@
 
 **Date / Дата:** 2026-12-22
 **Audited code/CI baseline / Проверенная база кода и CI:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent current-main commits in this audit are documentation-only.
-**Status / Статус:** current main documentation and CI have been reconciled; production prompt-count calibration remains open / документация и CI актуальной main сверены; калибровка production prompt counter остаётся открытой.
+**Status / Статус:** repository documentation has been reconciled against the verified code/CI baseline; the final documentation-only commit still requires exact-head CI; production prompt-count calibration remains open / документация сверена с проверенной базой кода и CI; для итогового документационного коммита ещё требуется CI; калибровка production prompt counter остаётся открытой.
 
 ## Superseding verification / Актуальная проверка (2026-12-22)
 
@@ -44,7 +44,7 @@ Native Anthropic/Gemini protocols require dedicated adapters. Streaming and embe
 
 The official Tekken v13 asset is included and its SHA-256 is `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`. The JavaScript counter is available for preflight, but exact parity with Mistral Common and Ollama is not complete. Four controlled System-present scenarios produced Mistral Common counts `28, 24, 203, 112`; original Tekken-pattern counts matched those values; the current production JS counter returned `29, 25, 206, 120`; Ollama `prompt_eval_count` returned `29, 25, 204, 113`. A template-ending-newline explanation for Ollama's +1 is under investigation, not proven. User-only requests are especially different because the Ollama template injects a built-in `SYSTEM_PROMPT` fallback when there is no SystemMessage (Mistral Common: 13; Ollama: 563). See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`; do not treat tokenizer parity as solved or change production behaviour without reproducible evidence. / Официальный Tekken v13 asset включён, его SHA-256: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`. JavaScript-счётчик доступен для preflight, но точное совпадение с Mistral Common и Ollama ещё не достигнуто. В четырёх System-сценариях Mistral Common дала `28, 24, 203, 112`; исходный Tekken pattern совпал с этими значениями; production JS counter вернул `29, 25, 206, 120`; Ollama `prompt_eval_count` — `29, 25, 204, 113`. Гипотеза о завершающем newline шаблона как причине +1 в Ollama проверяется, но не доказана. User-only запросы отличаются особенно сильно: при отсутствии SystemMessage шаблон Ollama добавляет встроенный fallback `SYSTEM_PROMPT` (Mistral Common: 13; Ollama: 563). Подробности — в `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`; не считать parity решённой и не менять production-поведение без воспроизводимых доказательств.
 
-## Local verification / Локальная проверка
+## Historical local verification / Историческая локальная проверка (2026-12-21)
 
 - **649/649 tests passed** under Node.js 22.16.0 in the Linux environment. / **649/649 тестов пройдено** под Node.js 22.16.0 в Linux-среде.
 - The user independently ran **649/649** in Windows PowerShell from the publication copy `Kapuna_Core_GitPublish`. / Пользователь независимо запустил **649/649** в Windows PowerShell из публикационной копии `Kapuna_Core_GitPublish`.
