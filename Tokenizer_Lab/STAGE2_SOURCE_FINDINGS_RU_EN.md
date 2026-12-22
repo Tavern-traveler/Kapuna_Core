@@ -250,3 +250,16 @@ This test is the missing discriminator for the 308/343 observation:
 The script requires the model to be loaded in Ollama, the matching local runner to be active, a Windows PowerShell process query (or an explicit `--runner-port`), and a C++17 compiler. It uses a bounded worker pool for local requests and does not invoke generation or alter `num_ctx`. CI compiles this script but does not run it because GitHub-hosted CI cannot access the user's local Ollama runner.
 
 This is the final live parity gate before treating the Stage 2 compatibility path as runtime-confirmed. The local execution result must be recorded after the user runs the command against their own `ministral-3:3b` instance.
+
+
+## 20. Audit of the native Tekken splitter against b10242 / Сверка нативного splitter с b10242
+
+A line-by-line audit of `tekken-std-regex-harness.cpp` and `diagnose_pretokenizer_cpp_std_regex.py` against the pinned `src/unicode.cpp` and `src/llama-vocab.cpp` confirms the harness models the relevant single-regex Tekken path:
+
+- `llama-vocab.cpp` assigns Tekken exactly one compatibility regex expression and sets `clean_spaces=false`, `ignore_merges=true`, and `add_bos=true`.
+- `unicode_regex_split()` starts with one offset covering the complete code-point sequence. Tekken's expression contains `\\p{L}` and `\\p{N}` (plus `\\s`), so the source builds the one-byte-per-code-point collapsed text, maps non-ASCII whitespace to VT, maps Letter to `0xD2`, Number to `0xD1`, and other categories to `0xD0`.
+- The source rewrites the Letter and Number property classes to the corresponding marker plus ASCII ranges. The diagnostic performs the same transformation for the properties actually present in the pinned Tekken compatibility expression. It does not need to implement unrelated Punctuation/Symbol/Mark rewrites for this exact expression.
+- `unicode_regex_split_stl()` applies the platform-specific `std::regex` flags, iterates regex matches within each existing offset, and emits unmatched gaps plus match lengths. The C++ harness does the same for Tekken's one initial full-text offset; its collapsed byte length equals the Unicode code-point count, so emitted lengths reconstruct exact original code-point boundaries.
+- The lab then maps those boundaries back to original UTF-8 fragments and applies the calibrated Tekken BPE. The runtime 343-case diagnostic compares those IDs directly with the active runner, avoiding any assumption that Mistral Common's original regex is the llama.cpp compatibility reference.
+
+This audit establishes a faithful isolated port of the relevant b10242 splitting path for the pinned Tekken expression, not a claim that the harness links the full llama.cpp binary. The direct live-runner comparison remains the decisive verification of runtime behavior.
