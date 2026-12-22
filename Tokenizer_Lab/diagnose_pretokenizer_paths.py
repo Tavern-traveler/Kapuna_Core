@@ -92,13 +92,7 @@ def main() -> int:
 
     tokenizer = MistralTokenizer.from_file(str(ASSET))
     raw = tokenizer.instruct_tokenizer.tokenizer
-    cases = []
-    for case in corpus.CASES:
-        for index, message in enumerate(case["messages"]):
-            cases.append({
-                "name": f'{case["name"]}:message_{index}_{message["role"]}',
-                "text": message["content"]
-            })
+    cases = corpus.build_corpus()
 
     try:
         completed = subprocess.run(
