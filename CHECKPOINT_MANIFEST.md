@@ -6,8 +6,8 @@
 **Целевая ветка / Target branch:** `main`
 **Проверенная база кода и CI / Audited code and CI baseline:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent current-main commits in this audit are documentation-only.
 
-> This manifest describes the published `main` tree at commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions #330 completed successfully for this exact commit on Ubuntu and Windows.
-> Этот манифест описывает опубликованное дерево `main` на коммите `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions #330 успешно завершился для этого коммита на Ubuntu и Windows.
+> This manifest records the audited code/CI baseline at `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent commits on current `main` in this audit update documentation only. GitHub Actions #330 passed for the baseline commit. A separate exact-head CI result is required for the final documentation commit.
+> Манифест фиксирует проверенную базу кода и CI `d93f648d642f3eef102dff072a4bd6fabcd5b515`; последующие коммиты текущей `main` в этом аудите обновляют только документацию. GitHub Actions #330 прошёл для базового коммита. Для итогового документационного коммита требуется отдельная проверка CI.
 
 ## Current verification / Текущая проверка
 
