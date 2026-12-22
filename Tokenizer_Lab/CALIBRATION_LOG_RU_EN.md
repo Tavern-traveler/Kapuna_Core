@@ -443,7 +443,7 @@ This result does not invalidate the separate 343/343 exact token-ID comparison o
 
 ## 2026-12-22 — Current GitHub CI and production prompt-counter audit / Текущий GitHub CI и аудит production prompt counter
 
-The latest published commit is `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) completed successfully on the exact commit: Windows **657/657 passed, 0 failed, 0 skipped**; Ubuntu **657/657 passed, 0 failed, 0 skipped**. CI runs the Node.js 22 test matrix, compiles the native regex harness, checks selected Python diagnostic scripts, and runs the original Tekken 343-case diagnostic against Mistral Common. The CI 343-case result must not be described as a live Ollama runner test.
+At the time of this historical audit entry, the inspected code baseline was `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) completed successfully on that exact commit: Windows **657/657 passed, 0 failed, 0 skipped**; Ubuntu **657/657 passed, 0 failed, 0 skipped**. CI runs the Node.js 22 test matrix, compiles the native regex harness, checks selected Python diagnostic scripts, and runs the original Tekken 343-case diagnostic against Mistral Common. The CI 343-case result must not be described as a live Ollama runner test.
 
 The user separately ran the lab tokenizer against the active Ollama 0.32.6 llama.cpp runner and obtained 343/343 exact token-ID matches. This is a local runtime result, separate from CI.
 
