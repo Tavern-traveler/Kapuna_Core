@@ -218,3 +218,22 @@ The full 343-case native diagnostic was executed in GitHub Actions with the pinn
 The two platform branches produced the same exact-match count on this corpus. The first mismatches include Arabic and Devanagari combining-mark sequences, followed by mixed-script/case-boundary examples. This confirms that the 308/343 result is not caused by the former JavaScript Unicode-category approximation: the native harness now uses the pinned generated Unicode category/whitespace tables and executes native `std::regex`.
 
 The separate original Tekken tokenizer pattern remains **343/343** against Mistral Common 1.12.0. These are different pre-tokenizer definitions and must remain separately labelled. Do not claim that 308/343 is an implementation failure or change the pinned llama.cpp expression to force 343/343. The decisive runtime reference for the model is still the user's local Ollama token-ID diagnostic; source-level parity with llama.cpp and parity with Mistral Common are separate claims.
+
+
+## 18. Correct live Ollama token-ID oracle / Корректный эталон точных token ID в работающей Ollama
+
+The earlier `diagnose_ollama_token_id_parity.py` compared the lab prompt IDs with `context[:prompt_eval_count]` returned by `/api/generate`. This was methodologically invalid for exact prompt-ID parity and has been replaced.
+
+In Ollama `v0.32.6`, the `/api/generate` route builds the deprecated response `context` by calling `r.Tokenize(prompt + generated response)`. The runner's `Tokenize` method calls its internal llama-server `/tokenize` endpoint with `add_special=false`. Thus the returned context is a fresh tokenization of the combined prompt and generated text, not the exact token sequence evaluated by the model. Slicing it to `prompt_eval_count` does not turn it into the original prompt token sequence; it also omits automatic BOS behavior. The previous four reported ID mismatches are therefore invalid as tokenizer-failure evidence.
+
+The corrected diagnostic discovers the active local Ollama runner process on Windows, extracts its `--port`, and calls the runner's own `/tokenize` endpoint directly. It submits the explicit system/user prompt rendered by the pinned Ministral template (including its terminal LF) and requests `add_special=true` and `parse_special=true`. The lab encoder's output is then compared against the returned token IDs. It retains strict preflight checks for Ollama version `0.32.6` and the calibrated template SHA-256. It does not invoke generation and does not change `num_ctx`.
+
+This is a materially better runtime oracle because it uses the same loaded llama.cpp runner and vocabulary as the active model. The runner endpoint is local and is not exposed as a public Ollama API; port discovery is therefore performed from the Windows process command line. If discovery is ambiguous, the script fails closed and accepts an explicit `--runner-port`.
+
+**Important remaining validation:** the corrected diagnostic has been committed, but its live execution must be performed on the user's Windows machine while `ministral-3:3b` is loaded. A passing result will establish exact ID parity for the four controlled explicit-system/user prompt fixtures against that running runner. It will not, by itself, establish parity for fallback system prompts, tools, images, multi-turn histories, every 343 tokenizer corpus case, or other Ollama versions. The deprecated `context` field is no longer used as an ID oracle.
+
+**Sources:**
+- Ollama `v0.32.6/api/types.go`: `GenerateResponse.Context` is described as an encoding of the conversation — https://github.com/ollama/ollama/blob/v0.32.6/api/types.go
+- Ollama `v0.32.6/server/routes.go`: `/api/generate` retokenizes `prompt + generated response` to populate `res.Context` — https://github.com/ollama/ollama/blob/v0.32.6/server/routes.go
+- Ollama `v0.32.6/llm/llama_server.go`: runner `Tokenize` uses `/tokenize` with `add_special=false`; direct runner port is launched with `--port` — https://github.com/ollama/ollama/blob/v0.32.6/llm/llama_server.go
+- llama.cpp server `/tokenize` endpoint semantics: `add_special` controls BOS/EOS insertion and `parse_special` controls recognition of special-token spellings — https://github.com/ggml-org/llama.cpp/blob/b10242/examples/server/README.md
