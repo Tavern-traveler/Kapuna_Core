@@ -108,6 +108,7 @@ static std::string collapse_with_pinned_unicode_tables(const std::string & utf8)
 int main() {
     std::string line;
     while (std::getline(std::cin, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         try {
             const size_t tab = line.find('\t');
             if (tab == std::string::npos) throw std::runtime_error("missing tab separator");
