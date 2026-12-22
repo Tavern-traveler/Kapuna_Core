@@ -100,6 +100,7 @@ After pulling the final documentation commit into the user's GitPublish checkout
 ```powershell
 $repo = "E:/Mukku_AI/Kapuna_Core_GitPublish"
 git -C $repo fetch origin
+git -C $repo pull --ff-only origin main
 git -C $repo status --short --branch
 git -C $repo log -1 --oneline
 git -C $repo fsck --full
