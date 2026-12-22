@@ -1,12 +1,12 @@
 # Отчёт о готовности Kapuna_Core к подключению LLM
 
-**Текущая контрольная точка / 2026-12-22:** публикационная копия прошла **649/649 тестов** под Node.js 22.16.0 в Windows PowerShell; тот же подготовленный снимок прошёл 649/649 в Linux. База публикационной копии — GitHub `main` на `ece5f6760b38df394d33ac74045be3d080a53db7`. Обновлённые файлы ещё не закоммичены и не отправлены; свежий CI для текущего состояния не запускался. Независимая Vision-подсистема и ContextManager реализованы. Совместимость Tekken v13 tokenizer с Mistral Common и Ollama всё ещё исследуется; см. актуальный раздел калибровки ниже. Реальная LLM-интеграция отложена.
+**Текущая контрольная точка / 2026-12-22:** GitHub `main` на коммите `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) завершился успешно: 657/657 на Ubuntu и 657/657 на Windows, без ошибок и пропусков. Лабораторная token-ID parity подтверждена на корпусе 343 случаев против активного Ollama 0.32.6 runner. Production prompt counter совпадает на двух коротких сценариях, но расходится на +2 (длинный System) и +7 (многострочный User); fallback без явного System намеренно отклоняется. Production-токенизатор не изменён, реальная LLM-интеграция отложена.
 
 
 [🇷🇺 Русский](LLM_READINESS_REPORT.md) | [🇬🇧 English](LLM_READINESS_REPORT.en.md)
 
 
-Дата контрольной проверки: 2026-12-21
+Дата контрольной проверки: 2026-12-22
 Статус: **Нативная передача tool calls и цикл подтверждения с последующим ходом модели реализованы; проверка реальной модели и Windows остаётся.**
 
 ## Проверенная среда
@@ -80,7 +80,7 @@ Gate подключён к CLI через `src/llm/cli-approval-bridge.js`. Ко
 
 ## Вывод
 
-Kapuna_Core имеет provider-independent LLM boundary, native tool-call transport в адаптерах Ollama и OpenAI-compatible и доверенный многоходовый цикл предложений/подтверждений. Вызовы модели никогда не исполняются автоматически. Текущая подготовленная сборка проходит 649/649 детерминированных тестов в Linux-среде и в Windows PowerShell публикационной копии. Свежий GitHub Actions ещё не запускался. Прямые испытания Ministral 3:3B через Ollama не являются live-проверкой адаптера Kapuna_Core; реальная LLM-интеграция отложена. Штатный `config/llm.json` остаётся выключенным; реальный профиль выбирается явно.
+Kapuna_Core имеет provider-independent LLM boundary, native tool-call transport в адаптерах Ollama и OpenAI-compatible и доверенный многоходовый цикл предложений/подтверждений. Вызовы модели никогда не исполняются автоматически. Последний GitHub Actions #330 для `d93f648d642f3eef102dff072a4bd6fabcd5b515` прошёл 657/657 на Ubuntu и 657/657 на Windows. Прямые испытания Ministral 3:3B через Ollama не являются live-проверкой адаптера Kapuna_Core; реальная LLM-интеграция отложена. Штатный `config/llm.json` остаётся выключенным; реальный профиль выбирается явно.
 
 
 ## Очистка релизного дерева
@@ -165,7 +165,7 @@ The chat LLM adapters remain text-only, but the application now has a separate p
 
 Для User-only запроса Mistral Common насчитала 13 токенов, а Ollama сообщила 563. В изученном шаблоне Ollama есть встроенный длинный fallback `SYSTEM_PROMPT`, если SystemMessage отсутствует. Это объясняет, почему запросы не эквивалентны, но точное воспроизведение fallback token-by-token ещё не завершено. SHA-256 шаблона: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
 
-Полный автоматизированный набор проходит **649/649** в текущем подготовленном снимке под Node.js 22.16.0 и в Linux-среде, и в Windows PowerShell публикационной копии пользователя. Свежий GitHub Actions для этого состояния ещё не запускался. Live parity с `prompt_eval_count` и фактически выделенное runtime-окно пока не подтверждены. Не менять production pre-tokenizer на основании неполных сравнений.
+Последний GitHub Actions #330 для опубликованного коммита `d93f648d642f3eef102dff072a4bd6fabcd5b515` прошёл **657/657 на Ubuntu и 657/657 на Windows**, без ошибок и пропусков. Live `prompt_eval_count` теперь измерен для пяти сценариев: production JS совпадает с Ollama на коротких случаях (29 и 25), расходится на +2 для длинного System и +7 для многострочного User; при User-only Ollama добавляет fallback (563), а production counter безопасно отказывается считать без явного System. Лабораторная реализация отдельно подтвердила 343/343 exact token-ID parity против активного Ollama runner. Не менять production tokenizer до локализации расхождений.
 
 ## 2026-12-22 — latest tokenizer calibration / Последняя калибровка токенизатора
 
