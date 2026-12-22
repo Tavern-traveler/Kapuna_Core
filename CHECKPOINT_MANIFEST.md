@@ -100,3 +100,17 @@ The follow-up commit `01fd5978af7dad838a0832c35684bba9ec1a5d60` passed the full 
 ## Final GitHub Actions verification — 2026-12-22
 
 The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` passed the GitHub Actions matrix: **649/649 passed, 0 failed on Ubuntu; 649/649 passed, 0 failed on Windows**. Workflow run: [Tests #258](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001803641). The byte-exact merge-table parts, restoration script, provenance note, and documentation updates are included in this tested commit.
+
+
+## 2026-12-22 — Tokenizer calibration checkpoint / Контрольная точка калибровки токенизатора
+
+- Lab tokenizer: **343/343 exact token-ID matches** against the active Ollama 0.32.6 llama.cpp runner on the diagnostic corpus.
+- Production prompt counter: exact on two short explicit-System fixtures; still differs by +2 for the long-System fixture and +7 for the multi-line-User fixture.
+- Model-level fallback: Ollama reports 563 tokens for user-only input; production counter intentionally rejects the case without explicit System.
+- Template whitespace: explicit-System branch ends with LF; no-System fallback branch has no terminal LF.
+- Runtime configuration: `ministral-3:3b`, Ollama 0.32.6, `num_ctx=4096`; do not change context size.
+- Next gate: compare exact rendered prompt bytes and full token-ID sequences before editing production tokenizer/count logic.
+- Real LLM integration remains deferred until production prompt counting is calibrated and regression-tested.
+
+This checkpoint distinguishes the successful lab tokenization parity gate from the still-open production prompt-rendering/counting gate.
+
