@@ -45,6 +45,12 @@ def post_json(url: str, payload: dict) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
+def get_json(url: str) -> dict:
+    request = Request(url, headers={"Accept": "application/json"}, method="GET")
+    with urlopen(request, timeout=30) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
 def main() -> int:
     cases = [
         item for item in CASES
@@ -77,7 +83,7 @@ def main() -> int:
 
     generate_url = OLLAMA_URL.rsplit("/", 1)[0] + "/generate"
     try:
-        version = post_json(OLLAMA_URL.rsplit("/", 1)[0] + "/version", {})
+        version = get_json(OLLAMA_URL.rsplit("/", 1)[0] + "/version")
     except Exception:
         version = {"unavailable": True}
 
