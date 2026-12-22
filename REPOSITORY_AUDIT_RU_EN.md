@@ -98,7 +98,7 @@ The remote audit did not modify application source code, production tokenizer co
 After pulling the final documentation commit into the user's GitPublish checkout, run locally:
 
 ```powershell
-$repo = "E:\\Mukku_AI\\Kapuna_Core_GitPublish"
+$repo = "E:/Mukku_AI/Kapuna_Core_GitPublish"
 git -C $repo fetch origin
 git -C $repo status --short --branch
 git -C $repo log -1 --oneline
