@@ -75,7 +75,7 @@ Two processes with a stale snapshot can no longer silently overwrite each other'
 
 ## Additional security review
 
-Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; subsequent changes brought the current suite to **569/569**. The current result is locally verified on Windows and Linux; GitHub Actions for this newer state has not yet run.
+Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; subsequent changes brought that historical snapshot to **569/569**. Later checkpoints reached 649/649 and then 657/657 in GitHub Actions #330 on both Windows and Ubuntu. Do not treat this historical paragraph as the current test status.
 
 Provider adapters receive only a frozen normalized request and an internal AbortSignal.
 
@@ -94,7 +94,7 @@ The Ollama `/api/chat` and OpenAI-compatible `/v1/chat/completions` adapters now
 
 `LLMToolRequestOrchestrator` now completes the approval round trip: model calls are validated against the fixed allowlist, staged in the private Gate, and never executed by adapters or the model. Each proposal requires a one-use CLI confirmation. After all proposals in a batch are approved or rejected, bounded results are returned to the model; it can then produce a final answer or another approval-gated batch. Only `memory.add` and `working-memory.add` are exposed as narrowly scoped mutations; other mutation/confirmation/deletion actions remain unavailable to the model. Pending orchestration state is in-process only and short-lived.
 
-At that intermediate integration checkpoint, the automated suite passed **605/605** in the Node.js 22.16.0 Linux container; this historical count is superseded by the current 649/649 result above. These are deterministic adapter, client, orchestrator, and integration tests. The user directly tested Ministral 3:3B through Ollama, including structured tool calls and a complete manual round trip; the application adapter still needs a live test. Windows PowerShell verification and fresh GitHub Actions remain pending. Real-provider defaults remain disabled in `config/llm.json`.
+At that intermediate integration checkpoint, the automated suite passed **605/605** in the Node.js 22.16.0 Linux container; this historical count is superseded by the current 657/657 GitHub Actions result above. These are deterministic adapter, client, orchestrator, and integration tests. The user directly tested Ministral 3:3B through Ollama, including structured tool calls and a complete manual round trip; the application adapter still needs a live test. Windows PowerShell verification and fresh GitHub Actions remain pending. Real-provider defaults remain disabled in `config/llm.json`.
 
 ## Current addendum — archive review and fixes (2026-12-21)
 
