@@ -6,7 +6,7 @@
 
 **Publication base / База публикации:** `main` at `b92cbe23e66faf5c321b5d8ecd6968939f031223`
 
-**Status / Статус:** documentation and calibration research update prepared for GitHub; production tokenizer parity remains open / обновление документации и исследований калибровки внесено в GitHub; эквивалентность production-токенизатора ещё не подтверждена.
+**Status / Статус:** Stage 2 lab tokenization parity passed for the pinned 343-case corpus against the active Ollama 0.32.6 runner; production tokenizer and real LLM activation remain unchanged/deferred / лабораторная tokenization parity Stage 2 подтверждена для корпуса из 343 случаев против активного runner Ollama 0.32.6; production-токенизатор не изменён, реальная LLM-интеграция отложена.
 
 
 
@@ -90,39 +90,22 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 
 
-## 4. Tokenizer calibration is still open / Калибровка токенизатора ещё не завершена
+## 4. Tokenizer calibration / Калибровка токенизатора
 
+**Stage 2 tokenization parity gate: PASS for the tested corpus and runtime configuration.**
 
+On 2026-12-22, the user ran the laboratory diagnostics against the active Ollama 0.32.6 llama.cpp runner for ministral-3:3b:
+- Four controlled explicit-System prompt fixtures: **4/4 exact token-ID matches** (29, 25, 204, 113).
+- Full diagnostic corpus: **343/343 exact token-ID matches; 0 mismatches**.
+- Direct runner endpoint: POST /tokenize; the full corpus used add_special=false, parse_special=true.
+- Native compatibility splitter compiled with MSVC cl 19.52.37032.
+- Runtime context remained 4096; no Ollama num_ctx change was made.
+- Tekken asset SHA-256: 600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843.
+- Merge table SHA-256: 7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30.
 
-The official Tekken v13 asset is included, but exact parity between Mistral Common, the production JavaScript counter, and Ollama is not established.
+This confirms the Tokenizer Lab implementation against the tested 343-case corpus and four prompt fixtures on this pinned runtime. It does **not** establish universal parity, full fallback-system/tool/image/multi-turn template parity, or live execution through the Kapuna_Core application.
 
-
-
-| Scenario | Mistral Common | Original Tekken pattern | Karina JS production | Ollama `prompt_eval_count` |
-
-|---|---:|---:|---:|---:|
-
-| Short System + User | 28 | 28 | 29 | 29 |
-
-| Alternative User | 24 | 24 | 25 | 25 |
-
-| Long System + User | 203 | 203 | 206 | 204 |
-
-| System + multiline User | 112 | 112 | 120 | 113 |
-
-
-
-The original Tekken pattern matched Mistral Common on the controlled scenarios and eight inspected text fragments. The current production JavaScript pre-tokenizer overcounts the four System-present cases. Ollama reports +1 relative to Mistral Common in those cases; a trailing-template-newline explanation remains a hypothesis, not a confirmed cause. The Mistral token-ID sequences begin with BOS ID 1 and end with ID 4, so the offset is not explained by a simple BOS addition.
-
-
-
-For User-only input, Mistral Common reports 13 while Ollama reports 563. The inspected Ollama template contains a built-in long `SYSTEM_PROMPT` fallback when no SystemMessage is supplied. Exact token-by-token reproduction of this fallback remains pending. Template SHA-256: `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
-
-
-
-**Do not treat tokenizer parity as solved. Do not modify the production pre-tokenizer or Ollama `num_ctx` until a reproducible test supports the change.** See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
-
-
+The production JavaScript tokenizer has **not** been modified. The successful lab result is not authorization to replace production code without a separate integration/regression review. Real LLM activation remains deferred. Full details and exact command outputs are recorded in Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md and Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md.
 
 ## 5. Deferred / Отложено
 
@@ -136,7 +119,7 @@ For User-only input, Mistral Common reports 13 while Ollama reports 563. The ins
 
 - Broader Vision model and interactive desktop validation.
 
-- Full tokenizer/template parity and confirmation of the actual runtime context allocation.
+- Remaining prompt-template cases: fallback system prompt, tool payloads, image payloads, and broader multi-turn histories; confirm actual runtime context allocation separately.
 
 
 
