@@ -131,3 +131,11 @@ This checkpoint distinguishes the successful lab tokenization parity gate from t
 - Windows job: `windows-latest`, Node.js 22; Ubuntu job: `ubuntu-latest`, Node.js 22. Both completed successfully. The native C++ regex harness compiled on Windows and the Linux equivalent compiled on Ubuntu.
 - Local Windows PowerShell `npm test`: **not yet recorded** for this checkpoint. No local pass is claimed; the result must be added only after the user runs it and provides the terminal summary.
 - Documentation scope for the follow-up: one new bilingual commands reference, plus the requested updates to PROJECT_ROADMAP.md, CHANGELOG_PREP.md and CHANGELOG_PREP.en.md, this manifest, and README.md. REPOSITORY_FILE_INDEX_RU_EN.md, all *_info.txt files, and audit reports are intentionally unchanged.
+
+## 2026-12-22 — Final documentation reorganization CI / Финальный CI реорганизации документации
+
+- Exact main commit: `a4e5ffe77a040e53bec47e032878f0c873c0439b`.
+- GitHub Actions [Tests #449](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51136775976) completed successfully: **662/662 on Windows and 662/662 on Ubuntu**, 0 failures, 0 skipped.
+- Both OS jobs also passed the original 343-case Tekken token-ID parity check. The native compatibility-regex differential remains informational and does not change the test-suite result.
+- The compared documentation change set contains exactly six paths: COMMANDS_REFERENCE_RU_EN.md (new), PROJECT_ROADMAP.md, CHANGELOG_PREP.md, CHANGELOG_PREP.en.md, CHECKPOINT_MANIFEST.md, and README.md. REPOSITORY_FILE_INDEX_RU_EN.md, *_info.txt, and audit reports were not changed.
+- Local Windows PowerShell `npm test` remains **pending user-run**. CI on windows-latest is not represented as a local run.
