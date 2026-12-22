@@ -1,7 +1,7 @@
 {
   "name": "karina-core",
   "version": "0.1.0",
-  "description": "Karina Hitori Personal Assistant Core",
+  "description": "Karina Khitory Personal Assistant Core",
   "main": "src/index.js",
   "type": "commonjs",
   "scripts": {
