@@ -43,9 +43,9 @@
 
 ### Проверка
 
-Текущая автоматизированная контрольная точка: **649/649 тестов, 0 ошибок** в Node.js 22.16.0. Проверка выполнена в Windows PowerShell. Тесты покрывают оба транспортных формата, нормализацию tool calls, продолжение диалога после одобрения/отклонения, несколько вызовов в одной партии, доступ к MemoryStore через разрешённое действие и отсутствие автоматического исполнения.
+Последняя автоматизированная проверка GitHub Actions #330 для коммита `d93f648d642f3eef102dff072a4bd6fabcd5b515`: **657/657 тестов на Windows и 657/657 на Ubuntu**, 0 ошибок и 0 пропусков. Тесты покрывают оба транспортных формата, нормализацию tool calls, продолжение диалога после одобрения/отклонения, несколько вызовов в одной партии, доступ к MemoryStore через разрешённое действие и отсутствие автоматического исполнения.
 
-Пользователь напрямую проверил Ministral 3:3B через Ollama, включая структурированный tool call и ручной полный round-trip. Это не live-проверка адаптера внутри приложения Kapuna_Core. Повторный `npm test` в Windows PowerShell завершён успешно: 649/649 тестов.
+Пользователь напрямую проверил Ministral 3:3B через Ollama, включая структурированный tool call и ручной полный round-trip. Это не live-проверка адаптера внутри приложения Kapuna_Core. Последняя проверка GitHub Actions #330 — 657/657 на Windows и Ubuntu; запуск реальной модели через приложение остаётся отдельным рубежом.
 
 ## English
 
@@ -88,6 +88,6 @@ If the model returns no tool call, this does **not** mean memory was read. The C
 
 ### Verification
 
-Current automated checkpoint: **649/649 tests, 0 failures** under Node.js 22.16.0. Verification was run in Windows PowerShell. Tests cover both transport formats, tool-call normalization, follow-up after approval/rejection, multiple calls per batch, permitted MemoryStore access, and prevention of automatic execution.
+Latest automated verification, GitHub Actions #330 for commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`: **657/657 tests on Windows and 657/657 on Ubuntu**, with 0 failures and 0 skipped tests. Tests cover both transport formats, tool-call normalization, follow-up after approval/rejection, multiple calls per batch, permitted MemoryStore access, and prevention of automatic execution.
 
-The user directly tested Ministral 3:3B through Ollama, including a structured tool call and a complete manual round trip. This is not a live test of the adapter inside Kapuna_Core. A fresh `npm test` in Windows PowerShell completed successfully: 649/649 tests.
+The user directly tested Ministral 3:3B through Ollama, including a structured tool call and a complete manual round trip. This is not a live test of the adapter inside Kapuna_Core. The latest GitHub Actions #330 passed 657/657 on Windows and Ubuntu; a live model call through the application remains a separate gate.
