@@ -1,12 +1,12 @@
 # Kapuna_Core LLM Readiness Report
 
-**Current checkpoint / 2026-12-22:** GitHub `main` is at commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) completed successfully: 657/657 on Ubuntu and 657/657 on Windows, with no failures or skipped tests. Laboratory token-ID parity is confirmed for the 343-case corpus against the active Ollama 0.32.6 runner. The production prompt counter matches two short cases but differs by +2 for the long-System case and +7 for the multi-line-User case; the no-System fallback is intentionally rejected. Production tokenizer code is unchanged; real LLM integration remains deferred.
+**Current checkpoint / 2026-12-22:** The inspected code/CI baseline is commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent commits on current `main` in this audit are documentation-only. GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) completed successfully: 657/657 on Ubuntu and 657/657 on Windows, with no failures or skipped tests. Laboratory token-ID parity is confirmed for the 343-case corpus against the active Ollama 0.32.6 runner. The production prompt counter matches two short cases but differs by +2 for the long-System case and +7 for the multi-line-User case; the no-System fallback is intentionally rejected. Production tokenizer code is unchanged; real LLM integration remains deferred.
 
 
 [🇬🇧 English](LLM_READINESS_REPORT.en.md) | [🇷🇺 Русский](LLM_READINESS_REPORT.md)
 
 Checkpoint date: 2026-12-22
-Status: **Native tool-call transport and the approval-gated follow-up cycle are implemented; live model compatibility and Windows verification remain pending.**
+Status: **Native tool-call transport and the approval-gated follow-up cycle are implemented; live model compatibility through the application adapter and interactive Windows Vision verification remain pending. Automated Windows CI has passed.**
 
 ## Verified environment
 
