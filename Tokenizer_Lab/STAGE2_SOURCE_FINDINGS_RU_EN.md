@@ -45,7 +45,7 @@ The user-exported file was validated locally:
 
 In llama.cpp `b10242`, each GPT-2 merge string is parsed into a (left-byte-string, right-byte-string) pair and the original array index `i` is stored as its BPE priority. `find_bpe_rank(left, right)` queries this pair table. The vocabulary rank of the concatenated output token is a separate identifier and is not the merge priority.
 
-**Asset handling:** the validated JSON export remains a local research asset at this checkpoint; this document records its exact checksum and validation. It is not a model weight. Before adding the 3.68 MB export to public Git, verify redistribution/provenance requirements for the exported model-derived data. Do not silently substitute a regenerated file without rechecking the SHA-256.
+**Asset handling:** the exact exported JSON byte stream is preserved in ordered parts under `Tokenizer_Lab/merge-table-parts/`. Run `node Tokenizer_Lab/assemble-merge-table.cjs` to restore the original 3,680,903-byte file and verify its original SHA-256. Provenance and license context are documented in `Tokenizer_Lab/MERGE_TABLE_PROVENANCE.md`. Do not silently substitute a regenerated export.
 
 ## 4. Consequences for the JavaScript implementation / Последствия для JS
 
@@ -106,3 +106,8 @@ The User-only count (Mistral Common 13; Ollama 563) is a separate fallback-templ
 - llama.cpp `b10242`: `src/unicode.cpp` — Unicode pre-tokenizer splitting.
 
 No production source code, model configuration, Ollama `num_ctx`, or real LLM activation was changed by this research.
+
+
+## 9. Merge-table asset preservation / Сохранение merge-таблицы
+
+The complete original merge-table export is committed as byte-exact ordered parts. The assembly script verifies SHA-256 `7663C1C25DB059ED473AB21D85BA53F3DF50C48747296737990F0CFABE58AE30` and 269,443 records before writing the reconstructed JSON. See [MERGE_TABLE_PROVENANCE.md](MERGE_TABLE_PROVENANCE.md).

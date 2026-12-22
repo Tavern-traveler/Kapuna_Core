@@ -83,3 +83,8 @@ The inspected JavaScript tokenizer's BPE priority lookup does not yet match llam
 ## Windows checkout integrity / Целостность checkout Windows
 
 GitHub Actions on the first documentation commit passed 649/649 on Ubuntu but exposed a Windows-only line-ending conversion issue for `Tokenizer_Lab/tekken.json`: the working-tree SHA-256 differed from the pinned asset hash, and tokenizer-dependent tests fell back or failed. A path-specific `.gitattributes` rule now disables text conversion for this exact asset. The follow-up Windows CI result is pending; do not mark the fix verified until that run completes.
+
+
+## GitHub Actions verification — 2026-12-22
+
+The follow-up commit `01fd5978af7dad838a0832c35684bba9ec1a5d60` passed the full GitHub Actions matrix after adding the path-specific `.gitattributes` rule for `Tokenizer_Lab/tekken.json`: **649/649 passed, 0 failed on Windows; 649/649 passed, 0 failed on Ubuntu**. Workflow run: [Tests #257](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001202241). This confirms the Windows line-ending conversion was the cause of the tokenizer asset SHA mismatch in the earlier run.

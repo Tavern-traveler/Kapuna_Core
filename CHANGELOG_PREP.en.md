@@ -183,3 +183,10 @@ The publication copy passed **649/649 tests** under Node.js 22.16.0 in Windows P
 - GitHub Actions exposed a Windows-only checkout issue: automatic line-ending conversion changed the working bytes of `Tokenizer_Lab/tekken.json`, causing its pinned SHA-256 check to fail and forcing the context tokenizer into its character-guarded fallback.
 - Added a path-specific Git attribute to preserve the tokenizer asset byte-for-byte on Windows and other platforms.
 - This is a repository checkout-integrity fix; the tokenizer algorithm and model configuration are unchanged.
+
+
+## 2026-12-22 — Preserve the complete GGUF merge table
+
+- Added the complete 269,443-record merge-table export as ordered byte-exact parts so the original 3,680,903-byte stream can be reconstructed without alteration.
+- Added `Tokenizer_Lab/assemble-merge-table.cjs`, which restores the JSON and verifies the original SHA-256 before writing it.
+- Added provenance and license-context documentation for the exported tokenizer metadata.

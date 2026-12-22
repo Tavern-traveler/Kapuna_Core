@@ -22,6 +22,9 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — RU/EN: native tool-call transport, allowlist, approval gate и CLI round-trip. / Native tool-call transport, allowlist, approval gate, and CLI round trip.
 - `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` — RU/EN: объединённый журнал калибровки, включая подтверждённый LF шаблона и результаты анализа BPE. / Consolidated calibration log, including confirmed template LF and BPE source findings.
 - `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md` — RU/EN: анализ исходников Ollama v0.32.6 и llama.cpp b10242, merge-таблицы GGUF и конкретных расхождений JS-токенизатора. / Source-level analysis of Ollama v0.32.6, llama.cpp b10242, the GGUF merge table, and concrete JS tokenizer mismatches.
+- `Tokenizer_Lab/MERGE_TABLE_PROVENANCE.md` — RU/EN: происхождение, контрольная сумма, лицензия и инструкция восстановления экспортированной GGUF merge-таблицы. / Provenance, checksum, license context, and restoration instructions for the exported GGUF merge table.
+- `Tokenizer_Lab/merge-table-parts/` — ordered byte-exact parts of the exported merge-table JSON; use `assemble-merge-table.cjs` to reconstruct and verify the original file.
+- `Tokenizer_Lab/assemble-merge-table.cjs` — restores the merge-table export from ordered parts and verifies its SHA-256 and record count.
 
 - `.gitignore` — RU: исключает локальные данные, журналы, секреты и другие файлы, которые нельзя добавлять в Git. EN: Excludes local data, logs, secrets, and other files that must not be committed.
 - `.gitattributes` — RU/EN: фиксирует байтовую целостность Tekken tokenizer asset, запрещая преобразование окончаний строк для `Tokenizer_Lab/tekken.json`. / Preserves the Tekken tokenizer asset byte-for-byte by disabling line-ending conversion for `Tokenizer_Lab/tekken.json`.

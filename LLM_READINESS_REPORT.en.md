@@ -145,3 +145,8 @@ The full automated suite passes **649/649** in the current prepared snapshot und
 The exact final LF in the Ollama template is confirmed to explain the +1 delta for the four controlled explicit-System prompts. Ollama v0.32.6 Mistral 3 compatibility handling can change the effective pre-tokenizer from GGUF `default` to Tekken. llama.cpp b10242 uses the original merge-table pair index as BPE priority, not the output vocabulary rank.
 
 The inspected JS tokenizer still uses the wrong source for pair priority and lacks Tekken's early whole-fragment vocabulary lookup. These are laboratory implementation targets only. Production tokenizer and real LLM activation remain unchanged; full token-ID parity is not established. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` and `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
+
+
+## GitHub Actions verification — 2026-12-22
+
+Follow-up commit `01fd5978af7dad838a0832c35684bba9ec1a5d60` passed the full GitHub Actions matrix after adding the path-specific `.gitattributes` rule for `Tokenizer_Lab/tekken.json`: **649/649 passed, 0 failed on Windows; 649/649 passed, 0 failed on Ubuntu**. Workflow run: [Tests #257](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001202241). This confirms that Windows line-ending conversion caused the tokenizer asset SHA mismatch in the earlier run.
