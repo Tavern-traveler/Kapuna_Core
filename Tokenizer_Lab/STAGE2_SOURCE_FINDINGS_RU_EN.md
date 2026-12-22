@@ -236,7 +236,7 @@ This is a materially better runtime oracle because it uses the same loaded llama
 - Ollama `v0.32.6/api/types.go`: `GenerateResponse.Context` is described as an encoding of the conversation — https://github.com/ollama/ollama/blob/v0.32.6/api/types.go
 - Ollama `v0.32.6/server/routes.go`: `/api/generate` retokenizes `prompt + generated response` to populate `res.Context` — https://github.com/ollama/ollama/blob/v0.32.6/server/routes.go
 - Ollama `v0.32.6/llm/llama_server.go`: runner `Tokenize` uses `/tokenize` with `add_special=false`; direct runner port is launched with `--port` — https://github.com/ollama/ollama/blob/v0.32.6/llm/llama_server.go
-- llama.cpp server `/tokenize` endpoint semantics: `add_special` controls BOS/EOS insertion and `parse_special` controls recognition of special-token spellings — https://github.com/ggml-org/llama.cpp/blob/b10242/examples/server/README.md
+- llama.cpp server `/tokenize` endpoint semantics: `add_special` controls BOS/EOS insertion and `parse_special` controls recognition of special-token spellings — https://github.com/ggml-org/llama.cpp/blob/b10242/tools/server/README.md
 
 
 ## 19. Full-corpus live runner differential / Полное сравнение корпуса с работающим runner
