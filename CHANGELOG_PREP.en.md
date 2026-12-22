@@ -228,3 +228,13 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 
 - The last completed exact-head CI before this documentation-only follow-up was [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) on main commit `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 on Windows and Ubuntu, 0 failures and 0 skips. The runtime/source/test baseline remains `ff718147f4c3ed909dc1562c19133a7e0d12c94c`.
 - The subsequent changes in this pass affect documentation only; runtime/source/tests are unchanged.
+
+
+## 2026-12-22 — Stage 1 closure
+
+- `Application.stop()` now awaits `logger.flush()` before shutdown completes.
+- Added deterministic tests for pending flush completion, flush-error propagation, and leaving the application out of the stopping state.
+- Added a controlled child-process interruption test before rename. It verifies the unchanged primary MemoryStore snapshot, the remaining lock owner, the detectable temporary file, owner-verified cleanup after process termination, successful reopen/integrity verification, and a subsequent successful write.
+- Stage 1 is closed for the current CLI/approval-bridge/command surfaces and the documented lifecycle/recovery scope.
+- GitHub Actions [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699): **660/660 on Windows and Ubuntu**, 0 failures, 0 skipped.
+- Stale/unknown locks remain fail-closed; automatic lock deletion was not added. Logger rotation/close APIs were not added.

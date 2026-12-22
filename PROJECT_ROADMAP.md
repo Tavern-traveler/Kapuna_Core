@@ -31,7 +31,7 @@ The project is intended to remain free to use and self-host under Apache License
 - The duplicate repository was not treated as a backup because it had not been populated and verified.
 - Runtime memory, logs, local archives, and personal data are not intended for source control.
 
-### Stage 1 — Identity, application lifecycle, and security foundation (implementation in place; final lifecycle/recovery checks remain)
+### Stage 1 — Identity, application lifecycle, and security foundation (completed; 2026-12-22)
 
 Implemented:
 - Assistant identity is loaded from configuration.
@@ -40,11 +40,16 @@ Implemented:
 - ActionRegistry validates input and rechecks permissions at execution.
 - Security audit failures block protected permission changes.
 
-Remaining:
-- The entry-point review is complete for the current CLI, approval-bridge, and command surfaces. Repeat the review whenever a new UI, plugin, service, or other host entry point is added; do not treat the current review as permanent approval of future surfaces.
-- A string actor label/context is an audit/routing label, not cryptographic authentication or proof of the caller's identity. The trusted host must establish the principal at the boundary.
-- Remaining Stage 1 verification: add a deterministic logger lifecycle test for pending writes and shutdown/flush behaviour; add a separate controlled process-interruption test during persistence and verify MemoryStore recovery plus lock cleanup. Existing file-replacement/rename-failure, restart-lifecycle, and live multi-process conflict tests are already present and must not be duplicated or misclassified as crash-interruption coverage.
-- Logger nuance: logger.flush() exists and the CLI calls it after application.stop(), but Application.stop() itself does not own/await that flush. The logger has no explicit rotate() or close() API. Do not claim rotation is implemented or introduce a rotation policy without a separate design decision.
+Verification completed:
+- The entry-point review covers the current CLI, approval-bridge, and command surfaces. Review every future UI, plugin, service, or other host entry point when it is introduced.
+- A string actor label/context is an audit/routing label, not cryptographic authentication or proof of caller identity. The trusted host must establish the principal at the boundary.
+- Logger lifecycle: deterministic tests prove pending writes are awaited by flush; Application.stop() awaits logger.flush(); flush failures propagate while the application leaves the stopping state. The logger has no explicit rotate() or close() API; log rotation is not implemented.
+- Controlled persistence interruption: a child process exits inside the rename boundary after writing its temporary snapshot. The test verifies that the primary snapshot remains unchanged, the lock belongs to the terminated child, and the orphan temporary file is detectable. It removes the lock only after observing child termination and confirming the recorded PID/host, then reopens MemoryStore, verifies integrity, confirms only committed data is present, performs a new write, and checks that no lock or temporary file remains.
+- GitHub Actions [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699) passed on the code/test commit `48cec0783b1769e3581d14b4b9b8a80135c44cd1`: **660/660 on Windows and 660/660 on Ubuntu**, 0 failures and 0 skipped tests.
+
+Operational boundary:
+- MemoryStore remains fail-closed for stale/unknown locks. The crash test performs explicit, owner-verified cleanup after the child has exited; it does not claim that MemoryStore automatically removes stale locks.
+- The current logger has no rotation or close API. Do not introduce a rotation policy without a separate design decision.
 
 ### Stage 2 — Persistent and working memory (implemented; platform and recovery review remains)
 
@@ -192,7 +197,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Дублирующий репозиторий не считался резервной копией, поскольку он не был заполнен и проверен.
 - Рабочая память, журналы, локальные архивы и личные данные не должны попадать в систему контроля версий.
 
-### Этап 1 — Идентичность, жизненный цикл приложения и основа безопасности (основная реализация готова; остаются финальные проверки жизненного цикла и восстановления)
+### Этап 1 — Идентичность, жизненный цикл приложения и основа безопасности (завершён; 2026-12-22)
 
 Реализовано:
 - Идентичность помощника загружается из конфигурации.
@@ -201,11 +206,16 @@ Kapuna_Core задуман как доброжелательный, модуль
 - ActionRegistry проверяет входные данные и повторно проверяет разрешения при выполнении.
 - Ошибки аудита блокируют защищённые изменения разрешений.
 
-Осталось:
-- Проверка точек входа завершена для текущих CLI-команд, approval bridge и command surfaces. Повторять её при добавлении новых UI, плагинов, сервисов или иных host entry points; текущая проверка не является бессрочным разрешением для будущих интерфейсов.
-- Строковая метка actor/context — метка маршрутизации и аудита, а не криптографическая аутентификация и не доказательство личности вызывающего субъекта. Доверенный host обязан установить субъекта на внешней границе.
-- Осталось: добавить детерминированный тест жизненного цикла logger для ожидающих записей и shutdown/flush; добавить отдельный контролируемый тест аварийного прерывания процесса во время сохранения, затем проверить восстановление MemoryStore и очистку блокировки. Тесты замены файлов (включая simulated rename failure), restart lifecycle и конкуренции нескольких живых процессов уже существуют — не дублировать их и не считать проверкой аварийного прерывания.
-- Уточнение по logger: logger.flush() существует, CLI вызывает его после application.stop(), но сам Application.stop() не ожидает flush. У logger нет явных API rotate() или close(). Не утверждать, что ротация реализована, и не вводить её политику без отдельного решения.
+Завершённые проверки:
+- Проверка точек входа охватывает текущие CLI, approval-bridge и command surfaces. Каждую будущую UI, plugin, service или другую точку входа host необходимо проверять при её добавлении.
+- Строковый actor label/context — это метка аудита/маршрутизации, а не криптографическая аутентификация и не доказательство личности вызывающего. Доверенный host обязан установить субъекта на внешней границе.
+- Жизненный цикл logger: детерминированные тесты подтверждают ожидание незавершённых записей методом flush; Application.stop() ожидает logger.flush(); ошибки flush передаются вызывающему, а приложение выходит из состояния stopping. У logger нет явных API rotate() или close(); ротация журналов не реализована.
+- Контролируемое прерывание сохранения: дочерний процесс завершается внутри границы rename после записи временного снимка. Тест подтверждает неизменность основного снимка, принадлежность блокировки завершившемуся дочернему процессу и обнаружение оставшегося временного файла. Блокировка удаляется только после подтверждения завершения процесса и сверки записанных PID/host. Затем MemoryStore открывается заново, проверяется целостность, подтверждается наличие только зафиксированных данных, выполняется новая запись и проверяется отсутствие блокировки и временных файлов.
+- GitHub Actions [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699) успешно прошёл на коммите кода и тестов `48cec0783b1769e3581d14b4b9b8a80135c44cd1`: **660/660 на Windows и 660/660 на Ubuntu**, 0 ошибок и 0 пропусков.
+
+Эксплуатационные ограничения:
+- MemoryStore сохраняет fail-closed поведение для устаревших и неизвестных блокировок. Crash-тест выполняет явную очистку после подтверждения завершения и владельца процесса; автоматическое удаление stale lock самим MemoryStore не заявляется.
+- У logger нет API ротации или закрытия. Не вводить политику ротации без отдельного архитектурного решения.
 
 ### Этап 2 — Постоянная и рабочая память (реализовано; остаются платформенные проверки и восстановление)
 

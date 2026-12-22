@@ -1,8 +1,8 @@
 # Preparation status update / Обновление статуса подготовки
 
 **Date / Дата:** 2026-12-22
-**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main); verified runtime/source/test baseline / проверенная база runtime/исходников/тестов: `ff718147f4c3ed909dc1562c19133a7e0d12c94c`.
-**Status / Статус:** PR #13 was merged into `main` on 2026-12-22; the documentation reconciliation is in the main branch, not under review. The last completed exact-head CI before this documentation-only follow-up was [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) on main commit `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 on Windows and Ubuntu, 0 failures and 0 skips. The runtime/source/test baseline remains `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. Stage 1 remains open for logger lifecycle and controlled process-interruption/recovery tests. Production prompt-count calibration remains open. / PR #13 объединён в `main` 2026-12-22; сверка документации находится в основной ветке и не проходит review. Последний завершённый CI точного HEAD перед этим документационным обновлением — [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) для коммита main `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 на Windows и Ubuntu, 0 ошибок и 0 пропусков. База runtime/исходников/тестов остаётся `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. Stage 1 остаётся открытым из-за теста жизненного цикла logger и контролируемого теста аварийного прерывания/восстановления. Калибровка production prompt counter остаётся открытой.
+**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main); verified code/test commit / проверенный коммит кода и тестов: `48cec0783b1769e3581d14b4b9b8a80135c44cd1`.
+**Status / Статус:** Stage 1 is complete for the current implementation scope. GitHub Actions [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699) passed 660/660 on Windows and Ubuntu, 0 failures, 0 skips. Production prompt-count calibration remains open; real LLM activation remains deferred. / Этап 1 завершён в рамках текущего объёма реализации. GitHub Actions [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699) прошёл: 660/660 на Windows и Ubuntu, 0 ошибок и 0 пропусков. Калибровка production prompt counter остаётся открытой; реальная LLM-интеграция отложена.
 
 ## Superseding verification / Актуальная проверка (2026-12-22)
 
@@ -59,3 +59,14 @@ The multi-task planner, multi-agent orchestration, real LLM activation, live app
 ## Children, older adults, and accessibility / Дети, пожилые люди и доступность
 
 The project is experimental and not designed or evaluated for independent child use; no child mode exists. Any future child-facing mode requires age-appropriate design, guardian/teacher safeguards, data minimisation, and a dedicated safety/privacy review. Older adults and veterans are intended audiences for future accessible interaction, but no dedicated mode has been implemented or user-tested. The assistant is not a substitute for medical, legal, financial, emergency, or other professional services. / Проект экспериментальный, не разработан и не проверен для самостоятельного использования детьми; детского режима нет. Любой будущий режим для детей потребует возрастного проектирования, safeguards для родителей/педагогов, минимизации данных и отдельного аудита безопасности/конфиденциальности. Пожилые люди и ветераны входят в предполагаемую аудиторию будущих доступных сценариев, но отдельный режим не реализован и не проверен с пользователями. Помощник не заменяет медицинские, юридические, финансовые, экстренные и другие профессиональные службы.
+
+
+## Stage 1 closure / Закрытие Stage 1 (2026-12-22)
+
+The logger now flushes as part of Application.stop(); deterministic tests cover pending writes, flush waiting, and flush-error propagation. A controlled child-process interruption test exercises the persistence boundary before rename, confirms the old snapshot remains valid, verifies the terminated lock owner, performs owner-verified cleanup, and confirms MemoryStore can reopen and accept a subsequent write without leftover temporary or lock files.
+
+GitHub Actions #438 passed 660/660 on Windows and Ubuntu. Stale/unknown MemoryStore locks remain fail-closed and are not automatically deleted. Logger rotation/close APIs remain unimplemented.
+
+Журнал теперь сбрасывает очередь в рамках Application.stop(); детерминированные тесты проверяют ожидающие записи, ожидание flush и передачу ошибок flush. Контролируемый тест аварийно завершает дочерний процесс до rename, подтверждает сохранность прежнего снимка, проверяет владельца оставшейся блокировки, выполняет безопасную очистку и убеждается, что MemoryStore снова открывается и принимает запись без оставшихся временных файлов и lock-файла.
+
+GitHub Actions #438 прошёл: 660/660 на Windows и Ubuntu. Устаревшие/неизвестные блокировки MemoryStore остаются fail-closed и автоматически не удаляются. API ротации/закрытия logger не реализованы.

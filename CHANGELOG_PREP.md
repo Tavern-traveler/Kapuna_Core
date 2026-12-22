@@ -324,3 +324,13 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 
 - Последний завершённый CI точного HEAD перед этим документационным обновлением — [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) для коммита main `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 на Windows и Ubuntu, 0 ошибок и 0 пропусков. База runtime/исходников/тестов остаётся `ff718147f4c3ed909dc1562c19133a7e0d12c94c`.
 - Последующие изменения этого прохода затрагивают только документацию; runtime/исходники/тесты не менялись.
+
+
+## 2026-12-22 — закрытие Stage 1
+
+- В `Application.stop()` добавлено ожидание `logger.flush()` перед завершением остановки.
+- Добавлены детерминированные тесты: ожидание незавершённого flush, передача ошибки flush и корректный выход приложения из состояния stopping.
+- Добавлен тест аварийного завершения дочернего процесса до rename: проверяются неизменность основного снимка MemoryStore, владелец оставшейся блокировки, обнаружение временного файла, безопасная очистка после подтверждённого завершения процесса, повторное открытие, целостность и успешная последующая запись.
+- Stage 1 закрыт в рамках текущих CLI/approval-bridge/command surfaces и описанного lifecycle/recovery scope.
+- GitHub Actions [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699): **660/660 на Windows и Ubuntu**, 0 ошибок, 0 пропусков.
+- Stale/unknown locks остаются fail-closed; автоматическое удаление блокировок не добавлено. API ротации/закрытия logger не добавлены.

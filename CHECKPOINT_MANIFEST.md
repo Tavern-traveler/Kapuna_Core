@@ -5,28 +5,28 @@
 **Видимость / Visibility:** Public / Публичный
 **Целевая ветка / Target branch:** `main`
 **Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main).
-**Code baseline / База кода:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; the intervening audit commits were documentation-only.
+**Verified code/test commit / Проверенный коммит кода и тестов:** `48cec0783b1769e3581d14b4b9b8a80135c44cd1`. The current checkpoint's verification is recorded below.
 
 > Verified runtime/source/test baseline: `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) completed successfully for that unchanged code/test tree: 657/657 tests on Ubuntu and Windows, 0 failures and 0 skipped tests. The later main commits in this documentation pass change documentation only.
 > Проверенная база runtime/исходников/тестов: `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) успешно завершился для этого неизменённого дерева кода и тестов: 657/657 на Ubuntu и Windows, 0 ошибок и пропусков. Последующие коммиты main в этой сверке меняют только документацию.
 
 ## Current verification / Текущая проверка
 
-- Previous exact-head checkpoint before this documentation-only follow-up: main commit `922b9caad7090689affc649bf0f3e1d0438c8ff3` passed GitHub Actions [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418): **657/657 on Windows and Ubuntu**, 0 failures, 0 skipped. Runtime/source/test baseline remains `ff718147f4c3ed909dc1562c19133a7e0d12c94c`.
-
-- Verified code/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c`: GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) — **success**. The subsequent documentation-only reconciliation does not change the tested runtime/source/test tree.
-- Windows: **657/657 passed, 0 failed, 0 skipped**.
-- Ubuntu: **657/657 passed, 0 failed, 0 skipped**.
+- Current verified code/test commit: `48cec0783b1769e3581d14b4b9b8a80135c44cd1`. GitHub Actions [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699) completed successfully on both matrix jobs.
+- Windows: **660/660 passed, 0 failed, 0 skipped**.
+- Ubuntu: **660/660 passed, 0 failed, 0 skipped**.
+- The run includes deterministic logger flush tests, Application.stop() flush ownership tests (pending flush and flush failure), and the controlled child-process interruption/recovery test for MemoryStore.
+- The crash test confirms that the primary snapshot survives interruption before rename; the test verifies the terminated lock owner, performs explicit owner-verified lock/temp-file cleanup, then verifies integrity and a successful subsequent write. MemoryStore does not automatically delete stale/unknown locks; it remains fail-closed.
+- Logger has no explicit rotate() or close() API; log rotation is not implemented.
 - CI workflow uses Node.js 22, `npm ci`, the full Node test suite, Python diagnostic syntax checks, native C++ regex-harness compilation, and the original Tekken 343-case Mistral Common parity diagnostic.
-- Separate user-run local test: the Tokenizer Lab matched all 343 diagnostic cases exactly against the active Ollama 0.32.6 llama.cpp runner. This local runtime result is not the same test as the Mistral Common diagnostic run in CI.
+- Separate user-run local test: the Tokenizer Lab matched all 343 diagnostic cases exactly against the active Ollama 0.32.6 llama.cpp runner. This local runtime result is distinct from CI's Mistral Common reference test.
 - Tekken asset SHA-256: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`.
-- Merge table SHA-256: `7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30`.
+- Merge table SHA-256: `7663C1C25DB059ED473AB21D85BA53F3DF50C48747296737990F0CFABE58AE30`.
 - Production prompt counter remains open: short explicit-System fixtures match Ollama (29, 25); long-System differs by +2 (206 vs 204); multiline-User differs by +7 (120 vs 113). User-only fallback: production counter fails closed; Ollama reports 563.
 - Runtime: Ollama 0.32.6, `ministral-3:3b`, `num_ctx=4096`; do not change context size.
 - The informational native compatibility-regex differential uses `continue-on-error: true`; its non-zero diagnostic result is not a failed workflow.
 - Earlier local transfer/hash checks are historical and do not replace a fresh local integrity audit of the current checkout.
-- Stage 1 remains open: logger lifecycle/flush ownership and controlled process interruption/recovery tests are not yet complete. Existing file-replacement (including simulated rename failure), restart-lifecycle, and live multi-process conflict tests are already covered; they are not substitutes for crash-interruption testing.
-- The current entry-point review covers the existing CLI, approval bridge, and command surfaces. Repeat it whenever a new host/UI/plugin/service entry point is introduced.
+- Stage 1 is complete for the currently implemented CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Review any future host entry point when it is introduced.
 
 ## Prepared capabilities / Подготовленные возможности
 

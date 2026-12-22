@@ -137,3 +137,21 @@ Stage 1 documentation cross-check:
 - SECURITY.md now explicitly states that a string actor label/context is not authentication; this caveat is part of the documentation reconciliation.
 
 The repository-level audit remains bounded: current branch protection/rulesets, full-history secret scanning, exhaustive licence/provenance review, and local checkout integrity still require their separately stated checks.
+
+
+## 10. Stage 1 closure and superseding exact-head verification / Закрытие Stage 1 и актуальная проверка HEAD
+
+GitHub Actions [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699) passed for code/test commit `48cec0783b1769e3581d14b4b9b8a80135c44cd1`: **660/660 on Windows and 660/660 on Ubuntu**, 0 failures, 0 skipped. Both matrix jobs completed successfully.
+
+Stage 1 is closed for the currently implemented scope:
+- deterministic logger pending-write/flush test;
+- Application.stop() waits for logger.flush();
+- flush errors propagate while the application leaves the stopping state;
+- controlled child-process termination before rename;
+- unchanged primary MemoryStore snapshot and verified lock owner;
+- owner-verified lock cleanup after child termination;
+- successful MemoryStore reopen, integrity verification, subsequent write, and absence of leftover lock/temp files.
+
+Important boundary: MemoryStore does not automatically remove stale or unknown locks; fail-closed behavior is retained. The test removes the lock only after the child has exited and its recorded PID/host have been checked. The logger has no rotate()/close() API, and rotation is not implemented.
+
+The current entry-point review covers existing CLI, approval bridge, and command surfaces; future host entry points must be reviewed when introduced. A string actor label/context is not authentication. This remains a bounded repository audit, not a full-history security, licence/provenance, or local-checkout integrity certification.
