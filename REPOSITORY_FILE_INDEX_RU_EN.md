@@ -67,7 +67,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `STAGE2_MEMORY_PROGRESS.md` — RU: отчёт о развитии памяти и связанных функций второго этапа. EN: Progress report on memory and related features in stage two.
 - `THIRD_PARTY_MATERIALS_POLICY_RU_EN.md` — RU: двуязычные правила проверки лицензий, происхождения и безопасности сторонних материалов. EN: Bilingual policy for reviewing third-party material licences, provenance, and safety.
 - `THIRD_PARTY_NOTICES.md` — RU: перечень уведомлений о сторонних компонентах и материалах. EN: Notices for third-party components and materials.
-- `index_info.txt` — RU: краткое назначение корневой точки входа и сборки компонентов приложения. EN: Short guide to the application's root entry point and component composition.
+- `index_info.md` — RU: краткое назначение корневой точки входа и сборки компонентов приложения. EN: Short guide to the application's root entry point and component composition.
 - `package.json` — RU: имя и версия пакета, описание, команды npm и зависимости проекта. EN: Package name and version, description, npm scripts, and project dependencies.
 - `package-lock.json` — RU: фиксирует точные версии npm-зависимостей для воспроизводимой установки. EN: Locks exact npm dependency versions for reproducible installation.
 
@@ -75,42 +75,42 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 - `config/README.md` — RU: назначение каталога конфигурации и правила обращения с его файлами. EN: Purpose of the configuration directory and guidance for its files.
 - `config/assistant.json` — RU: имя, техническое имя, описание и визуальные параметры Карины. EN: Karina's display name, technical name, description, and visual settings.
-- `config/assistant_info.txt` — RU: поясняет структуру и назначение конфигурации помощника. EN: Explains the assistant configuration structure and purpose.
+- `config/assistant_info.md` — RU: поясняет структуру и назначение конфигурации помощника. EN: Explains the assistant configuration structure and purpose.
 - `config/llm.json` — RU: безопасная конфигурация LLM, выключенная по умолчанию. EN: Safe LLM configuration, disabled by default.
 - `config/llm.mock.json` — RU: отдельный профиль явного запуска локального mock-провайдера для тестов. EN: Separate opt-in profile for running the local mock provider in tests.
-- `config/llm_info.txt` — RU: описывает параметры и безопасное состояние LLM-конфигурации. EN: Describes LLM configuration settings and its safe default state.
+- `config/llm_info.md` — RU: описывает параметры и безопасное состояние LLM-конфигурации. EN: Describes LLM configuration settings and its safe default state.
 - `config/vision.json` — RU: независимая конфигурация локальной Visual-модели. EN: Independent configuration for the local visual model.
 - `config/llm.ollama.template.json` — RU: выключенный шаблон конфигурации для будущего явного включения Ollama. EN: Disabled configuration template for future explicit Ollama activation.
 - `config/llm.openai-compatible.template.json` — RU: выключенный шаблон совместимого chat-completions endpoint. EN: Disabled template for a compatible chat-completions endpoint.
-- `config/permission_info.txt` — RU: объясняет различие между каталогом допустимых прав и выданными разрешениями. EN: Explains the difference between the permission catalogue and granted permissions.
+- `config/permission_info.md` — RU: объясняет различие между каталогом допустимых прав и выданными разрешениями. EN: Explains the difference between the permission catalogue and granted permissions.
 - `config/permissions.json` — RU: список разрешений, фактически выданных экземпляру приложения. EN: List of permissions actually granted to the application instance.
 - `logs/.gitkeep` — RU: сохраняет пустой каталог журналов в Git без самих журналов. EN: Keeps the empty log directory in Git without committing log data.
 - `logs/README.md` — RU: объясняет назначение локальных журналов и запрет на публикацию их содержимого. EN: Explains local log storage and why log contents must not be published.
 - `memory/.gitkeep` — RU: сохраняет пустой каталог памяти в Git без пользовательских данных. EN: Keeps the empty memory directory in Git without user data.
 - `memory/README.md` — RU: описывает локальное хранение данных памяти и правила их исключения из Git. EN: Describes local memory storage and its exclusion from Git.
-- `memory/store_info.txt` — RU: справка о формате постоянного хранилища памяти. EN: Guide to the persistent memory-store format.
+- `memory/store_info.md` — RU: справка о формате постоянного хранилища памяти. EN: Guide to the persistent memory-store format.
 
 ## Application source / Исходный код приложения
 
 ### Actions / Действия
 - `src/actions/action-registry.js` — RU: регистрирует действия, проверяет входные схемы и контролирует выполнение через разрешения. EN: Registers actions, validates input schemas, and gates execution through permissions.
-- `src/actions/action_core_info.txt` — RU: описывает архитектуру реестра действий и системные правила выполнения. EN: Documents the action registry architecture and execution rules.
+- `src/actions/action_core_info.md` — RU: описывает архитектуру реестра действий и системные правила выполнения. EN: Documents the action registry architecture and execution rules.
 - `src/actions/core-actions.js` — RU: содержит встроенные действия памяти, знаний и приложения. EN: Implements built-in memory, knowledge, and application actions.
 
 ### Commands / Команды
 - `src/commands/command-registry.js` — RU: регистрирует команды CLI и проверяет доступ к ним. EN: Registers CLI commands and checks access to them.
-- `src/commands/commandREG_corecomm_info.txt` — RU: справка по реестру команд и встроенным CLI-командам. EN: Guide to the command registry and built-in CLI commands.
+- `src/commands/commandREG_corecomm_info.md` — RU: справка по реестру команд и встроенным CLI-командам. EN: Guide to the command registry and built-in CLI commands.
 - `src/commands/core-commands.js` — RU: определяет системные команды, включая управление памятью и LLM-сессией. EN: Defines system commands, including memory operations and LLM-session commands.
 
 ### Configuration loaders / Загрузчики конфигурации
 - `src/config/assistant-config.js` — RU: загружает и проверяет конфигурацию идентичности помощника. EN: Loads and validates the assistant identity configuration.
-- `src/config/assistant-config_info.txt` — RU: описывает загрузчик конфигурации помощника и его проверки. EN: Documents the assistant configuration loader and its validation.
+- `src/config/assistant-config_info.md` — RU: описывает загрузчик конфигурации помощника и его проверки. EN: Documents the assistant configuration loader and its validation.
 - `src/config/llm-config.js` — RU: проверяет настройки LLM и параметры зарегистрированных провайдеров. EN: Validates LLM settings and registered provider configuration.
-- `src/config/llm-config_info.txt` — RU: справка по безопасной загрузке и проверке LLM-конфигурации. EN: Guide to safe LLM configuration loading and validation.
+- `src/config/llm-config_info.md` — RU: справка по безопасной загрузке и проверке LLM-конфигурации. EN: Guide to safe LLM configuration loading and validation.
 - `src/config/vision-config.js` — RU: проверяет и загружает отдельную конфигурацию Vision. EN: Validates and loads the independent Vision configuration.
 
 ### Core / Ядро
-- `src/core/app,line,pars,hand,log,res_info.txt` — RU: общий справочник по жизненному циклу приложения, CLI, парсеру, логгеру и результатам. EN: Combined guide to application lifecycle, CLI, parser, logger, and result handling.
+- `src/core/app,line,pars,hand,log,res_info.md` — RU: общий справочник по жизненному циклу приложения, CLI, парсеру, логгеру и результатам. EN: Combined guide to application lifecycle, CLI, parser, logger, and result handling.
 - `src/core/application.js` — RU: управляет запуском, остановкой и состоянием приложения. EN: Manages application startup, shutdown, and lifecycle state.
 - `src/core/command-line.js` — RU: реализует интерактивную командную строку помощника. EN: Implements the assistant's interactive command-line interface.
 - `src/core/command-parser.js` — RU: разбирает текстовую строку пользователя в команду и аргументы. EN: Parses user input into a command and its arguments.
@@ -120,18 +120,18 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 ### Entry point / Точка входа
 - `src/index.js` — RU: собирает компоненты, связывает зависимости, регистрирует действия и команды, запускает приложение. EN: Composes components, wires dependencies, registers actions and commands, and starts the application.
-- `src/index_info.txt` — RU: подробная справка по порядку инициализации и связям компонентов. EN: Detailed guide to initialization order and component relationships.
+- `src/index_info.md` — RU: подробная справка по порядку инициализации и связям компонентов. EN: Detailed guide to initialization order and component relationships.
 
 ### Knowledge / Знания
-- `src/knowledge/Knowled_info.txt` — RU: справка по движку знаний и формированию контекста. EN: Guide to the knowledge engine and context construction.
-- `src/knowledge/MemoryRecall_info.txt` — RU: описывает поиск и извлечение релевантных воспоминаний. EN: Documents retrieval of relevant memories.
+- `src/knowledge/Knowled_info.md` — RU: справка по движку знаний и формированию контекста. EN: Guide to the knowledge engine and context construction.
+- `src/knowledge/MemoryRecall_info.md` — RU: описывает поиск и извлечение релевантных воспоминаний. EN: Documents retrieval of relevant memories.
 - `src/knowledge/knowledge-context-builder.js` — RU: собирает ограниченный контекст из знаний и памяти для дальнейшей обработки. EN: Builds bounded context from knowledge and memory for downstream processing.
 - `src/knowledge/knowledge-engine.js` — RU: анализирует записи памяти и связи между ними. EN: Analyzes memory entries and their relationships.
 - `src/knowledge/memory-recall-engine.js` — RU: ищет и ранжирует подходящие воспоминания. EN: Searches and ranks relevant memories.
 
 ### LLM / Языковая модель
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — RU: описание нативного tool calling, ограниченного allowlist и CLI-подтверждений. EN: Guide to native tool calling, the restricted allowlist, and CLI approvals.
-- `src/llm/LLMToolRequestOrchestrator_info.txt` — RU: описывает ограниченный многоходовый цикл tool calling и CLI-подтверждений. EN: Documents the bounded multi-turn tool-calling and CLI approval cycle.
+- `src/llm/LLMToolRequestOrchestrator_info.md` — RU: описывает ограниченный многоходовый цикл tool calling и CLI-подтверждений. EN: Documents the bounded multi-turn tool-calling and CLI approval cycle.
 - `src/llm/cli-approval-bridge.js` — RU: связывает явное подтверждение пользователя в CLI с безопасным шлюзом действий. EN: Connects explicit CLI user approval to the trusted action-approval gate.
 - `CONTEXT_MANAGER_RU_EN.md` — RU/EN: архитектура, ограничения, бюджет и границы безопасности ContextManager. / Bilingual guide to ContextManager architecture, limits, budgeting, and safety boundaries.
 - `src/llm/context-manager.js` — RU/EN: координирует проверку размера сообщений, истории и доступного бюджета контекста. / Coordinates validation of message size, history, and available context budget.
@@ -140,16 +140,16 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `src/llm/conversation-session.js` — RU: управляет текстовой сессией, ограниченной историей и временным дополнительным контекстом. EN: Manages the text session, bounded history, and ephemeral supplemental context.
 - `src/llm/index.js` — RU: экспортирует публичные классы и интерфейсы LLM-слоя. EN: Exports the public classes and interfaces of the LLM layer.
 - `src/llm/llm-client.js` — RU: проверяет запросы, ограничивает бюджеты ввода/вывода, выбирает провайдера и нормализует ответы и ошибки. EN: Validates requests, selects a provider, and normalizes responses and errors.
-- `src/llm/llm_info.txt` — RU: обзор архитектуры, границы доверия и ограничения LLM-слоя. EN: Overview of LLM architecture, trust boundaries, and limitations.
+- `src/llm/llm_info.md` — RU: обзор архитектуры, границы доверия и ограничения LLM-слоя. EN: Overview of LLM architecture, trust boundaries, and limitations.
 - `src/llm/runtime-context.js` — RU: передаёт модели доверенные сведения о настроенном провайдере и model tag, не раскрывая секреты. EN: supplies trusted configured provider/model-tag metadata without exposing secrets.
-- `src/llm/runtime-context_info.txt` — RU: описывает доверенные метаданные идентичности runtime и границы их достоверности. EN: documents trusted runtime identity metadata and its limits.
+- `src/llm/runtime-context_info.md` — RU: описывает доверенные метаданные идентичности runtime и границы их достоверности. EN: documents trusted runtime identity metadata and its limits.
 - `src/llm/provider-error.js` — RU: определяет типизированные ошибки LLM-провайдеров. EN: Defines typed LLM provider errors.
 - `src/llm/provider-registry.js` — RU: хранит зарегистрированные адаптеры и проверяет их возможности. EN: Stores registered adapters and validates their capabilities.
 - `src/llm/providers/mock-provider.js` — RU: имитирует ответы модели для повторяемых тестов без сети. EN: Simulates model responses for deterministic tests without network access.
 - `src/llm/providers/ollama-provider.js` — RU: локальный адаптер Ollama chat/tool calling с loopback-only endpoint, отменой и нормализацией вызовов. EN: Local Ollama chat/tool-call adapter with a loopback-only endpoint, cancellation, and normalized tool results.
-- `src/llm/providers/ollama-provider_info.txt` — RU: справка по ограничениям и настройке Ollama adapter. EN: Guide to the Ollama adapter configuration and limitations.
+- `src/llm/providers/ollama-provider_info.md` — RU: справка по ограничениям и настройке Ollama adapter. EN: Guide to the Ollama adapter configuration and limitations.
 - `src/llm/providers/openai-compatible-provider.js` — RU: адаптер для совместимых chat-completions API с безопасной обработкой endpoint и ключей. EN: Adapter for compatible chat-completions APIs with safe endpoint and key handling.
-- `src/llm/providers/openai-compatible-provider_info.txt` — RU: описание настроек и ограничений OpenAI-compatible adapter. EN: OpenAI-compatible adapter configuration and limitations.
+- `src/llm/providers/openai-compatible-provider_info.md` — RU: описание настроек и ограничений OpenAI-compatible adapter. EN: OpenAI-compatible adapter configuration and limitations.
 - `src/llm/providers/http-utils.js` — RU: ограниченное потоковое чтение HTTP-ответов. EN: Bounded streaming reads for HTTP responses.
 - `src/llm/tool-approval-gate.js` — RU: хранит предложения действий и требует явного доверенного подтверждения перед выполнением. EN: Holds action proposals and requires explicit trusted approval before execution.
 - `src/llm/tool-proposal-validator.js` — RU: проверяет предложения модели по списку разрешённых инструментов и схемам действий. EN: Validates model proposals against the allowed-tool list and action schemas.
@@ -170,19 +170,19 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `src/vision/ollama-vision-provider.js` — RU: передаёт изображение локальной Visual-модели через Ollama. EN: Sends images to a local visual model through Ollama.
 - `src/vision/vision-provider-registry.js` — RU: регистрирует независимые адаптеры анализа изображений. EN: Registers independent image-analysis adapters.
 - `src/vision/vision-service.js` — RU: общий сервис Vision с лимитами, отменой и нормализацией результатов. EN: Shared Vision service with limits, cancellation, and normalized results.
-- `src/vision/vision_info.txt` — RU: описывает архитектуру, команды и безопасность подсистемы зрения. EN: Documents the Vision subsystem architecture, commands, and security.
+- `src/vision/vision_info.md` — RU: описывает архитектуру, команды и безопасность подсистемы зрения. EN: Documents the Vision subsystem architecture, commands, and security.
 
 ### Memory / Память
-- `src/memory/WorkingMemoryStore_info.txt` — RU: справка о временной рабочей памяти и её жизненном цикле. EN: Guide to temporary working memory and its lifecycle.
+- `src/memory/WorkingMemoryStore_info.md` — RU: справка о временной рабочей памяти и её жизненном цикле. EN: Guide to temporary working memory and its lifecycle.
 - `src/memory/memory-store.js` — RU: реализует постоянное хранилище записей, отношений и истории. EN: Implements persistent storage for entries, relations, and history.
-- `src/memory/memory-store_info.txt` — RU: описывает формат и гарантии постоянного хранилища памяти. EN: Documents the persistent memory-store format and guarantees.
+- `src/memory/memory-store_info.md` — RU: описывает формат и гарантии постоянного хранилища памяти. EN: Documents the persistent memory-store format and guarantees.
 - `src/memory/working-memory-store.js` — RU: хранит временные задачи и состояния с контролем целостности. EN: Stores temporary tasks and states with integrity controls.
 
 ### Security / Безопасность
-- `src/security/permcon, man, logg_info.txt` — RU: общий справочник загрузчика разрешений, PermissionManager и журнала безопасности. EN: Combined guide to permission loading, PermissionManager, and security logging.
+- `src/security/permcon, man, logg_info.md` — RU: общий справочник загрузчика разрешений, PermissionManager и журнала безопасности. EN: Combined guide to permission loading, PermissionManager, and security logging.
 - `src/security/permission-config.js` — RU: загружает конфигурацию выданных разрешений и проверяет её структуру. EN: Loads the granted-permissions configuration and validates its structure.
 - `src/security/permission-catalog.js` — RU: доверенный перечень идентификаторов разрешений, допустимых в ядре. EN: Trusted list of permission identifiers accepted by the core.
-- `src/security/permission-catalog_info.txt` — RU: объясняет назначение каталога и порядок расширения списка разрешений. EN: Explains the permission catalogue and how to extend it safely.
+- `src/security/permission-catalog_info.md` — RU: объясняет назначение каталога и порядок расширения списка разрешений. EN: Explains the permission catalogue and how to extend it safely.
 - `src/security/permission-manager.js` — RU: выдаёт, отзывает и проверяет разрешения с обязательным аудитом изменений. EN: Grants, revokes, and checks permissions with mandatory change auditing.
 - `src/security/security-logger.js` — RU: записывает события безопасности в отдельный журнал. EN: Writes security events to a dedicated log.
 
@@ -197,7 +197,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `testes/command-registry.test.js` — RU: проверяет регистрацию и выполнение CLI-команд с разрешениями. EN: Tests CLI command registration and permission-gated execution.
 - `testes/core-actions.test.js` — RU: проверяет встроенные действия приложения. EN: Tests built-in application actions.
 - `testes/core-commands.test.js` — RU: проверяет встроенные команды CLI. EN: Tests built-in CLI commands.
-- `testes/documentation-bilingual.test.js` — RU: проверяет наличие русского и английского разделов в файлах `_info.txt`. EN: Checks Russian and English sections in `_info.txt` guides.
+- `testes/documentation-bilingual.test.js` — RU: проверяет наличие русского и английского разделов в файлах `_info.md`. EN: Checks Russian and English sections in `_info.md` guides.
 - `testes/error-handler.test.js` — RU: проверяет обработку и нормализацию ошибок. EN: Tests error handling and normalization.
 - `testes/fixtures/permissions-read-only.json` — RU: тестовая конфигурация только с разрешениями чтения. EN: Test fixture containing read-only permissions.
 - `testes/integration.test.js` — RU: проверяет совместную работу и изоляцию компонентов ядра. EN: Tests integrated component behaviour and isolation.

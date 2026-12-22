@@ -14,7 +14,7 @@
 Вспомогательная сериализация использует стабильное представление JSON-совместимых данных. Циклические ссылки не поддерживаются и должны быть отклонены на границе входных данных.
 
 ### MemoryRecallEngine
-Отдельный `memory-recall-engine.js` выполняет ограниченный лексический поиск по памяти только для чтения. Он не использует embeddings, не вызывает LLM и не меняет записи. Подробности находятся в `MemoryRecall_info.txt`.
+Отдельный `memory-recall-engine.js` выполняет ограниченный лексический поиск по памяти только для чтения. Он не использует embeddings, не вызывает LLM и не меняет записи. Подробности находятся в `MemoryRecall_info.md`.
 
 ### Поток данных и ограничения
 MemoryStore предоставляет записи и отношения; KnowledgeEngine анализирует их; KnowledgeContextBuilder формирует ограниченный контекст. Контекст не является проверкой истинности, разрешением на действие или инструкцией для модели. Источник и уровень достоверности должны сохраняться при дальнейшем использовании.
@@ -33,7 +33,7 @@ Transforms an analysis result into structured context for a downstream consumer,
 Helper serialization uses a stable representation of JSON-compatible data. Circular references are not supported and must be rejected at the input boundary.
 
 ### MemoryRecallEngine
-The separate `memory-recall-engine.js` performs bounded, read-only lexical retrieval over memory. It does not use embeddings, call an LLM, or modify records. See `MemoryRecall_info.txt`.
+The separate `memory-recall-engine.js` performs bounded, read-only lexical retrieval over memory. It does not use embeddings, call an LLM, or modify records. See `MemoryRecall_info.md`.
 
 ### Data flow and limitations
 MemoryStore supplies records and relations; KnowledgeEngine analyses them; KnowledgeContextBuilder creates bounded context. Context construction is not truth verification, action authorization, or an instruction to a model. Source and confidence metadata must remain available to downstream consumers.

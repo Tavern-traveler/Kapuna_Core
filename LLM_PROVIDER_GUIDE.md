@@ -41,7 +41,7 @@ An adapter must validate and normalize responses, bound transport reads, honor `
 4. Register the adapter in the trusted composition root in `src/index.js`.
 5. Add strict configuration that defaults to `enabled: false`.
 6. Test success, malformed/oversized responses, cancellation, timeout, auth/rate/context errors, and unsupported features.
-7. Update RU/EN `_info.txt`, provider guides, and the repository file index.
+7. Update RU/EN `_info.md`, provider guides, and the repository file index.
 
 Native Anthropic or Gemini APIs require dedicated adapters. Similar message shapes do not make different provider APIs fully interchangeable.
 

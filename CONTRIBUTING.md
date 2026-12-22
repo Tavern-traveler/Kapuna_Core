@@ -28,7 +28,7 @@ npm ci
 npm test
 ```
 
-If you change documentation, keep Russian and English sections semantically equivalent. All `*_info.txt` guides must contain Russian text and an explicit English section. The automated test suite checks the presence of both languages; reviewers must still check semantic parity.
+If you change documentation, keep Russian and English sections semantically equivalent. All `*_info.md` guides must contain Russian text and an explicit English section. The automated test suite checks the presence of both languages; reviewers must still check semantic parity.
 
 ### DCO sign-off
 
@@ -70,7 +70,7 @@ npm ci
 npm test
 ```
 
-При изменении документации сохраняйте смысловую равнозначность русской и английской версий. Все справки `*_info.txt` должны содержать русский текст и явно обозначенный английский раздел. Автоматический набор тестов проверяет наличие обоих языков; смысловую равнозначность всё равно должны проверять сопровождающие.
+При изменении документации сохраняйте смысловую равнозначность русской и английской версий. Все справки `*_info.md` должны содержать русский текст и явно обозначенный английский раздел. Автоматический набор тестов проверяет наличие обоих языков; смысловую равнозначность всё равно должны проверять сопровождающие.
 
 ### Подтверждение DCO
 

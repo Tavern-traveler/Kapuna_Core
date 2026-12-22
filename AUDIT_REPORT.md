@@ -30,7 +30,7 @@ Subsequent work introduced or strengthened:
 - KnowledgeEngine, KnowledgeContextBuilder, and read-only MemoryRecallEngine;
 - provider-independent LLM contracts with a local Mock adapter;
 - proposal validation and a separate trusted approval path;
-- a bilingual documentation standard and automated presence check for Russian and English sections in `*_info.txt` guides.
+- a bilingual documentation standard and automated presence check for Russian and English sections in `*_info.md` guides.
 
 ### Current limitations
 
@@ -62,7 +62,7 @@ This report is not evidence that the project is production-ready. Real LLM provi
 - KnowledgeEngine, KnowledgeContextBuilder и MemoryRecallEngine только для чтения;
 - независимые от провайдера LLM-контракты с локальным Mock-адаптером;
 - проверка предложений и отдельный доверенный путь подтверждения;
-- двуязычный стандарт документации и автоматическая проверка наличия русской и английской секций в справках `*_info.txt`.
+- двуязычный стандарт документации и автоматическая проверка наличия русской и английской секций в справках `*_info.md`.
 
 ### Текущие ограничения
 

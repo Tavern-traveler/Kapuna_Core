@@ -43,7 +43,7 @@ This is a continuing maintenance checklist, not a claim that every security, leg
 
 ### 5. Bilingual documentation
 - [ ] Review Russian/English semantic parity for every human-facing document changed in a pull request.
-- [ ] Run the bilingual `*_info.txt` documentation test and review files it does not cover.
+- [ ] Run the bilingual `*_info.md` documentation test and review files it does not cover.
 - [ ] Check internal links, command examples, paths, and platform-specific instructions in both languages.
 - [ ] Keep implemented, experimental, planned, and unavailable features clearly separated in both languages.
 
@@ -88,7 +88,7 @@ This is a continuing maintenance checklist, not a claim that every security, leg
 
 ### 5. Двуязычная документация
 - [ ] Проверять смысловую равнозначность русской и английской версий каждого пользовательского документа, изменённого в pull request.
-- [ ] Запускать тест двуязычности справок `*_info.txt` и отдельно проверять документы, которые этот тест не охватывает.
+- [ ] Запускать тест двуязычности справок `*_info.md` и отдельно проверять документы, которые этот тест не охватывает.
 - [ ] Проверять внутренние ссылки, примеры команд, пути и инструкции для платформ на обоих языках.
 - [ ] Чётко разделять реализованные, экспериментальные, планируемые и недоступные функции в обеих языковых версиях.
 

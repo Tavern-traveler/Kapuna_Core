@@ -10,7 +10,7 @@ Typical files:
 - `working-memory.json` — short-lived tasks, promises, reminders, and temporary context managed by WorkingMemoryStore.
 - Temporary analysis and recovery files.
 
-These files are local application state, not source files. They are intentionally excluded from Git to protect user data and prevent machine-specific state from entering the repository. Working-memory records use a separate history/hash-chain and write-lock mechanism. Expired records are hidden from ordinary listings but are not automatically deleted. See `src/memory/WorkingMemoryStore_info.txt` and `src/memory/memory-store_info.txt`.
+These files are local application state, not source files. They are intentionally excluded from Git to protect user data and prevent machine-specific state from entering the repository. Working-memory records use a separate history/hash-chain and write-lock mechanism. Expired records are hidden from ordinary listings but are not automatically deleted. See `src/memory/WorkingMemoryStore_info.md` and `src/memory/memory-store_info.md`.
 
 Do not manually edit runtime memory while the application is running. Do not publish real memory files, backups, or temporary recovery data.
 
@@ -24,6 +24,6 @@ Do not manually edit runtime memory while the application is running. Do not pub
 - `working-memory.json` — краткосрочные задачи, обещания, напоминания и временный контекст, которыми управляет WorkingMemoryStore.
 - Временные файлы анализа и восстановления.
 
-Эти файлы являются локальным состоянием приложения, а не исходным кодом. Они намеренно исключены из Git для защиты пользовательских данных и предотвращения попадания данных конкретного компьютера в репозиторий. Записи рабочей памяти используют отдельную историю/hash-chain и механизм блокировки записи. Истёкшие записи скрываются из обычного списка, но автоматически не удаляются. См. `src/memory/WorkingMemoryStore_info.txt` и `src/memory/memory-store_info.txt`.
+Эти файлы являются локальным состоянием приложения, а не исходным кодом. Они намеренно исключены из Git для защиты пользовательских данных и предотвращения попадания данных конкретного компьютера в репозиторий. Записи рабочей памяти используют отдельную историю/hash-chain и механизм блокировки записи. Истёкшие записи скрываются из обычного списка, но автоматически не удаляются. См. `src/memory/WorkingMemoryStore_info.md` и `src/memory/memory-store_info.md`.
 
 Не редактируйте рабочие файлы памяти вручную во время работы приложения. Не публикуйте реальные файлы памяти, резервные копии или временные данные восстановления.
