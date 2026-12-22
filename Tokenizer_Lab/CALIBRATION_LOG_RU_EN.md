@@ -439,3 +439,14 @@ This result does not invalidate the separate 343/343 exact token-ID comparison o
 
 **Next action:** render each exact message set with the pinned Ollama v0.32.6 Go template, then compare full rendered bytes and exact token-ID sequences against the active runner `/tokenize` endpoint and the production counter. Inspect message boundaries, whitespace trimming, LF, multi-line text, and control-token placement. Do not change production code until the discrepancy is localized.
 
+
+
+## 2026-12-22 — Current GitHub CI and production prompt-counter audit / Текущий GitHub CI и аудит production prompt counter
+
+The latest published commit is `d93f648d642f3eef102dff072a4bd6fabcd5b515`. GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) completed successfully on the exact commit: Windows **657/657 passed, 0 failed, 0 skipped**; Ubuntu **657/657 passed, 0 failed, 0 skipped**. CI runs the Node.js 22 test matrix, compiles the native regex harness, checks selected Python diagnostic scripts, and runs the original Tekken 343-case diagnostic against Mistral Common. The CI 343-case result must not be described as a live Ollama runner test.
+
+The user separately ran the lab tokenizer against the active Ollama 0.32.6 llama.cpp runner and obtained 343/343 exact token-ID matches. This is a local runtime result, separate from CI.
+
+The latest live `diagnose_prompt_parity.py` run measured Ollama `prompt_eval_count`: short explicit-System cases 29 and 25; long-System 204; multi-line-User 113; user-only fallback 563. Production JS returned 29, 25, 206, and 120 for the four explicit-System cases and intentionally failed closed for user-only input. Thus production JS differs by +2 for long System and +7 for multi-line User. These deltas remain unresolved; do not modify production tokenizer/count logic until exact rendered bytes and token-ID arrays are compared.
+
+The template's rendered terminal LF is branch-dependent: explicit-System output has a final LF; the no-System fallback output does not. Keep `num_ctx=4096`. Real LLM integration remains deferred.
