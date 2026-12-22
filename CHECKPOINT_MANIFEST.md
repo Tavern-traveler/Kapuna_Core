@@ -124,3 +124,10 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 
 This checkpoint distinguishes the successful lab tokenization parity gate from the still-open production prompt-rendering/counting gate.
 
+## 2026-12-22 — Documentation structure checkpoint / Контрольная точка структуры документации
+
+- Verified branch: GitHub `main`; no branch was created or changed for this work.
+- Baseline CI before the documentation reorganization: GitHub Actions [Tests #441](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51134547726), commit `0fc6daddc29e7c075b5315cdadaf9526b88af0ab`: **662/662 on Windows and 662/662 on Ubuntu**, 0 failures, 0 skipped.
+- Windows job: `windows-latest`, Node.js 22; Ubuntu job: `ubuntu-latest`, Node.js 22. Both completed successfully. The native C++ regex harness compiled on Windows and the Linux equivalent compiled on Ubuntu.
+- Local Windows PowerShell `npm test`: **not yet recorded** for this checkpoint. No local pass is claimed; the result must be added only after the user runs it and provides the terminal summary.
+- Documentation scope for the follow-up: one new bilingual commands reference, plus the requested updates to PROJECT_ROADMAP.md, CHANGELOG_PREP.md and CHANGELOG_PREP.en.md, this manifest, and README.md. REPOSITORY_FILE_INDEX_RU_EN.md, all *_info.txt files, and audit reports are intentionally unchanged.
