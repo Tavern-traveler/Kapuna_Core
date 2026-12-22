@@ -6,12 +6,12 @@
 **Целевая ветка / Target branch:** `main`
 **Проверенная база кода и CI / Audited code and CI baseline:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent current-main commits in this audit are documentation-only.
 
-> This manifest records the audited code/CI baseline at `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent commits on current `main` in this audit update documentation only. GitHub Actions #330 passed for the baseline commit. A separate exact-head CI result is required for the final documentation commit.
-> Манифест фиксирует проверенную базу кода и CI `d93f648d642f3eef102dff072a4bd6fabcd5b515`; последующие коммиты текущей `main` в этом аудите обновляют только документацию. GitHub Actions #330 прошёл для базового коммита. Для итогового документационного коммита требуется отдельная проверка CI.
+> This manifest records the audited code/CI baseline `d93f648d642f3eef102dff072a4bd6fabcd5b515` and the final documentation-head commit `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`. GitHub Actions #330 passed the code baseline; GitHub Actions #366 also passed the final documentation head on both Ubuntu and Windows.
+> Манифест фиксирует проверенную базу кода/CI `d93f648d642f3eef102dff072a4bd6fabcd5b515` и итоговый документационный коммит `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`. GitHub Actions #330 прошёл для кодовой базы; GitHub Actions #366 также прошёл для итогового документационного коммита на Ubuntu и Windows.
 
 ## Current verification / Текущая проверка
 
-- Latest GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) for commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`: **success**.
+- Baseline GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) for commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`: **success**. Final documentation-head GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923) for commit `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`: **success**.
 - Windows: **657/657 passed, 0 failed, 0 skipped**.
 - Ubuntu: **657/657 passed, 0 failed, 0 skipped**.
 - CI workflow uses Node.js 22, `npm ci`, the full Node test suite, Python diagnostic syntax checks, native C++ regex-harness compilation, and the original Tekken 343-case Mistral Common parity diagnostic.
