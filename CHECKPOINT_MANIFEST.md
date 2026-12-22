@@ -4,7 +4,7 @@
 **Репозиторий / Repository:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)
 **Видимость / Visibility:** Public / Публичный
 **Целевая ветка / Target branch:** `main`
-**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), HEAD `922b9caad7090689affc649bf0f3e1d0438c8ff3`.
+**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main).
 **Code baseline / База кода:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; the intervening audit commits were documentation-only.
 
 > Verified runtime/source/test baseline: `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) completed successfully for that unchanged code/test tree: 657/657 tests on Ubuntu and Windows, 0 failures and 0 skipped tests. The later main commits in this documentation pass change documentation only.
@@ -12,7 +12,7 @@
 
 ## Current verification / Текущая проверка
 
-- Exact current main HEAD `922b9caad7090689affc649bf0f3e1d0438c8ff3`: GitHub Actions [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) — **success**, 657/657 on Windows and Ubuntu, 0 failures, 0 skipped. This run validates the current documentation-inclusive commit; runtime/source/test baseline remains `ff718147f4c3ed909dc1562c19133a7e0d12c94c`.
+- Previous exact-head checkpoint before this documentation-only follow-up: main commit `922b9caad7090689affc649bf0f3e1d0438c8ff3` passed GitHub Actions [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418): **657/657 on Windows and Ubuntu**, 0 failures, 0 skipped. Runtime/source/test baseline remains `ff718147f4c3ed909dc1562c19133a7e0d12c94c`.
 
 - Verified code/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c`: GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) — **success**. The subsequent documentation-only reconciliation does not change the tested runtime/source/test tree.
 - Windows: **657/657 passed, 0 failed, 0 skipped**.
