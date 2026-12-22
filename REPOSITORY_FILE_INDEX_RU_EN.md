@@ -1,6 +1,6 @@
 # Repository File Index / Каталог файлов репозитория
 
-**Publication base / База публикации:** `main` at `b92cbe23e66faf5c321b5d8ecd6968939f031223` (2026-12-22). The entries below describe the current published tree and its documented calibration checkpoint. / База публикации — `main` на `ece5f6760b38df394d33ac74045be3d080a53db7` (2026-12-21). Перечень ниже описывает текущее опубликованное дерево и документированную контрольную точку калибровки.
+**Publication base / База публикации:** `main` at `d93f648d642f3eef102dff072a4bd6fabcd5b515` (2026-12-22). The entries below describe the published tree at this commit. / База публикации — `main` на `d93f648d642f3eef102dff072a4bd6fabcd5b515` (2026-12-22). Перечень ниже описывает опубликованное дерево на этом коммите.
 
 This index explains what each tracked file is for. It describes file purpose, not the commit that last changed it. Runtime data, local model files, and private archives are intentionally not listed.
 
@@ -18,6 +18,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 ## Root files and project policies / Корневые документы и правила проекта
 
 - `PROJECT_STATUS_RU_EN.md` — RU/EN: единый актуальный обзор архитектуры, проверок, ограничений и ближайших контрольных точек. / Consolidated bilingual overview of architecture, verification, limitations, and next gates.
+- `REPOSITORY_AUDIT_RU_EN.md` — RU/EN: remote GitHub audit snapshot, current commit/CI/branch inventory, evidence boundaries, and outstanding repository-level checks. / Снимок удалённого аудита GitHub, текущий commit/CI/список веток, границы подтверждений и оставшиеся проверки уровня репозитория.
 - `CONTEXT_MANAGER_RU_EN.md` — RU/EN: архитектура ContextManager, бюджетирование контекста и ограничения безопасности. / ContextManager architecture, context budgeting, and safety boundaries.
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — RU/EN: native tool-call transport, allowlist, approval gate и CLI round-trip. / Native tool-call transport, allowlist, approval gate, and CLI round trip.
 - `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` — RU/EN: объединённый журнал калибровки, включая подтверждённый LF шаблона и результаты анализа BPE. / Consolidated calibration log, including confirmed template LF and BPE source findings.
@@ -251,9 +252,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 ## Current verification note / Примечание о текущей проверке
 
-The prepared publication copy passed 649/649 tests under Node.js 22.16.0 in Windows PowerShell; the same prepared snapshot passed 649/649 in Linux. Fresh GitHub Actions for the current snapshot have not run. The file index describes the prepared tree based on `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`; it should be checked once more against the final committed tree. / Подготовленная публикационная копия прошла 649/649 тестов под Node.js 22.16.0 в Windows PowerShell; тот же снимок прошёл 649/649 в Linux. Свежий GitHub Actions для текущего состояния ещё не запускался. Каталог описывает подготовленное дерево на базе `main` с `ece5f6760b38df394d33ac74045be3d080a53db7`; после финального коммита его нужно ещё раз сверить с опубликованным деревом.
-
-
+Latest GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) for commit `d93f648d642f3eef102dff072a4bd6fabcd5b515` passed 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and skips. The separate user-run lab comparison against the active Ollama runner passed 343/343; production prompt-count calibration remains open. See `REPOSITORY_AUDIT_RU_EN.md` for exact scope and limitations. / Последний GitHub Actions #330 для коммита `d93f648d642f3eef102dff072a4bd6fabcd5b515` прошёл 657/657 на Windows и 657/657 на Ubuntu, ошибок и пропусков нет. Отдельная пользовательская проверка лабораторной реализации против активного Ollama runner прошла 343/343; калибровка production prompt counter остаётся открытой. Точные границы проверки описаны в `REPOSITORY_AUDIT_RU_EN.md`.
 ## 2026-12-22 calibration documentation / Документация калибровки
 
 The Tokenizer Lab now records the confirmed final-LF differential, Ollama's effective Mistral 3 Tekken selection, GGUF merge-pair priority semantics, merge-table validation, and the remaining laboratory-only implementation work. Full token-ID parity is not claimed.
