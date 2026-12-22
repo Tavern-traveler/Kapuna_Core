@@ -2,7 +2,7 @@
 
 **Repository status / Статус репозитория:** Public / Публичный  
 **Default branch / Основная ветка:** `main`  
-**Current main head / Текущий HEAD main:** `12e5da571c2bdba13ec14a386b3b8805ae1bec53`; code baseline `d93f648d642f3eef102dff072a4bd6fabcd5b515` (subsequent commits through this head are documentation-only).  
+**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main); verified runtime/source/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c` (the subsequent changes are documentation-only).
 **Last reviewed / Последняя проверка:** 2026-12-22
 
 This is a continuing maintenance checklist, not a claim that every security, legal, accessibility, or release review is complete. Checked items are limited to facts verified for the stated checkpoint. Revisit it whenever source code, dependencies, repository settings, or public-facing features change.
@@ -13,10 +13,10 @@ This is a continuing maintenance checklist, not a claim that every security, leg
 
 ### 1. Confirmed repository and CI facts
 - [x] Repository visibility is public; `main` is the default branch.
-- [x] Remote branch inventory checked on 2026-12-22: `main`, `docs/public-readiness-refresh`, and `fix/karina-khitory-name` exist. The two non-main branches are diverged from current main and require maintainer review; they were not merged or deleted.
-- [ ] Current branch-protection/ruleset settings were not re-verified in this audit. The 2026-12-20 checklist recorded branch protection as enabled; treat that as a historical observation until rechecked.
+- [x] Remote branch inventory checked on 2026-12-22: `main`, `docs/public-readiness-refresh`, `docs/stage1-documentation-reconciliation`, and `fix/karina-khitory-name` exist. PR #13 merged the documentation branch into main; that remote branch remains present and is not the active development branch. The two non-main branches are diverged from current main and require maintainer review; they were not merged or deleted.
+- [ ] The GitHub Branch API currently reports `main` as protected. Detailed protection/ruleset settings could not be read with the available integration permissions.
 - [x] GitHub Actions [#50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) for commit `469027f` passed 569/569 tests on Ubuntu and 569/569 on Windows, with zero failures and zero skipped tests.
-- [x] Latest exact-commit CI checked: [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) for current main head `12e5da571c2bdba13ec14a386b3b8805ae1bec53` passed 657/657 on Ubuntu and 657/657 on Windows, with 0 failures and 0 skipped tests. Earlier #366 remains a historical checkpoint.
+- [x] Latest CI for the unchanged runtime/source/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c`: [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) passed 657/657 on Ubuntu and 657/657 on Windows, with 0 failures and 0 skipped tests. Later documentation-only commits do not change that tested tree.
 - [ ] Run and review CI for each subsequent source or documentation commit before calling that later commit verified.
 
 ### 2. Security and privacy — continuing review
@@ -58,10 +58,10 @@ This is a continuing maintenance checklist, not a claim that every security, leg
 
 ### 1. Подтверждённые сведения о репозитории и CI
 - [x] Репозиторий публичный; основная ветка — `main`.
-- [x] Инвентаризация удалённых веток от 2026-12-22: существуют `main`, `docs/public-readiness-refresh` и `fix/karina-khitory-name`. Две ветки помимо main расходятся с текущей main и требуют проверки сопровождающим; они не объединялись и не удалялись.
-- [ ] Текущие настройки branch protection/rulesets в этом аудите повторно не проверялись. В чек-листе от 2026-12-20 защита main была отмечена как включённая; до новой проверки это историческое наблюдение.
+- [x] Инвентаризация удалённых веток от 2026-12-22: существуют `main`, `docs/public-readiness-refresh`, `docs/stage1-documentation-reconciliation` и `fix/karina-khitory-name`. PR #13 объединил документационную ветку в main; ветка остаётся на сервере и не используется для текущей разработки. Две ветки помимо main расходятся с текущей main и требуют проверки сопровождающим; они не объединялись и не удалялись.
+- [ ] GitHub Branch API сейчас сообщает, что `main` защищена. Подробные настройки защиты/rulesets прочитать не удалось из-за ограничений прав интеграции.
 - [x] GitHub Actions [№50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) для коммита `469027f` прошёл успешно: 569/569 тестов на Ubuntu и 569/569 на Windows, ошибок и пропусков — ноль.
-- [x] Последний CI для точного коммита проверен: [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) для текущего HEAD main `12e5da571c2bdba13ec14a386b3b8805ae1bec53` прошёл 657/657 на Ubuntu и 657/657 на Windows, ошибок и пропусков нет. #366 остаётся исторической контрольной точкой.
+- [x] Последний CI для неизменённой базы runtime/исходников/тестов `ff718147f4c3ed909dc1562c19133a7e0d12c94c`: [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) прошёл 657/657 на Ubuntu и 657/657 на Windows, ошибок и пропусков нет. Последующие документационные коммиты не меняют проверенное дерево.
 - [ ] Запускать и проверять CI для каждого следующего коммита с кодом или документацией, прежде чем называть именно его проверенным.
 
 ### 2. Безопасность и конфиденциальность — постоянная проверка

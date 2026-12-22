@@ -104,7 +104,7 @@ Implemented:
 - Default configuration leaves LLM disabled; the user may explicitly select a separate local Ollama profile for experiments. Current diagnostic model: `ministral-3:3b`; Qwen3 is the comparison fallback.
 
 Verification checkpoint:
-- Current main head at this documentation review: `12e5da571c2bdba13ec14a386b3b8805ae1bec53`. GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) for that exact commit completed successfully: **657/657 on Windows and 657/657 on Ubuntu**, with zero failures and skips. Earlier #330 and #366 results remain historical checkpoints, not the latest CI result.
+- The current [main branch](https://github.com/Tavern-traveler/Kapuna_Core/tree/main) contains the documentation reconciliation. The unchanged runtime/source/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c` passed [GitHub Actions Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925): **657/657 on Windows and 657/657 on Ubuntu**, with zero failures and skips. Earlier #330, #366, and #390 remain historical checkpoints.
 - The Tokenizer Lab's 343-case token-ID comparison against the active Ollama runner was separately performed by the user and passed 343/343; CI's 343-case diagnostic uses Mistral Common as its reference. These are distinct checks. Production prompt-count calibration remains open (+2 long-System, +7 multi-line-User).
 
 ### Stage 7 — Real LLM provider integration (deferred; not started)
@@ -265,7 +265,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - По умолчанию LLM отключена; пользователь может явно выбрать отдельный локальный профиль Ollama для экспериментов. Текущая диагностическая модель — `ministral-3:3b`; Qwen3 оставлена резервной для сравнений.
 
 Контрольная проверка:
-- Текущий HEAD main на момент этой сверки: `12e5da571c2bdba13ec14a386b3b8805ae1bec53`. GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) для точного коммита прошёл **657/657 на Windows и 657/657 на Ubuntu**, ошибок и пропусков нет. Результаты #330 и #366 выше — исторические контрольные точки.
+- Текущая ветка [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main) содержит сверку документации. Неизменённая база runtime/исходников/тестов `ff718147f4c3ed909dc1562c19133a7e0d12c94c` прошла [GitHub Actions Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925): **657/657 на Windows и 657/657 на Ubuntu**, ошибок и пропусков нет. #330, #366 и #390 — исторические контрольные точки.
 - Отдельное сравнение лабораторного токенизатора с активным Ollama runner выполнено пользователем: 343/343 exact token-ID matches. CI использует Mistral Common как reference для своего 343-case теста. Калибровка production prompt counter остаётся открытой (+2 для длинного System, +7 для многострочного User).
 
 ### Этап 7 — Подключение реального LLM-провайдера (отложено; не начато)

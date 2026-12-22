@@ -125,7 +125,7 @@ The audit documentation checkpoint passed CI. Later commits that only update the
 
 ## 9. Superseding main-head and Stage 1 documentation review / Актуальная проверка HEAD main и документации Stage 1
 
-**Current main head / Текущий HEAD main:** `12e5da571c2bdba13ec14a386b3b8805ae1bec53` (2026-12-22). Earlier sections describe the bounded audit snapshot; this section supersedes only the current-head/CI status.
+**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main) (2026-12-22). The unchanged runtime/source/test baseline is `ff718147f4c3ed909dc1562c19133a7e0d12c94c`; this documentation-only reconciliation does not change that tree. Earlier sections describe the bounded audit snapshot; this section supersedes only the current-head/CI status.
 
 GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) was fetched for this exact commit and completed with conclusion `success`. Both matrix jobs passed **657/657 tests, 0 failures, 0 skipped** on Windows and Ubuntu. This is the latest exact-head CI evidence verified during this review. It does not convert the earlier selected-file repository audit into a full-history security certification.
 

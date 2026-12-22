@@ -4,15 +4,15 @@
 **Репозиторий / Repository:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)
 **Видимость / Visibility:** Public / Публичный
 **Целевая ветка / Target branch:** `main`
-**Current main head / Текущий HEAD main:** `12e5da571c2bdba13ec14a386b3b8805ae1bec53`.
+**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main).
 **Code baseline / База кода:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; the intervening audit commits were documentation-only.
 
-> Current exact-head CI: GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) completed successfully for `12e5da571c2bdba13ec14a386b3b8805ae1bec53`, with 657/657 tests on Ubuntu and Windows, 0 failures and 0 skipped tests. Earlier #330 and #366 checkpoints remain historical evidence.
-> Текущий CI для точного HEAD: GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) завершился успешно для `12e5da571c2bdba13ec14a386b3b8805ae1bec53`: 657/657 тестов на Ubuntu и Windows, 0 ошибок и 0 пропусков. Более ранние #330 и #366 остаются историческими контрольными точками.
+> Verified runtime/source/test baseline: `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) completed successfully for that unchanged code/test tree: 657/657 tests on Ubuntu and Windows, 0 failures and 0 skipped tests. The later main commits in this documentation pass change documentation only.
+> Проверенная база runtime/исходников/тестов: `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) успешно завершился для этого неизменённого дерева кода и тестов: 657/657 на Ubuntu и Windows, 0 ошибок и пропусков. Последующие коммиты main в этой сверке меняют только документацию.
 
 ## Current verification / Текущая проверка
 
-- Current exact-head GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) for commit `12e5da571c2bdba13ec14a386b3b8805ae1bec53`: **success**. Earlier #330 (code baseline) and #366 (previous documentation checkpoint) are retained as historical CI records.
+- Verified code/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c`: GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) — **success**. The subsequent documentation-only reconciliation does not change the tested runtime/source/test tree.
 - Windows: **657/657 passed, 0 failed, 0 skipped**.
 - Ubuntu: **657/657 passed, 0 failed, 0 skipped**.
 - CI workflow uses Node.js 22, `npm ci`, the full Node test suite, Python diagnostic syntax checks, native C++ regex-harness compilation, and the original Tekken 343-case Mistral Common parity diagnostic.

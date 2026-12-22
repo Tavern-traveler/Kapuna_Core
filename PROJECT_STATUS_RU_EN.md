@@ -4,7 +4,7 @@
 
 **Checkpoint / Контрольная точка:** 2026-12-22
 
-**Current main head / Текущий HEAD main:** `12e5da571c2bdba13ec14a386b3b8805ae1bec53`. **Code baseline / База кода:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent commits through the current head are documentation-only.
+**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Verified code/test baseline / Проверенная база кода и тестов:** `ff718147f4c3ed909dc1562c19133a7e0d12c94c`; the current documentation updates do not change runtime source or tests.
 
 **Status / Статус:** lab token-ID parity is confirmed for the 343-case corpus against the active Ollama runner; production prompt counting still has unresolved +2/+7 deltas on long/multiline fixtures; production tokenizer is unchanged and real LLM activation remains deferred. / Лабораторная token-ID parity подтверждена на корпусе из 343 случаев против активного Ollama runner; в production prompt counter остаются расхождения +2/+7 на длинном и многострочном сценариях; production-токенизатор не изменён, реальная LLM-интеграция отложена.
 
@@ -24,7 +24,7 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 ## 2. Current verification / Текущая проверка
 
-- Current exact-head CI: [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062), commit `12e5da571c2bdba13ec14a386b3b8805ae1bec53`.
+- Verified code/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c`: [GitHub Actions Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) — **success**, 657/657 on Windows and Ubuntu, 0 failures, 0 skipped. The later main updates are documentation-only.
 - Workflow conclusion: **success**; Windows matrix job: **657/657 passed, 0 failed, 0 skipped**; Ubuntu matrix job: **657/657 passed, 0 failed, 0 skipped**. Earlier #330 and #366 runs are historical checkpoints.
 - Workflow uses the Node.js 22 matrix, installs dependencies with `npm ci`, compiles the pinned C++ regex harness on each OS, runs Python syntax checks, runs `npm test`, and runs the original Tekken 343-case Mistral Common parity diagnostic.
 - The CI 343-case diagnostic is against Mistral Common/original Tekken pattern. The separate user-run 343/343 comparison against the active Ollama llama.cpp runner was performed locally and is recorded in the Tokenizer Lab; it is not an Ollama-backed CI test.

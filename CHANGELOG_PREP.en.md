@@ -165,7 +165,7 @@ A trailing-newline explanation for the consistent System-present Ollama offset i
 
 The publication working copy was fast-forwarded to GitHub `main` at `ece5f6760b38df394d33ac74045be3d080a53db7`. A total of 47 non-documentation files (source, tests, and tokenizer assets) were copied from the canonical working tree. SHA-256 verification matched for all 47 files; 26 pre-existing destination files were backed up before replacement. No files were deleted and no commit or push was performed during this transfer.
 
-The publication copy passed **649/649 tests** under Node.js 22.16.0 in Windows PowerShell. The same prepared snapshot passed 649/649 in the Linux environment. Fresh GitHub Actions for the current snapshot remain pending. Documentation reconciliation is being handled as a separate step so GitHub-only public policies and community documents are preserved.
+The publication copy passed **649/649 tests** under Node.js 22.16.0 in Windows PowerShell. The same prepared snapshot passed 649/649 in the Linux environment. At that earlier prepared snapshot, fresh GitHub Actions were still pending. This was later superseded by the successful exact-baseline run [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925); the documentation reconciliation is now merged into main.
 
 
 ## 2026-12-22 — Stage 2 tokenizer/context calibration
@@ -215,7 +215,7 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 
 ## 2026-12-22 — documentation reconciliation and Stage 1 checkpoint
 
-- Re-verified GitHub `main` at HEAD `12e5da571c2bdba13ec14a386b3b8805ae1bec53`.
+- Re-verified GitHub [`main`](https://github.com/Tavern-traveler/Kapuna_Core/tree/main); the verified runtime/source/test baseline is `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. The subsequent changes in this pass affect documentation only.
 - GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) passed for the exact HEAD: 657/657 tests on Windows and 657/657 on Ubuntu, with zero failures and skips. Earlier #330 and #366 results remain historical checkpoints.
 - Corrected the stale Roadmap wording: the review is complete for the current CLI, approval-bridge, and command entry points; repeat it when new entry points are added.
 - Added the explicit SECURITY.md caveat that a string actor label/context is not cryptographic authentication or proof of identity.

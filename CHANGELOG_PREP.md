@@ -311,7 +311,7 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 
 ## 2026-12-22 — актуальная сверка документации и контрольная точка Stage 1
 
-- Повторно проверен текущий GitHub `main`: HEAD `12e5da571c2bdba13ec14a386b3b8805ae1bec53`.
+- Повторно проверена ветка GitHub [`main`](https://github.com/Tavern-traveler/Kapuna_Core/tree/main); проверенная база runtime/исходников/тестов — `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. Последующие изменения в этом проходе затрагивают только документацию.
 - GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) прошёл для точного HEAD: 657/657 тестов на Windows и 657/657 на Ubuntu, ошибок и пропусков нет. Предыдущие #330 и #366 сохранены как исторические контрольные точки.
 - Исправлена устаревшая формулировка Roadmap: review завершён для текущих CLI, approval-bridge и command entry points; повторять его нужно при добавлении новых точек входа.
 - В SECURITY.md добавлено явное предупреждение: строковый actor label/context не является криптографической аутентификацией или доказательством личности.
