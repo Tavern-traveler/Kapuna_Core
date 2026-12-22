@@ -155,3 +155,11 @@ Follow-up commit `01fd5978af7dad838a0832c35684bba9ec1a5d60` passed the full GitH
 ## Final GitHub Actions verification — 2026-12-22
 
 The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` passed the GitHub Actions matrix: **649/649 passed, 0 failed on Ubuntu; 649/649 passed, 0 failed on Windows**. Workflow run: [Tests #258](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001803641). The byte-exact merge-table parts, restoration script, provenance note, and documentation updates are included in this tested commit.
+
+## 2026-12-22 — Stage 2 live tokenizer parity
+
+**PASS: 343/343 exact token-ID matches, 0 mismatches** against the active Ollama 0.32.6 llama.cpp runner for ministral-3:3b. The full 343-case diagnostic used POST /tokenize with add_special=false and parse_special=true; native compatibility code compiled with MSVC cl 19.52.37032. The runner listened at 127.0.0.1:62345 during this run (dynamic port).
+
+Four separate explicit-System prompt fixtures also matched exactly (29, 25, 204, and 113 token IDs) using add_special=true and parse_special=true. Verified Tekken SHA-256: 600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843. Verified merge-table SHA-256: 7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30.
+
+This closes the Stage 2 tokenization parity gate only for the tested corpus and pinned runtime configuration. It does not prove universal input parity, full fallback-system/tool/image/multi-turn chat-template parity, or live execution through the Kapuna_Core application. The production tokenizer remains unchanged; real LLM activation remains deferred; runtime context stayed 4096 and num_ctx was not changed. See Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md and Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md.
