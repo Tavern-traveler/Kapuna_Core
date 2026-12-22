@@ -31,6 +31,8 @@ test('merge priority is the original merge-table index, not the output vocabular
     assert.equal(tokenizer.getVocabularyRankForBytes(' a'), 261);
     assert.equal(tokenizer.getTokenIdForBytes(' a'), 1261);
     assert.notEqual(tokenizer.getMergePriority(' ', 'a'), tokenizer.getVocabularyRankForBytes(' a'));
+    assert.equal(tokenizer.getTokenIdForBytes(String.fromCharCode(0)), 1000);
+    assert.equal(tokenizer.getTokenIdForBytes(String.fromCharCode(255)), 1255);
 });
 
 test('Tekken whole-fragment vocabulary lookup emits a complete token directly', () => {
@@ -73,7 +75,13 @@ test('rendered Ministral prompt IDs include control-token IDs and the verified t
         { role: 'user', content: 'Привет! Расскажи о себе.' }
     ]);
     assert.equal(ids[0], 1);
+    assert.ok(ids.includes(17));
+    assert.ok(ids.includes(18));
+    assert.ok(ids.includes(3));
+    assert.ok(ids.includes(4));
+    assert.deepEqual(tokenizer.encodeRenderedText('[SYSTEM_PROMPT][/SYSTEM_PROMPT]'), [17, 18]);
     assert.deepEqual(ids.slice(-1), tokenizer.encodeText('\n'));
+    assert.equal(ids[ids.length - 1], 1010);
     assert.ok(ids.length > 10);
     assert.throws(() => tokenizer.encodeOllamaMinistral3Prompt([
         { role: 'user', content: 'No explicit system.' }

@@ -109,7 +109,7 @@ def main() -> int:
         ), file=sys.stderr)
         return 4
     if template_hash != EXPECTED_TEMPLATE_SHA256:
-        print("The loaded model template does not match the pinned calibration hash. Refusing to compare.".format(
+        print("Loaded template hash {} does not match the pinned calibration hash. Refusing to compare.".format(
             template_hash
         ), file=sys.stderr)
         return 4

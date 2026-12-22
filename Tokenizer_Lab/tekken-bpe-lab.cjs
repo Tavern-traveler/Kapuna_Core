@@ -141,6 +141,11 @@ class TekkenBpeLab {
             this.#tokenIds.set(bytes, tokenId);
             this.#tokenBytesById.set(tokenId, bytes);
         }
+        for (let byte = 0; byte < 256; byte += 1) {
+            if (!this.#tokenIds.has(String.fromCharCode(byte))) {
+                throw new Error('Tekken vocabulary is missing required byte token 0x' + byte.toString(16) + '.');
+            }
+        }
 
         this.#mergePriorities = new Map();
         for (let index = 0; index < merges.length; index += 1) {
