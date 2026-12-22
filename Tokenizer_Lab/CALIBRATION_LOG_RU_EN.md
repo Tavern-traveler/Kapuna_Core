@@ -371,7 +371,7 @@ Updated .github/workflows/tests.yml to compile both Python tokenizer diagnostics
 The native C++ diagnostic now uses the exact generated Unicode category/whitespace tables from llama.cpp b10242 and the platform-specific `std::regex` flags. CI executed the 343-case corpus on both Ubuntu/clang++ and Windows/MSVC:
 - Native pinned compatibility path: 308/343 exact on both platforms (35 mismatches).
 - Original Tekken pattern + lab BPE vs Mistral Common 1.12.0: 343/343 exact, separately verified.
-This is a genuine distinction between the original Tekken pattern and llama.cpp's pinned compatibility regex, not a reason to force one pattern to imitate the other. Live Ollama prompt token-ID parity remains pending on the user's local runtime.
+This is a genuine distinction between the original Tekken pattern and llama.cpp's pinned compatibility regex, not a reason to force one pattern to imitate the other. **This pending status was superseded by the following 2026-12-22 local runner test, which passed 343/343 exact token-ID matches against the active Ollama runner.**
 
 ## 2026-12-22 — Live Ollama runner parity / Точная parity с активным Ollama runner
 
