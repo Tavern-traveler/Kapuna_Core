@@ -287,3 +287,25 @@ Pinned assets verified by the diagnostic:
 **Interpretation:** this closes the Stage 2 tokenization parity gate for the exact 343-case diagnostic corpus and four controlled prompt fixtures against this specific Ollama 0.32.6 / Ministral 3 runner configuration. It does not establish universal parity for arbitrary text, all runtime versions, fallback-system rendering, tools, images, or arbitrary multi-turn conversations. It does not prove full chat-template parity or the full Kapuna_Core application integration path. The earlier 308/343 comparison against Mistral Common remains a comparison between distinct original-Tekken and llama.cpp compatibility pre-tokenizer paths; it is not a live-runner failure.
 
 **No production tokenizer changes were made.** Real LLM activation remains deferred. Runtime context remained 4096. Port 62345 was assigned dynamically and is not a stable configuration value.
+
+
+## 21. 2026-12-22 — Production prompt counter follow-up / Проверка production prompt counter
+
+A fresh user-run `diagnose_prompt_parity.py` call against the real Ollama `/api/chat` endpoint returned the following authoritative runtime `prompt_eval_count` values for `ministral-3:3b` on Ollama `0.32.6`:
+
+| Case | Mistral Common | Karina JS | Ollama |
+|---|---:|---:|---:|
+| Short explicit System + primary User | 28 | 29 | **29** |
+| Short explicit System + alternate User | 24 | 25 | **25** |
+| Long explicit System + User | 203 | 206 | **204** |
+| Explicit System + multi-line User | 112 | 120 | **113** |
+| User only (model fallback) | 13 | fail-closed | **563** |
+
+The production counter is exact on the two short controls, but differs by +2 on the long-System case and +7 on the multi-line-User case. The raw JS/Mistral Common breakdown points to long System text and multi-line User text as diagnostic targets. It is not yet proof of a particular whitespace or newline bug.
+
+The fallback case is deliberately rejected by production JS because there is no explicit System message and the exact model-level fallback is not yet represented. Ollama's 563-token count confirms that this is a materially different prompt path.
+
+**Important separation of evidence:** the laboratory implementation's 343/343 exact token-ID parity against the active Ollama runner remains valid for its 343-case corpus. It does not certify the production prompt counter or all chat-template branches.
+
+**Next gate:** obtain the exact rendered prompt for each fixture using the pinned Ollama Go template; compare rendered bytes and full token-ID arrays with the active runner's `/tokenize` endpoint. Keep production tokenizer/count code unchanged until the first divergent byte/token is identified. Explicit-System template output has a terminal LF; the no-System fallback branch does not. Do not generalize one branch's whitespace behavior to the other.
+
