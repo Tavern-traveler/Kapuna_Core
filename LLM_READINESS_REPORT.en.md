@@ -1,6 +1,6 @@
 # Kapuna_Core LLM Readiness Report
 
-**Current checkpoint / 2026-12-22:** current branch is [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main); the verified runtime/source/test baseline is `ff718147f4c3ed909dc1562c19133a7e0d12c94c`, which passed GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) (657/657 on Ubuntu and Windows, 0 failures and 0 skips). The subsequent commits in this reconciliation change documentation only. Laboratory token-ID parity is confirmed for the 343-case corpus against the active Ollama 0.32.6 runner. The production prompt counter matches two short cases but differs by +2 for the long-System case and +7 for the multi-line-User case; the no-System fallback is intentionally rejected. Production tokenizer code is unchanged; real LLM integration remains deferred.
+**Current checkpoint / 2026-12-22:** current branch is [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). The last completed exact-head CI before this documentation-only follow-up was [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) on main commit `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 on Windows and Ubuntu, 0 failures and 0 skips. The runtime/source/test baseline remains `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. The verified runtime/source/test baseline is `ff718147f4c3ed909dc1562c19133a7e0d12c94c`, previously verified by Tests #421.
 
 
 [🇬🇧 English](LLM_READINESS_REPORT.en.md) | [🇷🇺 Русский](LLM_READINESS_REPORT.md)

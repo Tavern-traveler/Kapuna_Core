@@ -1,6 +1,6 @@
 # Отчёт о готовности Kapuna_Core к подключению LLM
 
-**Текущая контрольная точка / 2026-12-22:** текущая ветка [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main); проверенная база runtime/исходников/тестов — `ff718147f4c3ed909dc1562c19133a7e0d12c94c`, GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) успешно завершился (657/657 на Ubuntu и Windows, 0 ошибок и пропусков). Последующие коммиты этой сверки меняют только документацию. Лабораторная token-ID parity подтверждена на корпусе 343 случаев против активного Ollama 0.32.6 runner. Production prompt counter совпадает на двух коротких сценариях, но расходится на +2 (длинный System) и +7 (многострочный User); fallback без явного System намеренно отклоняется. Production-токенизатор не изменён, реальная LLM-интеграция отложена.
+**Текущая контрольная точка / 2026-12-22:** текущая ветка [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). Последний завершённый CI точного HEAD перед этим документационным обновлением — [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) для коммита main `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 на Windows и Ubuntu, 0 ошибок и 0 пропусков. База runtime/исходников/тестов остаётся `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. Проверенная база runtime/исходников/тестов — `ff718147f4c3ed909dc1562c19133a7e0d12c94c`, ранее проверенная Tests #421.
 
 
 [🇷🇺 Русский](LLM_READINESS_REPORT.md) | [🇬🇧 English](LLM_READINESS_REPORT.en.md)
