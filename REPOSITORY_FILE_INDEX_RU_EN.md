@@ -257,3 +257,11 @@ The prepared publication copy passed 649/649 tests under Node.js 22.16.0 in Wind
 ## 2026-12-22 calibration documentation / Документация калибровки
 
 The Tokenizer Lab now records the confirmed final-LF differential, Ollama's effective Mistral 3 Tekken selection, GGUF merge-pair priority semantics, merge-table validation, and the remaining laboratory-only implementation work. Full token-ID parity is not claimed.
+
+## 2026-12-22 — Tokenizer Lab Stage 2 parity update / Обновление parity Stage 2
+
+- Tokenizer_Lab/diagnose_ollama_token_id_parity.py — RU/EN: compares exact prompt token IDs with the active Ollama runner for four calibrated explicit-System fixtures. / Сравнивает точные prompt token ID с активным Ollama runner для четырёх калиброванных fixtures с явным System.
+- Tokenizer_Lab/diagnose_llama_runner_343_parity.py — RU/EN: compares all 343 diagnostic corpus cases against the active llama.cpp runner /tokenize endpoint using the native compatibility splitter. / Сравнивает все 343 случая диагностического корпуса с endpoint /tokenize активного llama.cpp runner через нативный compatibility splitter.
+- Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md — RU/EN: pinned Ollama/llama.cpp source audit and live 343-case runtime parity evidence. / Аудит закреплённых исходников Ollama/llama.cpp и результаты live runtime parity для 343 случаев.
+
+**Latest verification / Последняя проверка:** 2026-12-22 — four prompt fixtures exact; full corpus 343/343 exact token-ID matches, 0 mismatches against the active Ollama 0.32.6 runner. This closes the Stage 2 tokenization parity gate only for the tested corpus/runtime. Production tokenizer remains unchanged; full chat-template and Kapuna_Core application-path integration remain separate gates. / Четыре prompt fixtures совпали точно; полный корпус — 343/343 exact token-ID matches, 0 расхождений против активного runner Ollama 0.32.6. Это закрывает только рубеж tokenization parity Stage 2 для проверенного корпуса/runtime. Production-токенизатор не изменён; полная parity chat template и интеграция через приложение Kapuna_Core остаются отдельными рубежами.
