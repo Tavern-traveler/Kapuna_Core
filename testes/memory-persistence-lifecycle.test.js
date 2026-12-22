@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
 
 const MemoryStore = require('../src/memory/memory-store');
 
@@ -508,5 +509,115 @@ test(
 
         assert.equal(integrity.isValid, true, integrity.errors.join('\n'));
         assert.equal(integrity.statistics.entries, 2);
+    }
+);
+
+test(
+    'аварийное завершение дочернего процесса до rename сохраняет исходную память и допускает безопасное восстановление',
+    { timeout: 30000 },
+    async t => {
+        const directory = await createDirectory(t);
+        const { filePath, store } = await createInitializedStore(directory);
+
+        const stable = await store.add(
+            { type: 'fact', content: 'Стабильная запись до сбоя', source: 'test' },
+            METADATA
+        );
+        const originalFile = await fs.readFile(filePath, 'utf8');
+        const lockPath = `${filePath}.lock`;
+
+        const childScript = `
+            'use strict';
+            const fs = require('node:fs/promises');
+            const MemoryStore = require('./src/memory/memory-store');
+            fs.rename = async () => {
+                process.exit(86);
+            };
+            (async () => {
+                const childStore = new MemoryStore({ filePath: process.argv[1] });
+                await childStore.initialize();
+                await childStore.add(
+                    { type: 'note', content: 'Запись прервана до rename', source: 'child-crash-test' },
+                    { actor: 'system', source: 'child-crash-test', reason: 'Контролируемое аварийное завершение' }
+                );
+                process.exit(0);
+            })().catch(error => {
+                console.error(error);
+                process.exit(1);
+            });
+        `;
+
+        const child = spawn(
+            process.execPath,
+            ['-e', childScript, filePath],
+            {
+                cwd: path.join(__dirname, '..'),
+                stdio: ['ignore', 'ignore', 'pipe']
+            }
+        );
+
+        let childStderr = '';
+        child.stderr.setEncoding('utf8');
+        child.stderr.on('data', chunk => {
+            childStderr += chunk;
+        });
+
+        const exit = await new Promise((resolve, reject) => {
+            child.once('error', reject);
+            child.once('exit', (code, signal) => resolve({ code, signal }));
+        });
+
+        assert.equal(
+            exit.code,
+            86,
+            `Дочерний процесс должен завершиться в точке перед rename. stderr: ${childStderr}`
+        );
+
+        assert.equal(
+            await fs.readFile(filePath, 'utf8'),
+            originalFile,
+            'Аварийное завершение до rename не должно менять основной файл.'
+        );
+
+        const lockOwner = JSON.parse(await fs.readFile(lockPath, 'utf8'));
+        assert.equal(lockOwner.pid, child.pid);
+        assert.equal(lockOwner.hostname, os.hostname());
+
+        const files = await fs.readdir(directory);
+        const temporaryFiles = files.filter(name =>
+            isTemporaryFile(path.join(directory, name), filePath)
+        );
+        assert.equal(
+            temporaryFiles.length,
+            1,
+            'Прерывание после записи временного файла должно оставить один обнаруживаемый orphan-файл.'
+        );
+
+        // Удаляем блокировку только после подтверждённого завершения именно её владельца.
+        await fs.unlink(lockPath);
+        await fs.unlink(path.join(directory, temporaryFiles[0]));
+
+        const reopened = new MemoryStore({ filePath });
+        await reopened.initialize();
+        const integrity = await reopened.verifyIntegrity();
+
+        assert.equal(integrity.isValid, true, integrity.errors.join('\\n'));
+        assert.deepEqual(
+            (await reopened.list()).map(entry => entry.id),
+            [stable.id],
+            'Незавершённая запись не должна появиться в восстановленном состоянии.'
+        );
+
+        const recovered = await reopened.add(
+            { type: 'note', content: 'Запись после восстановления', source: 'test' },
+            METADATA
+        );
+        assert.ok(recovered.id);
+        assert.equal(await fs.stat(lockPath).then(() => false, error => error.code === 'ENOENT'), true);
+        assert.deepEqual(
+            (await fs.readdir(directory)).filter(name => name.endsWith('.tmp')),
+            [],
+            'После успешного восстановления не должно остаться временных файлов.'
+        );
     }
 );
