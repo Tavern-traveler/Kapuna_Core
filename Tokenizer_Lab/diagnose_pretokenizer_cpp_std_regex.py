@@ -24,6 +24,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Keep Unicode mismatch reports readable on Windows consoles and CI runners.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+
 from mistral_common.tokens.tokenizers.mistral import MistralTokenizer
 import diagnose_token_id_parity as corpus
 
