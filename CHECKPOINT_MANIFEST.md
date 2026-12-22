@@ -4,14 +4,15 @@
 **Репозиторий / Repository:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)
 **Видимость / Visibility:** Public / Публичный
 **Целевая ветка / Target branch:** `main`
-**Проверенная база кода и CI / Audited code and CI baseline:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; subsequent current-main commits in this audit are documentation-only.
+**Current main head / Текущий HEAD main:** `12e5da571c2bdba13ec14a386b3b8805ae1bec53`.
+**Code baseline / База кода:** `d93f648d642f3eef102dff072a4bd6fabcd5b515`; the intervening audit commits were documentation-only.
 
-> This manifest records the audited code/CI baseline `d93f648d642f3eef102dff072a4bd6fabcd5b515` and the CI-verified documentation checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`. GitHub Actions #330 passed the code baseline; GitHub Actions #366 also passed the final documentation head on both Ubuntu and Windows.
-> Манифест фиксирует проверенную базу кода/CI `d93f648d642f3eef102dff072a4bd6fabcd5b515` и документационный checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`. GitHub Actions #330 прошёл для кодовой базы; GitHub Actions #366 также прошёл для итогового документационного коммита на Ubuntu и Windows.
+> Current exact-head CI: GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) completed successfully for `12e5da571c2bdba13ec14a386b3b8805ae1bec53`, with 657/657 tests on Ubuntu and Windows, 0 failures and 0 skipped tests. Earlier #330 and #366 checkpoints remain historical evidence.
+> Текущий CI для точного HEAD: GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) завершился успешно для `12e5da571c2bdba13ec14a386b3b8805ae1bec53`: 657/657 тестов на Ubuntu и Windows, 0 ошибок и 0 пропусков. Более ранние #330 и #366 остаются историческими контрольными точками.
 
 ## Current verification / Текущая проверка
 
-- Baseline GitHub Actions [Tests #330](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51082002575) for commit `d93f648d642f3eef102dff072a4bd6fabcd5b515`: **success**. Final documentation-head GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923) for commit `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac`: **success**.
+- Current exact-head GitHub Actions [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) for commit `12e5da571c2bdba13ec14a386b3b8805ae1bec53`: **success**. Earlier #330 (code baseline) and #366 (previous documentation checkpoint) are retained as historical CI records.
 - Windows: **657/657 passed, 0 failed, 0 skipped**.
 - Ubuntu: **657/657 passed, 0 failed, 0 skipped**.
 - CI workflow uses Node.js 22, `npm ci`, the full Node test suite, Python diagnostic syntax checks, native C++ regex-harness compilation, and the original Tekken 343-case Mistral Common parity diagnostic.
@@ -22,6 +23,8 @@
 - Runtime: Ollama 0.32.6, `ministral-3:3b`, `num_ctx=4096`; do not change context size.
 - The informational native compatibility-regex differential uses `continue-on-error: true`; its non-zero diagnostic result is not a failed workflow.
 - Earlier local transfer/hash checks are historical and do not replace a fresh local integrity audit of the current checkout.
+- Stage 1 remains open: logger lifecycle/flush ownership and controlled process interruption/recovery tests are not yet complete. Existing file-replacement (including simulated rename failure), restart-lifecycle, and live multi-process conflict tests are already covered; they are not substitutes for crash-interruption testing.
+- The current entry-point review covers the existing CLI, approval bridge, and command surfaces. Repeat it whenever a new host/UI/plugin/service entry point is introduced.
 
 ## Prepared capabilities / Подготовленные возможности
 
