@@ -352,3 +352,6 @@ Follow-up audit of the pinned llama.cpp GGUF conversion source found that Tekken
 
 
 Added the final Windows-only exact prompt-ID diagnostic. It uses Ollama v0.32.6 /api/generate response context token IDs and prompt_eval_count to extract the prompt prefix, then compares it to the lab encoder for the four controlled explicit-System cases. It uses num_predict=1 and temperature=0, leaves num_ctx unchanged, and has not yet been run against the user's local Ollama.
+
+
+The Node.js 22 CI matrix passed on Ubuntu and Windows for commit 6cd759144e17d82fa578005cfe4d0a41fc0019dd (workflow run 270), including the lab BPE and prompt-ID encoder tests. Python diagnostics have not been executed in CI or on the user's machine.

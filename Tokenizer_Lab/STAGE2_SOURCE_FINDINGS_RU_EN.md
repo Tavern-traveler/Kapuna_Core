@@ -155,3 +155,8 @@ The regression fixture explicitly checks the known pair (" ", "a"): merge priori
 Added Tokenizer_Lab/diagnose_ollama_token_id_parity.py for the final Windows runtime gate. Ollama v0.32.6 /api/generate returns a deprecated context array of token IDs when raw=false. The handler also returns prompt_eval_count. The diagnostic sends deterministic one-token requests, takes the first prompt_eval_count IDs from context, and compares that exact prefix with the lab's encoded Ministral prompt sequence, including BOS, explicit System/User control tokens, and the verified terminal LF.
 
 This is a runtime diagnostic, not yet executed. It does not set num_ctx. It requires the user's local Ollama endpoint and model ministral-3:3b. If the context array is omitted or shorter than prompt_eval_count, the script fails closed instead of inferring token IDs from counts.
+
+
+## 15. Cross-platform lab test status / Статус кроссплатформенных тестов
+
+The latest Node.js 22 workflow completed successfully on both ubuntu-latest and windows-latest for commit 6cd759144e17d82fa578005cfe4d0a41fc0019dd (workflow run 270). This includes the isolated BPE lab tests and the prompt-ID encoder regression covering special-token IDs and the terminal LF. The Python differential diagnostics are not executed by this Node-only workflow; their Mistral Common and local Ollama comparisons remain pending.
