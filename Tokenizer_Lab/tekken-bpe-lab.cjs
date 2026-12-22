@@ -317,6 +317,29 @@ class TekkenBpeLab {
         return output;
     }
 
+
+    // Diagnostic entry point: use the same pinned BPE implementation with
+    // an explicitly selected pre-tokenizer pattern. The default path is unchanged.
+    encodeTextWithPattern(text, pattern) {
+        if (typeof text !== 'string') throw new TypeError('Tekken tokenizer accepts strings only.');
+        if (typeof pattern !== 'string' || pattern.length === 0) {
+            throw new TypeError('A non-empty pre-tokenizer pattern string is required.');
+        }
+        const normalized = Buffer.from(text, 'utf8').toString('utf8');
+        if (normalized.length === 0) return [];
+        let regex;
+        try {
+            regex = new RegExp(pattern, 'gu');
+        } catch (error) {
+            throw new Error('The requested pre-tokenizer pattern cannot be compiled.', { cause: error });
+        }
+        const pieces = splitPreservingMatches(normalized, regex);
+        if (pieces.join('') !== normalized) {
+            throw new Error('The selected pre-tokenizer did not preserve the input text.');
+        }
+        return pieces.flatMap(piece => this.#encodePiece(piece));
+    }
+
     encodeText(text) {
         if (typeof text !== 'string') throw new TypeError('Tekken tokenizer accepts strings only.');
         const normalized = Buffer.from(text, 'utf8').toString('utf8');
