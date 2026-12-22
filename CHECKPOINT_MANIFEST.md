@@ -94,7 +94,7 @@ Historical note from the earlier investigation stage: the production JavaScript 
 
 ## Windows checkout integrity / Целостность checkout Windows
 
-GitHub Actions on the first documentation commit passed 649/649 on Ubuntu but exposed a Windows-only line-ending conversion issue for `Tokenizer_Lab/tekken.json`: the working-tree SHA-256 differed from the pinned asset hash, and tokenizer-dependent tests fell back or failed. A path-specific `.gitattributes` rule now disables text conversion for this exact asset. The follow-up Windows CI result is pending; do not mark the fix verified until that run completes.
+Historical first documentation-commit result: Ubuntu passed 649/649, while Windows exposed a line-ending conversion issue for `Tokenizer_Lab/tekken.json`. At that point the follow-up Windows CI was still pending. The next section records the subsequent successful follow-up matrix after the path-specific `.gitattributes` correction; the earlier pending sentence is not the current status.
 
 
 ## GitHub Actions verification — 2026-12-22
