@@ -196,3 +196,14 @@ A separate manual case-split implementation found in current \`master\`, \`unico
 - llama.cpp \`b10242/src/llama-vocab.cpp\`: Tekken regex selection — https://github.com/ggml-org/llama.cpp/blob/b10242/src/llama-vocab.cpp
 - llama.cpp \`b10242/src/unicode.cpp\`: \`unicode_regex_split_custom\`, category collapse, regex rewriting and fallback to \`std::regex\` — https://github.com/ggml-org/llama.cpp/blob/b10242/src/unicode.cpp
 - llama.cpp current \`master/src/unicode.cpp\`: \`unicode_split_flint_words\` is explicitly Flint-specific — https://github.com/ggml-org/llama.cpp/blob/master/src/unicode.cpp
+
+
+## 16. Native category collapse with pinned Unicode data / Нативное сворачивание категорий по pinned Unicode-таблице
+
+The native diagnostic was strengthened to avoid JavaScript's Unicode property database during category collapse. The lab now carries the generated Unicode category tables from llama.cpp revision `b10242` (`src/unicode-data.h` and `src/unicode-data.cpp`) under explicit pinned filenames. The C++ harness decodes the original UTF-8 input, applies the same category flags and whitespace set, collapses each code point to the corresponding one-byte marker, and then runs the platform-specific `std::regex` branch used by the pinned source (MSVC ECMAScript; non-MSVC optimize|nosubs).
+
+This removes the JS Unicode-property classification approximation from the native path. The Python script now sends raw UTF-8 bytes (hex encoded) and the transformed regex; C++ performs the Unicode collapse itself. The JS implementation is still used only to translate the known pinned regex's Unicode property escapes into the marker-byte expression. The native diagnostic must be run on the user's Windows machine to establish MSVC behavior against the complete 343-case corpus; CI compilation alone does not establish token-ID parity.
+
+Pinned upstream inputs:
+- `https://github.com/ggml-org/llama.cpp/blob/b10242/src/unicode-data.h`
+- `https://github.com/ggml-org/llama.cpp/blob/b10242/src/unicode-data.cpp`
