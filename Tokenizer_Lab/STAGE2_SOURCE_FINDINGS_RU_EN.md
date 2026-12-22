@@ -5,9 +5,9 @@
 **Runtime / Среда:** Ollama `0.32.6`; pinned llama.cpp revision `b10242`  
 **Scope / Область:** diagnostic research only; no production tokenizer or LLM activation changes.
 
-## 1. Confirmed terminal LF / Подтверждённый завершающий LF
+## 1. Confirmed branch-dependent terminal LF / Подтверждённый зависящий от ветки terminal LF
 
-The exact Ollama template returned by `ollama show ministral-3:3b --template` has SHA-256 `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181` and ends with one literal LF. The user directly compared the same four rendered prompts with and without that final LF:
+The exact Ollama template source returned by `ollama show ministral-3:3b --template` has SHA-256 `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181` and ends with a literal LF. Go-template whitespace-trimming makes the rendered output branch-dependent: the explicit-System + User path ends with one LF, while the no-System model-fallback path has no terminal LF. Do not generalize the source file's final byte to every rendered branch. The user directly compared the four explicit-System prompts with and without the final LF:
 
 | Scenario | Bytes | With LF | Without LF | Difference |
 |---|---:|---:|---:|---:|
@@ -18,7 +18,7 @@ The exact Ollama template returned by `ollama show ministral-3:3b --template` ha
 
 With-LF counts match live Ollama `prompt_eval_count`; without-LF counts match Mistral Common chat counts. The four Mistral Common sequences already include BOS (first ID 1), so this is not an extra-BOS correction.
 
-**Conclusion:** for these four exact explicit-System prompts and this exact template, the Ollama/Common +1 delta is caused by the final rendered LF. It is template-specific. Never add a universal +1 correction.
+**Conclusion:** for these four exact explicit-System prompts and this exact template, the final rendered LF accounts for the +1 delta between Mistral Common and Ollama. This does not explain the separate production-JS excess on the long-System (+2) and multi-line-User (+7) cases. The no-System fallback is a different rendering branch with no final LF. Never add a universal +1 correction.
 
 ## 2. Effective Mistral 3 tokenizer selection / Фактический выбор токенизатора Mistral 3
 
