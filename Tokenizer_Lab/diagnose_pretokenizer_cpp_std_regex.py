@@ -34,7 +34,6 @@ CPP_SOURCE = LAB / "tekken-std-regex-harness.cpp"
 CPP_EXE_NAME = "tekken-std-regex-harness.exe" if os.name == "nt" else "tekken-std-regex-harness"
 
 PREPARE_JS = r"""
-const fs = require('node:fs');
 const { TEKKEN_LLAMA_CPP_PATTERN } = require('./Tokenizer_Lab/tekken-bpe-lab.cjs');
 const marksNeedle = '[\\p{L}]';
 const marksOccurrences = TEKKEN_LLAMA_CPP_PATTERN.split(marksNeedle).length - 1;
@@ -46,24 +45,6 @@ const CATEGORY = {
   letter: { marker: '\u00D2', ascii: 'A-Za-z' },
   mark: { marker: '\u00D4', ascii: '' }
 };
-const tests = {
-  number: /^\p{N}$/u,
-  letter: /^\p{L}$/u,
-  mark: /^\p{M}$/u,
-  whitespace: /^\p{White_Space}$/u
-};
-function collapseCodePoint(character) {
-  const cp = character.codePointAt(0);
-  if (cp < 128) return character;
-  if (tests.whitespace.test(character)) return '\u000B';
-  if (tests.number.test(character)) return CATEGORY.number.marker;
-  if (tests.letter.test(character)) return CATEGORY.letter.marker;
-  if (tests.mark.test(character)) return CATEGORY.mark.marker;
-  return '\u00D0';
-}
-function collapseText(text) {
-  return Array.from(text, collapseCodePoint).join('');
-}
 function collapsePattern(pattern) {
   let output = '';
   let insideClass = false;
@@ -101,29 +82,23 @@ function byteHex(value) {
   let out = '';
   for (let i = 0; i < value.length; i += 1) {
     const code = value.charCodeAt(i);
-    if (code > 255) throw new Error('Collapsed data contains a code unit above 0xFF.');
+    if (code > 255) throw new Error('Regex contains a code unit above 0xFF.');
     out += code.toString(16).padStart(2, '0');
   }
   return out;
 }
-let input = '';
 process.stdin.setEncoding('utf8');
+let input = '';
 process.stdin.on('data', chunk => input += chunk);
 process.stdin.on('end', () => {
   const cases = JSON.parse(input);
   const pattern = collapsePattern(TEKKEN_LLAMA_CPP_PATTERN);
-  const output = cases.map(item => {
-    const collapsed = collapseText(item.text);
-    if (collapsed.length !== Array.from(item.text).length) {
-      throw new Error('Collapsed representation length mismatch for ' + item.name);
-    }
-    return {
-      name: item.name,
-      text: item.text,
-      collapsed_hex: byteHex(collapsed),
-      regex_hex: byteHex(pattern)
-    };
-  });
+  const output = cases.map(item => ({
+    name: item.name,
+    text: item.text,
+    text_utf8_hex: Buffer.from(item.text, 'utf8').toString('hex'),
+    regex_hex: byteHex(pattern)
+  }));
   process.stdout.write(JSON.stringify(output));
 });
 """
@@ -193,11 +168,11 @@ def compile_harness(temp_dir: Path) -> tuple[Path, str]:
     if compiler_name in ("cl", "cl.exe"):
         command = shlex.split(compiler) + [
             "/nologo", "/std:c++17", "/EHsc", "/O2",
-            str(CPP_SOURCE), "/Fe:" + str(executable),
+            str(CPP_SOURCE), str(LAB / "llama-b10242-unicode-data.cpp"), "/Fe:" + str(executable),
         ]
     else:
         command = shlex.split(compiler) + [
-            "-std=c++17", "-O2", str(CPP_SOURCE), "-o", str(executable),
+            "-std=c++17", "-O2", str(CPP_SOURCE), str(LAB / "llama-b10242-unicode-data.cpp"), "-o", str(executable),
         ]
     built = subprocess.run(
         command, cwd=ROOT, text=True, encoding="utf-8",
@@ -223,7 +198,7 @@ def main() -> int:
         with tempfile.TemporaryDirectory(prefix="tekken-regex-") as directory:
             executable, compiler = compile_harness(Path(directory))
             native_input = "".join(
-                item["collapsed_hex"] + "\t" + item["regex_hex"] + "\n"
+                item["text_utf8_hex"] + "\t" + item["regex_hex"] + "\n"
                 for item in prepared
             )
             native = subprocess.run(
