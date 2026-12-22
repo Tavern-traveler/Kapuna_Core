@@ -61,7 +61,7 @@ This is a continuing maintenance checklist, not a claim that every security, leg
 - [x] Инвентаризация удалённых веток от 2026-12-22: существуют `main`, `docs/public-readiness-refresh` и `fix/karina-khitory-name`. Две ветки помимо main расходятся с текущей main и требуют проверки сопровождающим; они не объединялись и не удалялись.
 - [ ] Текущие настройки branch protection/rulesets в этом аудите повторно не проверялись. В чек-листе от 2026-12-20 защита main была отмечена как включённая; до новой проверки это историческое наблюдение.
 - [x] GitHub Actions [№50645138427](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/50645138427) для коммита `469027f` прошёл успешно: 569/569 тестов на Ubuntu и 569/569 на Windows, ошибок и пропусков — ноль.
-- [x] Последний CI для точного коммита проверен: [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51085275923) для документационного checkpoint `fdd7535d032e4cbe8330979b15ec7b2d5d3a0dac` прошёл 657/657 на Ubuntu и 657/657 на Windows, ошибок и пропусков нет.
+- [x] Последний CI для точного коммита проверен: [Tests #390](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51086152062) для текущего HEAD main `12e5da571c2bdba13ec14a386b3b8805ae1bec53` прошёл 657/657 на Ubuntu и 657/657 на Windows, ошибок и пропусков нет. #366 остаётся исторической контрольной точкой.
 - [ ] Запускать и проверять CI для каждого следующего коммита с кодом или документацией, прежде чем называть именно его проверенным.
 
 ### 2. Безопасность и конфиденциальность — постоянная проверка
