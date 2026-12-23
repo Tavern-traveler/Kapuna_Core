@@ -107,10 +107,20 @@ test('all *_RU_EN.md documents contain substantial Russian and English blocks at
         const lastCyrillic = (lastBlock.match(/[А-Яа-яЁё]/g) || []).length;
 
         const firstCount = firstLanguage === 'English' ? firstLatin : firstCyrillic;
+        const firstOtherCount = firstLanguage === 'English' ? firstCyrillic : firstLatin;
         const lastCount = lastLanguage === 'English' ? lastLatin : lastCyrillic;
+        const lastOtherCount = lastLanguage === 'English' ? lastCyrillic : lastLatin;
 
         if (firstCount < 100 || lastCount < 100) {
             failures.push(relativePath + ': one language block appears to contain only a title or a short note');
+        }
+
+        if (firstCount <= firstOtherCount) {
+            failures.push(relativePath + ': the opening language block is not predominantly ' + firstLanguage);
+        }
+
+        if (lastCount <= lastOtherCount) {
+            failures.push(relativePath + ': the closing language block is not predominantly ' + lastLanguage);
         }
     }
 
