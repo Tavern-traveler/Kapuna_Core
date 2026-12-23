@@ -379,3 +379,11 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Добавлены парный RU/EN анализ и локальный offline chunk diagnostic для двух проблемных prompt fixtures.
 - Уточнён breakdown: production prompt assembly считает пять framing tokens, но не добавляет terminal LF; прежняя оценка framing 4 была ошибочной. Конкретные причины +2/+7 ещё не доказаны.
 - Production tokenizer/runtime не менялись; prompt-counter issue остаётся открытым; LLM configuration остаётся disabled.
+
+
+### 2026-12-23 — языковая корректировка анализа production countText()
+
+- Исправлено языковое доминирование русского текста в \`docs/Ru/Tokenizer_Lab/Ru_PRODUCTION_COUNT_DELTA_ANALYSIS.md\` после того, как проверка \`documentation-bilingual.test.js\` выявила недостаточную долю кириллицы.
+- Техническое содержание, измерения, числовые значения, выводы и production-код не менялись.
+- В ходе анализа также была выявлена и исправлена прежняя ошибка толкования: разница −1 относится к отсутствующему завершающему LF в production prompt assembly; число токенов обрамления одинаково — 5/5. Это уточнение сохранено без изменений.
+- Поскольку первый коммит анализа не прошёл языковую проверку, серия продолжена отдельным корректирующим коммитом перед обновлением манифеста. Production prompt counter остаётся открытым.
