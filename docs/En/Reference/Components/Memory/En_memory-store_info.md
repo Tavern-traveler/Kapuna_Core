@@ -1,0 +1,46 @@
+# MemoryStore
+
+### Purpose
+MemoryStore stores entries and relations, maintains a verifiable modern operation history, and preserves older historical data separately. The module is independent of the LLM and does not determine truth by itself.
+
+### Format v4
+- `version` — format version (4).
+- `entries` — current memory records.
+- `relations` — current links between records.
+- `history` — v4 events with ordering, `before/after` snapshots, and a SHA-256 hash chain.
+- `baseline` — starting entries and relations that had no verifiable modern events in the previous format; includes its own checksum.
+- `legacyHistory` — older events preserved in their original structure without renaming fields or recalculating old hashes.
+
+An entry contains `id`, `type`, `content`, `source`, `confidence`, `createdAt`, and `updatedAt`. Types are `fact`, `preference`, `project`, `rule`, and `note`. Confidence values are `confirmed`, `unverified`, and `rejected`.
+
+A relation contains `id`, `fromId`, `toId`, `type`, `source`, and `createdAt`. Relation types are `related`, `supports`, and `contradicts`.
+
+v4 events use `created`, `updated`, `confirmed`, `rejected`, `deleted`, `relation_created`, and `relation_deleted` operations. Relation events use `entryId: null`.
+
+### Compatibility and migration
+- Input formats v1, v2, and v3 are supported.
+- v3 `type/payload` history is moved to `legacyHistory` as opaque original objects. It is available through `getLegacyHistory()`, but is not treated as a verified modern hash chain or replayed as a set of trusted state transitions.
+- Modern v3 history remains in `history`. Current entries/relations not represented in that history are placed in `baseline`; synthetic events are not created for them.
+- Reading v3 does not rewrite the file. v4 is written on the next actual mutation.
+- Mixed v3 histories (legacy and modern events together) are rejected without automatic repair.
+- A damaged modern hash chain is rejected. Backup or temporary files are never selected automatically.
+
+### Main methods
+`initialize()` loads and validates the store. `add()`, `get()`, `list()`, and `search()` create and read entries. `update()`, `confirm()`, `reject()`, and `delete()` change entry state. `link()`, `getRelations()`, and `unlink()` manage relations. `getHistory()` returns the verified modern history, `getLegacyHistory()` returns original legacy events, and `verifyIntegrity()` checks the hash chain and replays transitions.
+
+### Integrity and concurrent writes
+`verifyIntegrity()` checks unique IDs, event ordering, previousHash/hash, allowed transitions, `before/after` snapshots, relation lifecycle, and consistency with current data. It returns `isValid`, `errors`, `warnings`, and `statistics`.
+
+Writes within one instance are serialized through a queue. Across processes, an exclusive `store.json.lock` file and SHA-256 revision comparison are used. If another instance has already saved changes, the operation returns `MEMORY_CONFLICT`; automatic merging is not implemented. A lock left after a crash is not removed automatically. A temporary file is renamed into place, and in-memory state is updated only after successful persistence.
+
+### Limitations
+- After a conflict, recreate the instance to load the latest state before retrying.
+- An unknown lock causes a timeout and blocks the write.
+- Manual edits and external writers that ignore the lock are not coordinated with MemoryStore.
+- The temporary snapshot contents are flushed with `FileHandle.sync()` before `rename()`. The containing directory is not separately synced after replacement; this is not a full guarantee that directory metadata survives sudden power loss. The behaviour still requires validation on the target Windows system.
+- A hash chain detects certain changes but does not protect against an attacker who rewrites the entire file and recalculates hashes.
+- The baseline checksum is not an external cryptographic signature.
+- Legacy history is intentionally not normalized and does not prove a complete record lifecycle.
+- Replacement of an existing file through `rename()` requires separate Windows verification.
+
+No LLM, external API, or automatic migration of user files is connected at this stage.

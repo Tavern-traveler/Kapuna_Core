@@ -104,7 +104,7 @@ The project is experimental and **not intended for independent use by children**
 - [REPOSITORY FILE INDEX](docs/En/REPOSITORY_FILE_INDEX.md)
 - [THIRD PARTY MATERIALS POLICY](docs/En/THIRD_PARTY_MATERIALS_POLICY.md)
 - [TOOL CALLING INTEGRATION](docs/En/TOOL_CALLING_INTEGRATION.md)
-- [Tokenizer Lab/STAGE2 SOURCE FINDINGS](docs/En/Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md)
+- [Tokenizer Lab/STAGE2 SOURCE FINDINGS](docs/En/Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md)
 - [VISION DESKTOP GUIDE](docs/En/VISION_DESKTOP_GUIDE.md)
 
 ## Related project

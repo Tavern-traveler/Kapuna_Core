@@ -1,0 +1,20 @@
+# CommandRegistry and core commands
+
+### Purpose
+`src/commands/command-registry.js` manages registration and execution of user-facing commands. `src/commands/core-commands.js` registers the concrete CLI commands. Commands are the user interface; system operations are performed through ActionRegistry and services.
+
+### CommandRegistry
+The constructor accepts an optional PermissionManager and an options object with an optional `handleError` function.
+
+Main methods:
+- `register(name, description, handler, options)` — validates a non-empty string name, a function handler, uniqueness, and an optional valid permission; the name is normalized to lowercase.
+- `execute(name, context)` — validates the name, finds the command, checks its required permission before invoking the handler, and returns the common `success/failure` result.
+- `getAll()` — returns command name, description, and permission without exposing the handler.
+
+The internal Map, PermissionManager, and error handler are held in private fields. Context is passed directly to the handler; CommandRegistry does not freeze it or validate its structure. CLI arguments are parsed higher in the call stack by the parser and individual handlers, not by the registry itself.
+
+### Command list
+The single current user-facing list of commands, their purposes, permissions, and implementation paths is maintained in `COMMANDS_REFERENCE_RU_EN.md`. This file documents the registry implementation and does not duplicate the CLI reference.
+
+### Boundaries and limitations
+CommandRegistry is not a sandbox. Handlers and callers must remain inside the trusted application boundary. Do not give untrusted code direct access to the registry, permission manager, or internal handlers. The command interface does not replace schema and permission checks in ActionRegistry.
