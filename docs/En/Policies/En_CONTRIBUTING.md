@@ -26,7 +26,7 @@ npm ci
 npm test
 ```
 
-If you change documentation, keep Russian and English sections semantically equivalent. All `*_info.md` guides must contain Russian text and an explicit English section. The automated test suite checks the presence of both languages; reviewers must still check semantic parity.
+If you change documentation, keep the Russian and English documents semantically equivalent. Place Russian files under `docs/Ru/` with the `Ru_` filename prefix and English counterparts under `docs/En/` with the `En_` prefix, preserving the same relative directory structure and filename after removing the language prefix. Each file must contain only its designated language. The automated tests check paired paths, filename prefixes, language dominance, and local Markdown links; reviewers must still check semantic parity.
 
 ### DCO sign-off
 
