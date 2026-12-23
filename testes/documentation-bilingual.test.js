@@ -136,6 +136,6 @@ test('all local Markdown links resolve after the documentation migration', () =>
     assert.deepEqual(
         broken,
         [],
-        'Local Markdown links must resolve to existing files or directories:\\n' + broken.join('\\n')
+        'Local Markdown links must resolve to existing files or directories:\n' + broken.join('\n')
     );
 });
