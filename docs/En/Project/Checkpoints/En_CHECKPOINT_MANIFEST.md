@@ -3,13 +3,15 @@
 ### 1. Current verification
 
 - Verified branch: GitHub `main`; no side branch or pull request was created.
-- Verified implementation and test HEAD: `516e549fc30487a574646a10753913a5d18f6713`.
-- GitHub Actions [Tests #51318486111 (run number 761)](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51318486111) completed successfully for that exact HEAD:
-  - Windows / Node.js 22: **680/680 passed, 0 failed, 0 skipped**.
-  - Ubuntu / Node.js 22: **680/680 passed, 0 failed, 0 skipped**.
+- Verified implementation/test commit HEAD for Stage 3: `26caa2a5d922d3501566937de35b239ba530c1db`.
+- GitHub Actions [Tests #51327293828 (run number 763)](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51327293828) completed successfully for that exact HEAD:
+  - Windows / Node.js 22: **683/683 passed, 0 failed, 0 skipped**.
+  - Ubuntu / Node.js 22: **683/683 passed, 0 failed, 0 skipped**.
+- Both CI jobs ran `npm ci` and `npm test`; dependency installation and the test suite completed successfully.
 - Tekken token-ID parity passed **343/343** on both CI platforms. The native compatibility-regex diagnostic remains informational (`continue-on-error: true`) and does not determine the workflow conclusion.
-- GitHub Actions Run ID: `51318486111`; run number: `761`. These are distinct identifiers.
-- The results above apply to the exact code/test HEAD `516e549...`. CI for this separate documentation commit is started after publication of this manifest and does not replace the code/test HEAD verification.
+- The Windows target-volume storage check passed: MemoryStore and WorkingMemoryStore replaced existing files, reopened, and passed integrity checks.
+- GitHub Actions Run ID: `51327293828`; run number: `763`. These are distinct identifiers.
+- The results above apply to the exact HEAD `26caa2a...`. CI for this separate manifest-only commit is started after publication and does not replace verification of this HEAD.
 
 ### 2. Runtime and code boundaries
 
@@ -51,6 +53,9 @@
 - Reminder text is separate from active working memory and remains within the 12,000-character ContextManager cap. Karina may announce a due reminder but must not execute or mutate it. Reminder creation, changes, and completion remain approval-gated proposals. Runtime context exposes only bounded trusted configuration metadata.
 - MemoryStore, WorkingMemoryStore, KnowledgeEngine, and KnowledgeContextBuilder remain separate components. The model does not receive unrestricted direct mutation access.
 - Independent VisionService, provider registry, Ollama image-analysis adapter, and one-shot Windows desktop capture.
+- Knowledge provenance design is documented in paired ADRs. `source` remains a free-form non-empty string, `confidence` semantics and the MemoryStore v4 schema are unchanged; `createdAt`/`updatedAt` describe the record, not external-source validity dates.
+- `testes/knowledge-provenance.test.js` verifies source preservation through `MemoryStore.list()`/`search()` and exposure through `KnowledgeContextBuilder.sources`; minimal source labels remain valid and no schema fields were added.
+- Embeddings, external retrieval, an internet adapter, and a separate knowledge base are not implemented and remain deferred. Citation requirements for medical/survival material are documented as future policy; the runtime prompt and LLM code were not changed.
 - Documentation includes the CLI command reference, provider guide, readiness report, roadmap, and Tokenizer Lab research records.
 
 ### 5. Data handling and publication gates
