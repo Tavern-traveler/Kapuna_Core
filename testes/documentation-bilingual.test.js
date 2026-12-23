@@ -134,9 +134,9 @@ test('all *_RU_EN.md documents contain substantial Russian and English blocks at
 
 test('language-specific Markdown suffixes match their prose language', () => {
     const markdownFiles = collectFilesBySuffix(projectRoot, '.md');
-    const bilingualSuffix = /_RU_EN\\.md$/i;
-    const russianSuffix = /(?:_RU|\\.ru)\\.md$/i;
-    const englishSuffix = /(?:_EN|\\.en)\\.md$/i;
+    const bilingualSuffix = /_RU_EN\.md$/i;
+    const russianSuffix = /(?:_RU|\.ru)\.md$/i;
+    const englishSuffix = /(?:_EN|\.en)\.md$/i;
 
     // Match complete suffixes, and explicitly exclude RU_EN files before
     // classifying single-language documents. Otherwise *_RU_EN.md also
