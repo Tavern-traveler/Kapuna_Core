@@ -169,3 +169,15 @@
 
 - **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed; they record COMMIT 1, its exact CI run, and the still-unproven cause.
 - This commit's DCO trailer is added through a GitHub API web-operation, not a local `git commit -s`.
+
+
+### 2026-12-23 — Lab-only BPE priority experiment published (COMMIT 1)
+
+- **COMMIT 1:** `811c85e78b9e8d5c65155f3268e19aeb110a5ee1`, parent `9c9a330a6304faed587c6f3fd860e1094482ced6`; pushed directly to `main`. Exactly five files changed: the new `Tokenizer_Lab/experiment_bpe_priority.cjs`, paired RU/EN calibration logs, and paired RU/EN changelogs.
+- Exact CI: GitHub Actions **Tests #787**, real Run ID **`51391864551`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51391864551), exact HEAD `811c85e78b9e8d5c65155f3268e19aeb110a5ee1` — **success**.
+- Windows / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; original Tekken token-ID parity **343/343**; Windows target-volume storage replacement — success.
+- Ubuntu / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; original Tekken token-ID parity **343/343**; Windows-only storage replacement skipped as a platform-specific step.
+- The native compatibility-regex diagnostic returned exit code 1 on both platforms. Its step uses `continue-on-error: true`; this is informational and did not fail either job.
+- The new Lab-only script was not run by CI and has not yet been run locally. It compares `merge-index` and `vocab-rank` on identical Lab pre-tokenization fragments, with the same whole-fragment lookup and eligible merge-pair set. **No experimental numbers are recorded; no conclusion is established.** Its output is not production spans or production token IDs.
+- No production tokenizer, runtime, configuration, workflow, or Ollama settings were changed. `config/llm.json` was verified at this HEAD and remains `enabled: false`. The prompt-counter +2/+7 issue remains open pending the user's local experiment.
+- The DCO trailer for COMMIT 1 was added through a GitHub API web-operation, not a local `git commit -s`.
