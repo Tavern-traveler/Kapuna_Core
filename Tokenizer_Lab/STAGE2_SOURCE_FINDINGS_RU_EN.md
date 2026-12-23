@@ -1,5 +1,9 @@
 # Stage 2 tokenizer research — source findings / Исследование токенизатора Stage 2 — результаты анализа исходников
 
+
+
+[English version](#english-version--английская-версия) | [Русская версия](#полная-русская-версия)
+
 ## English version / Английская версия
 
 **Updated / Обновлено:** 2026-12-22  
@@ -173,7 +177,7 @@ Added four prompt-ID encoder regression fixtures using the exact message strings
 The repository CI workflow now also runs Python 3.11 syntax compilation for both tokenizer diagnostic scripts on Ubuntu and Windows before the Node.js test suite. This checks diagnostic source integrity without installing Mistral Common or contacting Ollama.
 
 
-## 15. Exact llama.cpp b10242 Tekken regex execution path / Точный путь исполнения Tekken regex в llama.cpp b10242
+## 17. Exact llama.cpp b10242 Tekken regex execution path / Точный путь исполнения Tekken regex в llama.cpp b10242
 
 A source-level follow-up against the pinned \`b10242\` revision corrected an important interpretation. The \`LLAMA_VOCAB_PRE_TYPE_TEKKEN\` branch in \`src/llama-vocab.cpp\` installs the compatibility regex stored in \`TEKKEN_LLAMA_CPP_PATTERN\`. That expression is not handled by a dedicated hand-written Tekken splitter in \`src/unicode.cpp\`.
 
@@ -198,7 +202,7 @@ A separate manual case-split implementation found in current \`master\`, \`unico
 - llama.cpp current \`master/src/unicode.cpp\`: \`unicode_split_flint_words\` is explicitly Flint-specific — https://github.com/ggml-org/llama.cpp/blob/master/src/unicode.cpp
 
 
-## 16. Native category collapse with pinned Unicode data / Нативное сворачивание категорий по pinned Unicode-таблице
+## 18. Native category collapse with pinned Unicode data / Нативное сворачивание категорий по pinned Unicode-таблице
 
 The native diagnostic was strengthened to avoid JavaScript's Unicode property database during category collapse. The lab now carries the generated Unicode category tables from llama.cpp revision `b10242` (`src/unicode-data.h` and `src/unicode-data.cpp`) under explicit pinned filenames. The C++ harness decodes the original UTF-8 input, applies the same category flags and whitespace set, collapses each code point to the corresponding one-byte marker, and then runs the platform-specific `std::regex` branch used by the pinned source (MSVC ECMAScript; non-MSVC optimize|nosubs).
 
@@ -209,7 +213,7 @@ Pinned upstream inputs:
 - `https://github.com/ggml-org/llama.cpp/blob/b10242/src/unicode-data.cpp`
 
 
-## 17. Native differential result on both compiler families / Нативный результат на обеих платформах
+## 19. Native differential result on both compiler families / Нативный результат на обеих платформах
 
 The full 343-case native diagnostic was executed in GitHub Actions with the pinned Unicode tables and native compiler paths:
 - Ubuntu runner: `clang++`, `std::regex_constants::optimize | nosubs` — **308/343 exact**, 35 mismatches.
@@ -220,7 +224,7 @@ The two platform branches produced the same exact-match count on this corpus. Th
 The separate original Tekken tokenizer pattern remains **343/343** against Mistral Common 1.12.0. These are different pre-tokenizer definitions and must remain separately labelled. Do not claim that 308/343 is an implementation failure or change the pinned llama.cpp expression to force 343/343. The decisive runtime reference for the model is still the user's local Ollama token-ID diagnostic; source-level parity with llama.cpp and parity with Mistral Common are separate claims.
 
 
-## 18. Correct live Ollama token-ID oracle / Корректный эталон точных token ID в работающей Ollama
+## 20. Correct live Ollama token-ID oracle / Корректный эталон точных token ID в работающей Ollama
 
 The earlier `diagnose_ollama_token_id_parity.py` compared the lab prompt IDs with `context[:prompt_eval_count]` returned by `/api/generate`. This was methodologically invalid for exact prompt-ID parity and has been replaced.
 
@@ -239,7 +243,7 @@ This is a materially better runtime oracle because it uses the same loaded llama
 - llama.cpp server `/tokenize` endpoint semantics: `add_special` controls BOS/EOS insertion and `parse_special` controls recognition of special-token spellings — https://github.com/ggml-org/llama.cpp/blob/b10242/tools/server/README.md
 
 
-## 19. Full-corpus live runner differential / Полное сравнение корпуса с работающим runner
+## 21. Full-corpus live runner differential / Полное сравнение корпуса с работающим runner
 
 Added `diagnose_llama_runner_343_parity.py`. It reuses the native compatibility-regex pipeline and submits every one of the 343 diagnostic texts to the active Ollama llama.cpp runner's `/tokenize` endpoint. The direct requests use `add_special=false` and `parse_special=true`, matching the Ollama v0.32.6 runner's own `Tokenize(content)` call (`add_special=false`, with the runner's default special-token parsing). The returned IDs are compared exactly with the lab IDs assembled from pinned b10242 Unicode collapse, native platform `std::regex`, and the calibrated Tekken BPE tables.
 
@@ -252,7 +256,7 @@ The script requires the model to be loaded in Ollama, the matching local runner 
 **Completed result (2026-12-22):** the user ran `diagnose_llama_runner_343_parity.py --runner-port 62345` against the active Windows llama.cpp runner for `ministral-3:3b`, Ollama 0.32.6. Result: **343 cases, 343 exact token-ID matches, 0 mismatches**. The four explicit-System prompt-ID fixtures also matched exactly (29, 25, 204, 113). The runner port was dynamic and must be rediscovered for any future run. This closes the Stage 2 lab token-ID parity gate for the tested corpus/runtime, not production prompt-count parity or every template branch.
 
 
-## 20. Audit of the native Tekken splitter against b10242 / Сверка нативного splitter с b10242
+## 22. Audit of the native Tekken splitter against b10242 / Сверка нативного splitter с b10242
 
 A line-by-line audit of `tekken-std-regex-harness.cpp` and `diagnose_pretokenizer_cpp_std_regex.py` against the pinned `src/unicode.cpp` and `src/llama-vocab.cpp` confirms the harness models the relevant single-regex Tekken path:
 
@@ -264,7 +268,7 @@ A line-by-line audit of `tekken-std-regex-harness.cpp` and `diagnose_pretokenize
 
 This audit establishes a faithful isolated port of the relevant b10242 splitting path for the pinned Tekken expression, not a claim that the harness links the full llama.cpp binary. The direct live-runner comparison remains the decisive verification of runtime behavior.
 
-## 21. Live runner result — Stage 2 parity gate passed / Результат live runner — рубеж Stage 2 пройден
+## 23. Live runner result — Stage 2 parity gate passed / Результат live runner — рубеж Stage 2 пройден
 
 On 2026-12-22 the user executed both runtime diagnostics against the active Windows Ollama runner for ministral-3:3b (Ollama 0.32.6).
 
@@ -289,7 +293,7 @@ Pinned assets verified by the diagnostic:
 **No production tokenizer changes were made.** Real LLM activation remains deferred. Runtime context remained 4096. Port 62345 was assigned dynamically and is not a stable configuration value.
 
 
-## 21. 2026-12-22 — Production prompt counter follow-up / Проверка production prompt counter
+## 24. 2026-12-22 — Production prompt counter follow-up / Проверка production prompt counter
 
 A fresh user-run `diagnose_prompt_parity.py` call against the real Ollama `/api/chat` endpoint returned the following authoritative runtime `prompt_eval_count` values for `ministral-3:3b` on Ollama `0.32.6`:
 
@@ -308,6 +312,7 @@ The fallback case is deliberately rejected by production JS because there is no 
 **Important separation of evidence:** the laboratory implementation's 343/343 exact token-ID parity against the active Ollama runner remains valid for its 343-case corpus. It does not certify the production prompt counter or all chat-template branches.
 
 **Next gate:** obtain the exact rendered prompt for each fixture using the pinned Ollama Go template; compare rendered bytes and full token-ID arrays with the active runner's `/tokenize` endpoint. Keep production tokenizer/count code unchanged until the first divergent byte/token is identified. Explicit-System template output has a terminal LF; the no-System fallback branch does not. Do not generalize one branch's whitespace behavior to the other.
+
 
 
 
