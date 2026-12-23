@@ -206,3 +206,18 @@
 - Эксперимент Lab-only whole-fragment lookup по-прежнему **ожидает локального запуска пользователем**. Численные результаты не записаны; CI его не запускает. Причина расхождения production prompt-counter +2/+7 не установлена.
 - Производственный tokenizer, runtime, тесты, workflow и конфигурация не менялись. `config/llm.json` остаётся с `enabled: false`.
 - DCO trailer для COMMIT 5 и COMMIT 6 добавлен через веб-операцию GitHub API, а не локальную команду `git commit -s`.
+
+
+### 2026-12-23 — pre-tokenization comparison Lab checkpoint (COMMIT 1)
+
+- **COMMIT 1:** `2dd86e0cccdf4fb96ff0e9db18f3406cdff43e3f`, опубликован непосредственно в `main`. Изменены ровно пять файлов: новый Lab-скрипт `Tokenizer_Lab/experiment_pretokenization_compare.cjs`, парные RU/EN calibration logs и парные RU/EN changelogs.
+- Зафиксирован пользовательский отрицательный результат whole-fragment lookup: delta 0 на пяти фрагментах (188/188, 10/10, 13/13, 94/94, 162/162). Ранее измеренный merge-priority experiment также дал delta 0 на тех же пяти фрагментах. Эти два фактора не объясняют наблюдения как самостоятельные причины в условиях проведённых экспериментов; универсального вывода для всех входов нет.
+- Проверены production exports: `splitPreservingMatches` и `splitGpt2Custom` возвращают массивы частей, но готового публичного метода полного pipeline spans нет. Новый режим использует реальные экспортированные helpers с regex-стадиями, сверенными с приватными литералами исходника; это композиция helpers, не вызов публичного full-pipeline spans API. Все BPE counts для этих spans рассчитывает Lab.
+- Добавленный pre-tokenization experiment печатает production `countText()`, production-helper composition + Lab BPE и три Lab-only варианта: исходный Tekken pattern без collapse, compatibility pattern без collapse и compatibility pattern с category collapse. Для каждого режима выводятся count, число spans и delta относительно production count. Скрипт ожидает локального запуска; новых чисел эксперимента в документации нет.
+- Точный CI COMMIT 1: GitHub Actions **Tests #794**, фактический Run ID **`51401360494`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51401360494), точный HEAD `2dd86e0cccdf4fb96ff0e9db18f3406cdff43e3f` — **успешно**.
+- Windows / Node.js 22: **700/700 тестов, 0 ошибок, 0 пропусков**; token-ID parity **343/343**; Windows target-volume storage replacement прошёл.
+- Ubuntu / Node.js 22: **700/700 тестов, 0 ошибок, 0 пропусков**; token-ID parity **343/343**; Windows-only storage replacement пропущен как платформенный.
+- Диагностика native compatibility-regex сообщила **35 mismatches** на Windows и Ubuntu. Её шаг настроен как informational с `continue-on-error: true`; обе задачи и весь workflow завершились успешно. Этот результат не является отказом основного CI.
+- Pre-tokenization остаётся кандидатом на объяснение production delta +2/+7, а не доказанной причиной. Эксперимент не вызывает Ollama, не выполняет generation и не меняет `num_ctx`. Production-код, тесты, workflow и конфигурация не изменялись; `config/llm.json` остаётся `enabled: false`.
+- **COMMIT 2 (этот коммит):** изменены только парные RU/EN checkpoint manifests, чтобы зафиксировать COMMIT 1, exact-head CI #794 и его результаты. Локальный запуск нового эксперимента по-прежнему ожидается; никакие его числа не записывались.
+- DCO trailer для COMMIT 1 и COMMIT 2 добавлены через веб-операции GitHub API, а не локальные команды `git commit -s`.

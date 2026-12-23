@@ -206,3 +206,18 @@
 - The Lab-only whole-fragment lookup experiment remains **pending the user's local run**. No numeric results are recorded; CI does not execute it. The cause of the production prompt-counter +2/+7 discrepancy remains unproven.
 - No production tokenizer, runtime, tests, workflow, or configuration were changed. `config/llm.json` remains `enabled: false`.
 - DCO trailers for COMMIT 5 and COMMIT 6 were added through GitHub API web-operations, not local `git commit -s` commands.
+
+
+## 2026-12-23 — pre-tokenization comparison Lab checkpoint (COMMIT 1)
+
+- **COMMIT 1:** `2dd86e0cccdf4fb96ff0e9db18f3406cdff43e3f`, published directly to `main`. Exactly five files changed: the new Lab script `Tokenizer_Lab/experiment_pretokenization_compare.cjs`, paired RU/EN calibration logs, and paired RU/EN changelogs.
+- Recorded the user's negative whole-fragment lookup result: delta 0 on all five fragments (188/188, 10/10, 13/13, 94/94, 162/162). The earlier merge-priority experiment also measured delta 0 on the same five fragments. Under the conditions tested, these two factors do not explain the observations as standalone causes; this is not a universal conclusion for all inputs.
+- Production exports were inspected: `splitPreservingMatches` and `splitGpt2Custom` return arrays of pieces, but there is no public full-pipeline spans method. The new mode uses the actual exported helpers with regex stages checked against private source literals; this is helper composition, not a call to a public full-pipeline spans API. All BPE counts for these spans are performed by Lab.
+- The new pre-tokenization experiment prints production `countText()`, production-helper composition + Lab BPE, and three Lab-only variants: original Tekken pattern without collapse, compatibility pattern without collapse, and compatibility pattern with category collapse. Each mode prints its count, span count, and delta against the production count. The script is pending local execution; no new experiment numbers are documented.
+- Exact CI for COMMIT 1: GitHub Actions **Tests #794**, real Run ID **`51401360494`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51401360494), exact HEAD `2dd86e0cccdf4fb96ff0e9db18f3406cdff43e3f` — **success**.
+- Windows / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; token-ID parity **343/343**; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; token-ID parity **343/343**; Windows-only storage replacement was skipped as platform-specific.
+- The native compatibility-regex diagnostic reported **35 mismatches** on Windows and Ubuntu. Its step is informational and configured with `continue-on-error: true`; both jobs and the complete workflow succeeded. This is not a failure of the main CI.
+- Pre-tokenization remains a candidate explanation for production delta +2/+7, not a proven cause. The experiment makes no Ollama request, performs no generation, and does not change `num_ctx`. Production code, tests, workflow, and configuration were not changed; `config/llm.json` remains `enabled: false`.
+- **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1, exact-head CI #794, and its results. The new experiment is still pending local execution; no experiment numbers have been recorded.
+- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web-operations, not local `git commit -s` commands.
