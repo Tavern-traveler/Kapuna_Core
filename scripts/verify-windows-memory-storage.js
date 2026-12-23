@@ -7,9 +7,13 @@ const os = require('node:os');
 const MemoryStore = require('../src/memory/memory-store');
 const WorkingMemoryStore = require('../src/memory/working-memory-store');
 
-const METADATA = {
+const MEMORY_METADATA = {
     actor: 'system',
     source: 'stage2-windows-volume-check',
+    reason: 'Проверка надёжности файловой замены на целевом томе'
+};
+const WORKING_MEMORY_METADATA = {
+    actor: 'system',
     reason: 'Проверка надёжности файловой замены на целевом томе'
 };
 
@@ -49,10 +53,10 @@ async function main() {
             type: 'fact',
             content: 'Initial Windows durability probe.',
             source: 'Stage 2 verification'
-        }, METADATA);
+        }, MEMORY_METADATA);
         await memory.update(entry.id, {
             content: 'Replacement Windows durability probe.'
-        }, METADATA);
+        }, MEMORY_METADATA);
         await requireValid('MemoryStore', await memory.verifyIntegrity());
 
         const reopenedMemory = new MemoryStore({ filePath: memoryPath });
@@ -69,10 +73,10 @@ async function main() {
             kind: 'task',
             content: 'Initial working-memory durability probe.',
             source: 'Stage 2 verification'
-        }, METADATA);
+        }, WORKING_MEMORY_METADATA);
         await workingMemory.update(item.id, {
             content: 'Replacement working-memory durability probe.'
-        }, METADATA);
+        }, WORKING_MEMORY_METADATA);
         await requireValid('WorkingMemoryStore', workingMemory.verifyIntegrity());
 
         const reopenedWorkingMemory = new WorkingMemoryStore({ filePath: workingMemoryPath });
