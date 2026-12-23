@@ -197,10 +197,13 @@
 - `docs/Ru/Reference/Components/Security/Ru_permission-catalog_info.md` — объясняет назначение каталога и порядок расширения списка разрешений.
 - `src/security/permission-manager.js` — выдаёт, отзывает и проверяет разрешения с обязательным аудитом изменений.
 - `src/security/security-logger.js` — записывает события безопасности в отдельный журнал.
+- \`docs/Ru/Technical/Security/Ru_TRUST_BOUNDARY_DESIGN.md\` — ADR о доверенном host, actor/context, проверках разрешений, approval gate и ограничениях текущей аутентификации.
+- \`docs/Ru/Technical/Security/Ru_ENTRY_POINT_INVENTORY.md\` — инвентаризация точек входа, permission checks, существующих тестов и открытых gaps.
 
 ## Тесты
 
 - `testes/action-registry.test.js` — проверяет регистрацию действий, схемы, разрешения и выполнение.
+- `testes/trust-boundary-bypass.test.js` — проверяет восемь сценариев отказа при попытках обхода текущих проверок доверия и разрешений.
 - `testes/application.test.js` — проверяет жизненный цикл и состояние приложения.
 - `testes/assistant-config.test.js` — проверяет загрузку и валидацию конфигурации помощника.
 - `testes/cli-approval-bridge.test.js` — проверяет одноразовое явное подтверждение действий через CLI.

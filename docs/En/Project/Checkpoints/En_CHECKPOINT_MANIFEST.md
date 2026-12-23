@@ -2,6 +2,16 @@
 
 ### 1. Current verification
 
+#### 2026-12-23 — Stage 4 hardening, COMMIT 1
+
+- Exact HEAD: \`8c2456c13327a9a69c1d1cd2bcf0974a2ea800cc\`. GitHub Actions [Tests #770](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345099277), Run ID \`51345099277\`, completed successfully on this exact HEAD.
+- Windows / Node.js 22: **700/700 passed, 0 failed, 0 skipped**. Ubuntu / Node.js 22: **700/700 passed, 0 failed, 0 skipped**.
+- Token-ID parity: **343/343** on Windows and Ubuntu. The Windows target-volume storage replacement check passed. The informational native compatibility-regex diagnostic also completed successfully.
+- All eight new bypass regression tests passed. They cover actor labels, action/command denial without a required permission, an undeclared model tool, missing approvalAuthorizer, proposal-ID replay, unknown permission IDs, and mandatory-audit failure.
+- Local \`npm ci\`/\`npm test\` were not run from the remote GitHub operation; the result is from GitHub-hosted CI, not a local user run.
+- The DCO trailer is present in COMMIT 1 and was added through a GitHub API web operation, not local \`git commit -s\`. GitHub verification \`unsigned\` refers to a cryptographic signature and does not negate the DCO trailer.
+- COMMIT 1 changed only documentation, roadmap, and a test file; runtime code, configuration, production tokenizer, and workflows were not changed. The RU/EN indexes are completed in the following documentation commit.
+
 - Verified branch: GitHub `main`; no side branch or pull request was created for this work.
 - First pilot commit: `8de3d7019ca0f0d3dcebbe8f2b3dd6755640a750`. Its initial CI [Tests #765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51331412581), Run ID `51331412581`, failed: **690/692 on Windows and 690/692 on Ubuntu**, with 2 failures and 0 skipped on each platform. The causes were the module README being outside the approved documentation tree and a case-sensitive system-prompt assertion.
 - Both issues were fixed in a separate corrective commit: **`c31cfe601d5b51a1390abf11da74dd83399ef9b1`**. The prompt itself was not changed; the README was moved into paired RU/EN reference guides and the test's case assertion was corrected.
@@ -13,7 +23,6 @@
 - The Windows target-volume storage check passed: MemoryStore and WorkingMemoryStore replaced existing files, reopened, and passed integrity checks.
 - GitHub Actions Run ID: `51333716833`; run number: `766`. These are distinct identifiers.
 - Local `npm ci`/`npm test` on the user's computer were not run as part of this remote operation; the verified result here is from GitHub-hosted CI.
-- CI #768 verifies the exact parent documentation HEAD `9f1ab72883ef0690bebb04c832305f397aef9be4`. CI for this manifest-update commit must be recorded separately only after a run on its exact HEAD completes.
 - Previous provenance checkpoint: commit `26caa2a5d922d3501566937de35b239ba530c1db`, CI [Tests #763](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51327293828), **683/683 on Windows and Ubuntu**, 0 failures and 0 skips; token-ID parity 343/343 on both platforms.
 - Manifest documentation commit `dabdb0fd79b68284587bb84d2544e8edc9b80b89` changed no code or tests. GitHub Actions [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857`, passed on that exact HEAD: **692/692 on Windows and Ubuntu**, 0 failures and 0 skips; token-ID parity 343/343.
 - Stage 3 documentation reconciliation commit `9f1ab72883ef0690bebb04c832305f397aef9be4` passed GitHub Actions [Tests #768](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51338553158), Run ID `51338553158`, on the exact HEAD: **692/692 on Windows and Ubuntu**, 0 failures and 0 skips; token-ID parity 343/343. The Windows target-volume storage check also passed.
@@ -32,6 +41,8 @@
 - Real LLM integration through the Kapuna_Core application remains deferred. The default LLM configuration is disabled.
 - Multi-task planning/orchestration, streaming, embeddings, and native Anthropic/Gemini adapters remain deferred or unimplemented.
 - Vision is an independent subsystem. Desktop capture is one-shot, user-initiated, and requires the explicit `desktop.capture` permission, which is not granted by default. Background capture and mouse/keyboard control are not implemented.
+- Stage 4 hardening COMMIT 1 documents the trust boundary and entry-point inventory; all eight new bypass tests passed CI #770. The code review and these tests found no actual permission/approval-gate bypass; runtime enforcement was not changed.
+- Actor/context remains a structural label, not cryptographic authentication. GUI confirmation, OS-level authentication, plugin/service entry points, and a secret vault are deferred; Stage 4 is not declared fully complete.
 
 ### 3. Tokenizer and context calibration
 

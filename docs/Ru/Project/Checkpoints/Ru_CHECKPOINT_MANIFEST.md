@@ -2,6 +2,16 @@
 
 ### 1. Текущая проверка
 
+#### 2026-12-23 — Stage 4 hardening, COMMIT 1
+
+- Точный HEAD: \`8c2456c13327a9a69c1d1cd2bcf0974a2ea800cc\`. GitHub Actions [Tests #770](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345099277), Run ID \`51345099277\`, завершился успешно на этом HEAD.
+- Windows / Node.js 22: **700/700 пройдено, 0 ошибок, 0 пропусков**. Ubuntu / Node.js 22: **700/700 пройдено, 0 ошибок, 0 пропусков**.
+- Token-ID parity: **343/343** на Windows и Ubuntu. Windows target-volume storage replacement check прошёл. Информационная диагностика native compatibility-regex также завершилась успешно.
+- Восемь новых bypass regression-тестов прошли. Проверялись actor labels, отказ действия/команды без обязательного permission, undeclared model tool, отсутствие approvalAuthorizer, replay ID, неизвестный permission ID и ошибка обязательного аудита.
+- Локальные \`npm ci\`/\`npm test\` из удалённой GitHub-операции не запускались; результат подтверждён GitHub-hosted CI. Это не локальный запуск пользователя.
+- DCO trailer присутствует в COMMIT 1 и добавлен через GitHub API web-operation, не локальной командой \`git commit -s\`. GitHub verification \`unsigned\` относится к криптографической подписи и не отменяет наличие DCO trailer.
+- Изменения COMMIT 1 затронули только документацию, дорожную карту и тестовый файл; runtime-код, конфигурация, production tokenizer и workflow не менялись. Индекс RU/EN дополнен в следующем документационном коммите.
+
 - Проверенная ветка: GitHub `main`; для этой работы отдельные ветки и pull request не создавались.
 - Первый коммит пилота: `8de3d7019ca0f0d3dcebbe8f2b3dd6755640a750`. Его первый CI [Tests #765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51331412581), Run ID `51331412581`, завершился ошибкой: **690/692 на Windows и 690/692 на Ubuntu**, по 2 ошибки и 0 пропусков на каждой платформе. Причины: README модуля находился вне разрешённого дерева документации; проверка system prompt учитывала регистр первой буквы.
 - Ошибки исправлены отдельным корректирующим коммитом: **`c31cfe601d5b51a1390abf11da74dd83399ef9b1`**. Prompt не менялся; README перенесён в парные RU/EN справочники, а тестовая проверка регистра исправлена.
@@ -13,7 +23,6 @@
 - Windows target-volume storage check прошёл: MemoryStore и WorkingMemoryStore заменили существующие файлы, повторно открылись и прошли проверку целостности.
 - Run ID GitHub Actions: `51333716833`; номер запуска: `766`. Это разные идентификаторы.
 - Локальный `npm ci`/`npm test` на компьютере пользователя в рамках этой удалённой операции не выполнялся; подтверждённый результат здесь относится к GitHub-hosted CI.
-- CI #768 проверяет точный родительский документационный HEAD `9f1ab72883ef0690bebb04c832305f397aef9be4`. CI для текущего коммита обновления манифестов должен быть записан отдельно только после завершения запуска на его точном HEAD.
 - Предыдущая контрольная точка provenance: коммит `26caa2a5d922d3501566937de35b239ba530c1db`, CI [Tests #763](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51327293828), **683/683 на Windows и Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity 343/343 на обеих платформах.
 - Документационный коммит манифестов `dabdb0fd79b68284587bb84d2544e8edc9b80b89` не менял код или тесты. GitHub Actions [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857`, прошёл на точном HEAD: **692/692 на Windows и Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity 343/343.
 - Документационная сверка Stage 3: коммит `9f1ab72883ef0690bebb04c832305f397aef9be4`. GitHub Actions [Tests #768](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51338553158), Run ID `51338553158`, прошёл на точном HEAD: **692/692 на Windows и Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity 343/343. Windows target-volume storage check также прошёл.
@@ -32,6 +41,8 @@
 - Реальная LLM-интеграция через приложение Kapuna_Core по-прежнему отложена. В конфигурации по умолчанию LLM выключена.
 - Планирование и оркестрация нескольких задач, streaming, embeddings и нативные адаптеры Anthropic/Gemini отложены или ещё не реализованы.
 - Vision является независимой подсистемой. Захват рабочего стола выполняется однократно по инициативе пользователя и требует явного разрешения `desktop.capture`, которое по умолчанию не выдано. Фоновый захват, управление мышью и клавиатурой не реализованы.
+- Stage 4 hardening COMMIT 1 документирует trust boundary и инвентаризацию точек входа; восемь новых bypass-тестов прошли CI #770. При статическом обзоре и этих тестах реальный обход permission/approval gate не обнаружен; runtime enforcement не менялся.
+- Actor/context остаётся структурной меткой, а не криптографической аутентификацией. GUI confirmation, OS-level authentication, plugin/service entry points и secret vault отложены; Stage 4 не объявляется полностью завершённым.
 
 ### 3. Калибровка токенизатора и контекста
 

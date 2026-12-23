@@ -195,10 +195,13 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `docs/En/Reference/Components/Security/En_permission-catalog_info.md` — Explains the permission catalogue and how to extend it safely.
 - `src/security/permission-manager.js` — Grants, revokes, and checks permissions with mandatory change auditing.
 - `src/security/security-logger.js` — Writes security events to a dedicated log.
+- \`docs/En/Technical/Security/En_TRUST_BOUNDARY_DESIGN.md\` — ADR for the trusted host, actor/context, permission checks, approval gate, and current authentication limitations.
+- \`docs/En/Technical/Security/En_ENTRY_POINT_INVENTORY.md\` — inventory of entry points, permission checks, existing tests, and open gaps.
 
 ## Tests
 
 - `testes/action-registry.test.js` — Tests action registration, schemas, permissions, and execution.
+- `testes/trust-boundary-bypass.test.js` — Tests eight denial scenarios for attempts to bypass current trust and permission checks.
 - `testes/application.test.js` — Tests application lifecycle and state.
 - `testes/assistant-config.test.js` — Tests assistant configuration loading and validation.
 - `testes/cli-approval-bridge.test.js` — Tests one-use explicit action approval through the CLI.
