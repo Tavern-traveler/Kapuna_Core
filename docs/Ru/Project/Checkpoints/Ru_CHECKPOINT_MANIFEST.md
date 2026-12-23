@@ -135,3 +135,18 @@
 - The C++ std::regex differential is informational and configured with `continue-on-error`; its process returned exit code 1 on both platforms, while the step and both jobs completed successfully. This diagnostic is not represented as a passing parity gate.
 - COMMIT 1 changed documentation only. No `src/**`, `testes/**`, `config/**`, `.github/workflows/*`, runtime logic, or tokenizer files changed. No local `npm test` was run as part of the remote GitHub API operation.
 - The DCO `Signed-off-by` trailer was added to the commit message through a GitHub API web-operation; this was not a local `git commit -s`.
+
+
+### 2026-12-23 — анализ расхождения production countText(), три коммита
+
+- **COMMIT 1:** \`2b4654d585ee5b8b4d221f75e26ff31c23c1f592\` добавил двуязычный анализ, локальную диагностику фрагментов и записи в журнал калибровки/список изменений. Его CI **Tests #782**, Run ID \`51380657397\`, завершился ошибкой на обеих платформах: **699/700**, 1 ошибка, 0 пропусков. Первый сбой — \`testes/documentation-bilingual.test.js\`, проверка доминирования кириллицы в новом RU-анализе. Это была ошибка языкового оформления, не tokenizer.
+- **Корректирующий COMMIT 3:** \`5f4da13315d629728db7f425760c00d835bed4c3\` исправил только языковое доминирование RU-документа и добавил записи RU/EN changelog. GitHub Actions **Tests #783**, Run ID \`51381792363\`, завершился успешно на точном HEAD.
+- Windows / Node.js 22: **700/700 успешно, 0 ошибок, 0 пропусков**; token-ID parity **343/343**; Windows target-volume storage check прошёл.
+- Ubuntu / Node.js 22: **700/700 успешно, 0 ошибок, 0 пропусков**; token-ID parity **343/343**; Windows-only storage check пропущен как платформенный.
+- Native compatibility-regex diagnostic завершился с exit code 1 на обеих платформах. Шаг настроен как \`continue-on-error: true\`; это информационный результат, не ошибка CI.
+- Исправление затронуло только язык RU-документа; EN-анализ не менялся и прошёл проверку доминирования латиницы. Измерения, технические выводы, diagnostic script и production-код не менялись.
+- В ходе анализа была исправлена и прежняя ошибка толкования: production учитывает пять framing tokens, как и Lab; разница −1 относится к отсутствующему в production prompt assembly завершающему LF. Это уточнение не менялось корректирующим коммитом.
+- **COMMIT 4 (этот манифест):** только RU/EN checkpoint manifests. Production prompt counter остаётся открытым: +2 для длинного System и +7 для многострочного User ещё не устранены. Следующий шаг — локальный запуск \`Tokenizer_Lab/analyze_production_count_delta.py\`.
+- Конкретные причины превышения на отдельных фрагментах ещё не доказаны. Идентификаторы Lab — проверенный proxy для Ollama, не production token IDs. \`config/llm.json\` остаётся \`enabled: false\`.
+- Последовательность из трёх коммитов (первый анализ → языковая корректировка → манифест) отличается от исходного двухкоммитного плана из-за обязательного исправления, выявленного CI.
+- DCO trailer в COMMIT 1 и корректирующем COMMIT 3 добавлен через GitHub API web-operation, а не локальный \`git commit -s\`. Trailer этого манифестного коммита также будет добавлен тем же способом.

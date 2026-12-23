@@ -135,3 +135,18 @@
 - The C++ std::regex differential is informational and configured with `continue-on-error`; its process returned exit code 1 on both platforms, while the step and both jobs completed successfully. This diagnostic is not represented as a passing parity gate.
 - COMMIT 1 changed documentation only. No `src/**`, `testes/**`, `config/**`, `.github/workflows/*`, runtime logic, or tokenizer files changed. No local `npm test` was run as part of the remote GitHub API operation.
 - The DCO `Signed-off-by` trailer was added to the commit message through a GitHub API web-operation; this was not a local `git commit -s`.
+
+
+### 2026-12-23 — production countText() delta analysis, three-commit sequence
+
+- **COMMIT 1:** \`2b4654d585ee5b8b4d221f75e26ff31c23c1f592\` added the bilingual analysis, local chunk diagnostic, and calibration-log/changelog entries. Its CI **Tests #782**, Run ID \`51380657397\`, failed on both platforms: **699/700**, 1 failure, 0 skipped. The first failure was the Cyrillic-dominance check for the new RU analysis in \`testes/documentation-bilingual.test.js\`. This was a documentation-language failure, not a tokenizer failure.
+- **Corrective COMMIT 3:** \`5f4da13315d629728db7f425760c00d835bed4c3\` changed only RU document language dominance and added RU/EN changelog entries. GitHub Actions **Tests #783**, Run ID \`51381792363\`, completed successfully on the exact HEAD.
+- Windows / Node.js 22: **700/700 passed, 0 failed, 0 skipped**; token-ID parity **343/343**; Windows target-volume storage check passed.
+- Ubuntu / Node.js 22: **700/700 passed, 0 failed, 0 skipped**; token-ID parity **343/343**; Windows-only storage check skipped as platform-specific.
+- The native compatibility-regex diagnostic returned exit code 1 on both platforms. Its step is configured with \`continue-on-error: true\`; this is informational, not a CI failure.
+- The correction changed only RU document language; the EN analysis remained unchanged and passed the Latin-dominance check. Measurements, technical conclusions, diagnostic script, and production code were unchanged.
+- The analysis also corrected the earlier interpretation: production counts five framing tokens, matching Lab; the −1 difference is the terminal LF omitted by production prompt assembly. This clarification was not changed by the corrective commit.
+- **COMMIT 4 (this manifest):** only RU/EN checkpoint manifests. The production prompt counter remains open: +2 for long System and +7 for multiline User are not fixed. Next step is the local run of \`Tokenizer_Lab/analyze_production_count_delta.py\`.
+- The specific causes on individual chunks remain unproven. Lab IDs are a verified proxy for Ollama, not production token IDs. \`config/llm.json\` remains \`enabled: false\`.
+- The three-commit sequence (initial analysis → language correction → manifest) differs from the original two-commit plan because CI required a corrective change.
+- DCO trailers for COMMIT 1 and corrective COMMIT 3 were added through GitHub API web operations, not local \`git commit -s\`. The manifest commit's DCO trailer is added through the same method.
