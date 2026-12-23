@@ -2,7 +2,7 @@
 
 **Checkpoint:** 2026-12-23
 
-**Current main branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Latest code/test HEAD:** `aec72e06255acd460b851e917fa2c9a9480f0cce`. **Exact-head CI:** [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092) — success; 680/680 on Windows and Ubuntu, 0 failures, 0 skipped. The user separately ran the complete local Windows suite: 680/680. These are distinct results.
+**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Code/test HEAD before this documentation reconciliation:** `dabdb0fd79b68284587bb84d2544e8edc9b80b89`. **Exact-head CI:** [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857` — success; 692/692 on Windows and Ubuntu, 0 failures, 0 skipped; token-ID parity 343/343 on both platforms. The user separately ran local `npm ci` and `npm test` in GitPublish on this code snapshot: 692/692, 0 failures, 0 skipped. Hosted CI and local PowerShell results are distinct.
 
 **Stage 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented.
 
@@ -45,6 +45,12 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 - Model-originated operations remain proposals; model output does not receive direct access to internal actions or unrestricted memory mutations.
 
+### Stage 3 — provenance and vetted knowledge
+
+- The provenance design is complete as an infrastructure milestone: the source-string convention, confidence semantics, record timestamps, and external-source trust/validity gaps are documented in the paired ADR; the MemoryStore v4 schema is unchanged.
+- A separate read-only `src/knowledge/vetted/` skeleton provides local loading and lexical retrieval. It is not connected to runtime context, uses no network or embeddings, and is separate from MemoryStore.
+- The dataset contains only a PLACEHOLDER fixture. No real medical text, reviewed source, or approved licence is included. This is not a working first-aid assistant.
+
 
 
 ### LLM boundary and tool calling
@@ -65,7 +71,7 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 - `ContextManager` is connected to ordinary dialogue and the tool-request path.
 - Due reminder context is assembled by host code through permission-checked `working-memory.list` with trusted `actor: user`; a denied/failed read omits reminders without failing the dialogue.
-- Only active reminders/promises in the ±5-minute window are selected, sorted by `expiresAt`, capped at 10 items and 500 characters each; completed/cancelled records are excluded. Reminders are separate from active working memory and share the 12,000-character context cap.
+- Only active reminders/promises with `expiresAt <= now` are selected; all future deadlines are excluded. Results are sorted by `expiresAt`, capped at 10 items and 500 characters each; completed/cancelled records are excluded. Reminders are separate from active working memory and share the 12,000-character context cap.
 - Karina may announce a due reminder only. Creating, changing, and completing reminders remain proposals requiring separate explicit approval; no automatic execution is added.
 
 - `runtime-context.js` supplies bounded trusted provider/model-tag metadata without exposing secrets.
@@ -177,6 +183,10 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 
 
 
-## 2026-12-23 — current documentation and CI checkpoint
+## 2026-12-23 — verified code/test baseline before documentation reconciliation
 
-The code/test HEAD `aec72e06255acd460b851e917fa2c9a9480f0cce` passed GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092): **680/680 on Windows and 680/680 on Ubuntu**, with zero failures and skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic passed 343/343 on both platforms. The user separately ran the complete local Windows test suite and confirmed 680/680; this is not part of hosted CI. Production prompt-count differences (+2 and +7) remain unresolved, so real LLM integration stays deferred.
+- Code/test HEAD: `dabdb0fd79b68284587bb84d2544e8edc9b80b89`.
+- GitHub Actions [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857`: **692/692 on Windows and 692/692 on Ubuntu**, 0 failures and 0 skipped; token-ID parity **343/343** on both platforms.
+- The user separately ran local `npm ci` and `npm test` in GitPublish on this code snapshot: **692/692**, 0 failures and 0 skipped. This is distinct from hosted CI.
+- Stage 3 is closed as a provenance-infrastructure design milestone. The separate read-only vetted pilot contains only PLACEHOLDER data and is not wired into runtime; no real medical content or approved sources are present.
+- `config/llm.json` remains `enabled: false`. Production prompt-counter differences (+2 on long System and +7 on multi-line User) remain open; real LLM integration stays deferred.

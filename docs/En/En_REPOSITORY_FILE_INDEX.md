@@ -135,10 +135,13 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `src/knowledge/knowledge-engine.js` — Analyzes memory entries and their relationships.
 - `src/knowledge/memory-recall-engine.js` — Searches and ranks relevant memories.
 - `docs/En/Technical/Knowledge/En_KNOWLEDGE_PROVENANCE_DESIGN.md` — records current provenance, temporal-validity, and trust-metadata boundaries without a schema change.
-- src/knowledge/vetted/README.md — documents safety boundaries and mandatory human curation for the separate read-only module.
-- src/knowledge/vetted/loader.js, retrieval.js, index.js — strict local loading and lexical retrieval of curated records; no network or MemoryStore writes.
-- src/knowledge/vetted/data/PLACEHOLDER.json — a test fixture, not medical guidance or a reviewed source.
-- docs/En/Technical/Knowledge/En_FIRST_AID_MODULE_DESIGN.md — ADR for the pilot skeleton and licensing/human-review requirements.
+- `src/knowledge/vetted/loader.js` — loads local JSON and a constrained YAML subset and validates record schemas.
+- `src/knowledge/vetted/retrieval.js` — performs bounded lexical retrieval over local vetted records.
+- `src/knowledge/vetted/index.js` — exports the read-only vetted-knowledge module API.
+- `src/knowledge/vetted/data/PLACEHOLDER.json` — the only test fixture; not medical guidance or a reviewed source.
+- `docs/En/Reference/Components/Knowledge/En_VettedKnowledge_info.md` — documents safety boundaries, structure, and mandatory human curation for the read-only module.
+- `docs/En/Technical/Knowledge/En_FIRST_AID_MODULE_DESIGN.md` — ADR for the pilot skeleton and licensing/human-review requirements.
+- `testes/vetted-knowledge.test.js` — tests loading, validation, placeholder retrieval, sources, and absence of network access.
 
 ### LLM
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — Guide to native tool calling, the restricted allowlist, and CLI approvals.

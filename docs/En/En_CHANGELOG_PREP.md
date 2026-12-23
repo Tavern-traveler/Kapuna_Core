@@ -327,3 +327,12 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Reminders are supplied separately from `activeWorkingMemory`; ContextManager’s overall context limit remains 12,000 characters. The system instruction permits Karina only to announce an overdue reminder: she must not execute, modify, confirm, or invent anything about it.
 - Reminder creation, modification, and completion continue to use the existing proposal flow and separate explicit approval. This change adds regression coverage for the pre-existing approval-only behavior; the approval gate itself was not rewritten.
 - Previous implementation and test commits: `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0`. The filter correction and its tests will be verified by a separate CI run; no new CI result is claimed here.
+
+
+## 2026-12-23 — Stage 3: provenance and vetted-knowledge pilot reconciliation
+
+- First-aid pilot sequence: the initial commit `8de3d70` received a red CI result in [Tests #765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51331412581) (690/692 on Windows and Ubuntu, two failures on each platform); corrective commit `c31cfe6` passed [Tests #766](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51333716833), Run ID `51333716833` (692/692 on both platforms); the manifest-only documentation commit `dabdb0f` passed [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857` (692/692 on both platforms).
+- The corrective commit moved the module README into the paired `Ru_VettedKnowledge_info.md` / `En_VettedKnowledge_info.md` references. The case-insensitive assertion was fixed in `testes/vetted-knowledge.test.js` only. The system prompt was not changed.
+- The dataset still contains only a technical PLACEHOLDER. No real medical text, reviewed sources, or approved licences are included. Local read-only retrieval is not wired into runtime context; this is not a working first-aid assistant.
+- Stage 3 is closed within the provenance-infrastructure and documented pilot-skeleton scope. MemoryStore v4 schema is unchanged; embeddings, internet access, automatic updates, and runtime integration remain deferred.
+- DCO deviation: five earlier commits — `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0`, and `c3fd468` — do not contain a `Signed-off-by` trailer. Their history was not rewritten. Starting with `516e549`, DCO trailers have been added through the GitHub API using the noreply address; this is not a local `git commit -s` and is not a cryptographic commit signature.

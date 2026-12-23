@@ -78,19 +78,19 @@ Remaining operational limitations:
 - Hash chains detect inconsistencies; they are not a digital signature against an attacker who can rewrite the complete store.
 - Do not claim complete power-loss durability: the parent directory is not synchronized after rename; actual power-loss and directory-metadata durability were not tested.
 
-### Stage 3 — Knowledge and retrieval (initial implementation and provenance design completed; external retrieval deferred)
+### Stage 3 — Knowledge and retrieval (completed as provenance infrastructure; vetted pilot skeleton only, runtime integration deferred)
 
 Implemented:
 - KnowledgeEngine distinguishes confirmed, unverified, and rejected information.
 - KnowledgeContextBuilder preserves sources, confidence, and contradictions while enforcing size limits.
 - MemoryRecallEngine provides bounded, read-only lexical retrieval.
-
-Design review completed:
-- Current source-string provenance, record timestamps, confidence semantics, and the gaps around external-source validity/trust are documented in the paired Knowledge Provenance Design ADRs.
-- MemoryStore v4 and confidence semantics remain unchanged; no external-source schema fields or runtime validation were added.
+- The paired Knowledge Provenance Design ADRs document source-string provenance, record timestamps, confidence semantics, and external-source validity/trust gaps. MemoryStore v4 and confidence semantics remain unchanged.
+- A separate read-only `src/knowledge/vetted/` pilot skeleton provides local schema-checked loading and bounded lexical retrieval, without network access, embeddings, MemoryStore writes, or action/command integration.
+- Its data directory contains only a technical PLACEHOLDER. No real medical content, reviewed source, or approved licence is included. Retrieval is not wired into runtime context; this is not a working first-aid assistant.
 
 Remaining:
-- Keep embeddings and external retrieval services deferred until a separate privacy, licensing, provenance, and resource review is approved.
+- Real records require human review of source authenticity, licence, jurisdiction, freshness, and applicability before inclusion.
+- Keep embeddings, external retrieval services, internet access, automatic updates, and runtime integration deferred until separately reviewed and approved.
 
 ### Stage 4 — Actions, permissions, and audit (initial implementation completed; continued hardening)
 
@@ -261,19 +261,19 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Hash-chain помогает обнаруживать несоответствия, но не является цифровой подписью против злоумышленника, способного переписать всё хранилище.
 - Не заявлять полную устойчивость при потере питания: родительский каталог после rename не синхронизируется; реальная потеря питания и сохранность метаданных каталога не проверялись.
 
-### Этап 3 — Знания и поиск (первичная реализация и проектирование provenance завершены; внешний retrieval отложен)
+### Этап 3 — Знания и поиск (завершён как инфраструктура provenance; только пилотный скелет vetted, runtime-интеграция отложена)
 
 Реализовано:
 - KnowledgeEngine различает подтверждённые, неподтверждённые и отклонённые сведения.
 - KnowledgeContextBuilder сохраняет источники, уровень уверенности и противоречия, ограничивая размер результата.
 - MemoryRecallEngine выполняет ограниченный лексический поиск только для чтения.
-
-Проверка проектирования завершена:
-- Текущие границы строкового source, временных меток записей, семантики confidence и пробелы во временной актуальности/доверии внешних источников описаны в парных ADR о provenance знаний.
-- Схема MemoryStore v4 и семантика confidence сохранены; поля внешних источников и runtime-проверки не добавлялись.
+- Парные ADR Knowledge Provenance Design описывают строковый source, временные метки записей, семантику confidence и пробелы в проверке актуальности/доверия внешних источников. Схема MemoryStore v4 и семантика confidence не изменены.
+- Добавлен отдельный read-only пилотный скелет `src/knowledge/vetted/`: локальная загрузка с проверкой схемы и ограниченный лексический retrieval без сети, embeddings, записи в MemoryStore и интеграции с actions/commands.
+- В каталоге данных находится только технический PLACEHOLDER. Реального медицинского текста, проверенных источников и одобренных лицензий нет. Retrieval не подключён к runtime-контексту; это не работающий помощник по первой помощи.
 
 Остаётся:
-- Не подключать embeddings и внешние сервисы поиска без отдельного согласования проверок конфиденциальности, лицензий, происхождения и ресурсов.
+- Реальные записи допускаются только после человеческой проверки подлинности источника, лицензии, юрисдикции, актуальности и применимости.
+- Embeddings, внешние сервисы поиска, интернет, автоматические обновления и runtime-интеграция остаются отложенными до отдельной проверки и согласования.
 
 ### Этап 4 — Действия, разрешения и аудит (первичная реализация завершена; укрепление продолжается)
 

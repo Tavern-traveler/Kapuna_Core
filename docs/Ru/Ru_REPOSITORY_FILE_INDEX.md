@@ -137,10 +137,13 @@
 - `src/knowledge/knowledge-engine.js` — анализирует записи памяти и связи между ними.
 - `src/knowledge/memory-recall-engine.js` — ищет и ранжирует подходящие воспоминания.
 - `docs/Ru/Technical/Knowledge/Ru_KNOWLEDGE_PROVENANCE_DESIGN.md` — фиксирует текущие границы provenance, temporal validity и trust metadata без изменения схемы.
-- src/knowledge/vetted/README.md — описывает границы безопасности и обязательную человеческую курацию отдельного read-only модуля.
-- src/knowledge/vetted/loader.js, retrieval.js, index.js — локальная строгая загрузка и лексический retrieval курируемых записей; без сети и записи в MemoryStore.
-- src/knowledge/vetted/data/PLACEHOLDER.json — тестовая заглушка, не медицинская рекомендация и не проверенный источник.
-- docs/Ru/Technical/Knowledge/Ru_FIRST_AID_MODULE_DESIGN.md — ADR пилотного скелета и требований к лицензированию/человеческой проверке.
+- `src/knowledge/vetted/loader.js` — загружает локальные JSON и ограниченное YAML-подмножество и проверяет схему записей.
+- `src/knowledge/vetted/retrieval.js` — выполняет ограниченный лексический поиск по локальным курируемым записям.
+- `src/knowledge/vetted/index.js` — экспортирует API read-only модуля vetted knowledge.
+- `src/knowledge/vetted/data/PLACEHOLDER.json` — единственная тестовая заглушка; не медицинская рекомендация и не проверенный источник.
+- `docs/Ru/Reference/Components/Knowledge/Ru_VettedKnowledge_info.md` — границы безопасности, структура и обязательная человеческая курация read-only модуля.
+- `docs/Ru/Technical/Knowledge/Ru_FIRST_AID_MODULE_DESIGN.md` — ADR пилотного скелета и требований к лицензированию/человеческой проверке.
+- `testes/vetted-knowledge.test.js` — проверяет загрузчик, валидацию, placeholder retrieval, источники и отсутствие сетевого доступа.
 
 ### Языковая модель
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — описание нативного tool calling, ограниченного allowlist и CLI-подтверждений.
