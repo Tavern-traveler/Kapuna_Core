@@ -150,3 +150,22 @@
 - The specific causes on individual chunks remain unproven. Lab IDs are a verified proxy for Ollama, not production token IDs. \`config/llm.json\` remains \`enabled: false\`.
 - The three-commit sequence (initial analysis → language correction → manifest) differs from the original two-commit plan because CI required a corrective change.
 - DCO trailers for COMMIT 1 and corrective COMMIT 3 were added through GitHub API web operations, not local \`git commit -s\`. The manifest commit's DCO trailer is added through the same method.
+
+
+
+### 2026-12-23 — production pre-tokenization span access audit (COMMIT 1)
+
+- **COMMIT 1:** `c1c0ad799685e3e1ab8321633197e777fe8a35c9`, parent `b5604ac0eebf615b8d7faeffe177d14aba9c7ae5`; committed directly to `main`. Exactly six RU/EN documentation files changed: delta analysis, calibration logs, and changelogs. No span diagnostic script was created: the complete production pre-tokenization pipeline has no public spans-returning entry; the exported helpers do not expose the full pipeline, while `#preTokenizerPatterns` and `#countPiece` are private.
+- Exact CI: GitHub Actions **Tests #785**, real Run ID **`51385350951`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51385350951), HEAD `c1c0ad799685e3e1ab8321633197e777fe8a35c9` — **success**.
+- Windows / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; original Tekken token-ID parity **343/343**; Windows target-volume storage replacement — success.
+- Ubuntu / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; original Tekken token-ID parity **343/343**; Windows-only storage replacement skipped as a platform-specific step.
+- The native compatibility-regex diagnostic reported 35 mismatches and returned exit code 1 on both platforms. Its step is configured with `continue-on-error: true`; this is informational, not a CI failure or part of the 343/343 gate.
+- From the local chunk output: long System — first line +3, second 0; multiline User — lines +1/+1/+1/+1/+2/0/0, independent-line sum +5 versus +7 for the whole body; lexical fragments — delta 0. This is not an additive decomposition and does not prove a specific cause.
+- **The +2/+7 cause remains unproven.** Without actual production spans, the pre-tokenization-boundary hypothesis cannot be separated from the BPE merge-priority hypothesis. No span lists, first differing span, or independent BPE counts are claimed.
+- Production tokenizer, tests, configuration, and workflow were not changed. `config/llm.json` was checked at the parent HEAD and remains `enabled: false`.
+- The DCO trailer for COMMIT 1 was added through a GitHub API web-operation, not a local `git commit -s`.
+
+### 2026-12-23 — production spans analysis checkpoint (COMMIT 2)
+
+- **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed; they record COMMIT 1, its exact CI run, and the still-unproven cause.
+- This commit's DCO trailer is added through a GitHub API web-operation, not a local `git commit -s`.

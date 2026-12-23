@@ -150,3 +150,22 @@
 - Конкретные причины превышения на отдельных фрагментах ещё не доказаны. Идентификаторы Lab — проверенный proxy для Ollama, не production token IDs. \`config/llm.json\` остаётся \`enabled: false\`.
 - Последовательность из трёх коммитов (первый анализ → языковая корректировка → манифест) отличается от исходного двухкоммитного плана из-за обязательного исправления, выявленного CI.
 - DCO trailer в COMMIT 1 и корректирующем COMMIT 3 добавлен через GitHub API web-operation, а не локальный \`git commit -s\`. Trailer этого манифестного коммита также будет добавлен тем же способом.
+
+
+
+### 2026-12-23 — аудит доступа к production pre-tokenization spans (COMMIT 1)
+
+- **COMMIT 1:** `c1c0ad799685e3e1ab8321633197e777fe8a35c9`, родитель `b5604ac0eebf615b8d7faeffe177d14aba9c7ae5`; непосредственно в `main`. Изменены только шесть RU/EN-документов: анализ расхождения, журналы калибровки и changelog. Диагностический скрипт spans не создавался: полный production pre-tokenization pipeline не имеет публичного интерфейса выдачи spans; экспортированные вспомогательные функции не предоставляют весь pipeline, а `#preTokenizerPatterns` и `#countPiece` приватны.
+- Точный CI: GitHub Actions **Tests #785**, реальный Run ID **`51385350951`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51385350951), HEAD `c1c0ad799685e3e1ab8321633197e777fe8a35c9` — **success**.
+- Windows / Node.js 22: **700/700 тестов, 0 ошибок, 0 пропусков**; исходный Tekken token-ID parity **343/343**; Windows target-volume storage replacement — success.
+- Ubuntu / Node.js 22: **700/700 тестов, 0 ошибок, 0 пропусков**; исходный Tekken token-ID parity **343/343**; Windows-only storage replacement пропущен как платформенный шаг.
+- Native compatibility-regex diagnostic сообщил 35 несовпадений и завершился с exit code 1 на обеих платформах. Шаг настроен как `continue-on-error: true`, поэтому это информационный результат, не ошибка CI и не часть 343/343 gate.
+- По локальному chunk output: длинный System — первая строка +3, вторая 0; многострочный User — строки +1/+1/+1/+1/+2/0/0, сумма независимых строк +5 против +7 для целого тела; лексические фрагменты — delta 0. Это не аддитивное разложение и не доказывает конкретную причину.
+- **Причина +2/+7 остаётся не доказанной.** Без фактических production spans нельзя отделить различие pre-tokenization boundaries от различия BPE merge priority. Не заявляются span lists, first differing span или независимые BPE counts.
+- Production tokenizer, тесты, конфигурация и workflow не изменялись. `config/llm.json` проверен на родительском HEAD и остаётся `enabled: false`.
+- DCO trailer COMMIT 1 добавлен в сообщение коммита через GitHub API web-operation, а не локальный `git commit -s`.
+
+### 2026-12-23 — production spans analysis checkpoint (COMMIT 2)
+
+- **COMMIT 2 (этот коммит):** изменены только RU/EN checkpoint manifests; он фиксирует COMMIT 1, точный CI run и то, что причина расхождения пока не установлена.
+- DCO trailer этого коммита добавлен через GitHub API web-operation, не локальный `git commit -s`.
