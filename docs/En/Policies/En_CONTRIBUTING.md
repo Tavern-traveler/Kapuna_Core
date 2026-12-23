@@ -4,12 +4,12 @@ Thank you for your interest in Kapuna_Core. The project is experimental, so smal
 
 ### Before opening a change
 
-1. Read the [README](README.md), [Getting Started](GETTING_STARTED.md), [Safety Notes](SAFETY.md), and [Code of Conduct](CODE_OF_CONDUCT.md).
+1. Read the [README](../../../README.md), [Getting Started](../Guides/En_GETTING_STARTED.md), [Safety Notes](../../../SAFETY.md), and [Code of Conduct](En_CODE_OF_CONDUCT.md).
 2. Check existing Issues and Pull Requests to avoid duplicating work.
 3. Keep changes focused. Explain the problem and the intended behaviour.
 4. Do not include real credentials, personal runtime memory, private logs, local archives, or machine-specific absolute paths.
-5. Check the licence and provenance of every third-party dependency, model, dataset, media asset, and code sample before adding it. Follow [THIRD_PARTY_MATERIALS_POLICY_RU_EN.md](THIRD_PARTY_MATERIALS_POLICY_RU_EN.md), update [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), preserve required upstream notices, and do not imply that third-party work was authored by this project.
-6. Follow the [DCO contribution process](CONTRIBUTOR_DCO_RU_EN.md). Young contributors are welcome subject to the [Young Contributors Policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md) and platform rules.
+5. Check the licence and provenance of every third-party dependency, model, dataset, media asset, and code sample before adding it. Follow [THIRD_PARTY_MATERIALS_POLICY_RU_EN.md](En_THIRD_PARTY_MATERIALS_POLICY.md), update [THIRD_PARTY_NOTICES.md](En_THIRD_PARTY_NOTICES.md), preserve required upstream notices, and do not imply that third-party work was authored by this project.
+6. Follow the [DCO contribution process](En_CONTRIBUTOR_DCO.md). Young contributors are welcome subject to the [Young Contributors Policy](En_MINOR_CONTRIBUTORS_POLICY.md) and platform rules.
 
 ### Free and open development
 
@@ -30,7 +30,7 @@ If you change documentation, keep Russian and English sections semantically equi
 
 ### DCO sign-off
 
-Sign off each commit intended for inclusion with `git commit -s`. The DCO process records contributor certification; it does not transfer copyright. See [CONTRIBUTOR_DCO_RU_EN.md](CONTRIBUTOR_DCO_RU_EN.md). Do not claim that automated DCO enforcement is enabled unless it has actually been configured.
+Sign off each commit intended for inclusion with `git commit -s`. The DCO process records contributor certification; it does not transfer copyright. See [CONTRIBUTOR_DCO_RU_EN.md](En_CONTRIBUTOR_DCO.md). Do not claim that automated DCO enforcement is enabled unless it has actually been configured.
 
 ### Pull requests
 
