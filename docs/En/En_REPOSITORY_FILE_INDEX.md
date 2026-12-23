@@ -141,7 +141,6 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `src/knowledge/vetted/data/PLACEHOLDER.json` — the only test fixture; not medical guidance or a reviewed source.
 - `docs/En/Reference/Components/Knowledge/En_VettedKnowledge_info.md` — documents safety boundaries, structure, and mandatory human curation for the read-only module.
 - `docs/En/Technical/Knowledge/En_FIRST_AID_MODULE_DESIGN.md` — ADR for the pilot skeleton and licensing/human-review requirements.
-- `testes/vetted-knowledge.test.js` — tests loading, validation, placeholder retrieval, sources, and absence of network access.
 
 ### LLM
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — Guide to native tool calling, the restricted allowlist, and CLI approvals.

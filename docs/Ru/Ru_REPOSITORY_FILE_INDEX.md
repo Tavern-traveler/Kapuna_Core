@@ -143,7 +143,6 @@
 - `src/knowledge/vetted/data/PLACEHOLDER.json` — единственная тестовая заглушка; не медицинская рекомендация и не проверенный источник.
 - `docs/Ru/Reference/Components/Knowledge/Ru_VettedKnowledge_info.md` — границы безопасности, структура и обязательная человеческая курация read-only модуля.
 - `docs/Ru/Technical/Knowledge/Ru_FIRST_AID_MODULE_DESIGN.md` — ADR пилотного скелета и требований к лицензированию/человеческой проверке.
-- `testes/vetted-knowledge.test.js` — проверяет загрузчик, валидацию, placeholder retrieval, источники и отсутствие сетевого доступа.
 
 ### Языковая модель
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — описание нативного tool calling, ограниченного allowlist и CLI-подтверждений.

@@ -326,7 +326,7 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Host code selects only active reminders/promises whose `expiresAt <= now`; all future deadlines are excluded, including those within the next five minutes. Results are sorted by `expiresAt`, limited to 10 items, and capped at 500 text characters per item. Completed and cancelled records are not announced.
 - Reminders are supplied separately from `activeWorkingMemory`; ContextManager’s overall context limit remains 12,000 characters. The system instruction permits Karina only to announce an overdue reminder: she must not execute, modify, confirm, or invent anything about it.
 - Reminder creation, modification, and completion continue to use the existing proposal flow and separate explicit approval. This change adds regression coverage for the pre-existing approval-only behavior; the approval gate itself was not rewritten.
-- Previous implementation and test commits: `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0`. The filter correction and its tests will be verified by a separate CI run; no new CI result is claimed here.
+- Previous implementation and test commits: `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0`. The filter correction was made in `516e549`; GitHub Actions [Tests #761](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51318486111), Run ID `51318486111`, passed 680/680 on Windows and Ubuntu, with 343/343 token-ID parity. The manifest-only documentation commit `84c37ed` passed [Tests #762](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51319208529), Run ID `51319208529`, also 680/680 on both platforms.
 
 
 ## 2026-12-23 — Stage 3: provenance and vetted-knowledge pilot reconciliation
@@ -336,3 +336,9 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - The dataset still contains only a technical PLACEHOLDER. No real medical text, reviewed sources, or approved licences are included. Local read-only retrieval is not wired into runtime context; this is not a working first-aid assistant.
 - Stage 3 is closed within the provenance-infrastructure and documented pilot-skeleton scope. MemoryStore v4 schema is unchanged; embeddings, internet access, automatic updates, and runtime integration remain deferred.
 - DCO deviation: five earlier commits — `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0`, and `c3fd468` — do not contain a `Signed-off-by` trailer. Their history was not rewritten. Starting with `516e549`, DCO trailers have been added through the GitHub API using the noreply address; this is not a local `git commit -s` and is not a cryptographic commit signature.
+
+
+## 2026-12-23 — Stage 3 documentation reconciliation CI
+
+- Documentation commit `9f1ab72883ef0690bebb04c832305f397aef9be4` passed GitHub Actions [Tests #768](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51338553158), Run ID `51338553158`: **692/692 on Windows and 692/692 on Ubuntu**, 0 failures and 0 skips; token-ID parity **343/343** on both platforms.
+- The Windows target-volume storage check passed. Changes were documentation-only; source code, tests, configuration, and workflows were not modified.

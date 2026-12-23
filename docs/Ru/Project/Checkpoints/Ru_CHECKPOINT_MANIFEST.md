@@ -13,8 +13,11 @@
 - Windows target-volume storage check прошёл: MemoryStore и WorkingMemoryStore заменили существующие файлы, повторно открылись и прошли проверку целостности.
 - Run ID GitHub Actions: `51333716833`; номер запуска: `766`. Это разные идентификаторы.
 - Локальный `npm ci`/`npm test` на компьютере пользователя в рамках этой удалённой операции не выполнялся; подтверждённый результат здесь относится к GitHub-hosted CI.
-- CI для отдельного коммита с обновлёнными манифестами запускается после его публикации и не подменяет проверку корректирующего HEAD.
+- CI #768 проверяет точный родительский документационный HEAD `9f1ab72883ef0690bebb04c832305f397aef9be4`. CI для текущего коммита обновления манифестов должен быть записан отдельно только после завершения запуска на его точном HEAD.
 - Предыдущая контрольная точка provenance: коммит `26caa2a5d922d3501566937de35b239ba530c1db`, CI [Tests #763](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51327293828), **683/683 на Windows и Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity 343/343 на обеих платформах.
+- Документационный коммит манифестов `dabdb0fd79b68284587bb84d2544e8edc9b80b89` не менял код или тесты. GitHub Actions [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857`, прошёл на точном HEAD: **692/692 на Windows и Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity 343/343.
+- Документационная сверка Stage 3: коммит `9f1ab72883ef0690bebb04c832305f397aef9be4`. GitHub Actions [Tests #768](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51338553158), Run ID `51338553158`, прошёл на точном HEAD: **692/692 на Windows и Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity 343/343. Windows target-volume storage check также прошёл.
+- DCO-оговорка: пять коммитов `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0` и `c3fd468` не содержат `Signed-off-by`; их история не переписывалась. Начиная с `516e549`, DCO trailer добавляется через GitHub API с noreply-адресом, а не локальной командой `git commit -s`. Trailer не является криптографической подписью.
 
 ### 2. Границы runtime и кода
 

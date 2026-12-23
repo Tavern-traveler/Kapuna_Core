@@ -13,8 +13,11 @@
 - The Windows target-volume storage check passed: MemoryStore and WorkingMemoryStore replaced existing files, reopened, and passed integrity checks.
 - GitHub Actions Run ID: `51333716833`; run number: `766`. These are distinct identifiers.
 - Local `npm ci`/`npm test` on the user's computer were not run as part of this remote operation; the verified result here is from GitHub-hosted CI.
-- CI for the separate manifest-update commit is started after publication and does not replace verification of the corrective HEAD.
+- CI #768 verifies the exact parent documentation HEAD `9f1ab72883ef0690bebb04c832305f397aef9be4`. CI for this manifest-update commit must be recorded separately only after a run on its exact HEAD completes.
 - Previous provenance checkpoint: commit `26caa2a5d922d3501566937de35b239ba530c1db`, CI [Tests #763](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51327293828), **683/683 on Windows and Ubuntu**, 0 failures and 0 skips; token-ID parity 343/343 on both platforms.
+- Manifest documentation commit `dabdb0fd79b68284587bb84d2544e8edc9b80b89` changed no code or tests. GitHub Actions [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857`, passed on that exact HEAD: **692/692 on Windows and Ubuntu**, 0 failures and 0 skips; token-ID parity 343/343.
+- Stage 3 documentation reconciliation commit `9f1ab72883ef0690bebb04c832305f397aef9be4` passed GitHub Actions [Tests #768](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51338553158), Run ID `51338553158`, on the exact HEAD: **692/692 on Windows and Ubuntu**, 0 failures and 0 skips; token-ID parity 343/343. The Windows target-volume storage check also passed.
+- DCO deviation: five commits — `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0`, and `c3fd468` — do not contain a `Signed-off-by` trailer. Their history was not rewritten. Starting with `516e549`, DCO trailers have been added through the GitHub API using the noreply address, not by local `git commit -s`. A DCO trailer is not a cryptographic signature.
 
 ### 2. Runtime and code boundaries
 
