@@ -1,3 +1,9 @@
+## 2026-12-23 — corrective commit for the vetted knowledge pilot
+
+- Commit 1 (`8de3d70`) had a red CI result due to two documentation/test-formatting issues: the module README was outside the approved documentation tree, and the system-prompt test was case-sensitive.
+- The corrective commit moves the module guide into paired RU/EN reference documents, removes the standalone README, and fixes the prompt assertion without changing the prompt itself.
+- The checkpoint manifest must reference the corrected HEAD and the CI Run ID for the corrective commit.
+
 ## 2026-12-23 — vetted first-aid module skeleton
 
 - Added a separate read-only local loader and lexical retrieval module; it is isolated from MemoryStore and is not wired into runtime context.

@@ -76,7 +76,7 @@ test('module performs no network calls and imports no network client',async()=>{
 });
 test('system prompt requires source citations, disclaimers, jurisdiction checks, and fail-closed behaviour',()=>{
   assert.match(DEFAULT_SYSTEM_PROMPT,/курируемые записи первой помощи/);
-  assert.match(DEFAULT_SYSTEM_PROMPT,/цитируй точный источник/);
+  assert.match(DEFAULT_SYSTEM_PROMPT,/Цитируй точный источник/);
   assert.match(DEFAULT_SYSTEM_PROMPT,/дисклеймер/);assert.match(DEFAULT_SYSTEM_PROMPT,/юрисдикц/);
   assert.match(DEFAULT_SYSTEM_PROMPT,/PLACEHOLDER/);assert.match(DEFAULT_SYSTEM_PROMPT,/не придумывай номер/);
   assert.match(DEFAULT_SYSTEM_PROMPT,/не заменяет врача или спасателей/);
