@@ -108,3 +108,43 @@ test('backup validator requires explicit paths and does not search for backup fi
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Укажите оба файла/);
 });
+
+test('backup validator migrates a legacy v1 store only in its isolated copy', async t => {
+    const { backupMemoryPath, backupWorkingPath } = await createFixture(t);
+    const timestamp = '2026-12-01T10:00:00.000Z';
+    const entry = {
+        id: 'backup-v1-entry',
+        type: 'fact',
+        content: 'Legacy backup record.',
+        source: 'legacy-backup-test',
+        confidence: 'unverified',
+        createdAt: timestamp,
+        updatedAt: timestamp
+    };
+    const legacyEvent = {
+        id: 'backup-v1-event',
+        type: 'entry.created',
+        entryId: entry.id,
+        payload: { content: entry.content },
+        createdAt: timestamp,
+        hash: 'legacy-v1-hash'
+    };
+    const legacyDocument = {
+        version: 1,
+        entries: [entry],
+        history: [legacyEvent]
+    };
+    const legacyRaw = JSON.stringify(legacyDocument, null, 2);
+    await fs.writeFile(backupMemoryPath, legacyRaw, 'utf8');
+    const workingBefore = await fs.readFile(backupWorkingPath);
+
+    const result = runValidator(backupMemoryPath, backupWorkingPath);
+
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.match(result.stdout, /Резервная копия MemoryStore: VALID/);
+    assert.match(result.stdout, /Предупреждений legacy\/baseline: 2/);
+    assert.equal(await fs.readFile(backupMemoryPath, 'utf8'), legacyRaw);
+    assert.equal(JSON.parse(await fs.readFile(backupMemoryPath, 'utf8')).version, 1);
+    assert.deepEqual(await fs.readFile(backupWorkingPath), workingBefore);
+});
+
