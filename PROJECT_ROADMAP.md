@@ -64,7 +64,7 @@ Implemented:
 - Runtime user memory is kept out of the repository.
 
 Verification:
-- GitHub Actions [Tests #51283112047](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283112047) passed at HEAD 19d47ea27e3628ada992a1b27934a22bc30722c: **671/671 on Windows and 671/671 on Ubuntu**, 0 failures and 0 skips.
+- GitHub Actions [Tests #51283727535](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283727535) passed at HEAD 19d47ea27e3628ada992a1b27934a22bc30722c: **671/671 on Windows and 671/671 on Ubuntu**, 0 failures and 0 skips.
 - The separate Windows storage smoke check passed; both stores replaced existing files, reopened, and passed integrity checks with no temporary or lock files left.
 - Tekken token-ID parity passed **343/343** on both platforms.
 
@@ -238,7 +238,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Личные рабочие данные памяти не включаются в репозиторий.
 
 Проверка:
-- GitHub Actions [Tests #51283112047](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283112047) прошёл на HEAD 19d47ea27e3628ada992a1b27934a22bc30722c: **671/671 на Windows и 671/671 на Ubuntu**, 0 ошибок и 0 пропусков.
+- GitHub Actions [Tests #51283727535](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283727535) прошёл на HEAD 19d47ea27e3628ada992a1b27934a22bc30722c: **671/671 на Windows и 671/671 на Ubuntu**, 0 ошибок и 0 пропусков.
 - Отдельная Windows storage-проверка прошла: оба хранилища заменили существующие файлы, переоткрылись и прошли проверку целостности; временные и lock-файлы не остались.
 - Совпадение token ID Tekken — **343/343** на обеих платформах.
 
