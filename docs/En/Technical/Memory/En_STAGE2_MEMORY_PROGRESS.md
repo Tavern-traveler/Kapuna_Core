@@ -78,3 +78,11 @@ The documentation checkpoint `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` passed G
 - The test removes the lock and orphan snapshot only after confirming child termination and checking the owner's PID/hostname. It then reopens the store, confirms that only previously committed data exists, performs a new write, and checks that no temporary or lock files remain.
 - GitHub Actions [Tests #51281262972](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51281262972) passed for code and tests at HEAD f31550939e86cd0f1acc44930dd7371310554212: **671/671 on Windows and 671/671 on Ubuntu**, 0 failures and 0 skips. Tekken token-ID parity was 343/343 on both platforms.
 - The workflow now includes a separate safe file-replacement check on the Windows runner. It uses RUNNER_TEMP; this validates the script in CI but does not replace execution on the user's actual storage volume.
+## Final Windows-runner and CI verification — 2026-12-23
+
+- GitHub Actions [Tests #51282433054](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51282433054) completed successfully at HEAD 19d47ea27e3628ada992a1b27934a22bc30722c0.
+- Windows / Node.js 22: **671/671**, 0 failures, 0 skips.
+- Ubuntu / Node.js 22: **671/671**, 0 failures, 0 skips.
+- The separate Windows step, Verify memory storage replacement on Windows runner, passed: both stores replaced existing files, reopened, and passed integrity checks; no .tmp or .lock files remained.
+- Tekken token-ID parity: **343/343** on both platforms.
+- Verification on the user's actual E: volume has not yet been run. Stage 2 remains open until that local check succeeds.
