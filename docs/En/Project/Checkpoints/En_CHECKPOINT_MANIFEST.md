@@ -2,16 +2,19 @@
 
 ### 1. Current verification
 
-- Verified branch: GitHub `main`; no side branch or pull request was created.
-- Verified implementation/test commit HEAD for Stage 3: `26caa2a5d922d3501566937de35b239ba530c1db`.
-- GitHub Actions [Tests #51327293828 (run number 763)](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51327293828) completed successfully for that exact HEAD:
-  - Windows / Node.js 22: **683/683 passed, 0 failed, 0 skipped**.
-  - Ubuntu / Node.js 22: **683/683 passed, 0 failed, 0 skipped**.
-- Both CI jobs ran `npm ci` and `npm test`; dependency installation and the test suite completed successfully.
-- Tekken token-ID parity passed **343/343** on both CI platforms. The native compatibility-regex diagnostic remains informational (`continue-on-error: true`) and does not determine the workflow conclusion.
+- Verified branch: GitHub `main`; no side branch or pull request was created for this work.
+- First pilot commit: `8de3d7019ca0f0d3dcebbe8f2b3dd6755640a750`. Its initial CI [Tests #765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51331412581), Run ID `51331412581`, failed: **690/692 on Windows and 690/692 on Ubuntu**, with 2 failures and 0 skipped on each platform. The causes were the module README being outside the approved documentation tree and a case-sensitive system-prompt assertion.
+- Both issues were fixed in a separate corrective commit: **`c31cfe601d5b51a1390abf11da74dd83399ef9b1`**. The prompt itself was not changed; the README was moved into paired RU/EN reference guides and the test's case assertion was corrected.
+- GitHub Actions [Tests #766](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51333716833) completed successfully for the exact corrective HEAD `c31cfe601d5b51a1390abf11da74dd83399ef9b1`:
+  - Windows / Node.js 22: **692/692 passed, 0 failed, 0 skipped**.
+  - Ubuntu / Node.js 22: **692/692 passed, 0 failed, 0 skipped**.
+- Both CI jobs successfully ran `npm ci` and `npm test`.
+- Tekken token-ID parity passed **343/343** on both CI platforms. The informational native compatibility-regex diagnostic also completed successfully and is not a blocking workflow criterion.
 - The Windows target-volume storage check passed: MemoryStore and WorkingMemoryStore replaced existing files, reopened, and passed integrity checks.
-- GitHub Actions Run ID: `51327293828`; run number: `763`. These are distinct identifiers.
-- The results above apply to the exact HEAD `26caa2a...`. CI for this separate manifest-only commit is started after publication and does not replace verification of this HEAD.
+- GitHub Actions Run ID: `51333716833`; run number: `766`. These are distinct identifiers.
+- Local `npm ci`/`npm test` on the user's computer were not run as part of this remote operation; the verified result here is from GitHub-hosted CI.
+- CI for the separate manifest-update commit is started after publication and does not replace verification of the corrective HEAD.
+- Previous provenance checkpoint: commit `26caa2a5d922d3501566937de35b239ba530c1db`, CI [Tests #763](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51327293828), **683/683 on Windows and Ubuntu**, 0 failures and 0 skips; token-ID parity 343/343 on both platforms.
 
 ### 2. Runtime and code boundaries
 
@@ -55,7 +58,9 @@
 - Independent VisionService, provider registry, Ollama image-analysis adapter, and one-shot Windows desktop capture.
 - Knowledge provenance design is documented in paired ADRs. `source` remains a free-form non-empty string, `confidence` semantics and the MemoryStore v4 schema are unchanged; `createdAt`/`updatedAt` describe the record, not external-source validity dates.
 - `testes/knowledge-provenance.test.js` verifies source preservation through `MemoryStore.list()`/`search()` and exposure through `KnowledgeContextBuilder.sources`; minimal source labels remain valid and no schema fields were added.
-- Embeddings, external retrieval, an internet adapter, and a separate knowledge base are not implemented and remain deferred. Citation requirements for medical/survival material are documented as future policy; the runtime prompt and LLM code were not changed.
+- A separate read-only `src/knowledge/vetted/` skeleton has been added: a local JSON/constrained-YAML loader with strict schema validation and lexical retrieval bounded to 10 results. The module is isolated from MemoryStore, is not connected to runtime context, and uses neither network access nor embeddings; unknown queries return an empty result.
+- The data bundle contains only an explicitly marked PLACEHOLDER record: no real medical content, reviewed sources, or approved licences are included. Any content requires human review of its source, licence, jurisdiction, and currency; this skeleton is not a medical or rescue assistant.
+- The system prompt now instructs a future first-aid context consumer to use only applicable reviewed records, cite the source and disclaimer, respect jurisdiction, and never invent procedures, dosages, or emergency numbers. This is a model instruction, not a technical guarantee; retrieval is not yet supplied to runtime.
 - Documentation includes the CLI command reference, provider guide, readiness report, roadmap, and Tokenizer Lab research records.
 
 ### 5. Data handling and publication gates
