@@ -1,6 +1,6 @@
 # Accessibility and Assistive Use
 
-See [Assistant Behaviour Guidelines](../Policies/En_ASSISTANT_BEHAVIOUR_GUIDELINES.md) for the intended interaction style. / См. [принципы поведения помощника](ASSISTANT_BEHAVIOUR_GUIDELINES.md) для описания желаемого стиля общения.
+See [Assistant Behaviour Guidelines](../Policies/En_ASSISTANT_BEHAVIOUR_GUIDELINES.md) for the intended interaction style.
 
 ### Vision, not a current feature claim
 
