@@ -28,4 +28,4 @@ Subsequent work introduced or strengthened:
 
 ### Current limitations
 
-This report is not evidence that the project is production-ready. Real LLM providers, external services, multimodal generation, GUI approval, complete platform recovery testing, and child-facing safety evaluation remain separate future work. See [LLM_READINESS_REPORT.md](LLM_READINESS_REPORT.md), [SAFETY.md](SAFETY.md), and [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md).
+This report is not evidence that the project is production-ready. Real LLM providers, external services, multimodal generation, GUI approval, complete platform recovery testing, and child-facing safety evaluation remain separate future work. See [LLM_READINESS_REPORT.md](../../En_LLM_READINESS_REPORT.md), [SAFETY.md](../../../../SAFETY.md), and [PROJECT_ROADMAP.md](../../../../PROJECT_ROADMAP.md).
