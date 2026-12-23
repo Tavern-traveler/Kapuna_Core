@@ -9,6 +9,6 @@ Before adding or redistributing external code, packages, models, datasets, voice
 5. **Safety and privacy** — secrets, personal data, malware, scripts, executable content, and unexpected network behaviour.
 6. **Scope** — whether the material is copied into the repository, downloaded at runtime, or merely documented as an optional external service.
 
-Record relevant components in [THIRD_PARTY_NOTICES.md](En_THIRD_PARTY_NOTICES.md). Preserve upstream notices and do not imply that third-party work was created by Kapuna_Core or Fullundrianec.
+Record relevant components in [THIRD_PARTY_NOTICES.md](Policies/En_THIRD_PARTY_NOTICES.md). Preserve upstream notices and do not imply that third-party work was created by Kapuna_Core or Fullundrianec.
 
 Automated dependency and licence scanners may assist, but they do not replace human review, especially for models, datasets, media, archives, and unusual licences. If provenance or permission is unclear, do not add or redistribute the material until clarified.
