@@ -428,7 +428,7 @@ test('working-memory sync failure preserves the previous snapshot and allows ret
     assert.deepEqual(await fs.readdir(directory), ['working-memory.json']);
 
     const recovered = await store.add({
-        kind: 'note',
+        kind: 'task',
         content: 'Повтор после ошибки sync.',
         source: 'Тест'
     }, META);
