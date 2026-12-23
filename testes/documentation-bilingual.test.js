@@ -83,3 +83,59 @@ test('project documentation is kept under docs/Ru and docs/En except for approve
     walk(projectRoot);
     assert.deepEqual(unexpected, [], 'Markdown documentation outside docs/Ru and docs/En must be migrated or explicitly approved:\n' + unexpected.join('\n'));
 });
+
+test('all local Markdown links resolve after the documentation migration', () => {
+    const markdownFiles = [];
+    const ignoredDirectories = new Set(['.git', 'node_modules', '.github']);
+    function collectMarkdownFromRepository(directory) {
+        for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+            if (entry.isDirectory()) {
+                if (!ignoredDirectories.has(entry.name)) {
+                    collectMarkdownFromRepository(path.join(directory, entry.name));
+                }
+                continue;
+            }
+            if (entry.isFile() && entry.name.endsWith('.md')) {
+                markdownFiles.push(path.join(directory, entry.name));
+            }
+        }
+    }
+
+    collectMarkdownFromRepository(projectRoot);
+    const broken = [];
+    const markdownLink = /\]\((?:<([^>]+)>|([^)]*))\)/g;
+
+    for (const file of markdownFiles) {
+        const source = fs.readFileSync(file, 'utf8');
+        let match;
+        while ((match = markdownLink.exec(source)) !== null) {
+            let destination = (match[1] || match[2] || '').trim();
+            destination = destination.replace(/\s+["'][^"']*["']\s*$/, '');
+            if (!destination || /^(?:https?:|mailto:|tel:|data:|#)/i.test(destination)) continue;
+
+            const withoutQueryOrFragment = destination.split('#', 1)[0].split('?', 1)[0];
+            if (!withoutQueryOrFragment) continue;
+
+            let decodedDestination;
+            try {
+                decodedDestination = decodeURIComponent(withoutQueryOrFragment);
+            } catch {
+                decodedDestination = withoutQueryOrFragment;
+            }
+
+            const target = path.resolve(path.dirname(file), decodedDestination);
+            if (!fs.existsSync(target)) {
+                broken.push(
+                    path.relative(projectRoot, file).split(path.sep).join('/') +
+                    ' -> ' + destination
+                );
+            }
+        }
+    }
+
+    assert.deepEqual(
+        broken,
+        [],
+        'Local Markdown links must resolve to existing files or directories:\\n' + broken.join('\\n')
+    );
+});
