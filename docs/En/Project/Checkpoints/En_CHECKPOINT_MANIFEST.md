@@ -3,15 +3,15 @@
 ### 1. Current verification
 
 - Verified branch: GitHub `main`. No branch was created or switched for this documentation work.
-- Last CI-verified code, test, and documentation HEAD: `19d47ea27e3628ada992a1b27934a22bc30722c0`.
-- GitHub Actions Tests #51282433054 completed successfully on 2026-12-23:
+- Last CI-verified code, test, and documentation HEAD: `c566a4c4fb94da3394e63011906cd0f9f32cbea0`.
+- GitHub Actions Tests #51283112047 completed successfully on 2026-12-23:
   - Windows / Node.js 22: **671/671 passed, 0 failed, 0 skipped**.
   - Ubuntu / Node.js 22: **671/671 passed, 0 failed, 0 skipped**.
 - The Windows storage smoke check passed as a separate CI step: both stores replaced existing files, reopened, and passed integrity checks; no temporary or lock files remained.
 - The original Tekken 343-case token-ID parity diagnostic passed **343/343** on both CI platforms against the pinned Mistral Common reference.
 - The native compatibility-regex differential is informational and configured with `continue-on-error: true`; it does not determine the workflow conclusion.
 - The CI result is from GitHub-hosted Windows/Linux runners. It does not validate the user's actual storage volume.
-- The latest CI: [Tests #51282433054](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51282433054).
+- The latest CI: [Tests #51283112047](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283112047).
 
 ### 2. Runtime and code boundaries
 
