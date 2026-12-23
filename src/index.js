@@ -39,6 +39,35 @@ const { ContextManager } = require('./llm/context-manager');
 const { createMinistral3TokenCounter } = require('./llm/tokenizers/tekken-v13');
 const path = require('node:path');
 
+const REMINDER_DUE_WINDOW_MS = 5 * 60 * 1000;
+const MAX_CONTEXT_REMINDERS = 10;
+const MAX_REMINDER_CONTENT_CHARS = 500;
+
+function selectDueReminders(items, nowMs = Date.now(), windowMs = REMINDER_DUE_WINDOW_MS) {
+    if (!Array.isArray(items)) return [];
+
+    const lowerBound = nowMs - windowMs;
+    const upperBound = nowMs + windowMs;
+
+    return items
+        .filter(item => item && item.status === 'active' &&
+            (item.kind === 'reminder' || item.kind === 'promise') &&
+            typeof item.expiresAt === 'string' &&
+            typeof item.content === 'string')
+        .map(item => ({ item, expiresAtMs: Date.parse(item.expiresAt) }))
+        .filter(({ expiresAtMs }) => Number.isFinite(expiresAtMs) &&
+            expiresAtMs >= lowerBound && expiresAtMs <= upperBound)
+        .sort((left, right) => left.expiresAtMs - right.expiresAtMs)
+        .slice(0, MAX_CONTEXT_REMINDERS)
+        .map(({ item, expiresAtMs }) => ({
+            id: item.id,
+            kind: item.kind,
+            content: item.content.slice(0, MAX_REMINDER_CONTENT_CHARS),
+            expiresAt: item.expiresAt,
+            isExpired: expiresAtMs <= nowMs
+        }));
+}
+
 // Ошибка журналирования не должна нарушать работу приложения.
 async function safeLog(logger, level, message, details = null) {
     try {
@@ -281,7 +310,11 @@ async function initializeComponents(options = {}) {
         const [recall, knowledge, workingMemory] = await Promise.all([
             readAction('memory.recall', { query, limit: 8 }),
             readAction('knowledge.context', { query, limit: 12, maxCharacters: 6000 }),
-            readAction('working-memory.list', { status: 'active', limit: 8 })
+            readAction('working-memory.list', {
+                status: 'active',
+                includeExpired: true,
+                limit: 50
+            })
         ]);
         if (signal?.aborted) throw new Error('Чтение контекста отменено.');
 
@@ -304,15 +337,33 @@ async function initializeComponents(options = {}) {
                 }))
             }
             : { available: false, reason: recall.message, code: recall.code };
-        const compactWorkingMemory = workingMemory.success
-            ? workingMemory.result.map(item => ({
-                id: item.id,
-                kind: item.kind,
-                content: item.content.slice(0, 600),
-                source: item.source,
-                status: item.status,
-                expiresAt: item.expiresAt
-            }))
+
+        const workingMemoryItems = workingMemory.success && Array.isArray(workingMemory.result)
+            ? workingMemory.result
+            : null;
+        const nowMs = Date.now();
+        const reminders = workingMemoryItems === null
+            ? null
+            : selectDueReminders(workingMemoryItems, nowMs);
+        const reminderIds = new Set((reminders ?? []).map(item => item.id));
+
+        // Due reminders are represented by the dedicated reminders section.
+        // Keep the existing active-working-memory context for other unexpired items.
+        const compactWorkingMemory = workingMemoryItems !== null
+            ? workingMemoryItems
+                .filter(item => item && item.status === 'active')
+                .filter(item => item.expiresAt === null ||
+                    (typeof item.expiresAt === 'string' && Date.parse(item.expiresAt) > nowMs))
+                .filter(item => !reminderIds.has(item.id))
+                .slice(0, 8)
+                .map(item => ({
+                    id: item.id,
+                    kind: item.kind,
+                    content: item.content.slice(0, 600),
+                    source: item.source,
+                    status: item.status,
+                    expiresAt: item.expiresAt
+                }))
             : { available: false, reason: workingMemory.message, code: workingMemory.code };
 
         return {
@@ -321,7 +372,8 @@ async function initializeComponents(options = {}) {
             knowledgeContext: knowledge.success
                 ? knowledge.result
                 : { available: false, reason: knowledge.message, code: knowledge.code },
-            activeWorkingMemory: compactWorkingMemory
+            activeWorkingMemory: compactWorkingMemory,
+            ...(reminders === null ? {} : { reminders })
         };
     };
     const llmConversationSession = new LLMConversationSession({
@@ -521,7 +573,8 @@ async function main(argv = process.argv.slice(2)) {
 module.exports = {
     main,
     initializeComponents,
-    parseStartupOptions
+    parseStartupOptions,
+    selectDueReminders
 };
 
 // Запускаем приложение только если файл выполняется напрямую
