@@ -6,6 +6,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { initializeComponents } = require('../src/index');
+const { success } = require('../src/core/result');
 
 async function setup(t, permissionsPath = path.join(__dirname, '..', 'config', 'permissions.json')) {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'karina-working-memory-actions-'));
@@ -78,6 +79,51 @@ test('working-memory mutation actions are not part of the LLM read-only tool cat
     assert.equal(names.includes('working-memory.add'), false);
     assert.equal(names.includes('working-memory.complete'), false);
     assert.equal(names.includes('working-memory.cancel'), false);
+});
+
+
+test('model working-memory.add remains a pending proposal until explicit approval', async t => {
+    const components = await setup(t);
+    let addExecutions = 0;
+    const originalExecute = components.actionRegistry.execute.bind(components.actionRegistry);
+    components.actionRegistry.execute = async (name, input, context) => {
+        if (name === 'working-memory.add') addExecutions += 1;
+        return originalExecute(name, input, context);
+    };
+
+    components.llmClient.complete = async request => {
+        assert.ok(request.tools.some(tool => tool.name === 'working-memory.add'));
+        return success({
+            content: 'Предлагаю сохранить это напоминание.',
+            toolCalls: [{
+                id: 'call-reminder-add',
+                name: 'working-memory.add',
+                arguments: {
+                    kind: 'reminder',
+                    content: 'Проверить напоминание после согласования.',
+                    source: 'Пользователь',
+                    reason: 'Пользователь попросил создать напоминание.'
+                }
+            }],
+            provider: 'mock',
+            model: 'fake-proposal-provider',
+            usage: null,
+            finishReason: 'tool_calls'
+        });
+    };
+
+    const proposal = await components.llmToolRequestOrchestrator.requestUserMessage(
+        'Предложи сохранить напоминание о проверке.'
+    );
+
+    assert.equal(proposal.success, true);
+    assert.equal(proposal.result.awaitingApproval, true);
+    assert.equal(proposal.result.proposals.length, 1);
+    assert.equal(proposal.result.proposals[0].name, 'working-memory.add');
+    assert.equal(proposal.result.proposals[0].requiresApproval, true);
+    assert.equal(proposal.result.proposals[0].status, 'pending');
+    assert.equal(addExecutions, 0);
+    assert.deepEqual(await components.workingMemoryStore.list(), []);
 });
 
 test('working-memory update and history actions preserve an auditable lifecycle', async t => {
