@@ -13,24 +13,24 @@
 - Production prompt-counter +2/+7 остаётся открытым и не локализованным. Lab IDs остаются proxy, а не production IDs. `config/llm.json` остаётся `enabled: false`; runner health/tokenize ещё нужно проверить на локальном активном runner.
 - DCO trailer добавлен через GitHub API web-operation, а не локальный `git commit -s`.
 
-#### 2026-12-23 — corrective display fix, COMMIT 3
+#### 2026-12-23 — исправление отображаемой подписи диагностики, COMMIT 3
 
-- Exact HEAD: `77e836a1784e94325abf8b16b7a4f4f9aa3d5eb7`. GitHub Actions [Tests #778](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51371519559), Run ID `51371519559`, completed successfully on this exact HEAD.
-- Windows / Node.js 22: **700/700 passed, 0 failed, 0 skipped**; token-ID diagnostic **343/343**; Windows target-volume storage check passed.
-- Ubuntu / Node.js 22: **700/700 passed, 0 failed, 0 skipped**; token-ID diagnostic **343/343**; Windows-only storage check skipped as platform-specific.
-- The native compatibility-regex diagnostic returned exit code 1 on both platforms. Its workflow step is explicitly `continue-on-error: true`; both jobs and the workflow completed successfully. This informational result is not a blocking test failure.
-- COMMIT 3 changes only the diagnostic's displayed template-framing label, now identifying the terminal LF as byte `0x0A`. Prompt rendering, prompt bytes, token-ID arrays, production/lab counts, and comparison logic are unchanged. The local diagnostic itself was not executed in CI.
-- The production prompt-counter +2/+7 issue remains open and unlocalized. Lab IDs remain a proxy, not production token IDs or proof of production parity. `config/llm.json` remains `enabled: false`. No production tokenizer or workflow changes were made. DCO trailer was added via a GitHub API web operation, not local `git commit -s`.
+- Точный HEAD: `77e836a1784e94325abf8b16b7a4f4f9aa3d5eb7`. GitHub Actions [Tests #778](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51371519559), Run ID `51371519559`, успешно завершился именно на этом HEAD.
+- Windows / Node.js 22: **700/700 пройдено, 0 ошибок, 0 пропусков**; диагностическое совпадение token-ID — **343/343**; проверка замены файлов на целевом томе Windows прошла.
+- Ubuntu / Node.js 22: **700/700 пройдено, 0 ошибок, 0 пропусков**; диагностическое совпадение token-ID — **343/343**; проверка замены файлов только для Windows пропущена как платформенная.
+- Диагностика native compatibility-regex вернула код завершения 1 на обеих платформах. Её шаг явно настроен как `continue-on-error: true`; обе задачи и весь workflow завершились успешно. Этот информационный результат не является блокирующим сбоем тестов.
+- COMMIT 3 меняет только отображаемую подпись обрамления шаблона в диагностике: теперь завершающий LF обозначен как байт `0x0A`. Формирование prompt, его байты, массивы token-ID, production/lab-подсчёты и логика сравнения не менялись. Сама локальная диагностика в CI не запускалась.
+- Расхождение production prompt-counter +2/+7 остаётся открытым и не локализованным. Lab ID — проверочный заместитель, а не production token ID и не доказательство совпадения production. `config/llm.json` по-прежнему содержит `enabled: false`. Production tokenizer и workflow не менялись. DCO trailer добавлен через веб-операцию GitHub API, а не локальный `git commit -s`.
 
-#### 2026-12-23 — production prompt delta diagnostic, COMMIT 1
+#### 2026-12-23 — диагностический анализ расхождения production prompt, COMMIT 1
 
-- Exact HEAD: `42317121b03801b3ee757988da1e5052d584a153`. GitHub Actions [Tests #776](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51368079883), Run ID `51368079883`, completed successfully on this exact HEAD.
-- Windows / Node.js 22: **700/700 passed, 0 failed, 0 skipped**; token-ID diagnostic **343/343**; Windows target-volume storage check passed.
-- Ubuntu / Node.js 22: **700/700 passed, 0 failed, 0 skipped**; token-ID diagnostic **343/343**; Windows-only storage check skipped as platform-specific.
-- The native compatibility-regex diagnostic returned exit code 1 on both platforms. Its workflow step is explicitly `continue-on-error: true`; both jobs and the workflow completed successfully. This informational result is not a blocking test failure.
-- The new production prompt diagnostic is local-only and was not executed in CI. The existing workflow syntax step does not list this new file; no workflow change was made. A local `py_compile` syntax check passed under Python 3.13.5; the user can also run it under their Python 3.11 environment.
-- Production prompt counter remains open: the observed +2 long-System and +7 multi-line-User deltas are not localized or fixed by this commit. Lab token IDs are a verified proxy for the tested runner fixtures, not production token IDs or proof of production parity. Production Tekken continues to expose counts only.
-- `config/llm.json` remains `enabled: false`. No production tokenizer, runtime logic, workflow, or model settings changed. DCO trailer was added via a GitHub API web operation, not local `git commit -s`.
+- Точный HEAD: `42317121b03801b3ee757988da1e5052d584a153`. GitHub Actions [Tests #776](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51368079883), Run ID `51368079883`, успешно завершился именно на этом HEAD.
+- Windows / Node.js 22: **700/700 пройдено, 0 ошибок, 0 пропусков**; диагностическое совпадение token-ID — **343/343**; проверка замены файлов на целевом томе Windows прошла.
+- Ubuntu / Node.js 22: **700/700 пройдено, 0 ошибок, 0 пропусков**; диагностическое совпадение token-ID — **343/343**; проверка замены файлов только для Windows пропущена как платформенная.
+- Диагностика native compatibility-regex вернула код завершения 1 на обеих платформах. Её шаг явно настроен как `continue-on-error: true`; обе задачи и весь workflow завершились успешно. Этот информационный результат не является блокирующим сбоем тестов.
+- Новая диагностика production prompt предназначена только для локального запуска и в CI не выполнялась. Существующий шаг проверки синтаксиса workflow не включает этот новый файл; workflow не менялся. Локальная проверка синтаксиса `py_compile` успешно прошла под Python 3.13.5; пользователь также может выполнить её в своей среде Python 3.11.
+- Расхождение production prompt-counter остаётся открытым: наблюдаемые +2 для длинного System и +7 для многострочного User не локализованы и этим коммитом не исправлены. Lab token ID — проверенный заместитель для тестовых фикстур runner, а не production token ID и не доказательство полного совпадения production. Production Tekken по-прежнему предоставляет только подсчёт.
+- `config/llm.json` по-прежнему содержит `enabled: false`. Production tokenizer, runtime-логика, workflow и настройки модели не менялись. DCO trailer добавлен через веб-операцию GitHub API, а не локальный `git commit -s`.
 
 #### 2026-12-23 — Stage 4 hardening, COMMIT 1
 
@@ -116,25 +116,25 @@
 - Все изменения фиксировать непосредственно в `main`. Не создавать ветки и pull request для этого процесса. Не использовать force-push.
 - Запускать GitHub Actions для точного итогового коммита и записывать фактический результат. Windows runner GitHub Actions нельзя выдавать за локальный запуск Windows PowerShell.
 
-### 2026-12-23 — Stage 4 documentation reconciliation (COMMIT 1)
+### 2026-12-23 — сверка документации Stage 4 (COMMIT 1)
 
-- COMMIT 1: `2cb59ae5a32c3967c19c9a8de675f7d5d6b04db9` (parent `869ca613b1d06e101c02c04cdb180c4e43b8caf6`); опубликован непосредственно в `main`. Изменены только девять документационных файлов: RU/EN Project Status, Changelog Prep, Repository File Index, CONTRIBUTOR_DCO и корневой `PROJECT_ROADMAP.md`.
-- Точный CI: GitHub Actions **Tests #772**, реальный Run ID **`51351045011`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51351045011), HEAD `2cb59ae5a32c3967c19c9a8de675f7d5d6b04db9` — **success**.
-- Windows: **700/700**, 0 ошибок, 0 пропусков; token-ID parity **343/343**; Windows storage replacement — success; C++ std::regex diagnostic — informational step completed.
-- Ubuntu: **700/700**, 0 ошибок, 0 пропусков; token-ID parity **343/343**; Windows-only storage replacement step — skipped as platform-specific; C++ std::regex diagnostic — informational step completed.
-- В COMMIT 1 затронута только документация. Код, тесты, конфигурация, tokenizer, approval gate, permission manager, registries и workflow-файлы не изменялись. Локальный `npm test` в рамках удалённой операции не запускался.
-- DCO `Signed-off-by` добавлен в сообщение коммита через GitHub API web-operation; это не локальный `git commit -s`.
+- COMMIT 1: `2cb59ae5a32c3967c19c9a8de675f7d5d6b04db9` (родитель `869ca613b1d06e101c02c04cdb180c4e43b8caf6`); опубликован непосредственно в `main`. Изменены только девять документов: RU/EN Project Status, Changelog Prep, Repository File Index, CONTRIBUTOR_DCO и корневой `PROJECT_ROADMAP.md`.
+- Точный CI: GitHub Actions **Tests #772**, фактический Run ID **`51351045011`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51351045011), HEAD `2cb59ae5a32c3967c19c9a8de675f7d5d6b04db9` — **успешно**.
+- Windows: **700/700**, 0 ошибок, 0 пропусков; совпадение token-ID **343/343**; проверка замены файлов в Windows прошла; диагностика C++ std::regex завершила информационный шаг.
+- Ubuntu: **700/700**, 0 ошибок, 0 пропусков; совпадение token-ID **343/343**; проверка замены файлов только для Windows пропущена как платформенная; диагностика C++ std::regex завершила информационный шаг.
+- COMMIT 1 затронул только документацию. Исходный код, тесты, конфигурация, tokenizer, approval gate, permission manager, registries и файлы workflow не менялись. Локальный `npm test` в рамках удалённой операции не запускался.
+- DCO `Signed-off-by` добавлен в сообщение коммита через веб-операцию GitHub API; это не локальная команда `git commit -s`.
 
 
-### 2026-12-23 — PROJECT_STATUS reconciliation (COMMIT 1)
+### 2026-12-23 — сверка PROJECT_STATUS (COMMIT 1)
 
-- COMMIT 1: `bc534d99665219de6e396e2f90c5f9f06de2b665` (parent `77c4a435a442bebb17a4251770cb2edad907edd0`); committed directly to `main`. Exactly four documentation files changed: RU/EN Project Status and RU/EN Changelog Prep.
-- Exact CI: GitHub Actions **Tests #774**, real Run ID **`51360340686`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51360340686), HEAD `bc534d99665219de6e396e2f90c5f9f06de2b665` — **success**.
-- Windows: **700/700**, 0 failures, 0 skipped; token-ID parity **343/343**; Windows storage replacement — success.
-- Ubuntu: **700/700**, 0 failures, 0 skipped; token-ID parity **343/343**; Windows-only storage replacement step — skipped as platform-specific.
-- The C++ std::regex differential is informational and configured with `continue-on-error`; its process returned exit code 1 on both platforms, while the step and both jobs completed successfully. This diagnostic is not represented as a passing parity gate.
-- COMMIT 1 changed documentation only. No `src/**`, `testes/**`, `config/**`, `.github/workflows/*`, runtime logic, or tokenizer files changed. No local `npm test` was run as part of the remote GitHub API operation.
-- The DCO `Signed-off-by` trailer was added to the commit message through a GitHub API web-operation; this was not a local `git commit -s`.
+- COMMIT 1: `bc534d99665219de6e396e2f90c5f9f06de2b665` (родитель `77c4a435a442bebb17a4251770cb2edad907edd0`); коммит опубликован непосредственно в `main`. Изменены ровно четыре документа: RU/EN Project Status и RU/EN Changelog Prep.
+- Точный CI: GitHub Actions **Tests #774**, фактический Run ID **`51360340686`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51360340686), HEAD `bc534d99665219de6e396e2f90c5f9f06de2b665` — **успешно**.
+- Windows: **700/700**, 0 ошибок, 0 пропусков; совпадение token-ID **343/343**; замена файлов в Windows прошла успешно.
+- Ubuntu: **700/700**, 0 ошибок, 0 пропусков; совпадение token-ID **343/343**; шаг замены файлов только для Windows пропущен как платформенный.
+- Сравнение C++ std::regex носит информационный характер и настроено с `continue-on-error`; процесс вернул код завершения 1 на обеих платформах, при этом шаг и обе задачи завершились успешно. Эта диагностика не представлена как пройденная проверка совпадения.
+- COMMIT 1 изменил только документацию. Файлы `src/**`, `testes/**`, `config/**`, `.github/workflows/*`, runtime-логика и tokenizer не менялись. Локальный `npm test` в ходе удалённой операции GitHub API не запускался.
+- DCO trailer `Signed-off-by` добавлен в сообщение коммита через веб-операцию GitHub API; это не локальная команда `git commit -s`.
 
 
 ### 2026-12-23 — анализ расхождения production countText(), три коммита
@@ -171,24 +171,24 @@
 - DCO trailer этого коммита добавлен через GitHub API web-operation, не локальный `git commit -s`.
 
 
-### 2026-12-23 — Lab-only BPE priority experiment published (COMMIT 1)
+### 2026-12-23 — публикация лабораторного эксперимента приоритета BPE (COMMIT 1)
 
-- **COMMIT 1:** `811c85e78b9e8d5c65155f3268e19aeb110a5ee1`, parent `9c9a330a6304faed587c6f3fd860e1094482ced6`; pushed directly to `main`. Exactly five files changed: the new `Tokenizer_Lab/experiment_bpe_priority.cjs`, paired RU/EN calibration logs, and paired RU/EN changelogs.
-- Exact CI: GitHub Actions **Tests #787**, real Run ID **`51391864551`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51391864551), exact HEAD `811c85e78b9e8d5c65155f3268e19aeb110a5ee1` — **success**.
-- Windows / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; original Tekken token-ID parity **343/343**; Windows target-volume storage replacement — success.
-- Ubuntu / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; original Tekken token-ID parity **343/343**; Windows-only storage replacement skipped as a platform-specific step.
-- The native compatibility-regex diagnostic returned exit code 1 on both platforms. Its step uses `continue-on-error: true`; this remains informational and did not fail either job.
-- The new Lab-only script was not run by CI and has not yet been run locally. It compares `merge-index` and `vocab-rank` on identical Lab pre-tokenization fragments, with the same whole-fragment lookup and eligible merge-pair set. **No experimental numbers are recorded; no conclusion is established.** Its output is not production spans or production token IDs.
-- No production tokenizer, runtime, configuration, workflow, or Ollama settings were changed. `config/llm.json` was verified at this HEAD and remains `enabled: false`. The prompt-counter +2/+7 issue remains open pending the user's local experiment.
-- The DCO trailer for COMMIT 1 was added through a GitHub API web-operation, not a local `git commit -s`.
+- **COMMIT 1:** `811c85e78b9e8d5c65155f3268e19aeb110a5ee1`, родитель `9c9a330a6304faed587c6f3fd860e1094482ced6`; опубликован непосредственно в `main`. Изменено ровно пять файлов: новый `Tokenizer_Lab/experiment_bpe_priority.cjs`, парные RU/EN журналы калибровки и парные RU/EN журналы изменений.
+- Точный CI: GitHub Actions **Tests #787**, фактический Run ID **`51391864551`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51391864551), точный HEAD `811c85e78b9e8d5c65155f3268e19aeb110a5ee1` — **успешно**.
+- Windows / Node.js 22: **700/700 тестов, 0 ошибок, 0 пропусков**; исходное совпадение Tekken token-ID **343/343**; проверка замены файлов на целевом томе Windows прошла.
+- Ubuntu / Node.js 22: **700/700 тестов, 0 ошибок, 0 пропусков**; исходное совпадение Tekken token-ID **343/343**; проверка замены файлов только для Windows пропущена как платформенная.
+- Диагностика native compatibility-regex вернула код завершения 1 на обеих платформах. Для её шага задано `continue-on-error: true`; результат остаётся информационным и не привёл к сбою ни одной задачи.
+- Новый скрипт только для Tokenizer Lab не запускался в CI и пока не запускался локально. Он сравнивает приоритеты `merge-index` и `vocab-rank` на одинаковых фрагментах Lab после pre-tokenization, сохраняя одинаковыми whole-fragment lookup и набор допустимых пар слияния. **Численные результаты эксперимента не записаны; вывод не установлен.** Его вывод не является production spans или production token ID.
+- Production tokenizer, runtime, конфигурация, workflow и настройки Ollama не менялись. На этом HEAD проверено, что `config/llm.json` остаётся с `enabled: false`. Расхождение prompt-counter +2/+7 остаётся открытым до локального эксперимента пользователя.
+- DCO trailer для COMMIT 1 добавлен через веб-операцию GitHub API, а не локальную команду `git commit -s`.
 
 
-### 2026-12-23 — Lab-only whole-fragment lookup experiment: corrective publication checkpoint (COMMIT 1 → corrective → manifest)
+### 2026-12-23 — контрольная точка публикации корректирующего эксперимента whole-fragment lookup (COMMIT 1 → исправление → манифест)
 
-- **Initial COMMIT 1:** `f541826191addfa20c7fe653a42c4b34b1058ed5`; published directly to `main`. It added the Lab-only whole-fragment lookup experiment and recorded the previously user-measured negative merge-priority result. GitHub Actions **Tests #789**, Run ID **`51394142898`**, exact HEAD `f541826191addfa20c7fe653a42c4b34b1058ed5` — **success**: Windows **700/700**, 0 failures, 0 skipped; Ubuntu **700/700**, 0 failures, 0 skipped; original Tekken token-ID parity **343/343** on both platforms. Windows storage replacement passed; Ubuntu skipped the Windows-only check.
-- **Corrective COMMIT 3:** `32936efc9e362d6b3debc14ed675fb41c5cfd12c`, parent `f541826191addfa20c7fe653a42c4b34b1058ed5`. Exactly three files changed: the Lab experiment script and paired RU/EN changelogs. Only escaped newline string literals were corrected; the long System and multiline User fixture strings were checked against `diagnose_prompt_parity.py`, and first-line extraction now splits on LF. Experiment logic, modes, merge-index priority, counts, and production code were not changed.
-- Exact CI for corrective COMMIT 3: GitHub Actions **Tests #790**, real Run ID **`51395377155`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51395377155), exact HEAD `32936efc9e362d6b3debc14ed675fb41c5cfd12c` — **success**. Windows: **700/700**, 0 failures, 0 skipped; token-ID parity **343/343**; Windows storage replacement passed. Ubuntu: **700/700**, 0 failures, 0 skipped; token-ID parity **343/343**; Windows-only storage check skipped. The native compatibility-regex diagnostic is informational and configured with `continue-on-error: true`.
-- The planned two-commit sequence was extended to three commits: initial publication `f541826`, corrective script-literal fix `32936ef`, then this manifest-only checkpoint. This deviation is also recorded in the RU/EN changelogs. No history rewrite or force-push occurred.
-- The earlier user-run BPE priority experiment remains recorded as a bounded negative result: delta 0 on all five tested Lab fragments; merge-priority source alone did not explain the discrepancy on those fragments. The whole-fragment lookup experiment script is now corrected but remains **pending the user's local run**. No numeric results for that experiment have been recorded; CI does not execute it. No cause is claimed as proven.
-- No production tokenizer, runtime, test, workflow, configuration, or Ollama settings were changed. `config/llm.json` remains `enabled: false`.
-- DCO trailers for the initial publication, corrective COMMIT 3, and this manifest commit are added through GitHub API web-operations, not local `git commit -s` operations and not cryptographic commit signatures.
+- **Первоначальный COMMIT 1:** `f541826191addfa20c7fe653a42c4b34b1058ed5`; опубликован непосредственно в `main`. Он добавил лабораторный эксперимент whole-fragment lookup и зафиксировал ранее полученный пользователем отрицательный результат эксперимента приоритета слияния. GitHub Actions **Tests #789**, Run ID **`51394142898`**, точный HEAD `f541826191addfa20c7fe653a42c4b34b1058ed5` — **успешно**: Windows **700/700**, 0 ошибок, 0 пропусков; Ubuntu **700/700**, 0 ошибок, 0 пропусков; исходное совпадение Tekken token-ID **343/343** на обеих платформах. Проверка замены файлов в Windows прошла; проверка только для Windows в Ubuntu пропущена.
+- **Корректирующий COMMIT 3:** `32936efc9e362d6b3debc14ed675fb41c5cfd12c`, родитель `f541826191addfa20c7fe653a42c4b34b1058ed5`. Изменены ровно три файла: скрипт эксперимента Lab и парные RU/EN журналы изменений. Исправлены только экранированные строковые литералы перевода строки; фикстуры длинного System и многострочного User сверены с `diagnose_prompt_parity.py`, а извлечение первой строки теперь разделяет текст по LF. Логика эксперимента, режимы, приоритет merge-index, подсчёты и production-код не менялись.
+- Точный CI корректирующего COMMIT 3: GitHub Actions **Tests #790**, фактический Run ID **`51395377155`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51395377155), точный HEAD `32936efc9e362d6b3debc14ed675fb41c5cfd12c` — **успешно**. Windows: **700/700**, 0 ошибок, 0 пропусков; совпадение token-ID **343/343**; проверка замены файлов в Windows прошла. Ubuntu: **700/700**, 0 ошибок, 0 пропусков; совпадение token-ID **343/343**; проверка только для Windows пропущена. Диагностика native compatibility-regex информационная и настроена с `continue-on-error: true`.
+- Запланированная последовательность из двух коммитов расширена до трёх: первоначальная публикация `f541826`, отдельное исправление строковых литералов `32936ef`, затем этот коммит только с обновлением манифеста. Отклонение также отражено в парных RU/EN журналах изменений. История не переписывалась, принудительная отправка не применялась.
+- Ранее выполненный пользователем эксперимент приоритета BPE остаётся зафиксированным как ограниченный отрицательный результат: delta 0 на всех пяти проверенных фрагментах Lab; один только источник приоритета слияния не объяснил расхождение на этих фрагментах. Скрипт эксперимента whole-fragment lookup теперь исправлен, но всё ещё **ожидает локального запуска пользователем**. Численные результаты этого эксперимента не записывались; CI его не запускает. Доказанная причина пока не установлена.
+- Production tokenizer, runtime, тесты, workflow, конфигурация и настройки Ollama не менялись. `config/llm.json` по-прежнему содержит `enabled: false`.
+- DCO trailers для первоначальной публикации, корректирующего COMMIT 3 и этого коммита манифеста добавлены через веб-операции GitHub API, а не локальные операции `git commit -s` и не криптографические подписи коммитов.

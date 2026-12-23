@@ -419,3 +419,9 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Fixed only the newline string literals in `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs`: the long System fixture, multiline User fixture, and first-line extraction now use actual LF characters at runtime. Fixture text was checked against `diagnose_prompt_parity.py`; experiment logic, modes, counting algorithm, and previously measured experiment results were not changed.
 - The publication plan was extended from two to three commits: initial publication `f541826`, a separate corrective commit for the literals, and a subsequent manifest-only commit. History was not rewritten and no force-push was used. This procedural deviation is recorded explicitly, following the approach used for earlier corrective sequences.
 - The new whole-fragment lookup experiment is still pending the user's local run; no numeric results were added. Production code and configuration were not changed.
+
+
+## 2026-12-23 — RU checkpoint manifest language-dominance correction
+
+- Corrected Cyrillic dominance in `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md` after `documentation-bilingual.test.js` test #105 detected the language-balance violation.
+- Only the Russian prose wording was changed; technical content, numbers, hashes, commit lists, CI results, and conclusions remain unchanged. No production code was changed.
