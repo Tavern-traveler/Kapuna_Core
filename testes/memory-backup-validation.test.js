@@ -15,6 +15,10 @@ const META = {
     source: 'memory-backup-validation-test',
     reason: 'Проверка резервной копии'
 };
+const WORKING_META = {
+    actor: 'system',
+    reason: 'Проверка резервной копии рабочей памяти'
+};
 
 async function createFixture(t) {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kapuna-backup-test-'));
@@ -37,7 +41,7 @@ async function createFixture(t) {
         kind: 'task',
         content: 'Проверочная задача краткосрочной памяти.',
         source: 'Тест'
-    }, META);
+    }, WORKING_META);
 
     const backupDirectory = path.join(directory, 'backup');
     await fs.mkdir(backupDirectory);
