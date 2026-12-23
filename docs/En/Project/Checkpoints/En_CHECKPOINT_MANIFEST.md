@@ -2,6 +2,15 @@
 
 ### 1. Current verification
 
+#### 2026-12-23 — corrective display fix, COMMIT 3
+
+- Exact HEAD: `77e836a1784e94325abf8b16b7a4f4f9aa3d5eb7`. GitHub Actions [Tests #778](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51371519559), Run ID `51371519559`, completed successfully on this exact HEAD.
+- Windows / Node.js 22: **700/700 passed, 0 failed, 0 skipped**; token-ID diagnostic **343/343**; Windows target-volume storage check passed.
+- Ubuntu / Node.js 22: **700/700 passed, 0 failed, 0 skipped**; token-ID diagnostic **343/343**; the Windows-only storage check was skipped as platform-specific.
+- The native compatibility-regex diagnostic returned exit code 1 on both platforms. Its workflow step is explicitly `continue-on-error: true`; both jobs and the workflow completed successfully. This informational result is not a blocking test failure.
+- COMMIT 3 changes only the diagnostic's displayed template-framing label, now identifying the terminal LF as byte `0x0A`. Prompt rendering, prompt bytes, token-ID arrays, production/lab counts, and comparison logic are unchanged. The local diagnostic itself was not executed in CI.
+- The production prompt-counter +2/+7 issue remains open and unlocalized. Lab IDs remain a proxy, not production token IDs or proof of production parity. `config/llm.json` remains `enabled: false`. No production tokenizer or workflow changes were made. The DCO trailer was added through a GitHub API web operation, not local `git commit -s`.
+
 #### 2026-12-23 — production prompt delta diagnostic, COMMIT 1
 
 - Exact HEAD: `42317121b03801b3ee757988da1e5052d584a153`. GitHub Actions [Tests #776](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51368079883), Run ID `51368079883`, completed successfully on this exact HEAD.
