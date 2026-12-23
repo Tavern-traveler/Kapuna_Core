@@ -53,4 +53,4 @@ This profile uses the built-in Mock provider. It is not a real language model an
 
 ### Before changing configuration
 
-Read [Configuration and secret handling](config/README.md) and [Safety notes](SAFETY.md). Never commit API keys, passwords, access tokens, private logs, or personal runtime memory.
+Read [Configuration and secret handling](../../../config/README.md) and [Safety notes](../../../SAFETY.md). Never commit API keys, passwords, access tokens, private logs, or personal runtime memory.
