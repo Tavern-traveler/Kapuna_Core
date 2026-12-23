@@ -3,7 +3,7 @@
 **Текущая контрольная точка / 2026-12-23:** ветка [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), последний CI-проверенный HEAD до этого документационного обновления `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) успешно прошёл на этом коммите: **664/664 на Windows и 664/664 на Ubuntu**, без ошибок и пропусков. CI также подтвердил 343/343 совпадения token ID в диагностике исходного Tekken/Mistral Common на обеих платформах. Это серверный CI GitHub, а не локальный запуск PowerShell.
 
 
-[🇷🇺 Русский](LLM_READINESS_REPORT.md) | [🇬🇧 English](LLM_READINESS_REPORT.en.md)
+[🇷🇺 Русский](Ru_LLM_READINESS_REPORT.md) | [🇬🇧 English](../En/En_LLM_READINESS_REPORT.md)
 
 
 Дата контрольной проверки: 2026-12-23
