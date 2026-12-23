@@ -90,3 +90,12 @@ Structural differences are confirmed, but chunk evidence does not yet link a spe
 - \`Tokenizer_Lab/diagnose_production_prompt_delta.py\`
 - \`docs/Ru/Tokenizer_Lab/Ru_STAGE2_SOURCE_FINDINGS.md\` / \`docs/En/Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md\`
 - llama.cpp b10242: https://github.com/ggml-org/llama.cpp/blob/b10242/src/llama-vocab.cpp and https://github.com/ggml-org/llama.cpp/blob/b10242/src/unicode.cpp
+
+
+## 2026-12-23 — isolated merge-priority result
+
+The user ran `Tokenizer_Lab/experiment_bpe_priority.cjs` locally twice with identical output. With Lab pre-tokenization, whole-fragment lookup, and merge candidates held constant, `merge-index` / `vocab-rank` produced delta 0 on all five fragments: long System full 188/188; long User full 10/10; multiline System full 13/13; multiline User full 94/94; first line of long System 162/162. The Lab default baseline passed in every case.
+
+This rules out the merge-priority source as a standalone explanation for +3/+7 on these five fragments under this experiment's conditions. It is not universal proof for all inputs and does not compare production spans or production token IDs. Production `countText` was measured separately: long System 191, long User 10, multiline System 14, multiline User 101, and first line of long System 165.
+
+The next controlled test is `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs`: `with-lookup` versus `without-lookup`, holding Lab pre-tokenization, merge candidates, and `merge-index` priority constant. The `with-lookup` baseline must match `TekkenBpeLab.countText()`. The script has been added but has not yet been run locally; no numbers from this experiment exist. If lookup does not explain the difference fully, the pre-tokenization path remains a separate candidate. The production tokenizer was not changed.

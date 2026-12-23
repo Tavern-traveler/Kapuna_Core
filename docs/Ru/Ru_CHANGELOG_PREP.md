@@ -400,3 +400,10 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Техническое содержание, измерения, числовые значения, выводы и production-код не менялись.
 - В ходе анализа также была выявлена и исправлена прежняя ошибка толкования: разница −1 относится к отсутствующему завершающему LF в production prompt assembly; число токенов обрамления одинаково — 5/5. Это уточнение сохранено без изменений.
 - Поскольку первый коммит анализа не прошёл языковую проверку, серия продолжена отдельным корректирующим коммитом перед обновлением манифеста. Production prompt counter остаётся открытым.
+
+
+## 2026-12-23 — Lab-only merge-priority result and whole-fragment lookup experiment
+
+- Зафиксирован пользовательский локальный результат: два запуска BPE priority experiment дали delta 0 на всех пяти фрагментах (188, 10, 13, 94, 162 в обоих режимах). Merge-priority source не объясняет расхождение на этих фрагментах при одинаковом whole-fragment lookup и Lab pre-tokenization.
+- Добавлен отдельный `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs` для сравнения Lab `with-lookup` / `without-lookup` с неизменными pre-tokenization, merge candidates и `merge-index` priority; baseline сверяется с `TekkenBpeLab.countText()`.
+- Новый lookup-эксперимент ожидает локального запуска пользователя; его числа не записывались. Изменений production-кода нет; `config/llm.json` остаётся `enabled: false`.

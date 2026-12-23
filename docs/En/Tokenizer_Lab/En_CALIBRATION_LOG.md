@@ -509,3 +509,14 @@ The previous laboratory parity result of **343/343** remains a proxy result for 
 Added `Tokenizer_Lab/experiment_bpe_priority.cjs`. The script compares two BPE priority modes on identical Lab pre-tokenization fragments: `merge-index` (the default Lab ordering) and `vocab-rank` (the vocabulary rank of the merged token). Both modes retain the same whole-fragment lookup and the same eligible merge-pair set; only the numeric priority key changes. A check against `TekkenBpeLab.countText()` guards the default mode.
 
 The script has been published but has not yet been run locally. No experimental numbers are recorded, and no conclusion about the contribution of the priority source has been established. Results are pending the user's local run. This is a Lab-only comparison, not production spans or production token IDs. The production tokenizer and its default behavior were not changed; `config/llm.json` remains `enabled: false`; the prompt-counter +2/+7 discrepancy remains open.
+
+
+### 2026-12-23 — BPE merge-priority experiment measured; next lookup test added
+
+The user ran `Tokenizer_Lab/experiment_bpe_priority.cjs` locally twice; both runs returned the same result. On all five Lab fragments, `merge-index` and `vocab-rank` produced equal counts: full long-fixture System 188/188 (delta 0); full long-fixture User 10/10 (0); full multiline-fixture System 13/13 (0); full multiline-fixture User 94/94 (0); first line of long System 162/162 (0). The default Lab baseline passed on all five fragments.
+
+This measured result means that changing the merge-priority source alone did not explain the observed count differences on these fragments while Lab pre-tokenization and whole-fragment lookup were held constant. This is a bounded negative result, not universal proof that priority can never matter. Previously measured production `countText` values for the corresponding fragments were 191, 10, 14, 101, and 165 respectively; those values are not output from the new Lab experiment.
+
+The next isolated factor is whole-fragment vocabulary lookup. A separate script, `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs`, has been added with `with-lookup` (current Lab behavior) and `without-lookup` (skip lookup before byte-level BPE) modes. Both modes retain the same Lab pre-tokenizer, eligible merge candidates, and `merge-index` priority; the `with-lookup` baseline is checked against `TekkenBpeLab.countText()`. The script is published but has not yet been run locally. No numeric results for it are recorded pending the user's run.
+
+This remains Lab-only: its counts are not production spans or production token IDs. The pre-tokenization path remains a separate candidate; the cause of +2/+7 is not established. The production tokenizer and default Lab behavior were not changed; `config/llm.json` remains `enabled: false`.
