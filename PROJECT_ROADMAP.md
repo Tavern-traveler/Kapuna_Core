@@ -57,14 +57,18 @@ Implemented:
 - MemoryStore v4 separates modern hash-chain history, preserved legacy history, and baseline state.
 - Entry and relation operations, replay, migration, and integrity checks have automated tests.
 - Concurrent writers use a lock/revision check; stale writers fail with a conflict instead of silently overwriting newer data.
-- WorkingMemoryStore is a separate short-lived store for tasks, promises, reminders, and temporary context.
+- Both MemoryStore and WorkingMemoryStore flush completed temporary snapshots with FileHandle.sync() and close the handle before rename.
+- Automated tests cover sync ordering, sync failure recovery, replacement, restart, and stale-writer conflicts.
+- Explicit-path backup validation runs against isolated temporary copies and verifies both stores without modifying source backups.
+- A safe target-volume Windows verification command and bilingual backup/restore/migration procedures are provided.
 - Runtime user memory is kept out of the repository.
 
 Remaining:
-- Complete Windows-specific durability and recovery testing.
-- Define a documented user-data backup and migration procedure.
-- Do not automatically select backups or invent historical events.
+- Run the target-volume Windows verification on the user's actual storage volume; GitHub-hosted Windows CI is not a substitute.
+- Run and record fresh full CI for the exact final Stage 2 commit.
+- Do not automatically select backups, lock files, or temporary files, and never invent historical events.
 - Hash chains detect inconsistencies; they are not a digital signature against an attacker who can rewrite the complete store.
+- Do not claim complete power-loss durability: the parent directory is not synchronized after rename.
 
 ### Stage 3 — Knowledge and retrieval (initial implementation completed)
 
@@ -223,14 +227,18 @@ Kapuna_Core задуман как доброжелательный, модуль
 - MemoryStore v4 разделяет современную историю с hash-chain, сохранённую legacy-историю и baseline.
 - Операции с записями и отношениями, воспроизведение, миграция и проверки целостности покрыты автоматическими тестами.
 - Параллельные записи используют блокировку и проверку ревизии; устаревший экземпляр получает конфликт вместо молчаливой перезаписи новых данных.
-- WorkingMemoryStore — отдельное краткосрочное хранилище задач, обещаний, напоминаний и временного контекста.
+- Оба хранилища — MemoryStore и WorkingMemoryStore — синхронизируют готовые временные снимки через FileHandle.sync() и закрывают handle до rename.
+- Автоматические тесты проверяют порядок sync, восстановление после ошибки sync, замену файла, перезапуск и конфликт устаревших писателей.
+- Проверка резервных копий с явно заданными путями работает на изолированных временных копиях и не изменяет исходные файлы.
+- Добавлена безопасная команда проверки на целевом Windows-томе и двуязычные процедуры резервного копирования, проверки, восстановления и миграции.
 - Личные рабочие данные памяти не включаются в репозиторий.
 
 Осталось:
-- Завершить проверки надёжности и восстановления на Windows.
-- Описать процедуру резервного копирования и миграции пользовательских данных.
-- Не выбирать резервные копии автоматически и не создавать исторические события задним числом.
+- Запустить проверку Windows на фактическом томе хранения пользователя; Windows runner GitHub Actions её не заменяет.
+- Выполнить и зафиксировать полный свежий CI для точного итогового коммита Stage 2.
+- Не выбирать резервные копии, lock-файлы или временные файлы автоматически и никогда не создавать исторические события задним числом.
 - Hash-chain помогает обнаруживать несоответствия, но не является цифровой подписью против злоумышленника, способного переписать всё хранилище.
+- Не заявлять полную устойчивость при потере питания: родительский каталог после rename не синхронизируется.
 
 ### Этап 3 — Знания и поиск (первичная реализация завершена)
 
