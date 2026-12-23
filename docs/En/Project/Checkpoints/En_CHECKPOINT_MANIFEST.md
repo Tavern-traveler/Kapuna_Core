@@ -3,13 +3,13 @@
 ### 1. Current verification
 
 - Verified branch: GitHub `main`; no side branch or pull request was created.
-- Code/test HEAD covered by the latest completed CI: `aec72e06255acd460b851e917fa2c9a9480f0cce`.
-- GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092) completed successfully for that exact code/test HEAD:
+- Verified implementation and test HEAD: `516e549fc30487a574646a10753913a5d18f6713`.
+- GitHub Actions [Tests #51318486111 (run number 761)](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51318486111) completed successfully for that exact HEAD:
   - Windows / Node.js 22: **680/680 passed, 0 failed, 0 skipped**.
   - Ubuntu / Node.js 22: **680/680 passed, 0 failed, 0 skipped**.
 - Tekken token-ID parity passed **343/343** on both CI platforms. The native compatibility-regex diagnostic remains informational (`continue-on-error: true`) and does not determine the workflow conclusion.
-- The user separately ran the full local Windows test suite on the same code/test snapshot: **680/680 passed, 0 failed, 0 skipped**. This is distinct from the GitHub-hosted Windows job.
-- The latest completed CI at this checkpoint is [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092).
+- GitHub Actions Run ID: `51318486111`; run number: `761`. These are distinct identifiers.
+- The results above apply to the exact code/test HEAD `516e549...`. CI for this separate documentation commit is started after publication of this manifest and does not replace the code/test HEAD verification.
 
 ### 2. Runtime and code boundaries
 
@@ -47,7 +47,7 @@
 - Provider-independent LLM boundary with Mock, Ollama, and OpenAI-compatible adapters.
 - Native tool-call transport and response validation. Model proposals are untrusted and must pass the declared-tool allowlist, schema validation, permission checks, and explicit CLI approval before execution.
 - ContextManager is connected to ordinary dialogue and the tool-request path.
-- Host-side reminder context is enabled for ordinary dialogue through the permission-checked `working-memory.list` action only. Active reminders/promises are selected in a ±5-minute due window, sorted by expiry, limited to 10 items and 500 characters each; completed/cancelled records are excluded. Read failures omit reminders without failing the dialogue.
+- Host-side reminder context is enabled for ordinary dialogue through the permission-checked `working-memory.list` action only. It selects only active reminders/promises with `expiresAt <= now` (overdue or due exactly now); all future deadlines, including those within the next five minutes, are excluded. Records are sorted by expiry and limited to 10 items and 500 characters each; completed/cancelled records are excluded. Read failures omit reminders without failing the dialogue.
 - Reminder text is separate from active working memory and remains within the 12,000-character ContextManager cap. Karina may announce a due reminder but must not execute or mutate it. Reminder creation, changes, and completion remain approval-gated proposals. Runtime context exposes only bounded trusted configuration metadata.
 - MemoryStore, WorkingMemoryStore, KnowledgeEngine, and KnowledgeContextBuilder remain separate components. The model does not receive unrestricted direct mutation access.
 - Independent VisionService, provider registry, Ollama image-analysis adapter, and one-shot Windows desktop capture.
