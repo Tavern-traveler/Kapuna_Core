@@ -1,6 +1,6 @@
 # Preparation Changelog
 
-[🇬🇧 English](CHANGELOG_PREP.en.md) | [🇷🇺 Русский](CHANGELOG_PREP.md)
+[🇬🇧 English](En_CHANGELOG_PREP.md) | [🇷🇺 Русский](../Ru/Ru_CHANGELOG_PREP.md)
 
 ## Preparation stage 1
 
