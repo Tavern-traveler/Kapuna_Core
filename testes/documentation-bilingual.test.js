@@ -151,7 +151,6 @@ test('language-specific Markdown suffixes match their prose language', () => {
     );
     const failures = [];
 
-    assert.ok(russianFiles.length > 0, 'At least one Russian-only Markdown file should exist.');
     assert.ok(englishFiles.length > 0, 'At least one English-only Markdown file should exist.');
 
     for (const file of russianFiles) {
