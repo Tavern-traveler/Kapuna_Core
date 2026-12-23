@@ -407,3 +407,10 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Зафиксирован пользовательский локальный результат: два запуска BPE priority experiment дали delta 0 на всех пяти фрагментах (188, 10, 13, 94, 162 в обоих режимах). Merge-priority source не объясняет расхождение на этих фрагментах при одинаковом whole-fragment lookup и Lab pre-tokenization.
 - Добавлен отдельный `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs` для сравнения Lab `with-lookup` / `without-lookup` с неизменными pre-tokenization, merge candidates и `merge-index` priority; baseline сверяется с `TekkenBpeLab.countText()`.
 - Новый lookup-эксперимент ожидает локального запуска пользователя; его числа не записывались. Изменений production-кода нет; `config/llm.json` остаётся `enabled: false`.
+
+
+## 2026-12-23 — corrective fix: whole-fragment lookup experiment fixtures
+
+- Исправлены только строковые литералы переводов строк в `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs`: long System, multiline User и извлечение первой строки теперь используют реальные символы LF при выполнении. Текст фикстур сверен с `diagnose_prompt_parity.py`; логика эксперимента, режимы, алгоритм подсчёта и результаты прежнего эксперимента не менялись.
+- План публикации расширен с двух до трёх коммитов: первоначальная публикация `f541826`, отдельный corrective commit с исправлением литералов и последующий manifest-only commit. История не переписывалась; force-push не выполнялся. Это процедурное отклонение зафиксировано отдельно, по аналогии с предыдущими корректирующими последовательностями.
+- Новый whole-fragment lookup эксперимент по-прежнему ожидает локального запуска пользователя; численные результаты не добавлялись. Production-код и конфигурация не изменялись.
