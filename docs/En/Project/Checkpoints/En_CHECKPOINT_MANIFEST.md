@@ -221,3 +221,16 @@
 - Pre-tokenization remains a candidate explanation for production delta +2/+7, not a proven cause. The experiment makes no Ollama request, performs no generation, and does not change `num_ctx`. Production code, tests, workflow, and configuration were not changed; `config/llm.json` remains `enabled: false`.
 - **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1, exact-head CI #794, and its results. The new experiment is still pending local execution; no experiment numbers have been recorded.
 - DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web-operations, not local `git commit -s` commands.
+
+## 2026-12-23 — measured pre-tokenization result and COMMIT 1 CI checkpoint
+
+- **COMMIT 1:** `265c85c18f12223dcfd94cb26171a07e7b83ffa5` — documentation-only update to the four paired RU/EN calibration-log and changelog files. The measured pre-tokenization comparison was recorded: production `countText()` and exported production-helper composition + Lab BPE matched on five body fragments (191, 10, 14, 101, 164; delta 0); the three Lab variants returned 188, 10, 13, 94, 162 (delta −3, 0, −1, −7, −2).
+- For these five fragments, pre-tokenization is confirmed as the cause of the body delta. Merge priority and whole-fragment lookup, both measured at delta 0, are excluded as standalone explanations under the tested conditions. The helper composition is not a public production spans API; Lab spans and counts are not production token IDs.
+- The missing terminal LF in production prompt assembly remains a separate −1 factor on the full prompt. The 165/164 difference for the first line of long System is recorded as a possible chunk-boundary observation; the current run measured 164.
+- Exact-head GitHub Actions **Tests #796**, real Run ID **`51404069812`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51404069812), tested COMMIT 1 HEAD `265c85c18f12223dcfd94cb26171a07e7b83ffa5` — **success**.
+- Windows / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; token-ID parity **343/343**; target-volume memory storage replacement check passed.
+- Ubuntu / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; token-ID parity **343/343**; the Windows-only storage replacement check was skipped as platform-specific.
+- The native compatibility-regex diagnostic reported **35 mismatches** on each platform. This step is informational and configured with `continue-on-error: true`; both jobs and the workflow succeeded.
+- The production tokenizer and prompt counter were not changed. No fix was applied; a fix is pending separate explicit agreement, and the production prompt counter remains open. `config/llm.json` remains `enabled: false`; Ollama settings and `num_ctx` were not changed.
+- **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1 and its exact CI #796 / Run ID / results.
+- The DCO trailer was added through a GitHub API web-operation, not a local `git commit -s` command.
