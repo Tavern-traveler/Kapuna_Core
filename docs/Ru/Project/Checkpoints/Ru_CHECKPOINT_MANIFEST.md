@@ -85,3 +85,12 @@
 - Перед каждой публикацией проверять актуальный HEAD ветки `main` и точные целевые файлы. Использовать текущий blob SHA и ожидаемый SHA ветки; не перезаписывать параллельные изменения.
 - Все изменения фиксировать непосредственно в `main`. Не создавать ветки и pull request для этого процесса. Не использовать force-push.
 - Запускать GitHub Actions для точного итогового коммита и записывать фактический результат. Windows runner GitHub Actions нельзя выдавать за локальный запуск Windows PowerShell.
+
+### 2026-12-23 — Stage 4 documentation reconciliation (COMMIT 1)
+
+- COMMIT 1: `2cb59ae5a32c3967c19c9a8de675f7d5d6b04db9` (parent `869ca613b1d06e101c02c04cdb180c4e43b8caf6`); опубликован непосредственно в `main`. Изменены только девять документационных файлов: RU/EN Project Status, Changelog Prep, Repository File Index, CONTRIBUTOR_DCO и корневой `PROJECT_ROADMAP.md`.
+- Точный CI: GitHub Actions **Tests #772**, реальный Run ID **`51351045011`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51351045011), HEAD `2cb59ae5a32c3967c19c9a8de675f7d5d6b04db9` — **success**.
+- Windows: **700/700**, 0 ошибок, 0 пропусков; token-ID parity **343/343**; Windows storage replacement — success; C++ std::regex diagnostic — informational step completed.
+- Ubuntu: **700/700**, 0 ошибок, 0 пропусков; token-ID parity **343/343**; Windows-only storage replacement step — skipped as platform-specific; C++ std::regex diagnostic — informational step completed.
+- В COMMIT 1 затронута только документация. Код, тесты, конфигурация, tokenizer, approval gate, permission manager, registries и workflow-файлы не изменялись. Локальный `npm test` в рамках удалённой операции не запускался.
+- DCO `Signed-off-by` добавлен в сообщение коммита через GitHub API web-operation; это не локальный `git commit -s`.

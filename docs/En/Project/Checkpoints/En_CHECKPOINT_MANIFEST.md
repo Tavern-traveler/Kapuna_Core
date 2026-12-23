@@ -85,3 +85,12 @@
 - Before each publication update, inspect the current `main` HEAD and the exact target paths. Use the current blob SHA and expected branch SHA; do not overwrite concurrent changes.
 - All changes must be committed directly to `main`. Do not create branches or pull requests for this workflow. Do not force-push.
 - Run GitHub Actions against the exact resulting commit and record the actual result. A GitHub-hosted Windows job must not be described as a local Windows PowerShell test.
+
+### 2026-12-23 — Stage 4 documentation reconciliation (COMMIT 1)
+
+- COMMIT 1: `2cb59ae5a32c3967c19c9a8de675f7d5d6b04db9` (parent `869ca613b1d06e101c02c04cdb180c4e43b8caf6`); committed directly to `main`. Exactly nine documentation files changed: RU/EN Project Status, Changelog Prep, Repository File Index, CONTRIBUTOR_DCO, and root `PROJECT_ROADMAP.md`.
+- Exact CI: GitHub Actions **Tests #772**, real Run ID **`51351045011`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51351045011), HEAD `2cb59ae5a32c3967c19c9a8de675f7d5d6b04db9` — **success**.
+- Windows: **700/700**, 0 failures, 0 skipped; token-ID parity **343/343**; Windows storage replacement — success; C++ std::regex diagnostic — informational step completed.
+- Ubuntu: **700/700**, 0 failures, 0 skipped; token-ID parity **343/343**; Windows-only storage replacement step — skipped as platform-specific; C++ std::regex diagnostic — informational step completed.
+- COMMIT 1 changed documentation only. No code, tests, configuration, tokenizer, approval gate, permission manager, registries, or workflow files were changed. No local `npm test` was run as part of this remote operation.
+- The DCO `Signed-off-by` trailer was added to the commit message through a GitHub API web-operation; this was not a local `git commit -s`.
