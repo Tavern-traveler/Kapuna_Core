@@ -248,3 +248,18 @@
 - The production tokenizer and prompt counter were not changed. No fix was applied; a fix is pending separate explicit agreement, and the production prompt counter remains open. `config/llm.json` remains `enabled: false`; Ollama settings and `num_ctx` were not changed.
 - **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1 and its exact CI #796 / Run ID / results.
 - The DCO trailer was added through a GitHub API web-operation, not a local `git commit -s` command.
+
+
+## 2026-12-23 — measured span diff: pre-tokenization difference localized (COMMIT 1 checkpoint)
+
+- **COMMIT 1:** `6918f3c6381814f9461336fed6aef9950491999f`, published directly to `main`. Only the paired RU/EN calibration logs and changelogs were updated.
+- Recorded local span diff: full long System — production-helper composition **109**, Lab **106**, first diff **1**; full multiline System — **9/8**, first diff **1**; first line of long System — **92/90**, first diff **1**; full multiline User — **61/58**, first diff **9**; full long User — **6/6**, identical sequences.
+- The concrete segmentation rule is localized: production-side composition splits space + em dash (`" —"`) into `" "` and `"—"`, and period + LF (`".\\n"`) into `"."` and `"\\n"`. The Lab compatibility pattern with category collapse keeps both pairs together. On the measured fragments, this explains the body count differences of **+3** for long System and **+7** for multiline User.
+- The methodological limitation remains explicit: production-side spans are a composition of exported production helpers and source-verified private regex stages, not a public full-production-pipeline API. Lab spans are not production spans or production token IDs. The earlier **165/164** observation for the first line of long System does not change the conclusion.
+- Exact-head CI for COMMIT 1: GitHub Actions **Tests #800**, real Run ID **`51409349744`**, exact HEAD `6918f3c6381814f9461336fed6aef9950491999f` — **success**.
+- Windows / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; original Tekken token-ID parity **343/343**; Windows target-volume storage replacement check passed.
+- Ubuntu / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; original Tekken token-ID parity **343/343**; Windows-only storage replacement check was skipped as platform-specific.
+- The native compatibility-regex diagnostic reported **35 mismatches** on each platform. Its step is informational and configured with `continue-on-error: true`; both jobs and the complete workflow succeeded.
+- **COMMIT 2 (this checkpoint):** only the paired RU/EN manifests are changed. The pre-tokenization rule difference is localized for the measured fragments; no fix was applied, and a fix is pending a separate explicit agreement. The production prompt counter remains open.
+- No production tokenizer, prompt counter, runtime, tests, workflow, or configuration was changed. `config/llm.json` remains `enabled: false`; Ollama settings and `num_ctx` were not changed.
+- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web-operations, not local `git commit -s` commands.

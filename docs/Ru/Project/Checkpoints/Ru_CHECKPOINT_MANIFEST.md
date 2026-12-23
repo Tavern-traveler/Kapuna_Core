@@ -248,3 +248,18 @@
 - Production tokenizer и prompt counter не менялись. Исправление не применялось и ожидает отдельного явного согласования; production prompt counter остаётся открытым. `config/llm.json` остаётся `enabled: false`; настройки Ollama и `num_ctx` не менялись.
 - **COMMIT 2 (этот коммит):** изменены только парные RU/EN checkpoint manifests, чтобы зафиксировать COMMIT 1 и его точный CI #796 / Run ID / результаты.
 - DCO trailer добавлен через веб-операцию GitHub API, а не локальную команду `git commit -s`.
+
+
+## 2026-12-23 — измеренный span-diff: локализовано различие pre-tokenization (COMMIT 1 checkpoint)
+
+- **COMMIT 1:** `6918f3c6381814f9461336fed6aef9950491999f`, опубликован непосредственно в `main`. Обновлены только парные журналы калибровки и changelog RU/EN.
+- Зафиксированный локальный span-diff: полный long System — production-helper composition **109**, Lab **106**, первый diff **1**; полный multiline System — **9/8**, первый diff **1**; первая строка long System — **92/90**, первый diff **1**; полный multiline User — **61/58**, первый diff **9**; полный long User — **6/6**, последовательности полностью совпадают.
+- Конкретное правило локализовано на границах сегментации: production-side composition разделяет пробел + длинное тире (`" —"`) на `" "` и `"—"`, а точку + LF (`".\\n"`) на `"."` и `"\\n"`. Lab compatibility pattern с category collapse сохраняет обе пары вместе. На измеренных фрагментах это объясняет разницу body count **+3** для long System и **+7** для multiline User.
+- Методологическое ограничение сохранено: production-side spans — композиция экспортированных production helpers и source-verified private regex stages, а не публичный API полного production pipeline. Lab spans не являются production spans или production token IDs. Предыдущее наблюдение **165/164** для первой строки long System не меняет вывод.
+- Точный CI для COMMIT 1: GitHub Actions **Tests #800**, реальный Run ID **`51409349744`**, проверен exact HEAD `6918f3c6381814f9461336fed6aef9950491999f` — **success**.
+- Windows / Node.js 22: **700/700 тестов, 0 ошибок, 0 пропусков**; исходная Tekken token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows прошла.
+- Ubuntu / Node.js 22: **700/700 тестов, 0 ошибок, 0 пропусков**; исходная Tekken token-ID parity **343/343**; Windows-only проверка замены хранилища пропущена как платформенная.
+- Нативная диагностика compatibility-regex сообщила **35 несовпадений** на каждой платформе. Шаг информационный и настроен с `continue-on-error: true`; оба задания и workflow завершились успешно.
+- **COMMIT 2 (эта контрольная запись):** изменены только парные RU/EN манифесты. Различие правила pre-tokenization локализовано на измеренных фрагментах; исправление не применялось и ожидает отдельного явно согласованного шага. Production prompt counter остаётся открытым.
+- Production tokenizer, prompt counter, runtime, тесты, workflow и конфигурация не изменялись. `config/llm.json` остаётся `enabled: false`; настройки Ollama и `num_ctx` не менялись.
+- DCO trailer для COMMIT 1 и COMMIT 2 добавлен через GitHub API web-operation, а не локальными командами `git commit -s`.
