@@ -59,7 +59,8 @@
 ## Review checklist / Контрольный список
 
 - [ ] Russian and English sections are both present. / Присутствуют разделы на русском и английском.
-- [ ] Both versions are semantically equivalent. / Обе версии равнозначны по смыслу.
+- [ ] Both versions are semantically equivalent and occupy separate language blocks. / Обе версии равнозначны по смыслу и размещены отдельными языковыми блоками.
+- [ ] One language version begins the document and the other completes it; language navigation is available near the top. / Одна языковая версия находится в начале документа, другая завершает его; вверху есть навигация между версиями.
 - [ ] File paths and technical identifiers are accurate. / Пути и технические идентификаторы указаны верно.
 - [ ] Examples and commands match the current implementation. / Примеры и команды соответствуют текущей реализации.
 - [ ] Safety warnings and limitations are included in both languages. / Предупреждения и ограничения присутствуют на обоих языках.
@@ -73,7 +74,7 @@
 - A filename ending in _RU.md, _Ru.md, or .ru.md means the document contains Russian prose only. Technical identifiers, commands, code, product names, and quoted source text may remain unchanged.
 - A filename ending in _EN.md, _En.md, or .en.md means the document contains English prose only, with the same exception for exact technical identifiers and quoted source text.
 - A filename marked RU_EN, Ru_En, RU-EN, or an equivalent bilingual marker must contain complete Russian and English versions. Each language version must cover the same facts, steps, examples, warnings, and limitations. A translated title or short summary is not enough.
-- Unless a file is explicitly language-specific or is a standard legal/source artifact, human-facing Markdown documentation must be bilingual. The two versions may be placed in separate clearly marked sections; keep the language order consistent within a document.
+- Unless a file is explicitly language-specific or is a standard legal/source artifact, human-facing Markdown documentation must be bilingual. Put one complete language version first and the other complete version last; do not interleave paragraphs or alternate languages line by line. Add language navigation near the top. The only content that may remain unchanged in both versions is exact technical material such as paths, identifiers, commands, code, hashes, URLs, and quoted source text.
 - Do not infer language compliance from filenames, headings, or a few Cyrillic characters. Review the actual prose in both sections.
 - Update links and tests whenever a documentation file is renamed or its extension changes.
 
@@ -82,6 +83,6 @@
 - Имя с окончанием _RU.md, _Ru.md или .ru.md означает, что основной текст документа должен быть только на русском языке. Технические идентификаторы, команды, код, названия продуктов и цитируемый исходный текст сохраняются без перевода.
 - Имя с окончанием _EN.md, _En.md или .en.md означает, что основной текст документа должен быть только на английском языке; исключения для точных технических идентификаторов и цитат те же.
 - Имя с маркировкой RU_EN, Ru_En, RU-EN или аналогичным двуязычным обозначением означает, что документ содержит полноценные версии на русском и английском. Каждая версия должна охватывать одинаковые факты, шаги, примеры, предупреждения и ограничения. Переведённого заголовка или краткого резюме недостаточно.
-- Если документ явно не обозначен как одноязычный и не является стандартным юридическим/исходным артефактом, человекочитаемая Markdown-документация должна быть двуязычной. Версии размещаются в отдельных явно обозначенных разделах; порядок языков внутри документа должен быть последовательным.
+- Если документ явно не обозначен как одноязычный и не является стандартным юридическим/исходным артефактом, человекочитаемая Markdown-документация должна быть двуязычной. Сначала размещается одна полная языковая версия, в конце — вторая полная версия; нельзя перемежать абзацы или чередовать языки построчно. В начале добавляется навигация между версиями. Без изменений в обеих версиях могут оставаться только точные технические элементы: пути, идентификаторы, команды, код, хеши, URL и цитаты исходного текста.
 - Нельзя определять соответствие стандарту только по имени файла, заголовкам или нескольким кириллическим символам. Нужно проверять фактический текст обеих языковых версий.
 - При переименовании документа или смене расширения необходимо обновлять ссылки и тесты.
