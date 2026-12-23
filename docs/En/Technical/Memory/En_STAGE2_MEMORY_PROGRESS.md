@@ -71,3 +71,10 @@ The documentation checkpoint `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` passed G
 - Run `npm run memory:windows:verify -- "<directory on the target Windows volume>"` on the user's actual volume and retain the output. A GitHub-hosted Windows runner is not a substitute.
 - Run the full CI against the exact final HEAD after all changes and record the actual Windows/Ubuntu test counts.
 - Do not claim complete power-loss durability: physical power loss is not simulated, and parent-directory synchronization after rename is not implemented.
+## Additional WorkingMemoryStore recovery tests
+
+- Added a partial temporary-snapshot write test: after a simulated failure, the primary file and in-memory state remain unchanged, the temporary file and lock are cleaned, and a retry succeeds.
+- Added a controlled child-process termination test after the temporary snapshot has been written and synced but before rename(). It verifies the unchanged primary file, lock ownership by the terminated child, the presence of an orphan snapshot, and the snapshot's valid structure.
+- The test removes the lock and orphan snapshot only after confirming child termination and checking the owner's PID/hostname. It then reopens the store, confirms that only previously committed data exists, performs a new write, and checks that no temporary or lock files remain.
+- GitHub Actions [Tests #51281262972](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51281262972) passed for code and tests at HEAD f31550939e86cd0f1acc44930dd7371310554212: **671/671 on Windows and 671/671 on Ubuntu**, 0 failures and 0 skips. Tekken token-ID parity was 343/343 on both platforms.
+- The workflow now includes a separate safe file-replacement check on the Windows runner. It uses RUNNER_TEMP; this validates the script in CI but does not replace execution on the user's actual storage volume.
