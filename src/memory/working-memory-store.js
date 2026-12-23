@@ -330,6 +330,16 @@ class WorkingMemoryStore {
             const raw = JSON.stringify(document, null, 2);
             tempPath = `${this.#filePath}.${process.pid}.${lock.token}.tmp`;
             await fs.writeFile(tempPath, raw, { encoding: 'utf8', flag: 'wx' });
+
+            // Flush the complete temporary snapshot before publishing it.
+            // Close the handle before rename for Windows compatibility.
+            const temporaryHandle = await fs.open(tempPath, 'r+');
+            try {
+                await temporaryHandle.sync();
+            } finally {
+                await temporaryHandle.close();
+            }
+
             await fs.rename(tempPath, this.#filePath);
             tempPath = null;
             this.#fileRevision = crypto.createHash('sha256').update(raw, 'utf8').digest('hex');
