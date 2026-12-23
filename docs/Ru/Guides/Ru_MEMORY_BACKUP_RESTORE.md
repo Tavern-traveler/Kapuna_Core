@@ -18,7 +18,8 @@
 
 ```powershell
 $backup = "D:\Kapuna_Backups\2026-12-23"
-New-Item -ItemType Directory -Force -Path $backup | Out-Null
+if (Test-Path $backup) { throw "Каталог резервной копии уже существует; выберите новое имя контрольной точки." }
+New-Item -ItemType Directory -Path $backup | Out-Null
 Copy-Item ".\memory\store.json" $backup
 Copy-Item ".\memory\working-memory.json" $backup
 Get-FileHash "$backup\store.json" -Algorithm SHA256
