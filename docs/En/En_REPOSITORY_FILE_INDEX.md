@@ -134,6 +134,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `src/knowledge/knowledge-context-builder.js` — Builds bounded context from knowledge and memory for downstream processing.
 - `src/knowledge/knowledge-engine.js` — Analyzes memory entries and their relationships.
 - `src/knowledge/memory-recall-engine.js` — Searches and ranks relevant memories.
+- `docs/En/Technical/Knowledge/En_KNOWLEDGE_PROVENANCE_DESIGN.md` — records current provenance, temporal-validity, and trust-metadata boundaries without a schema change.
 
 ### LLM
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — Guide to native tool calling, the restricted allowlist, and CLI approvals.

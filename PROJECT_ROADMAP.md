@@ -78,16 +78,19 @@ Remaining operational limitations:
 - Hash chains detect inconsistencies; they are not a digital signature against an attacker who can rewrite the complete store.
 - Do not claim complete power-loss durability: the parent directory is not synchronized after rename; actual power-loss and directory-metadata durability were not tested.
 
-### Stage 3 — Knowledge and retrieval (initial implementation completed)
+### Stage 3 — Knowledge and retrieval (initial implementation and provenance design completed; external retrieval deferred)
 
 Implemented:
 - KnowledgeEngine distinguishes confirmed, unverified, and rejected information.
 - KnowledgeContextBuilder preserves sources, confidence, and contradictions while enforcing size limits.
 - MemoryRecallEngine provides bounded, read-only lexical retrieval.
 
+Design review completed:
+- Current source-string provenance, record timestamps, confidence semantics, and the gaps around external-source validity/trust are documented in the paired Knowledge Provenance Design ADRs.
+- MemoryStore v4 and confidence semantics remain unchanged; no external-source schema fields or runtime validation were added.
+
 Remaining:
-- Review provenance, temporal validity, and trust metadata before changing the memory schema.
-- Do not add embeddings or external retrieval services without a separate privacy, licensing, and resource review.
+- Keep embeddings and external retrieval services deferred until a separate privacy, licensing, provenance, and resource review is approved.
 
 ### Stage 4 — Actions, permissions, and audit (initial implementation completed; continued hardening)
 
@@ -116,7 +119,7 @@ Implemented:
 - Bounded text-only in-memory conversation session.
 - Model tool requests are untrusted proposals and are not executed by the LLM client.
 - A fixed allowlist binds bounded reads plus `memory.add` and `working-memory.add` to the originating request; every model call becomes an approval-gated proposal.
-- Due reminder context is selected by host code through permission-checked `working-memory.list`, not by the model. Only active reminders/promises within ±5 minutes are included; selection is sorted by expiry and capped at 10 items/500 characters each. Completed/cancelled records are excluded, and read failure omits the reminder context without breaking dialogue.
+- Due reminder context is selected by host code through permission-checked `working-memory.list`, not by the model. Only active reminders/promises with `expiresAt <= now` are included; future deadlines are excluded. Selection is sorted by expiry and capped at 10 items/500 characters each. Completed/cancelled records are excluded, and read failure omits the reminder context without breaking dialogue.
 - Reminder context is separate from active working memory and remains inside the 12,000-character ContextManager limit. The assistant may announce due reminders but cannot execute or modify them. Reminder creation, modification, and completion remain approval-gated proposals.
 - Ollama and OpenAI-compatible adapters transport native tool calls; provider results are returned to the model after every proposal in a batch is resolved.
 - CLI status reports configured provider/model and adapter capability without making a network request.
@@ -258,16 +261,19 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Hash-chain помогает обнаруживать несоответствия, но не является цифровой подписью против злоумышленника, способного переписать всё хранилище.
 - Не заявлять полную устойчивость при потере питания: родительский каталог после rename не синхронизируется; реальная потеря питания и сохранность метаданных каталога не проверялись.
 
-### Этап 3 — Знания и поиск (первичная реализация завершена)
+### Этап 3 — Знания и поиск (первичная реализация и проектирование provenance завершены; внешний retrieval отложен)
 
 Реализовано:
 - KnowledgeEngine различает подтверждённые, неподтверждённые и отклонённые сведения.
 - KnowledgeContextBuilder сохраняет источники, уровень уверенности и противоречия, ограничивая размер результата.
 - MemoryRecallEngine выполняет ограниченный лексический поиск только для чтения.
 
-Осталось:
-- Изучить происхождение сведений, временную актуальность и метаданные доверия до изменения схемы памяти.
-- Не добавлять embeddings или внешние сервисы поиска без отдельной проверки конфиденциальности, лицензий и ресурсов.
+Проверка проектирования завершена:
+- Текущие границы строкового source, временных меток записей, семантики confidence и пробелы во временной актуальности/доверии внешних источников описаны в парных ADR о provenance знаний.
+- Схема MemoryStore v4 и семантика confidence сохранены; поля внешних источников и runtime-проверки не добавлялись.
+
+Остаётся:
+- Не подключать embeddings и внешние сервисы поиска без отдельного согласования проверок конфиденциальности, лицензий, происхождения и ресурсов.
 
 ### Этап 4 — Действия, разрешения и аудит (первичная реализация завершена; укрепление продолжается)
 
@@ -296,7 +302,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Ограниченная текстовая сессия диалога с хранением истории в памяти процесса.
 - Запросы инструментов от модели считаются недоверенными предложениями и не выполняются LLM-клиентом.
 - Фиксированный allowlist привязывает ограниченные чтения и `memory.add`/`working-memory.add` к исходному запросу; каждый вызов модели становится предложением с обязательным подтверждением.
-- Контекст наступивших напоминаний выбирает host-код через permission-checked `working-memory.list`, а не модель. Включаются только активные напоминания/обещания в окне ±5 минут; сортировка — по сроку, максимум 10 элементов по 500 символов. Завершённые и отменённые записи исключаются; ошибка чтения не прерывает диалог.
+- Контекст наступивших напоминаний выбирает host-код через permission-checked `working-memory.list`, а не модель. Включаются только активные напоминания/обещания с `expiresAt <= now`; будущие сроки исключаются. Сортировка — по сроку, максимум 10 элементов по 500 символов. Завершённые и отменённые записи исключаются; ошибка чтения не прерывает диалог.
 - Напоминания отделены от active working memory и остаются в пределах лимита ContextManager 12 000 символов. Помощник может озвучить напоминание, но не выполнить и не изменить его. Создание, изменение и завершение остаются предложениями с обязательным подтверждением.
 - Адаптеры Ollama и OpenAI-compatible передают native tool calls; результаты возвращаются модели после решения по всей партии предложений.
 - CLI-статус показывает заданные конфигурацией провайдера/модель и capability адаптера без сетевого запроса.

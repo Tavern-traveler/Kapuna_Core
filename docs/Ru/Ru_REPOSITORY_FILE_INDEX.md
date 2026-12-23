@@ -136,6 +136,7 @@
 - `src/knowledge/knowledge-context-builder.js` — собирает ограниченный контекст из знаний и памяти для дальнейшей обработки.
 - `src/knowledge/knowledge-engine.js` — анализирует записи памяти и связи между ними.
 - `src/knowledge/memory-recall-engine.js` — ищет и ранжирует подходящие воспоминания.
+- `docs/Ru/Technical/Knowledge/Ru_KNOWLEDGE_PROVENANCE_DESIGN.md` — фиксирует текущие границы provenance, temporal validity и trust metadata без изменения схемы.
 
 ### Языковая модель
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — описание нативного tool calling, ограниченного allowlist и CLI-подтверждений.

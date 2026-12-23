@@ -2,6 +2,15 @@
 
 [🇬🇧 English](En_CHANGELOG_PREP.md) | [🇷🇺 Русский](../Ru/Ru_CHANGELOG_PREP.md)
 
+## 2026-12-23 — knowledge provenance design
+
+- Added paired ADR documents describing current record provenance, temporal validity, confidence boundaries, and a future citation model.
+- Recorded the decision to keep the MemoryStore v4 schema and confidence semantics unchanged; `source` remains a free-form non-empty string with a recommended, non-mandatory textual convention.
+- Added regression coverage for source preservation through MemoryStore list/search and the original source string in KnowledgeContextBuilder; no source format is enforced and the v4 schema is not extended.
+- Updated the RU/EN indexes and roadmap, including correction of the stale ±5-minute reminder description; the current implementation selects only records with `expiresAt <= now`.
+- Runtime behaviour, MemoryStore, the system prompt, and LLM clients were not changed. External retrieval, embeddings, internet access, and a separate knowledge base remain deferred.
+- Real LLM configuration remains disabled by default; production prompt-counter calibration (+2/+7) remains open.
+
 ## Preparation stage 1
 
 - The CLI prompt now uses the assistant name from configuration.
