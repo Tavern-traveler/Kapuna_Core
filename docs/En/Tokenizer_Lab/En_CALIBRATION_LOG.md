@@ -502,3 +502,10 @@ The previous laboratory parity result of **343/343** remains a proxy result for 
 - `compare_pretokenization_spans.py` was not created: assembling an external copy of the full pipeline would not invoke production directly and would violate the guardrail against imitating hidden implementation. Actual production span lists and independent BPE counts were not obtained.
 - Chunk boundaries affect the measurement, but the +2/+7 cause is not proven. Without actual production spans, segmentation mismatch cannot be separated from BPE merge-priority mismatch.
 - The next step requires a separate decision about a public diagnostic spans interface (and, if needed, BPE counting for one already-segmented piece). Production tokenizer and `config/llm.json` were not changed; `enabled: false`.
+
+
+### 2026-12-23 — Lab-only BPE priority experiment published; local run pending
+
+Added `Tokenizer_Lab/experiment_bpe_priority.cjs`. The script compares two BPE priority modes on identical Lab pre-tokenization fragments: `merge-index` (the default Lab ordering) and `vocab-rank` (the vocabulary rank of the merged token). Both modes retain the same whole-fragment lookup and the same eligible merge-pair set; only the numeric priority key changes. A check against `TekkenBpeLab.countText()` guards the default mode.
+
+The script has been published but has not yet been run locally. No experimental numbers are recorded, and no conclusion about the contribution of the priority source has been established. Results are pending the user's local run. This is a Lab-only comparison, not production spans or production token IDs. The production tokenizer and its default behavior were not changed; `config/llm.json` remains `enabled: false`; the prompt-counter +2/+7 discrepancy remains open.

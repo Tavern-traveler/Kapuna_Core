@@ -1,3 +1,9 @@
+## 2026-12-23 — added Lab-only BPE priority-source experiment
+
+- Added `Tokenizer_Lab/experiment_bpe_priority.cjs` to compare `merge-index` and `vocab-rank` on identical Lab fragments with unchanged pre-tokenization, whole-fragment lookup, and eligible merge-pair set.
+- The script is published; the user's local run is pending. No experimental numbers are recorded and no causal conclusion is made.
+- The production tokenizer and its default behavior were not changed; workflows and Ollama settings were not changed; `config/llm.json` remains `enabled: false`. The prompt-counter +2/+7 issue remains open.
+
 ## 2026-12-23 — production pre-tokenization span access analysis
 
 - Audited the public `tekken-v13.js` surface: two splitting helpers are exported, but there is no public method returning spans from the complete production pipeline; the pattern array and per-piece BPE counter are private.
