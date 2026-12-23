@@ -279,3 +279,11 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - The original Tekken/Mistral Common 343-case diagnostic passed 343/343 on both platforms.
 - The expanded documentation guard passed on both operating systems: language blocks in all 21 `*_RU_EN.md` documents, all 23 `*_info.md` guides, and the single-language `.ru.md` / `.en.md` suffix checks.
 
+
+## 2026-12-23 — documentation language-tree migration and link audit
+
+- Finalized the paired documentation layout: Russian files live under `docs/Ru/` with the `Ru_` prefix; English counterparts live under `docs/En/` with the `En_` prefix. Relative directory structures and filenames match after removing the language prefix. Each document contains only its designated language.
+- Updated the contributor guidance and audit report to describe the current paired-file contract instead of the superseded bilingual `*_info.md` convention.
+- Extended `testes/documentation-bilingual.test.js` with a repository-wide check that local Markdown links resolve to existing files or directories. Corrected the stale targets found by the check, including links to the third-party notices, contributor policies, and configuration directory.
+- GitHub Actions [Tests #51288696738](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51288696738) passed on exact HEAD `b7bedd7c4d5b05a47d54c0d2f0962f923e9bac77`: **672/672 tests on Ubuntu and 672/672 on Windows**, with zero failures. The original Tekken/Mistral Common diagnostic also passed **343/343** on both platforms.
+- The earlier `*_RU_EN.md`, `*_info.md`, and `.ru.md` / `.en.md` guard description above records a historical checkpoint and is superseded by the paired `Ru_*` / `En_*` layout and link audit described here.
