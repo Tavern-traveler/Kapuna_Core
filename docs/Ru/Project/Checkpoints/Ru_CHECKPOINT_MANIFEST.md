@@ -2,6 +2,17 @@
 
 ### 1. Текущая проверка
 
+#### 2026-12-23 — исправление предварительной проверки Ollama API, COMMIT 1
+
+- Точный HEAD: `4f481ec079bdba3f511ba6853597b17fb32dc0dd`. GitHub Actions [Tests #780](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51375491447), Run ID `51375491447`, завершился успешно на этом HEAD.
+- Windows / Node.js 22: **700/700 успешно, 0 ошибок, 0 пропусков**; token-ID parity **343/343**; проверка замены файлов на целевом Windows-томе прошла.
+- Ubuntu / Node.js 22: **700/700 успешно, 0 ошибок, 0 пропусков**; token-ID parity **343/343**; Windows-only storage check пропущен как платформенный.
+- Native compatibility-regex diagnostic завершился с exit code 1 на обеих платформах. Шаг явно настроен как `continue-on-error: true`; обе CI-задачи и workflow завершились успешно. Это информационная диагностика, не блокирующая проверка.
+- Исправлена причина HTTP 404: API base берётся из `OLLAMA_URL` и сохраняет `/api`, поэтому запросы идут на `/api/version` и `/api/show`. Проверки версии и SHA шаблона выполняются до runner discovery; ошибки этапов version/show/discovery/health теперь различимы. Обнаружение runner учитывает командные строки Ollama и обе формы `--port`.
+- Изменены только локальный диагностический скрипт и RU/EN changelog. Production tokenizer, prompt rendering/counting, конфигурация, настройки Ollama и workflow не менялись. Новый локальный скрипт не входит в явный список CI `py_compile` и не исполнялся в CI; после синхронизации требуется локальный `python -m py_compile` и запуск пользователем.
+- Production prompt-counter +2/+7 остаётся открытым и не локализованным. Lab IDs остаются proxy, а не production IDs. `config/llm.json` остаётся `enabled: false`; runner health/tokenize ещё нужно проверить на локальном активном runner.
+- DCO trailer добавлен через GitHub API web-operation, а не локальный `git commit -s`.
+
 #### 2026-12-23 — corrective display fix, COMMIT 3
 
 - Exact HEAD: `77e836a1784e94325abf8b16b7a4f4f9aa3d5eb7`. GitHub Actions [Tests #778](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51371519559), Run ID `51371519559`, completed successfully on this exact HEAD.
