@@ -545,3 +545,27 @@ The exports of `src/llm/tokenizers/tekken-v13.js` were checked again:
 Added `Tokenizer_Lab/experiment_pretokenization_compare.cjs`. For the same five prior fragments, it prints production `countText()`, production-helper composition + Lab BPE, and three Lab-only variants: original `asset.config.pattern` without collapse, compatibility pattern without collapse, and compatibility pattern with category collapse. Each mode prints its count and delta against the production count; raw compatibility mode is also checked against `TekkenBpeLab.countText()`.
 
 The new experiment is published but has not yet been run locally by the user. No numbers are recorded until actual output is provided. The script makes no Ollama request, performs no generation, and does not change `num_ctx`. No Lab variant result is production spans or production token IDs. The +2/+7 cause is not claimed as proven. The production tokenizer and default Lab behavior were not changed; `config/llm.json` remains `enabled: false`.
+
+## 2026-12-23 — pre-tokenization comparison measured: body-delta cause confirmed on five fragments
+
+The user ran `Tokenizer_Lab/experiment_pretokenization_compare.cjs` locally. The values below are the measurements from that run. Production `countText()` was compared with a composition of exported production helpers plus Lab BPE; the three alternatives were Lab-only variants.
+
+| Fragment | Production `countText()` | Production helpers + Lab BPE | Delta | Production spans / Lab spans (corresponding paths) |
+|---|---:|---:|---:|---:|
+| Full System body, long fixture | 191 | 191 | 0 | 109 / 106 |
+| Full User body, long fixture | 10 | 10 | 0 | 6 / 6 |
+| Full System body, multiline fixture | 14 | 14 | 0 | 9 / 8 |
+| Full User body, multiline fixture | 101 | 101 | 0 | 61 / 58 |
+| First line of long System | 164 | 164 | 0 | 92 / 90 |
+
+All three Lab variants — original Tekken pattern without collapse, compatibility pattern without collapse, and compatibility pattern with category collapse — returned the same counts on these five fragments: **188, 10, 13, 94, 162**. Their deltas against production `countText()` were **−3, 0, −1, −7, −2**. Their span counts were **106, 6, 8, 58, 90**. The built-in Lab baseline passed for all five cases.
+
+**Bounded conclusion for the measured body fragments:** pre-tokenization is the confirmed cause of the body-count difference on these five fragments. The composition of exported production helpers with Lab BPE exactly reproduced production `countText()` (5/5, delta 0), while the three alternative Lab pre-tokenization variants returned lower counts wherever a difference was observed. Earlier experiments measured delta 0 for merge priority and whole-fragment lookup on the same five fragments; within those tests, they are excluded as standalone explanations for the body delta. This conclusion is limited to this fixture set and is not a universal guarantee for arbitrary inputs.
+
+Methodological boundary: the production tokenizer exposes no public API for the complete pre-tokenization span array. The zero-delta result came from composing the actually exported production helpers with regex stages verified against source literals, then running Lab BPE over those pieces. This is not a direct call to a public production spans API; Lab spans and Lab BPE counts are not production token IDs.
+
+A separate full-prompt factor remains unchanged: production prompt assembly does not append the terminal LF that is present in the compared Lab/Ollama prompt. That missing terminal LF contributes a separate **−1 on the full prompt** and is not part of the body-fragment counts above. It must not be conflated with the body pre-tokenization delta established here.
+
+Chunk-boundary observation: an earlier chunk diagnostic reported **165** for the first line of long System, while this run reports **164**. A likely explanation is whether the trailing newline at the chunk boundary is included, but this comparison did not independently establish the exact cause. The table records the directly measured current-run value, **164**. This discrepancy does not change the pre-tokenization conclusion for the five body fragments.
+
+Neither the production tokenizer nor the production prompt counter was changed. No fix was applied or proposed in this record; a fix requires a separate, explicitly agreed step. The production prompt counter remains an open issue until a separately agreed fix is made. `config/llm.json` remains `enabled: false`; Ollama settings and `num_ctx` were not changed.
