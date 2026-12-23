@@ -244,3 +244,17 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Stage 1 is complete: added deterministic logger/flush lifecycle coverage and a controlled process-interruption test for MemoryStore persistence.
 - SECURITY.md now states that a string actor label/context is not cryptographic authentication or proof of identity.
 - PROJECT_ROADMAP.md records Stage 1 as completed and Stage 2 as in progress.
+
+## 2026-12-21 — archive-wide LLM boundary audit and corrections
+
+- Corrected Ollama tool-result serialization to use the native `tool_name` field while preserving correlation validation from the shared contract.
+- Moved untrusted memory and knowledge context out of the system role and into a separate user-level message in ordinary dialogue.
+- Extended conversation timeout and AbortSignal handling to include context retrieval. A request that is already aborted does not start memory reads; cancellation during retrieval stops the model call.
+- Added short-lived replay tombstones for resolved proposal IDs and a stable `LLM_TOOL_PROPOSAL_ALREADY_USED` result.
+- Enforced the aggregate character limit for tool results across the entire batch while reserving capacity for every unresolved call.
+- Made rejection of an expired proposal return an explicit expiry result.
+- Required canonical lower-case provider identifiers while retaining support for custom adapters.
+- Replaced hard-coded Micky CLI messages with the configured assistant identity.
+- Updated the local experimental Ollama profile to `ministral-3:3b`; the default `config/llm.json` remains disabled. Local profile and backup files are ignored by Git.
+- Added an end-to-end mocked Ollama approval-and-continuation test. Historical automated suite checkpoint: **605/605 passed** in a Node.js 22.16.0 Linux container.
+- The user performed direct Ministral/Ollama checks. Live application-adapter verification, Windows PowerShell testing, and fresh GitHub Actions were still pending at that historical checkpoint.
