@@ -1,0 +1,270 @@
+# Индекс файлов репозитория
+
+# Каталог файлов репозитория
+
+**Текущая ветка:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). Этот каталог описывает отслеживаемые файлы репозитория и не заявляет о результате текущего CI. Последние проверки смотрите на странице [GitHub Actions](https://github.com/Tavern-traveler/Kapuna_Core/actions).
+
+Этот каталог объясняет назначение отслеживаемых файлов. Здесь описано содержание файлов, а не коммит, которым они были изменены. Рабочие данные, локальные модели и приватные архивы намеренно не перечислены.
+
+## Настройки GitHub
+
+- `.github/ISSUE_TEMPLATE/bug_report.yml` — форма для сообщения об ошибке с нужными диагностическими сведениями.
+- `.github/ISSUE_TEMPLATE/config.yml` — настройки отображения шаблонов обращений и ссылок для пользователей.
+- `.github/ISSUE_TEMPLATE/feature_request.yml` — форма предложения новой функции или улучшения.
+- `.github/dependabot.yml` — расписание автоматических проверок обновлений зависимостей.
+- `.github/pull_request_template.md` — структура описания изменений при создании pull request.
+- `.github/workflows/tests.yml` — CI-процесс установки Node.js-зависимостей и запуска тестов на поддерживаемых ОС.
+
+## Корневые документы и правила проекта
+
+- `PROJECT_STATUS_RU_EN.md` — единый актуальный обзор архитектуры, проверок, ограничений и ближайших контрольных точек.
+- `REPOSITORY_AUDIT_RU_EN.md` — Снимок удалённого аудита GitHub, текущий commit/CI/список веток, границы подтверждений и оставшиеся проверки уровня репозитория.
+- `CONTEXT_MANAGER_RU_EN.md` — архитектура ContextManager, управление бюджетом контекста, ограничения и границы безопасности.
+
+- `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` — журнал калибровки, подтверждённый LF шаблона, анализ BPE и открытые расхождения tokenizer/template parity.
+- `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md` — анализ исходников Ollama v0.32.6 и llama.cpp b10242, merge-таблицы GGUF и конкретных расхождений JS-токенизатора.
+- `Tokenizer_Lab/MERGE_TABLE_PROVENANCE.md` — происхождение, контрольная сумма, лицензия и инструкция восстановления экспортированной GGUF merge-таблицы.
+- `Tokenizer_Lab/merge-table-parts/` — упорядоченные части экспортированной merge-таблицы, сохранённые без изменения байтов; используйте `assemble-merge-table.cjs`, чтобы восстановить исходный файл и проверить его.
+- `Tokenizer_Lab/assemble-merge-table.cjs` — восстанавливает экспорт merge-таблицы из упорядоченных частей и проверяет SHA-256 и количество записей.
+
+- `.gitignore` — исключает локальные данные, журналы, секреты и другие файлы, которые нельзя добавлять в Git.
+- `.gitattributes` — фиксирует байтовую целостность Tekken tokenizer asset, запрещая преобразование окончаний строк для `Tokenizer_Lab/tekken.json`.
+- `02_COMMUNITY_CHARTER_RU_EN.md` — двуязычная хартия ценностей и принципов сообщества.
+- `03_NAME_BRAND_POLICY_RU_EN.md` — правила использования названий, бренда и идентичности проекта.
+- `ACCESSIBILITY_AND_ASSISTIVE_USE.md` — рекомендации по доступности и корректному использованию помощника с ассистивными технологиями.
+- `ASSISTANT_BEHAVIOUR_GUIDELINES.md` — ожидаемые нормы общения помощника, включая честность, ясность и бережный юмор.
+- `AUDIT_REPORT.md` — результаты технического аудита, найденные риски и замечания по состоянию проекта.
+- `CHANGELOG_PREP.md` — журнал подготовительных изменений на русском языке.
+- `CHANGELOG_PREP.en.md` — английская версия журнала подготовительных изменений.
+- `CHECKPOINT_MANIFEST.md` — контрольная точка Git, CI, тестов и текущей границы LLM-интеграции.
+- `CODE_OF_CONDUCT.md` — правила уважительного и безопасного поведения участников.
+- `CONTRIBUTING.md` — порядок подготовки изменений, проверок и предложений кода.
+- `CONTRIBUTOR_DCO_RU_EN.md` — двуязычная процедура подтверждения происхождения вклада без передачи авторских прав.
+- `DOCUMENTATION_STANDARD.md` — требования к структуре, языкам и сопровождению документации.
+- `FOC_THHO_OVERVIEW_RU_EN.md` — описание инициатив FOC и THHO, их назначения и философии.
+- `GETTING_STARTED.md` — начальное руководство по подготовке и запуску проекта.
+- `LICENSE.txt` — основной текст лицензии, применяемой к программному коду репозитория.
+- `LICENSE_GUIDE.md` — пояснение состава лицензии и правил работы с внешними материалами.
+- `LICENSING_POLICY_RU_EN.md` — двуязычная политика лицензирования кода, документации и вкладов.
+- `LLM_PROVIDER_GUIDE.md` — английское руководство по архитектуре и подключению LLM-провайдеров.
+- `LLM_PROVIDER_GUIDE.ru.md` — русское руководство по архитектуре и подключению LLM-провайдеров.
+- `LLM_OLLAMA_SETUP_RU_EN.md` — двуязычное руководство по импорту GGUF в Ollama и безопасной подготовке локального провайдера.
+- `LLM_PROVIDER_MATRIX_RU_EN.md` — матрица совместимости моделей и адаптеров Ollama/OpenAI-compatible.
+- `PREPARATION_STATUS_UPDATE_RU_EN.md` — исторический двуязычный снимок подготовки от 22.12.2026; содержит сведения о проверках, ветках, архитектуре и ограничениях на тот момент.
+- `LLM_READINESS_REPORT.md` — отчёт о готовности ядра к подключению языковой модели и оставшихся ограничениях.
+- `LLM_READINESS_REPORT.en.md` — английская версия отчёта о готовности к LLM-интеграции.
+- `MINOR_CONTRIBUTORS_POLICY_RU_EN.md` — двуязычные меры безопасности для несовершеннолетних участников.
+- `NOTICE.md` — сведения об авторстве и сторонних материалах, требующих уведомления.
+- `PROJECT_ROADMAP.md` — этапы развития проекта, завершённые задачи и будущие контрольные точки.
+- `PUBLIC_PROJECT_POLICY.md` — условия и ограничения подготовки репозитория к публичному открытию.
+- `PUBLIC_RELEASE_CHECKLIST.md` — проверочный список перед публикацией проекта.
+- `README.md` — основное описание проекта, его назначения, возможностей и текущего статуса.
+- `README.en.md` — английская версия основного описания проекта.
+- `RELEASE_AND_SECURITY_PROCESS_RU_EN.md` — двуязычное описание выпуска версий и обработки сообщений о безопасности.
+- `RELEASING.md` — техническая процедура подготовки и выпуска версии.
+- `SAFETY.md` — общие правила безопасного использования и ограничения проекта.
+- `SECURITY.md` — политика сообщения об уязвимостях и безопасной работы с репозиторием.
+- `STAGE2_MEMORY_PROGRESS.md` — отчёт о развитии памяти и связанных функций второго этапа.
+- `THIRD_PARTY_MATERIALS_POLICY_RU_EN.md` — двуязычные правила проверки лицензий, происхождения и безопасности сторонних материалов.
+- `THIRD_PARTY_NOTICES.md` — перечень уведомлений о сторонних компонентах и материалах.
+- `index_info.md` — краткое назначение корневой точки входа и сборки компонентов приложения.
+- `package.json` — имя и версия пакета, описание, команды npm и зависимости проекта.
+- `package-lock.json` — фиксирует точные версии npm-зависимостей для воспроизводимой установки.
+
+## Конфигурация и рабочие каталоги
+
+- `config/README.md` — назначение каталога конфигурации и правила обращения с его файлами.
+- `config/assistant.json` — имя, техническое имя, описание и визуальные параметры Карины.
+- `config/assistant_info.md` — поясняет структуру и назначение конфигурации помощника.
+- `config/llm.json` — безопасная конфигурация LLM, выключенная по умолчанию.
+- `config/llm.mock.json` — отдельный профиль явного запуска локального mock-провайдера для тестов.
+- `config/llm_info.md` — описывает параметры и безопасное состояние LLM-конфигурации.
+- `config/vision.json` — независимая конфигурация локальной Visual-модели.
+- `config/llm.ollama.template.json` — выключенный шаблон конфигурации для будущего явного включения Ollama.
+- `config/llm.openai-compatible.template.json` — выключенный шаблон совместимого chat-completions endpoint.
+- `config/permission_info.md` — объясняет различие между каталогом допустимых прав и выданными разрешениями.
+- `config/permissions.json` — список разрешений, фактически выданных экземпляру приложения.
+- `logs/.gitkeep` — сохраняет пустой каталог журналов в Git без самих журналов.
+- `logs/README.md` — объясняет назначение локальных журналов и запрет на публикацию их содержимого.
+- `memory/.gitkeep` — сохраняет пустой каталог памяти в Git без пользовательских данных.
+- `memory/README.md` — описывает локальное хранение данных памяти и правила их исключения из Git.
+- `memory/store_info.md` — справка о формате постоянного хранилища памяти.
+
+## Исходный код приложения
+
+### Действия
+- `src/actions/action-registry.js` — регистрирует действия, проверяет входные схемы и контролирует выполнение через разрешения.
+- `src/actions/action_core_info.md` — описывает архитектуру реестра действий и системные правила выполнения.
+- `src/actions/core-actions.js` — содержит встроенные действия памяти, знаний и приложения.
+
+### Команды
+- `src/commands/command-registry.js` — регистрирует команды CLI и проверяет доступ к ним.
+- `src/commands/commandREG_corecomm_info.md` — справка по реестру команд и встроенным CLI-командам.
+- `src/commands/core-commands.js` — определяет системные команды, включая управление памятью и LLM-сессией.
+
+### Загрузчики конфигурации
+- `src/config/assistant-config.js` — загружает и проверяет конфигурацию идентичности помощника.
+- `src/config/assistant-config_info.md` — описывает загрузчик конфигурации помощника и его проверки.
+- `src/config/llm-config.js` — проверяет настройки LLM и параметры зарегистрированных провайдеров.
+- `src/config/llm-config_info.md` — справка по безопасной загрузке и проверке LLM-конфигурации.
+- `src/config/vision-config.js` — проверяет и загружает отдельную конфигурацию Vision.
+
+### Ядро
+- `src/core/app,line,pars,hand,log,res_info.md` — общий справочник по жизненному циклу приложения, CLI, парсеру, логгеру и результатам.
+- `src/core/application.js` — управляет запуском, остановкой и состоянием приложения.
+- `src/core/command-line.js` — реализует интерактивную командную строку помощника.
+- `src/core/command-parser.js` — разбирает текстовую строку пользователя в команду и аргументы.
+- `src/core/error-handler.js` — нормализует и обрабатывает ошибки компонентов приложения.
+- `src/core/logger.js` — создаёт журнал приложения и управляет записью логов.
+- `src/core/result.js` — предоставляет единый формат успешных результатов и ошибок.
+
+### Точка входа
+- `src/index.js` — собирает компоненты, связывает зависимости, регистрирует действия и команды, запускает приложение.
+- `src/index_info.md` — подробная справка по порядку инициализации и связям компонентов.
+
+### Знания
+- `src/knowledge/Knowled_info.md` — справка по движку знаний и формированию контекста.
+- `src/knowledge/MemoryRecall_info.md` — описывает поиск и извлечение релевантных воспоминаний.
+- `src/knowledge/knowledge-context-builder.js` — собирает ограниченный контекст из знаний и памяти для дальнейшей обработки.
+- `src/knowledge/knowledge-engine.js` — анализирует записи памяти и связи между ними.
+- `src/knowledge/memory-recall-engine.js` — ищет и ранжирует подходящие воспоминания.
+
+### Языковая модель
+- `TOOL_CALLING_INTEGRATION_RU_EN.md` — описание нативного tool calling, ограниченного allowlist и CLI-подтверждений.
+- `src/llm/LLMToolRequestOrchestrator_info.md` — описывает ограниченный многоходовый цикл tool calling и CLI-подтверждений.
+- `src/llm/cli-approval-bridge.js` — связывает явное подтверждение пользователя в CLI с безопасным шлюзом действий.
+
+- `src/llm/context-manager.js` — координирует проверку размера сообщений, истории и доступного бюджета контекста.
+- `Tokenizer_Lab/tekken.json` — официальный словарь Tekken v13 для Ministral 3: ранги токенов и специальные токены; runtime использует файл без Python `.venv`, SHA-256 указан в журнале калибровки.
+- `src/llm/tokenizers/tekken-v13.js` — проверяет Tekken v13 vocabulary asset и выполняет диагностический подсчёт токенов для prompt preflight; точное совпадение pre-tokenizer/template с runtime Ollama ещё исследуется.
+- `src/llm/conversation-session.js` — управляет текстовой сессией, ограниченной историей и временным дополнительным контекстом.
+- `src/llm/index.js` — экспортирует публичные классы и интерфейсы LLM-слоя.
+- `src/llm/llm-client.js` — проверяет запросы, ограничивает бюджеты ввода/вывода, выбирает провайдера и нормализует ответы и ошибки.
+- `src/llm/llm_info.md` — обзор архитектуры, границы доверия и ограничения LLM-слоя.
+- `src/llm/runtime-context.js` — передаёт модели доверенные сведения о настроенном провайдере и model tag, не раскрывая секреты.
+- `src/llm/runtime-context_info.md` — описывает доверенные метаданные идентичности runtime и границы их достоверности.
+- `src/llm/provider-error.js` — определяет типизированные ошибки LLM-провайдеров.
+- `src/llm/provider-registry.js` — хранит зарегистрированные адаптеры и проверяет их возможности.
+- `src/llm/providers/mock-provider.js` — имитирует ответы модели для повторяемых тестов без сети.
+- `src/llm/providers/ollama-provider.js` — локальный адаптер Ollama chat/tool calling с loopback-only endpoint, отменой и нормализацией вызовов.
+- `src/llm/providers/ollama-provider_info.md` — справка по ограничениям и настройке Ollama adapter.
+- `src/llm/providers/openai-compatible-provider.js` — адаптер для совместимых chat-completions API с безопасной обработкой endpoint и ключей.
+- `src/llm/providers/openai-compatible-provider_info.md` — описание настроек и ограничений OpenAI-compatible adapter.
+- `src/llm/providers/http-utils.js` — ограниченное потоковое чтение HTTP-ответов.
+- `src/llm/tool-approval-gate.js` — хранит предложения действий и требует явного доверенного подтверждения перед выполнением.
+- `src/llm/tool-proposal-validator.js` — проверяет предложения модели по списку разрешённых инструментов и схемам действий.
+- `src/llm/tool-request-orchestrator.js` — выполняет ограниченные циклы tool calling с фиксированным allowlist и обязательным подтверждением.
+
+### Лаборатория токенизатора
+
+- `Tokenizer_Lab/diagnose_pretokenizer_paths.py` — диагностически сравнивает варианты pre-tokenizer paths; исследовательский скрипт, не production runtime.
+- `Tokenizer_Lab/diagnose_prompt_parity.py` — помогает сопоставлять rendered prompts и tokenizer counts между путями диагностики.
+
+### Зрение
+- `VISION_DESKTOP_GUIDE_RU_EN.md` — руководство по независимому Vision-сервису и безопасному просмотру рабочего стола.
+- `src/vision/desktop-capture.js` — выполняет разовый разрешённый захват рабочего стола Windows с временной очисткой.
+- `src/vision/index.js` — экспортирует публичные компоненты подсистемы Vision.
+- `src/vision/ollama-vision-provider.js` — передаёт изображение локальной Visual-модели через Ollama.
+- `src/vision/vision-provider-registry.js` — регистрирует независимые адаптеры анализа изображений.
+- `src/vision/vision-service.js` — общий сервис Vision с лимитами, отменой и нормализацией результатов.
+- `src/vision/vision_info.md` — описывает архитектуру, команды и безопасность подсистемы зрения.
+
+### Память
+- `src/memory/WorkingMemoryStore_info.md` — справка о временной рабочей памяти и её жизненном цикле.
+- `src/memory/memory-store.js` — реализует постоянное хранилище записей, отношений и истории.
+- `src/memory/memory-store_info.md` — описывает формат и гарантии постоянного хранилища памяти.
+- `src/memory/working-memory-store.js` — хранит временные задачи и состояния с контролем целостности.
+
+### Безопасность
+- `src/security/permcon, man, logg_info.md` — общий справочник загрузчика разрешений, PermissionManager и журнала безопасности.
+- `src/security/permission-config.js` — загружает конфигурацию выданных разрешений и проверяет её структуру.
+- `src/security/permission-catalog.js` — доверенный перечень идентификаторов разрешений, допустимых в ядре.
+- `src/security/permission-catalog_info.md` — объясняет назначение каталога и порядок расширения списка разрешений.
+- `src/security/permission-manager.js` — выдаёт, отзывает и проверяет разрешения с обязательным аудитом изменений.
+- `src/security/security-logger.js` — записывает события безопасности в отдельный журнал.
+
+## Тесты
+
+- `testes/action-registry.test.js` — проверяет регистрацию действий, схемы, разрешения и выполнение.
+- `testes/application.test.js` — проверяет жизненный цикл и состояние приложения.
+- `testes/assistant-config.test.js` — проверяет загрузку и валидацию конфигурации помощника.
+- `testes/cli-approval-bridge.test.js` — проверяет одноразовое явное подтверждение действий через CLI.
+- `testes/command-line.test.js` — проверяет интерактивную командную строку.
+- `testes/command-parser.test.js` — проверяет разбор команд и аргументов.
+- `testes/command-registry.test.js` — проверяет регистрацию и выполнение CLI-команд с разрешениями.
+- `testes/core-actions.test.js` — проверяет встроенные действия приложения.
+- `testes/core-commands.test.js` — проверяет встроенные команды CLI.
+- `testes/documentation-bilingual.test.js` — проверяет русские и английские разделы в справках `_info.md` и двуязычные блоки в документах `_RU_EN.md`, а также соответствие основного языка суффиксам `.ru.md` / `.en.md`.
+- `testes/error-handler.test.js` — проверяет обработку и нормализацию ошибок.
+- `testes/fixtures/permissions-read-only.json` — тестовая конфигурация только с разрешениями чтения.
+- `testes/integration.test.js` — проверяет совместную работу и изоляцию компонентов ядра.
+- `testes/knowledge-actions.test.js` — проверяет действия, связанные с анализом знаний.
+- `testes/knowledge-context-actions.test.js` — проверяет действия формирования контекста знаний.
+- `testes/knowledge-context-builder.test.js` — проверяет сборку и ограничения контекста.
+- `testes/knowledge-engine.test.js` — проверяет анализ знаний и отношений.
+- `testes/llm-client.test.js` — проверяет контракты LLMClient, ограничения, тайм-ауты и ошибки.
+- `testes/llm-config.test.js` — проверяет безопасные значения и валидацию конфигурации LLM.
+- `testes/llm-conversation-session.test.js` — проверяет историю и поведение текстовой LLM-сессии.
+- `testes/llm-integration.test.js` — проверяет сборку LLM-компонентов и отключённое состояние по умолчанию.
+- `testes/tekken-v13-tokenizer.test.js` — проверяет целостность Tekken v13, контрольные подсчёты и Ollama prompt rendering.
+- `testes/desktop-capture.test.js` — проверяет разрешения, проверку PNG, временную очистку и аудит захвата.
+- `testes/ollama-vision-provider.test.js` — проверяет передачу изображений локальной Ollama Vision-модели.
+- `testes/vision-config.test.js` — проверяет независимую конфигурацию Vision.
+- `testes/vision-cross-provider.test.js` — подтверждает использование Visual-описания другой разговорной LLM.
+- `testes/vision-service.test.js` — проверяет лимиты, отмену и тайм-аут Vision-сервиса.
+- `testes/llm-provider-registry.test.js` — проверяет регистрацию и проверку возможностей провайдеров.
+- `testes/ollama-provider.test.js` — проверяет локальный Ollama adapter, HTTP-контракт, отмену, ошибки и отключённое состояние.
+- `testes/openai-compatible-provider.test.js` — проверяет совместимый chat API, endpoint, ключи окружения, ошибки и запрет инструментов.
+- `testes/llm-tool-approval-gate.test.js` — проверяет срок действия, аудит и одноразовое подтверждение предложений.
+- `testes/llm-tool-proposal-validator.test.js` — проверяет валидацию предложений модели без их исполнения.
+- `testes/llm-tool-request-orchestrator.test.js` — проверяет ограниченный список инструментов и подготовку запросов.
+- `testes/logger.test.js` — проверяет запись, изоляцию и сброс журналов.
+- `testes/memory-actions.test.js` — проверяет действия чтения, записи, подтверждения и удаления памяти.
+- `testes/memory-commands.test.js` — проверяет команды управления памятью.
+- `testes/memory-history-replay.test.js` — проверяет воспроизведение истории изменений памяти.
+- `testes/memory-integrity-enhanced.test.js` — проверяет расширенные гарантии целостности памяти.
+- `testes/memory-integrity.test.js` — проверяет базовые механизмы проверки целостности памяти.
+- `testes/memory-legacy-compatibility.test.js` — проверяет совместимость со старыми форматами памяти.
+- `testes/memory-multi-instance.test.js` — проверяет безопасную работу нескольких экземпляров хранилища.
+- `testes/memory-persistence-lifecycle.test.js` — проверяет сохранение, загрузку и жизненный цикл памяти.
+- `testes/memory-recall-engine.test.js` — проверяет поиск и ранжирование воспоминаний.
+- `testes/memory-recall-integration.test.js` — проверяет интеграцию механизма извлечения воспоминаний.
+- `testes/memory-store-cascade.test.js` — проверяет каскадные изменения в хранилище памяти.
+- `testes/memory-store-deleted-relations.test.js` — проверяет обработку удалённых связей.
+- `testes/memory-store-migration-relations.test.js` — проверяет миграцию структуры отношений памяти.
+- `testes/memory-store-problem-entry.test.js` — проверяет обработку проблемных записей памяти.
+- `testes/memory-store.test.js` — проверяет базовые операции хранилища памяти.
+- `testes/memory-v3-baseline.test.js` — фиксирует базовые требования к версии MemoryStore v3.
+- `testes/permission-config.test.js` — проверяет загрузку, структуру и допустимость конфигурации разрешений.
+- `testes/permission-manager.test.js` — проверяет выдачу, отзыв, проверку и аудит разрешений.
+- `testes/result.test.js` — проверяет единый формат результатов и ошибок.
+- `testes/security-logger.test.js` — проверяет запись событий безопасности.
+- `testes/working-memory-actions.test.js` — проверяет действия над рабочей памятью.
+- `testes/working-memory-store.test.js` — проверяет хранение, переходы состояния и целостность рабочей памяти.
+
+---
+
+Обновляйте каталог при добавлении, удалении файла или изменении его назначения. Описания должны быть краткими, фактическими и равнозначными на русском и английском языках.
+
+## Примечание о текущей проверке
+
+GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) был последним завершённым CI до этого документационного обновления и проверял HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: **664/664 на Windows и 664/664 на Ubuntu**, ошибок и пропусков нет. Исходная диагностика Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих платформах. Отдельная пользовательская проверка против активного Ollama runner также дала 343/343, но это самостоятельный локальный тест. Калибровка production prompt counter остаётся открытой (+2/+7). Точные границы и ограничения приведены в `REPOSITORY_AUDIT_RU_EN.md`.
+## Документация калибровки
+
+В Tokenizer Lab зафиксированы подтверждённое различие завершающего LF, фактический выбор Tekken для Mistral 3 в Ollama, приоритеты merge-пар GGUF, проверка merge-таблицы и точное совпадение token ID в 343/343 случаях с активным runner Ollama на проверенном корпусе. Калибровка production prompt counter остаётся открытой (+2/+7); универсальное совпадение prompt/template не заявляется.
+
+## Обновление parity Stage 2
+
+Сравнивает точные prompt token ID с активным Ollama runner для четырёх калиброванных fixtures с явным System.
+Сравнивает все 343 случая диагностического корпуса с endpoint /tokenize активного llama.cpp runner через нативный compatibility splitter.
+Аудит закреплённых исходников Ollama/llama.cpp и результаты live runtime parity для 343 случаев.
+
+Четыре prompt fixtures совпали точно; полный корпус — 343/343 exact token-ID matches, 0 расхождений против активного runner Ollama 0.32.6. Это закрывает только рубеж tokenization parity Stage 2 для проверенного корпуса/runtime. Production-токенизатор не изменён; полная parity chat template и интеграция через приложение Kapuna_Core остаются отдельными рубежами.
+
+## Статус калибровки prompt count
+
+Последняя диагностика пользователя `Tokenizer_Lab/diagnose_prompt_parity.py` сравнивает Mistral Common, Karina JS и реальный `prompt_eval_count` Ollama в пяти сценариях. Два коротких теста с явным System совпадают между JS и Ollama точно (29 и 25). Для длинного System есть расхождение (JS 206, Ollama 204), для многострочного User — тоже (JS 120, Ollama 113). В fallback-сценарии только с User Ollama возвращает 563 токена, а production counter безопасно отказывает без явного System.
+
+Сравнение с лабораторным runner по-прежнему даёт 343/343 точных совпадений token ID на диагностическом корпусе. Это отдельный рубеж проверки. Подсчёт production prompt всё ещё калибруется; не отмечайте его как завершённый.
+
+В этом обновлении документации новые production-файлы кода не добавлялись и существующие не менялись. Источником воспроизводимых проверок остаются имеющиеся диагностические скрипты. Следующий шаг — сравнить точные байты отрендеренного шаблона и массивы token ID для двух расходящихся сценариев с явным System.
