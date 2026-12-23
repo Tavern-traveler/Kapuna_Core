@@ -51,7 +51,7 @@ Operational boundary:
 - MemoryStore remains fail-closed for stale/unknown locks. The crash test performs explicit, owner-verified cleanup after the child has exited; it does not claim that MemoryStore automatically removes stale locks.
 - The current logger has no rotation or close API. Do not introduce a rotation policy without a separate design decision.
 
-### Stage 2 — Persistent and working memory (in progress)
+### Stage 2 — Persistent and working memory (completed; 2026-12-23)
 
 Implemented:
 - MemoryStore v4 separates modern hash-chain history, preserved legacy history, and baseline state.
@@ -64,15 +64,19 @@ Implemented:
 - Runtime user memory is kept out of the repository.
 
 Verification:
-- GitHub Actions [Tests #51283727535](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283727535) passed at HEAD 19d47ea27e3628ada992a1b27934a22bc30722c: **671/671 on Windows and 671/671 on Ubuntu**, 0 failures and 0 skips.
-- The separate Windows storage smoke check passed; both stores replaced existing files, reopened, and passed integrity checks with no temporary or lock files left.
-- Tekken token-ID parity passed **343/343** on both platforms.
+- GitHub Actions [Tests #51289159765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51289159765) passed on the exact pre-documentation HEAD `eb2226bf847f9f81fa21c8987ea52e8047456f3c`: **672/672 on Windows and 672/672 on Ubuntu**, 0 failures and 0 skips.
+- The Windows CI job's memory-storage replacement check passed. The Ubuntu job does not run this Windows-specific step.
+- The user ran `npm run memory:windows:verify` locally on the actual E: volume with Node.js v22.23.4. MemoryStore and WorkingMemoryStore replaced existing files, reopened, and passed integrity checks; no temporary or lock files remained.
+- The user ran the six targeted Windows test files: **35/35 passed**, 0 failures and 0 skips. Coverage includes persistence lifecycle, multi-instance conflicts, backup validation, legacy compatibility, relation migration, and v3 baseline recovery.
+- Separate manual Windows stale-lock checks passed for both MemoryStore and WorkingMemoryStore. Each returned its store-specific lock timeout, preserved the lock file, and left the memory file unchanged.
+- Tekken token-ID parity passed **343/343** on both CI platforms.
 
-Remaining:
-- Run the target-volume Windows verification on the user's actual storage volume; GitHub-hosted Windows CI is not a substitute.
-- Do not automatically select backups, lock files, or temporary files, and never invent historical events.
+Stage 2 is complete for the implemented backup/migration, persistence/recovery, target-volume replacement, concurrency, and stale-lock verification scope.
+
+Remaining operational limitations:
+- Never automatically select backups, lock files, or temporary files, and never invent historical events.
 - Hash chains detect inconsistencies; they are not a digital signature against an attacker who can rewrite the complete store.
-- Do not claim complete power-loss durability: the parent directory is not synchronized after rename.
+- Do not claim complete power-loss durability: the parent directory is not synchronized after rename; actual power-loss and directory-metadata durability were not tested.
 
 ### Stage 3 — Knowledge and retrieval (initial implementation completed)
 
@@ -225,7 +229,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - MemoryStore сохраняет fail-closed поведение для устаревших и неизвестных блокировок. Crash-тест выполняет явную очистку после подтверждения завершения и владельца процесса; автоматическое удаление stale lock самим MemoryStore не заявляется.
 - У logger нет API ротации или закрытия. Не вводить политику ротации без отдельного архитектурного решения.
 
-### Этап 2 — Постоянная и рабочая память (в процессе)
+### Этап 2 — Постоянная и рабочая память (завершён; 2026-12-23)
 
 Реализовано:
 - MemoryStore v4 разделяет современную историю с hash-chain, сохранённую legacy-историю и baseline.
@@ -238,15 +242,19 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Личные рабочие данные памяти не включаются в репозиторий.
 
 Проверка:
-- GitHub Actions [Tests #51283727535](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283727535) прошёл на HEAD 19d47ea27e3628ada992a1b27934a22bc30722c: **671/671 на Windows и 671/671 на Ubuntu**, 0 ошибок и 0 пропусков.
-- Отдельная Windows storage-проверка прошла: оба хранилища заменили существующие файлы, переоткрылись и прошли проверку целостности; временные и lock-файлы не остались.
-- Совпадение token ID Tekken — **343/343** на обеих платформах.
+- GitHub Actions [Tests #51289159765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51289159765) прошёл на точном HEAD до этого документационного обновления `eb2226bf847f9f81fa21c8987ea52e8047456f3c`: **672/672 на Windows и 672/672 на Ubuntu**, 0 ошибок и 0 пропусков.
+- Windows job CI прошёл отдельную проверку замены файлов памяти. Ubuntu job не запускает этот Windows-специфичный шаг.
+- Пользователь выполнил `npm run memory:windows:verify` локально на фактическом томе E: под Node.js v22.23.4. MemoryStore и WorkingMemoryStore заменили существующие файлы, переоткрылись и прошли проверку целостности; временные и lock-файлы не остались.
+- Пользователь запустил шесть целевых Windows test-файлов: **35/35 пройдено**, 0 ошибок и 0 пропусков. Покрыты persistence lifecycle, multi-instance conflicts, backup validation, legacy compatibility, relation migration и v3 baseline recovery.
+- Отдельные ручные Windows-проверки stale-lock прошли для MemoryStore и WorkingMemoryStore. Каждое хранилище вернуло собственную ошибку тайм-аута блокировки, сохранило lock-файл и не изменило файл памяти.
+- Совпадение token ID Tekken — **343/343** на обеих CI-платформах.
 
-Осталось:
-- Запустить проверку Windows на фактическом томе хранения пользователя; Windows runner GitHub Actions её не заменяет.
+Этап 2 завершён в пределах реализованного и проверенного объёма: backup/migration, persistence/recovery, замена файлов на целевом томе, конкурентный доступ и защита от stale-lock.
+
+Оставшиеся эксплуатационные ограничения:
 - Не выбирать резервные копии, lock-файлы или временные файлы автоматически и никогда не создавать исторические события задним числом.
 - Hash-chain помогает обнаруживать несоответствия, но не является цифровой подписью против злоумышленника, способного переписать всё хранилище.
-- Не заявлять полную устойчивость при потере питания: родительский каталог после rename не синхронизируется.
+- Не заявлять полную устойчивость при потере питания: родительский каталог после rename не синхронизируется; реальная потеря питания и сохранность метаданных каталога не проверялись.
 
 ### Этап 3 — Знания и поиск (первичная реализация завершена)
 

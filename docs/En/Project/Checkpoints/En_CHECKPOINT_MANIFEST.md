@@ -3,24 +3,25 @@
 ### 1. Current verification
 
 - Verified branch: GitHub `main`. No branch was created or switched for this documentation work.
-- Last CI-verified code, test, and documentation HEAD: `2fd5e31023c96593e7f9f109871526fc5f8949a3`.
-- GitHub Actions Tests #51283727535 completed successfully on 2026-12-23:
-  - Windows / Node.js 22: **671/671 passed, 0 failed, 0 skipped**.
-  - Ubuntu / Node.js 22: **671/671 passed, 0 failed, 0 skipped**.
-- The Windows storage smoke check passed as a separate CI step: both stores replaced existing files, reopened, and passed integrity checks; no temporary or lock files remained.
+- Last CI-verified implementation/test HEAD before this documentation checkpoint: `eb2226bf847f9f81fa21c8987ea52e8047456f3c`.
+- GitHub Actions [Tests #51289159765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51289159765) completed successfully on 2026-12-23:
+  - Windows / Node.js 22: **672/672 passed, 0 failed, 0 skipped**.
+  - Ubuntu / Node.js 22: **672/672 passed, 0 failed, 0 skipped**.
+- The Windows CI job's memory-storage replacement check passed. The Ubuntu job skips this Windows-specific step.
 - The original Tekken 343-case token-ID parity diagnostic passed **343/343** on both CI platforms against the pinned Mistral Common reference.
 - The native compatibility-regex differential is informational and configured with `continue-on-error: true`; it does not determine the workflow conclusion.
-- The CI result is from GitHub-hosted Windows/Linux runners. It does not validate the user's actual storage volume.
-- The latest CI: [Tests #51283727535](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283727535).
+- This CI run verifies the implementation/test baseline at the stated HEAD. The Stage 2 local Windows checks below were run separately by the user.
+- The latest completed CI at the time of this checkpoint: [Tests #51289159765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51289159765).
 
 ### 2. Runtime and code boundaries
 
 - Stage 1 is complete for the currently implemented CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope.
-- Stage 2 remains in progress.
+- Stage 2 is complete for the documented backup/migration, persistence/recovery, target-volume replacement, concurrency, and stale-lock verification scope.
 - MemoryStore and WorkingMemoryStore flush completed temporary snapshots with FileHandle.sync() and close the handle before rename. The parent directory is not separately synchronized after rename; complete power-loss durability is not claimed.
 - An explicit-path backup validator uses isolated temporary copies, and bilingual backup/restore/migration procedures are provided. The validator does not modify source backup files.
-- A safe target-volume Windows check is available. Its local execution on the user's actual volume is still pending.
-- Stale or unknown MemoryStore locks remain fail-closed. Automatic deletion of such locks is not implemented.
+- The user ran the target-volume Windows verification locally on the actual E: volume with Node.js v22.23.4. Both MemoryStore and WorkingMemoryStore replaced existing files, reopened, and passed integrity checks; no temporary or lock files remained.
+- The user ran six targeted Windows test files: **35/35 passed, 0 failed, 0 skipped**, covering persistence lifecycle, multi-instance conflicts, backup validation, legacy compatibility, relation migration, and v3 baseline recovery.
+- Separate manual Windows stale-lock checks passed for both MemoryStore and WorkingMemoryStore. Each store returned its own lock-timeout error, preserved the lock file, and left the memory file unchanged. Unknown/stale locks remain fail-closed; automatic deletion is not implemented.
 - The logger has no rotation or explicit close API.
 - Real LLM integration through the Kapuna_Core application remains deferred. The default LLM configuration is disabled.
 - Multi-task planning/orchestration, streaming, embeddings, and native Anthropic/Gemini adapters remain deferred or unimplemented.

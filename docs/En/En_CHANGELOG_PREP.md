@@ -287,3 +287,11 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Extended `testes/documentation-bilingual.test.js` with a repository-wide check that local Markdown links resolve to existing files or directories. Corrected the stale targets found by the check, including links to the third-party notices, contributor policies, and configuration directory.
 - GitHub Actions [Tests #51288696738](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51288696738) passed on exact HEAD `b7bedd7c4d5b05a47d54c0d2f0962f923e9bac77`: **672/672 tests on Ubuntu and 672/672 on Windows**, with zero failures. The original Tekken/Mistral Common diagnostic also passed **343/343** on both platforms.
 - The earlier `*_RU_EN.md`, `*_info.md`, and `.ru.md` / `.en.md` guard description above records a historical checkpoint and is superseded by the paired `Ru_*` / `En_*` layout and link audit described here.
+
+## 2026-12-23 — Stage 2: persistent and working memory verification completed
+
+- Stage 2 is marked complete after verifying the backup/restore/migration procedures, automated recovery and concurrency tests, and local Windows checks for both stores.
+- On the actual Windows E: volume, `npm run memory:windows:verify` passed under Node.js v22.23.4: MemoryStore and WorkingMemoryStore replaced existing files, reopened, and passed integrity checks; no temporary or lock files remained.
+- Six targeted test files passed on Windows: **35/35**, with no failures or skips. Separate manual stale-lock checks for both stores confirmed their store-specific timeout, preservation of the lock file, and an unchanged memory file.
+- The last CI before this documentation checkpoint was [Tests #51289159765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51289159765), exact HEAD `eb2226bf847f9f81fa21c8987ea52e8047456f3c`: **672/672 on Windows and 672/672 on Ubuntu**, with **343/343** Tekken token-ID parity on both platforms.
+- Explicit limitations remain: unknown locks and backups are not automatically selected or deleted; the hash chain is not a digital signature; complete power-loss durability is not claimed because the parent directory is not separately synchronized after rename. Actual power loss and directory-metadata durability were not simulated.
