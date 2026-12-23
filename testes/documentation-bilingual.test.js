@@ -71,6 +71,7 @@ test('no legacy *_info.txt documentation guides remain', () => {
 });
 
 
+
 test('all *_RU_EN.md documents contain substantial Russian and English blocks at opposite ends', () => {
     const files = collectFilesBySuffix(projectRoot, '_RU_EN.md');
 
@@ -82,10 +83,10 @@ test('all *_RU_EN.md documents contain substantial Russian and English blocks at
     for (const file of files) {
         const content = fs.readFileSync(file, 'utf8');
         const relativePath = path.relative(projectRoot, file);
-        const markers = [...content.matchAll(languageHeading)];
+        const markers = Array.from(content.matchAll(languageHeading));
 
         if (markers.length < 2) {
-            failures.push(\`\${relativePath}: expected distinct Russian and English language blocks\`);
+            failures.push(relativePath + ': expected distinct Russian and English language blocks');
             continue;
         }
 
@@ -95,7 +96,7 @@ test('all *_RU_EN.md documents contain substantial Russian and English blocks at
         const lastLanguage = languageOf(markers[markers.length - 1]);
 
         if (firstLanguage === secondLanguage || firstLanguage === lastLanguage) {
-            failures.push(\`\${relativePath}: one language version must begin the document and the other must complete it\`);
+            failures.push(relativePath + ': one language version must begin the document and the other must complete it');
         }
 
         const firstBlock = content.slice(markers[0].index, markers[1].index);
@@ -109,13 +110,13 @@ test('all *_RU_EN.md documents contain substantial Russian and English blocks at
         const lastCount = lastLanguage === 'English' ? lastLatin : lastCyrillic;
 
         if (firstCount < 100 || lastCount < 100) {
-            failures.push(\`\${relativePath}: one language block appears to contain only a title or a short note\`);
+            failures.push(relativePath + ': one language block appears to contain only a title or a short note');
         }
     }
 
     assert.deepEqual(
         failures,
         [],
-        \`Bilingual Markdown document requirements were not met:\n\${failures.join('\n')}\`
+        'Bilingual Markdown document requirements were not met:\n' + failures.join('\n')
     );
 });
