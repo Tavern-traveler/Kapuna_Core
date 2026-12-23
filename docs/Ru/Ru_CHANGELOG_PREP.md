@@ -1,12 +1,12 @@
-## 2026-12-23 — Stage 4 hardening: граница доверия и bypass-проверки
+## 2026-12-23 — Stage 4 hardening: согласованный объём закрыт
 
-- Добавлены парные ADR о фактической границе доверия host, структурной природе actor/context, местах проверки разрешений, гарантиях и ограничениях approval gate.
-- Добавлена парная инвентаризация CLI, CLI approval bridge, CommandRegistry, ActionRegistry, ToolRequestOrchestrator и PermissionManager с прямыми ссылками на существующие тесты и статусами covered/partial/gap.
-- Добавлен отдельный файл с восемью regression-тестами: actor spoofing, отказ ActionRegistry и CommandRegistry без обязательного разрешения, undeclared model tool, отсутствие approvalAuthorizer, replay proposal ID, неизвестный permission ID и ошибка обязательного аудита.
-- Изменения ограничены документацией и тестами. Runtime-логика, approval gate, permission manager, реестры, схемы памяти, конфигурация и workflow не менялись.
-- GUI, OS-level authentication, plugin/service entry points и хранилище секретов не реализованы; Stage 4 остаётся в продолжающемся hardening, а не объявляется полностью завершённым.
-- Реальная LLM остаётся выключенной (\`config/llm.json: enabled=false\`); калибровка production prompt counter (+2/+7) остаётся открытой.
-- Локальные \`npm ci\`/\`npm test\` из удалённой GitHub-операции не запускались. Результат CI будет записан в манифестах только после проверки точного HEAD.
+- COMMIT 1: `8c2456c13327a9a69c1d1cd2bcf0974a2ea800cc`; CI #770, Run ID `51345099277`, точный HEAD — success: Windows **700/700**, Ubuntu **700/700**, 0 ошибок и 0 пропусков; token-ID parity **343/343** на обеих платформах.
+- COMMIT 2: `869ca613b1d06e101c02c04cdb180c4e43b8caf6`; CI #771, Run ID `51345804758`, точный HEAD — success: Windows **700/700**, Ubuntu **700/700**, 0 ошибок и 0 пропусков; token-ID parity **343/343** на обеих платформах.
+- В согласованный объём вошли парные ADR о trust boundary, парная inventory точек входа и восемь bypass regression-тестов. Проверка не выявила реального обхода permission/approval gate; runtime enforcement не менялся.
+- Автоматическая вставка записей в индексы в COMMIT 1 пропустила уже существовавшие разделы Security. Это обнаружено при проверке diff; обе RU/EN записи ADR и inventory добавлены в индексы отдельным COMMIT 2 вместе с манифестами. Ничего не скрывалось и файлы не удалялись.
+- `actor`/`context` — структурная метка, а не аутентификация или доказательство личности. Наличие значения `user` само по себе не подтверждает, что вызов сделал человек.
+- GUI confirmation, OS-level authentication, plugin/service authentication и secret vault остаются будущими задачами; Stage 4 не объявляется полностью завершённым.
+- `config/llm.json` остаётся `enabled: false`; production prompt counter +2/+7 остаётся открытым. Новые локальные `npm ci`/`npm test` в рамках удалённой операции не запускались; результаты выше — GitHub-hosted CI.
 
 ## 2026-12-23 — корректирующий коммит пилота курируемых знаний
 

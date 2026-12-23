@@ -197,8 +197,8 @@
 - `docs/Ru/Reference/Components/Security/Ru_permission-catalog_info.md` — объясняет назначение каталога и порядок расширения списка разрешений.
 - `src/security/permission-manager.js` — выдаёт, отзывает и проверяет разрешения с обязательным аудитом изменений.
 - `src/security/security-logger.js` — записывает события безопасности в отдельный журнал.
-- \`docs/Ru/Technical/Security/Ru_TRUST_BOUNDARY_DESIGN.md\` — ADR о доверенном host, actor/context, проверках разрешений, approval gate и ограничениях текущей аутентификации.
-- \`docs/Ru/Technical/Security/Ru_ENTRY_POINT_INVENTORY.md\` — инвентаризация точек входа, permission checks, существующих тестов и открытых gaps.
+- `docs/Ru/Technical/Security/Ru_TRUST_BOUNDARY_DESIGN.md` — ADR о доверенном host, actor/context, проверках разрешений, approval gate и ограничениях текущей аутентификации.
+- `docs/Ru/Technical/Security/Ru_ENTRY_POINT_INVENTORY.md` — инвентаризация точек входа, permission checks, существующих тестов и открытых gaps.
 
 ## Тесты
 
@@ -267,7 +267,8 @@
 
 ## Примечание о текущей проверке
 
-GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) был последним завершённым CI до этого документационного обновления и проверял HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: **664/664 на Windows и 664/664 на Ubuntu**, ошибок и пропусков нет. Исходная диагностика Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих платформах. Отдельная пользовательская проверка против активного Ollama runner также дала 343/343, но это самостоятельный локальный тест. Калибровка production prompt counter остаётся открытой (+2/+7). Точные границы и ограничения приведены в `./Ru_REPOSITORY_AUDIT.md`.
+GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345804758) завершился успешно для HEAD `869ca613b1d06e101c02c04cdb180c4e43b8caf6`: **700/700 на Windows и Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity — **343/343** на обеих платформах. Stage 4 hardening закрыт в согласованном объёме; GUI confirmation, OS-level auth, plugin/service auth и secret vault остаются будущими задачами. Production prompt counter +2/+7 остаётся открытым.
+
 ## Документация калибровки
 
 В Tokenizer Lab зафиксированы подтверждённое различие завершающего LF, фактический выбор Tekken для Mistral 3 в Ollama, приоритеты merge-пар GGUF, проверка merge-таблицы и точное совпадение token ID в 343/343 случаях с активным runner Ollama на проверенном корпусе. Калибровка production prompt counter остаётся открытой (+2/+7); универсальное совпадение prompt/template не заявляется.

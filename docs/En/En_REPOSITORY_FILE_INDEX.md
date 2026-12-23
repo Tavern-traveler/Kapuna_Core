@@ -195,8 +195,8 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `docs/En/Reference/Components/Security/En_permission-catalog_info.md` — Explains the permission catalogue and how to extend it safely.
 - `src/security/permission-manager.js` — Grants, revokes, and checks permissions with mandatory change auditing.
 - `src/security/security-logger.js` — Writes security events to a dedicated log.
-- \`docs/En/Technical/Security/En_TRUST_BOUNDARY_DESIGN.md\` — ADR for the trusted host, actor/context, permission checks, approval gate, and current authentication limitations.
-- \`docs/En/Technical/Security/En_ENTRY_POINT_INVENTORY.md\` — inventory of entry points, permission checks, existing tests, and open gaps.
+- `docs/En/Technical/Security/En_TRUST_BOUNDARY_DESIGN.md` — ADR for the trusted host, actor/context, permission checks, approval gate, and current authentication limitations.
+- `docs/En/Technical/Security/En_ENTRY_POINT_INVENTORY.md` — inventory of entry points, permission checks, existing tests, and open gaps.
 
 ## Tests
 
@@ -265,7 +265,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 ## Current verification note
 
-GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) was the latest completed CI before this documentation update, for HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The CI's original Tekken/Mistral Common 343-case diagnostic passed 343/343 on both platforms. The separate user-run comparison against the active Ollama runner also passed 343/343, but it is a distinct local test. Production prompt-count calibration remains open (+2/+7). See `../Ru/Ru_REPOSITORY_AUDIT.md` for exact scope and limitations.
+GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345804758) passed on exact HEAD `869ca613b1d06e101c02c04cdb180c4e43b8caf6`: **700/700 on Windows and Ubuntu**, 0 failures, 0 skipped; token-ID parity **343/343** on both platforms. Stage 4 hardening is closed within the agreed scope; GUI confirmation, OS-level authentication, plugin/service authentication, and a secret vault remain future work. Production prompt-count calibration remains open (+2/+7). See `../Ru/Ru_REPOSITORY_AUDIT.md` for exact scope and limitations.
 ## 2026-12-22 calibration documentation
 
 The Tokenizer Lab records the confirmed final-LF differential, Ollama's effective Mistral 3 Tekken selection, GGUF merge-pair priority semantics, merge-table validation, and 343/343 exact token-ID matches against the active Ollama runner for the tested corpus. Production prompt-count calibration remains open (+2/+7); universal prompt/template parity is not claimed.

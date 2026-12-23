@@ -1,6 +1,12 @@
 # Статус проекта
 
-**Контрольная точка:** 23.12.2026. Ветка — GitHub `main`. Кодовый HEAD, проверенный до этой документационной сверки: `dabdb0fd79b68284587bb84d2544e8edc9b80b89`. GitHub Actions [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857`, завершился успешно на точном HEAD: Windows — **692/692**, Ubuntu — **692/692**, ошибок и пропусков нет; token-ID parity — **343/343** на обеих платформах. Пользователь отдельно выполнил локальные `npm ci` и `npm test` в GitPublish на этом кодовом снимке: **692/692**, 0 ошибок и 0 пропусков. Локальный запуск и GitHub-hosted CI — разные проверки.
+**Контрольная точка:** 23.12.2026. Ветка — GitHub `main`. Текущий HEAD: `869ca613b1d06e101c02c04cdb180c4e43b8caf6`. GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345804758), Run ID `51345804758`, завершился успешно на точном HEAD: Windows — **700/700**, Ubuntu — **700/700**, 0 ошибок и 0 пропусков; token-ID parity — **343/343** на обеих платформах. Это результат GitHub-hosted CI; он не выдаётся за отдельный локальный запуск PowerShell.
+
+### Stage 4 — результат hardening в согласованном объёме
+
+Согласованный объём продолжающегося hardening закрыт: опубликованы парные ADR о границе доверия, инвентаризация точек входа и восемь bypass regression-тестов. CI #770 и #771 прошли на точных HEAD; подробности двух коммитов и CI записаны в CHANGELOG и checkpoint manifest. Проверка кода и восемь новых тестов не выявили реального обхода permission/approval gate. Это не означает полного завершения Stage 4.
+
+Остаются будущими задачами: GUI-подтверждение значимых действий, OS-level authentication и доверенный principal, аутентификация/авторизация будущих plugin/service entry points, secret vault. `actor`/`context` — структурная метка, а не аутентификация. `config/llm.json` остаётся `enabled: false`; расхождения production prompt counter +2/+7 остаются открытыми.
 
 ### 1. Идентичность и назначение проекта
 
@@ -99,8 +105,8 @@ Production JavaScript tokenizer не изменялся. Успех лабора
 
 ### 9. Текущая проверенная база кода и тестов — 23.12.2026
 
-- Кодовый HEAD до документационной сверки: `dabdb0fd79b68284587bb84d2544e8edc9b80b89`.
-- GitHub Actions [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857`: **692/692 на Windows и 692/692 на Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity **343/343** на обеих платформах.
-- Пользователь отдельно выполнил локальные `npm ci` и `npm test` на этом кодовом снимке: **692/692**, 0 ошибок и 0 пропусков.
-- Stage 3 закрыт как инфраструктурный этап проектирования provenance. Read-only пилот `vetted` содержит только PLACEHOLDER и не подключён к runtime; реального медицинского контента и одобренных источников нет.
-- `config/llm.json` остаётся с `enabled: false`. Production prompt counter всё ещё имеет расхождения +2 для длинного System и +7 для многострочного User; реальная LLM-интеграция отложена.
+- Текущий HEAD после Stage 4 hardening: `869ca613b1d06e101c02c04cdb180c4e43b8caf6`.
+- GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345804758), Run ID `51345804758`: **700/700 на Windows и 700/700 на Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity **343/343** на обеих платформах.
+- Stage 4 hardening закрыт в согласованном объёме: ADR, inventory и восемь bypass-тестов; реального обхода не обнаружено. Stage 4 не объявляется полностью завершённым: GUI confirmation, OS-level auth, plugin/service auth и secret vault остаются будущими задачами.
+- `actor`/`context` — структурная метка, не аутентификация. `config/llm.json` остаётся с `enabled: false`; production prompt counter сохраняет открытые расхождения +2/+7.
+- Stage 3 остаётся закрытым как инфраструктурный этап provenance. Read-only пилот `vetted` содержит только PLACEHOLDER и не подключён к runtime; реального медицинского контента и одобренных источников нет.

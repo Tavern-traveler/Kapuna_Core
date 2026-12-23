@@ -2,12 +2,18 @@
 
 **Checkpoint:** 2026-12-23
 
-**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Code/test HEAD before this documentation reconciliation:** `dabdb0fd79b68284587bb84d2544e8edc9b80b89`. **Exact-head CI:** [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857` — success; 692/692 on Windows and Ubuntu, 0 failures, 0 skipped; token-ID parity 343/343 on both platforms. The user separately ran local `npm ci` and `npm test` in GitPublish on this code snapshot: 692/692, 0 failures, 0 skipped. Hosted CI and local PowerShell results are distinct.
+**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Current HEAD:** `869ca613b1d06e101c02c04cdb180c4e43b8caf6`. **Exact-head CI:** [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345804758), Run ID `51345804758` — success; Windows **700/700**, Ubuntu **700/700**, 0 failures, 0 skipped; token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, distinct from a local PowerShell run.
 
 **Stage 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented.
 
 **Other open gates:** lab token-ID parity is confirmed for the 343-case corpus against the active Ollama runner; production prompt counting still has unresolved +2/+7 deltas on long/multiline fixtures; real LLM activation remains deferred.
 
+
+## Stage 4 — agreed hardening scope
+
+The agreed continued-hardening scope is closed: paired trust-boundary ADRs, the entry-point inventory, and eight bypass regression tests are in place. CI #770 and #771 passed on their exact commit heads. Code review and the eight new tests found no actual permission/approval-gate bypass. This does **not** mean Stage 4 is fully complete.
+
+Future work remains: GUI confirmation for consequential actions; OS-level authentication and a trusted principal; authentication/authorization for future plugin/service entry points; and a secret vault. `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`, and production prompt-counter deltas (+2/+7) remain open.
 
 ## 1. Project identity
 
@@ -185,8 +191,8 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 
 ## 2026-12-23 — verified code/test baseline before documentation reconciliation
 
-- Code/test HEAD: `dabdb0fd79b68284587bb84d2544e8edc9b80b89`.
-- GitHub Actions [Tests #767](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51334338857), Run ID `51334338857`: **692/692 on Windows and 692/692 on Ubuntu**, 0 failures and 0 skipped; token-ID parity **343/343** on both platforms.
-- The user separately ran local `npm ci` and `npm test` in GitPublish on this code snapshot: **692/692**, 0 failures and 0 skipped. This is distinct from hosted CI.
-- Stage 3 is closed as a provenance-infrastructure design milestone. The separate read-only vetted pilot contains only PLACEHOLDER data and is not wired into runtime; no real medical content or approved sources are present.
-- `config/llm.json` remains `enabled: false`. Production prompt-counter differences (+2 on long System and +7 on multi-line User) remain open; real LLM integration stays deferred.
+- Current HEAD after Stage 4 hardening: `869ca613b1d06e101c02c04cdb180c4e43b8caf6`.
+- GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345804758), Run ID `51345804758`: **700/700 on Windows and 700/700 on Ubuntu**, 0 failures and 0 skipped; token-ID parity **343/343** on both platforms.
+- Stage 4 hardening is closed within the agreed scope: ADR, inventory, and eight bypass tests; no actual bypass was found. Stage 4 is not declared fully complete. GUI confirmation, OS-level authentication, plugin/service authentication, and a secret vault remain future work.
+- `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`; production prompt-counter differences (+2 on long System and +7 on multi-line User) remain open.
+- Stage 3 remains closed as a provenance-infrastructure design milestone. The separate read-only vetted pilot contains only PLACEHOLDER data and is not wired into runtime; no real medical content or approved sources are present.

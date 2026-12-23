@@ -92,20 +92,21 @@ Remaining:
 - Real records require human review of source authenticity, licence, jurisdiction, freshness, and applicability before inclusion.
 - Keep embeddings, external retrieval services, internet access, automatic updates, and runtime integration deferred until separately reviewed and approved.
 
-### Stage 4 — Actions, permissions, and audit (initial implementation completed; continued hardening)
+### Stage 4 — Actions, permissions, and audit (agreed continued-hardening scope completed; Stage 4 not fully complete)
 
 Implemented:
 - ActionRegistry performs schema validation and permission checks for actions that declare a permission.
 - Model tool requests are validated against the exact allowlist declared by the host for the originating request.
 - Tool requests remain proposals; trusted approval, synchronous pre-execution audit, and execution-time permission checks are separate.
 - The CLI approval bridge requires a one-use permit for the exact proposal ID.
-- Stage 4 hardening review documented the trusted-host boundary, the non-authenticating actor label, current approval-gate guarantees/limits, and existing entry points.
-- Added eight bypass regression tests for actor labels, permission denial, undeclared model tools, missing approval authorization, replay, unknown permission IDs, and audit failure.
+- The agreed Stage 4 continued-hardening scope is closed: the trusted-host boundary, non-authenticating actor label, approval-gate guarantees/limits, and current entry points are documented in paired ADR/inventory files.
+- Eight bypass regression tests cover actor labels, permission denial, undeclared model tools, missing approval authorization, replay, unknown permission IDs, and audit failure. The review/tests found no actual permission/approval-gate bypass; runtime enforcement was not changed.
 
 Remaining:
-- Establish OS-level host authentication and a trusted principal at the outer process boundary before enabling a real provider. The current actor/context is a structural label, not cryptographic authentication.
-- Add a clear, accessible confirmation interface for consequential actions; the current confirmation path is CLI-only.
-- Review authentication and authorization for every future UI/plugin/service entry point before adding or expanding access. No GUI, plugin, or external service entry point is implemented today.
+- GUI confirmation for consequential actions remains future work; the current confirmation path is CLI-only.
+- Establish OS-level host authentication and a trusted principal at the outer process boundary before enabling a real provider. The current actor/context is a structural label, not authentication.
+- Review authentication and authorization for every future plugin/service entry point before adding or expanding access. No GUI, plugin, or external service entry point is implemented today.
+- Implement a secret vault before storing provider credentials or other application secrets.
 - Continue bypass testing whenever a new entry point or trust boundary is introduced.
 - Keep real LLM disabled until the separate prompt-counter calibration (+2/+7) and provider-authentication review are complete.
 ### Stage 5 — Multi-task planning and execution (deferred)
@@ -277,20 +278,21 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Реальные записи допускаются только после человеческой проверки подлинности источника, лицензии, юрисдикции, актуальности и применимости.
 - Embeddings, внешние сервисы поиска, интернет, автоматические обновления и runtime-интеграция остаются отложенными до отдельной проверки и согласования.
 
-### Этап 4 — Действия, разрешения и аудит (первичная реализация завершена; укрепление продолжается)
+### Этап 4 — Действия, разрешения и аудит (согласованный объём продолжающегося hardening закрыт; Stage 4 не завершён полностью)
 
 Реализовано:
 - ActionRegistry проверяет схемы и разрешения для действий, которым назначено разрешение.
 - Запросы инструментов модели проверяются по точному allowlist, заданному host-кодом для исходного запроса.
 - Запросы инструментов остаются предложениями; доверенное подтверждение, синхронный аудит до выполнения и проверка разрешения во время выполнения разделены.
 - CLI-мост подтверждения требует одноразовый permit для точного ID предложения.
-- В рамках hardening Stage 4 документированы граница доверенного host, неаутентифицирующая природа actor-метки, гарантии/ограничения approval gate и существующие точки входа.
-- Добавлены восемь bypass regression-тестов для actor-меток, отказа по разрешению, необъявленных model tools, отсутствующего approval authorizer, replay, неизвестных permission ID и ошибки аудита.
+- Согласованный объём продолжающегося hardening Stage 4 закрыт: в парных ADR/inventory описаны граница доверенного host, неаутентифицирующая природа actor-метки, гарантии/ограничения approval gate и текущие точки входа.
+- Восемь bypass regression-тестов проверяют actor-метки, отказ по разрешению, необъявленные model tools, отсутствующий approval authorizer, replay, неизвестные permission ID и ошибку аудита. Проверка не выявила реального обхода permission/approval gate; runtime enforcement не менялся.
 
 Осталось:
-- До включения реального провайдера установить OS-level аутентификацию host и доверенный principal на внешней границе процесса. Текущий actor/context — структурная метка, а не криптографическая аутентификация.
-- Создать понятный и доступный интерфейс подтверждения значимых действий; текущий путь подтверждения работает только через CLI.
-- Проверять аутентификацию и авторизацию каждой будущей точки входа UI/plugin/service до добавления или расширения доступа. На сегодня GUI, plugin и внешние service entry points не реализованы.
+- GUI-подтверждение значимых действий остаётся будущей задачей; текущий путь подтверждения работает только через CLI.
+- До включения реального провайдера установить OS-level аутентификацию host и доверенный principal на внешней границе процесса. Текущий actor/context — структурная метка, а не аутентификация.
+- Проверять аутентификацию и авторизацию каждой будущей точки входа plugin/service до добавления или расширения доступа. На сегодня GUI, plugin и внешние service entry points не реализованы.
+- Реализовать secret vault до хранения учётных данных провайдеров или других секретов приложения.
 - Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия.
 - Не включать реальную LLM до отдельной калибровки prompt counter (+2/+7) и проверки аутентификации провайдера.
 ### Этап 5 — Планирование и выполнение нескольких задач (отложено)

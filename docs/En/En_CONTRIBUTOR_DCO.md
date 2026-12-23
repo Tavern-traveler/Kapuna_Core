@@ -14,6 +14,8 @@ The sign-off adds a `Signed-off-by` line to the commit message. It records the c
 
 The DCO is not a copyright assignment and does not make the contributor an employee or representative of the project.
 
+In GitHub commit history, the name `Микки Хитори — Fullundrianec` is used as the author's pseudonym on the same GitHub account. It is not a reference to Mukku_Core and does not indicate that the projects are being mixed. Kapuna_Core and Mukku_Core remain independent: their source code, configuration, memory, documentation, and history must not be mixed.
+
 ### Third-party and AI-assisted material
 
 Disclose material copied or adapted from third parties and verify its licence and provenance before submission. For AI-assisted work, the contributor remains responsible for reviewing the output, checking for copied material, and ensuring they have the right to submit it.

@@ -1,12 +1,12 @@
-## 2026-12-23 — Stage 4 hardening: trust boundary and bypass checks
+## 2026-12-23 — Stage 4 hardening: agreed scope closed
 
-- Added paired ADR documents for the actual trusted-host boundary, structural actor/context semantics, permission-check locations, and the guarantees and limitations of the approval gate.
-- Added a paired inventory of the CLI, CLI approval bridge, CommandRegistry, ActionRegistry, ToolRequestOrchestrator, and PermissionManager, with direct references to existing tests and covered/partial/gap statuses.
-- Added a dedicated file with eight regression tests for actor spoofing, ActionRegistry and CommandRegistry denial without required permissions, undeclared model tools, missing approvalAuthorizer, proposal-ID replay, unknown permission IDs, and mandatory-audit failure.
-- Changes are limited to documentation and tests. Runtime logic, approval gate, permission manager, registries, memory schemas, configuration, and workflows were not changed.
-- GUI, OS-level authentication, plugin/service entry points, and secret storage are not implemented; Stage 4 remains in continued hardening and is not declared fully complete.
-- Real LLM remains disabled (\`config/llm.json: enabled=false\`); production prompt-counter calibration (+2/+7) remains open.
-- Local \`npm ci\`/\`npm test\` were not run from the remote GitHub operation. CI results will be recorded in the manifests only after the exact HEAD is verified.
+- COMMIT 1: `8c2456c13327a9a69c1d1cd2bcf0974a2ea800cc`; CI #770, Run ID `51345099277`, exact HEAD — success: Windows **700/700**, Ubuntu **700/700**, 0 failures, 0 skipped; token-ID parity **343/343** on both platforms.
+- COMMIT 2: `869ca613b1d06e101c02c04cdb180c4e43b8caf6`; CI #771, Run ID `51345804758`, exact HEAD — success: Windows **700/700**, Ubuntu **700/700**, 0 failures, 0 skipped; token-ID parity **343/343** on both platforms.
+- The agreed scope includes paired trust-boundary ADRs, the paired entry-point inventory, and eight bypass regression tests. Review found no actual permission/approval-gate bypass; runtime enforcement was not changed.
+- The automatic index insertion in COMMIT 1 missed the existing Security sections. This was caught during diff review; both RU/EN ADR and inventory entries were added to the indexes in COMMIT 2 alongside the manifests. The omission was not hidden, and no files were deleted.
+- `actor`/`context` is a structural label, not authentication or proof of identity. The value `user` alone does not establish that a human made the call.
+- GUI confirmation, OS-level authentication, plugin/service authentication, and a secret vault remain future work; Stage 4 is not declared fully complete.
+- `config/llm.json` remains `enabled: false`; production prompt-counter +2/+7 deltas remain open. No new local `npm ci`/`npm test` was run as part of the remote operation; the results above are GitHub-hosted CI.
 
 ## 2026-12-23 — corrective commit for the vetted knowledge pilot
 
