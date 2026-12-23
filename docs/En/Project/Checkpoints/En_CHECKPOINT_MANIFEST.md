@@ -192,3 +192,17 @@
 - The earlier user-run BPE priority experiment remains recorded as a bounded negative result: delta 0 on all five tested Lab fragments; the merge-priority source alone did not explain the discrepancy on those fragments. The whole-fragment lookup experiment script is now corrected but remains **pending the user's local run**. No numeric results for that experiment have been recorded; CI does not execute it. No cause is claimed as proven.
 - No production tokenizer, runtime, tests, workflow, configuration, or Ollama settings were changed. `config/llm.json` remains `enabled: false`.
 - DCO trailers for the initial publication, corrective COMMIT 3, and this manifest commit are added through GitHub API web-operations, not local `git commit -s` operations and not cryptographic commit signatures.
+
+
+### 2026-12-23 — checkpoint manifest language-dominance correction (COMMIT 5 → COMMIT 6)
+
+- **Corrective COMMIT 5:** `5e450eba9db4b090b89fe6677cac8bf4cd0cc87f`, published directly to `main`. Only the Russian checkpoint manifest and paired changelogs were changed. Russian prose was adjusted to satisfy Cyrillic-dominance validation; technical content, numbers, hashes, commit lists, CI results, and conclusions were not changed.
+- Exact CI for COMMIT 5: GitHub Actions **Tests #792**, real Run ID **`51396988789`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51396988789), exact HEAD `5e450eba9db4b090b89fe6677cac8bf4cd0cc87f` — **success**.
+- Windows / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; Tekken token-ID parity **343/343**; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; Tekken token-ID parity **343/343**; Windows-only storage replacement was skipped as platform-specific.
+- The native compatibility-regex diagnostic returned exit code 1 on both platforms. Its step is configured with `continue-on-error: true`; this is informational, and both jobs and the complete workflow succeeded.
+- Language-dominance validation now passes: the RU manifest has more Cyrillic than Latin letters; the EN manifest was unchanged and passes Latin-dominance validation.
+- **COMMIT 6 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 5, its exact CI run, and both platform results. This is the manifest update following the language-dominance correction.
+- The Lab-only whole-fragment lookup experiment remains **pending the user's local run**. No numeric results are recorded; CI does not execute it. The cause of the production prompt-counter +2/+7 discrepancy remains unproven.
+- No production tokenizer, runtime, tests, workflow, or configuration were changed. `config/llm.json` remains `enabled: false`.
+- DCO trailers for COMMIT 5 and COMMIT 6 were added through GitHub API web-operations, not local `git commit -s` commands.
