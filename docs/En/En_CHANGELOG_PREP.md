@@ -1,3 +1,10 @@
+## 2026-12-23 — added Lab-only span-by-span diff diagnostic
+
+- Added `Tokenizer_Lab/experiment_span_diff.cjs`. For the five existing fragments, it compares by index the spans from the exported-production-helper composition against Lab spans produced by the compatibility pattern + category collapse. It prints both list lengths and the first differing index with the preceding, current, and following entries.
+- The production-side list is a diagnostic composition of exported `splitPreservingMatches()` and `splitGpt2Custom()` with source-verified private regex stages. It is not a public production spans API and does not directly extract spans from the complete production pipeline. Lab spans are not production spans or token IDs either.
+- The script is published and the user's local run is pending. No new diff numbers or specific differing rule are recorded before inspecting the actual local output; the cause has not yet been localized to a particular rule.
+- The script makes no Ollama request, performs no generation, assembles no prompt, and changes neither `num_ctx` nor Ollama settings. The production tokenizer and behavior are unchanged; no fix was applied. The production prompt counter remains open; `config/llm.json` remains `enabled: false`.
+
 ## 2026-12-23 — added Lab-only BPE priority-source experiment
 
 - Added `Tokenizer_Lab/experiment_bpe_priority.cjs` to compare `merge-index` and `vocab-rank` on identical Lab fragments with unchanged pre-tokenization, whole-fragment lookup, and eligible merge-pair set.
