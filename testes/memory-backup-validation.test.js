@@ -70,8 +70,8 @@ test('backup validator checks isolated copies and leaves valid source backups un
     const result = runValidator(backupMemoryPath, backupWorkingPath);
 
     assert.equal(result.status, 0, result.stderr || result.stdout);
-    assert.match(result.stdout, /MemoryStore backup: VALID/);
-    assert.match(result.stdout, /WorkingMemoryStore backup: VALID/);
+    assert.match(result.stdout, /Резервная копия MemoryStore: VALID/);
+    assert.match(result.stdout, /Резервная копия WorkingMemoryStore: VALID/);
     assert.match(result.stdout, /Исходные файлы не изменялись/);
     assert.deepEqual(await fs.readFile(backupMemoryPath), memoryBefore);
     assert.deepEqual(await fs.readFile(backupWorkingPath), workingBefore);
