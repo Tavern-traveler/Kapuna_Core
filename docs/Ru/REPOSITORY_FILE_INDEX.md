@@ -17,59 +17,88 @@
 
 ## Корневые документы и правила проекта
 
-- `PROJECT_STATUS_RU_EN.md` — единый актуальный обзор архитектуры, проверок, ограничений и ближайших контрольных точек.
-- `REPOSITORY_AUDIT_RU_EN.md` — Снимок удалённого аудита GitHub, текущий commit/CI/список веток, границы подтверждений и оставшиеся проверки уровня репозитория.
-- `CONTEXT_MANAGER_RU_EN.md` — архитектура ContextManager, управление бюджетом контекста, ограничения и границы безопасности.
+- [README.md](../../README.md)
+- [En_README.md](../../En_README.md)
+- [ACCESSIBILITY_AND_ASSISTIVE_USE.md](../../ACCESSIBILITY_AND_ASSISTIVE_USE.md)
+- [ASSISTANT_BEHAVIOUR_GUIDELINES.md](../../ASSISTANT_BEHAVIOUR_GUIDELINES.md)
+- [AUDIT_REPORT_EN_RU.md](../../AUDIT_REPORT_EN_RU.md)
+- [CHECKPOINT_MANIFEST_EN_RU.md](../../CHECKPOINT_MANIFEST_EN_RU.md)
+- [CODE_OF_CONDUCT_EN_RU.md](../../CODE_OF_CONDUCT_EN_RU.md)
+- [CONTRIBUTING_EN_RU.md](../../CONTRIBUTING_EN_RU.md)
+- [DOCUMENTATION_STANDARD_EN_RU.md](../../DOCUMENTATION_STANDARD_EN_RU.md)
+- [GETTING_STARTED.md](../../GETTING_STARTED.md)
+- [LICENSE.txt](../../LICENSE.txt)
+- [LICENSE_GUIDE.md](../../LICENSE_GUIDE.md)
+- [NOTICE.md](../../NOTICE.md)
+- [PROJECT_ROADMAP.md](../../PROJECT_ROADMAP.md)
+- [PUBLIC_PROJECT_POLICY.md](../../PUBLIC_PROJECT_POLICY.md)
+- [PUBLIC_RELEASE_CHECKLIST.md](../../PUBLIC_RELEASE_CHECKLIST.md)
+- [RELEASING.md](../../RELEASING.md)
+- [SAFETY.md](../../SAFETY.md)
+- [SECURITY.md](../../SECURITY.md)
+- [STAGE2_MEMORY_PROGRESS.md](../../STAGE2_MEMORY_PROGRESS.md)
+- [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)
+- [index_info.md](../../index_info.md)
 
-- `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` — журнал калибровки, подтверждённый LF шаблона, анализ BPE и открытые расхождения tokenizer/template parity.
-- `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md` — анализ исходников Ollama v0.32.6 и llama.cpp b10242, merge-таблицы GGUF и конкретных расхождений JS-токенизатора.
-- `Tokenizer_Lab/MERGE_TABLE_PROVENANCE.md` — происхождение, контрольная сумма, лицензия и инструкция восстановления экспортированной GGUF merge-таблицы.
-- `Tokenizer_Lab/merge-table-parts/` — упорядоченные части экспортированной merge-таблицы, сохранённые без изменения байтов; используйте `assemble-merge-table.cjs`, чтобы восстановить исходный файл и проверить его.
-- `Tokenizer_Lab/assemble-merge-table.cjs` — восстанавливает экспорт merge-таблицы из упорядоченных частей и проверяет SHA-256 и количество записей.
+## Языковая документация
 
-- `.gitignore` — исключает локальные данные, журналы, секреты и другие файлы, которые нельзя добавлять в Git.
-- `.gitattributes` — фиксирует байтовую целостность Tekken tokenizer asset, запрещая преобразование окончаний строк для `Tokenizer_Lab/tekken.json`.
-- `02_COMMUNITY_CHARTER_RU_EN.md` — двуязычная хартия ценностей и принципов сообщества.
-- `03_NAME_BRAND_POLICY_RU_EN.md` — правила использования названий, бренда и идентичности проекта.
-- `ACCESSIBILITY_AND_ASSISTIVE_USE.md` — рекомендации по доступности и корректному использованию помощника с ассистивными технологиями.
-- `ASSISTANT_BEHAVIOUR_GUIDELINES.md` — ожидаемые нормы общения помощника, включая честность, ясность и бережный юмор.
-- `AUDIT_REPORT.md` — результаты технического аудита, найденные риски и замечания по состоянию проекта.
-- `CHANGELOG_PREP.md` — журнал подготовительных изменений на русском языке.
-- `CHANGELOG_PREP.en.md` — английская версия журнала подготовительных изменений.
-- `CHECKPOINT_MANIFEST.md` — контрольная точка Git, CI, тестов и текущей границы LLM-интеграции.
-- `CODE_OF_CONDUCT.md` — правила уважительного и безопасного поведения участников.
-- `CONTRIBUTING.md` — порядок подготовки изменений, проверок и предложений кода.
-- `CONTRIBUTOR_DCO_RU_EN.md` — двуязычная процедура подтверждения происхождения вклада без передачи авторских прав.
-- `DOCUMENTATION_STANDARD.md` — требования к структуре, языкам и сопровождению документации.
-- `FOC_THHO_OVERVIEW_RU_EN.md` — описание инициатив FOC и THHO, их назначения и философии.
-- `GETTING_STARTED.md` — начальное руководство по подготовке и запуску проекта.
-- `LICENSE.txt` — основной текст лицензии, применяемой к программному коду репозитория.
-- `LICENSE_GUIDE.md` — пояснение состава лицензии и правил работы с внешними материалами.
-- `LICENSING_POLICY_RU_EN.md` — двуязычная политика лицензирования кода, документации и вкладов.
-- `LLM_PROVIDER_GUIDE.md` — английское руководство по архитектуре и подключению LLM-провайдеров.
-- `LLM_PROVIDER_GUIDE.ru.md` — русское руководство по архитектуре и подключению LLM-провайдеров.
-- `LLM_OLLAMA_SETUP_RU_EN.md` — двуязычное руководство по импорту GGUF в Ollama и безопасной подготовке локального провайдера.
-- `LLM_PROVIDER_MATRIX_RU_EN.md` — матрица совместимости моделей и адаптеров Ollama/OpenAI-compatible.
-- `PREPARATION_STATUS_UPDATE_RU_EN.md` — исторический двуязычный снимок подготовки от 22.12.2026; содержит сведения о проверках, ветках, архитектуре и ограничениях на тот момент.
-- `LLM_READINESS_REPORT.md` — отчёт о готовности ядра к подключению языковой модели и оставшихся ограничениях.
-- `LLM_READINESS_REPORT.en.md` — английская версия отчёта о готовности к LLM-интеграции.
-- `MINOR_CONTRIBUTORS_POLICY_RU_EN.md` — двуязычные меры безопасности для несовершеннолетних участников.
-- `NOTICE.md` — сведения об авторстве и сторонних материалах, требующих уведомления.
-- `PROJECT_ROADMAP.md` — этапы развития проекта, завершённые задачи и будущие контрольные точки.
-- `PUBLIC_PROJECT_POLICY.md` — условия и ограничения подготовки репозитория к публичному открытию.
-- `PUBLIC_RELEASE_CHECKLIST.md` — проверочный список перед публикацией проекта.
-- `README.md` — основное описание проекта, его назначения, возможностей и текущего статуса.
-- `README.en.md` — английская версия основного описания проекта.
-- `RELEASE_AND_SECURITY_PROCESS_RU_EN.md` — двуязычное описание выпуска версий и обработки сообщений о безопасности.
-- `RELEASING.md` — техническая процедура подготовки и выпуска версии.
-- `SAFETY.md` — общие правила безопасного использования и ограничения проекта.
-- `SECURITY.md` — политика сообщения об уязвимостях и безопасной работы с репозиторием.
-- `STAGE2_MEMORY_PROGRESS.md` — отчёт о развитии памяти и связанных функций второго этапа.
-- `THIRD_PARTY_MATERIALS_POLICY_RU_EN.md` — двуязычные правила проверки лицензий, происхождения и безопасности сторонних материалов.
-- `THIRD_PARTY_NOTICES.md` — перечень уведомлений о сторонних компонентах и материалах.
-- `index_info.md` — краткое назначение корневой точки входа и сборки компонентов приложения.
-- `package.json` — имя и версия пакета, описание, команды npm и зависимости проекта.
-- `package-lock.json` — фиксирует точные версии npm-зависимостей для воспроизводимой установки.
+### Русская версия
+
+- [CHANGELOG_PREP.md](./CHANGELOG_PREP.md) · [English](../En/CHANGELOG_PREP.md)
+- [COMMANDS_REFERENCE.md](./COMMANDS_REFERENCE.md) · [English](../En/COMMANDS_REFERENCE.md)
+- [COMMUNITY_CHARTER.md](./COMMUNITY_CHARTER.md) · [English](../En/COMMUNITY_CHARTER.md)
+- [CONTEXT_MANAGER.md](./CONTEXT_MANAGER.md) · [English](../En/CONTEXT_MANAGER.md)
+- [CONTRIBUTOR_DCO.md](./CONTRIBUTOR_DCO.md) · [English](../En/CONTRIBUTOR_DCO.md)
+- [FOC_THHO_OVERVIEW.md](./FOC_THHO_OVERVIEW.md) · [English](../En/FOC_THHO_OVERVIEW.md)
+- [LICENSING_POLICY.md](./LICENSING_POLICY.md) · [English](../En/LICENSING_POLICY.md)
+- [LLM_OLLAMA_SETUP.md](./LLM_OLLAMA_SETUP.md) · [English](../En/LLM_OLLAMA_SETUP.md)
+- [LLM_PROVIDER_GUIDE.md](./LLM_PROVIDER_GUIDE.md) · [English](../En/LLM_PROVIDER_GUIDE.md)
+- [LLM_PROVIDER_MATRIX.md](./LLM_PROVIDER_MATRIX.md) · [English](../En/LLM_PROVIDER_MATRIX.md)
+- [LLM_READINESS_REPORT.md](./LLM_READINESS_REPORT.md) · [English](../En/LLM_READINESS_REPORT.md)
+- [MINOR_CONTRIBUTORS_POLICY.md](./MINOR_CONTRIBUTORS_POLICY.md) · [English](../En/MINOR_CONTRIBUTORS_POLICY.md)
+- [NAME_BRAND_POLICY.md](./NAME_BRAND_POLICY.md) · [English](../En/NAME_BRAND_POLICY.md)
+- [PATCH_README.md](./PATCH_README.md) · [English](../En/PATCH_README.md)
+- [PREPARATION_STATUS_UPDATE.md](./PREPARATION_STATUS_UPDATE.md) · [English](../En/PREPARATION_STATUS_UPDATE.md)
+- [PROJECT_STATUS.md](./PROJECT_STATUS.md) · [English](../En/PROJECT_STATUS.md)
+- [RELEASE_AND_SECURITY_PROCESS.md](./RELEASE_AND_SECURITY_PROCESS.md) · [English](../En/RELEASE_AND_SECURITY_PROCESS.md)
+- [REPOSITORY_AUDIT.md](./REPOSITORY_AUDIT.md) · [English](../En/REPOSITORY_AUDIT.md)
+- [REPOSITORY_FILE_INDEX.md](./REPOSITORY_FILE_INDEX.md) · [English](../En/REPOSITORY_FILE_INDEX.md)
+- [THIRD_PARTY_MATERIALS_POLICY.md](./THIRD_PARTY_MATERIALS_POLICY.md) · [English](../En/THIRD_PARTY_MATERIALS_POLICY.md)
+- [TOOL_CALLING_INTEGRATION.md](./TOOL_CALLING_INTEGRATION.md) · [English](../En/TOOL_CALLING_INTEGRATION.md)
+- [Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md](./Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md) · [English](../En/Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md)
+- [VISION_DESKTOP_GUIDE.md](./VISION_DESKTOP_GUIDE.md) · [English](../En/VISION_DESKTOP_GUIDE.md)
+
+### English version
+
+- [CHANGELOG_PREP.md](./CHANGELOG_PREP.md) · [Русский](../Ru/CHANGELOG_PREP.md)
+- [COMMANDS_REFERENCE.md](./COMMANDS_REFERENCE.md) · [Русский](../Ru/COMMANDS_REFERENCE.md)
+- [COMMUNITY_CHARTER.md](./COMMUNITY_CHARTER.md) · [Русский](../Ru/COMMUNITY_CHARTER.md)
+- [CONTEXT_MANAGER.md](./CONTEXT_MANAGER.md) · [Русский](../Ru/CONTEXT_MANAGER.md)
+- [CONTRIBUTOR_DCO.md](./CONTRIBUTOR_DCO.md) · [Русский](../Ru/CONTRIBUTOR_DCO.md)
+- [FOC_THHO_OVERVIEW.md](./FOC_THHO_OVERVIEW.md) · [Русский](../Ru/FOC_THHO_OVERVIEW.md)
+- [LICENSING_POLICY.md](./LICENSING_POLICY.md) · [Русский](../Ru/LICENSING_POLICY.md)
+- [LLM_OLLAMA_SETUP.md](./LLM_OLLAMA_SETUP.md) · [Русский](../Ru/LLM_OLLAMA_SETUP.md)
+- [LLM_PROVIDER_GUIDE.md](./LLM_PROVIDER_GUIDE.md) · [Русский](../Ru/LLM_PROVIDER_GUIDE.md)
+- [LLM_PROVIDER_MATRIX.md](./LLM_PROVIDER_MATRIX.md) · [Русский](../Ru/LLM_PROVIDER_MATRIX.md)
+- [LLM_READINESS_REPORT.md](./LLM_READINESS_REPORT.md) · [Русский](../Ru/LLM_READINESS_REPORT.md)
+- [MINOR_CONTRIBUTORS_POLICY.md](./MINOR_CONTRIBUTORS_POLICY.md) · [Русский](../Ru/MINOR_CONTRIBUTORS_POLICY.md)
+- [NAME_BRAND_POLICY.md](./NAME_BRAND_POLICY.md) · [Русский](../Ru/NAME_BRAND_POLICY.md)
+- [PATCH_README.md](./PATCH_README.md) · [Русский](../Ru/PATCH_README.md)
+- [PREPARATION_STATUS_UPDATE.md](./PREPARATION_STATUS_UPDATE.md) · [Русский](../Ru/PREPARATION_STATUS_UPDATE.md)
+- [PROJECT_STATUS.md](./PROJECT_STATUS.md) · [Русский](../Ru/PROJECT_STATUS.md)
+- [RELEASE_AND_SECURITY_PROCESS.md](./RELEASE_AND_SECURITY_PROCESS.md) · [Русский](../Ru/RELEASE_AND_SECURITY_PROCESS.md)
+- [REPOSITORY_AUDIT.md](./REPOSITORY_AUDIT.md) · [Русский](../Ru/REPOSITORY_AUDIT.md)
+- [REPOSITORY_FILE_INDEX.md](./REPOSITORY_FILE_INDEX.md) · [Русский](../Ru/REPOSITORY_FILE_INDEX.md)
+- [THIRD_PARTY_MATERIALS_POLICY.md](./THIRD_PARTY_MATERIALS_POLICY.md) · [Русский](../Ru/THIRD_PARTY_MATERIALS_POLICY.md)
+- [TOOL_CALLING_INTEGRATION.md](./TOOL_CALLING_INTEGRATION.md) · [Русский](../Ru/TOOL_CALLING_INTEGRATION.md)
+- [Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md](./Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md) · [Русский](../Ru/Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md)
+- [VISION_DESKTOP_GUIDE.md](./VISION_DESKTOP_GUIDE.md) · [Русский](../Ru/VISION_DESKTOP_GUIDE.md)
+
+## Материалы Tokenizer Lab
+
+- [Журнал калибровки (RU/EN)](../../Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md)
+- [Анализ исходников (RU/EN)](../../Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md)
+- [Происхождение merge-таблицы](../../Tokenizer_Lab/MERGE_TABLE_PROVENANCE.md)
 
 ## Конфигурация и рабочие каталоги
 
