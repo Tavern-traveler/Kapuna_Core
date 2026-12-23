@@ -33,79 +33,46 @@ Kapuna_Core is distributed under the [Apache License 2.0](LICENSE.txt). You may 
 
 Third-party models, APIs, hosting, compute resources, and optional services may have their own licences, restrictions, and costs. They are not mandatory parts of Kapuna_Core. Before enabling a provider, users must be told what data is sent and to whom.
 
-Authorship and notices are described in [NOTICE.md](NOTICE.md). See [PUBLIC_PROJECT_POLICY.md](PUBLIC_PROJECT_POLICY.md) for the project's free-use, privacy, and third-party component principles.
+Authorship and notices are described in [NOTICE.md](NOTICE.md). See [PUBLIC_PROJECT_POLICY.md](docs/En/Policies/En_PUBLIC_PROJECT_POLICY.md) for the project's free-use, privacy, and third-party component principles.
 
 ## Getting started
 
-See the [beginner setup guide](GETTING_STARTED.md) for requirements, dependency installation, test execution, and a safe first start.
+See the [beginner setup guide](docs/En/Guides/En_GETTING_STARTED.md) for requirements, dependency installation, test execution, and a safe first start.
 
 ## Safety and community
 
 - [Safety notes](SAFETY.md)
-- [Community code of conduct](CODE_OF_CONDUCT.md)
-- [Contribution guide](CONTRIBUTING.md)
+- [Community code of conduct](docs/En/Policies/En_CODE_OF_CONDUCT.md)
+- [Contribution guide](docs/En/Policies/En_CONTRIBUTING.md)
 - [Security policy and vulnerability reporting](SECURITY.md)
-- [Configuration and secret handling](config/README.md)
-- [Contributor process and DCO](CONTRIBUTOR_DCO_RU_EN.md)
-- [Young contributors policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md)
+- [Configuration and secret handling](docs/En/Reference/Configuration/En_README.md)
+- [Contributor process and DCO](docs/En/En_CONTRIBUTOR_DCO.md)
+- [Young contributors policy](docs/En/En_MINOR_CONTRIBUTORS_POLICY.md)
 
-The project is still experimental and **is not intended for independent use by children**. This limitation concerns use of the assistant itself, not the value of young contributors: participation by minors in development is covered by the separate [Young Contributors Policy](MINOR_CONTRIBUTORS_POLICY_RU_EN.md) and the platform's rules.
+The project is still experimental and **is not intended for independent use by children**. This limitation concerns use of the assistant itself, not the value of young contributors: participation by minors in development is covered by the separate [Young Contributors Policy](docs/En/En_MINOR_CONTRIBUTORS_POLICY.md) and the platform's rules.
 
 The project is experimental and **not intended for independent use by children**. No child mode is implemented or separately safety-evaluated. Participation by minors in development is governed by a separate policy. Older adults and veterans are intended audiences for future accessible modes, but dedicated interfaces have not been implemented or evaluated with users. The assistant is not a substitute for medical, legal, financial, emergency, or other professional support.
 
 ## Documentation
 
-### Russian documentation
+### English version
 
-- [CHANGELOG PREP](docs/Ru/CHANGELOG_PREP.md)
-- [COMMANDS REFERENCE](docs/Ru/COMMANDS_REFERENCE.md)
-- [COMMUNITY CHARTER](docs/Ru/COMMUNITY_CHARTER.md)
-- [CONTEXT MANAGER](docs/Ru/CONTEXT_MANAGER.md)
-- [CONTRIBUTOR DCO](docs/Ru/CONTRIBUTOR_DCO.md)
-- [FOC THHO OVERVIEW](docs/Ru/FOC_THHO_OVERVIEW.md)
-- [LICENSING POLICY](docs/Ru/LICENSING_POLICY.md)
-- [LLM OLLAMA SETUP](docs/Ru/LLM_OLLAMA_SETUP.md)
-- [LLM PROVIDER GUIDE](docs/Ru/LLM_PROVIDER_GUIDE.md)
-- [LLM PROVIDER MATRIX](docs/Ru/LLM_PROVIDER_MATRIX.md)
-- [LLM READINESS REPORT](docs/Ru/LLM_READINESS_REPORT.md)
-- [MINOR CONTRIBUTORS POLICY](docs/Ru/MINOR_CONTRIBUTORS_POLICY.md)
-- [NAME BRAND POLICY](docs/Ru/NAME_BRAND_POLICY.md)
-- [PATCH README](docs/Ru/PATCH_README.md)
-- [PREPARATION STATUS UPDATE](docs/Ru/PREPARATION_STATUS_UPDATE.md)
-- [PROJECT STATUS](docs/Ru/PROJECT_STATUS.md)
-- [RELEASE AND SECURITY PROCESS](docs/Ru/RELEASE_AND_SECURITY_PROCESS.md)
-- [REPOSITORY AUDIT](docs/Ru/REPOSITORY_AUDIT.md)
-- [REPOSITORY FILE INDEX](docs/Ru/REPOSITORY_FILE_INDEX.md)
-- [THIRD PARTY MATERIALS POLICY](docs/Ru/THIRD_PARTY_MATERIALS_POLICY.md)
-- [TOOL CALLING INTEGRATION](docs/Ru/TOOL_CALLING_INTEGRATION.md)
-- [Tokenizer Lab/STAGE2 SOURCE FINDINGS](docs/Ru/Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md)
-- [VISION DESKTOP GUIDE](docs/Ru/VISION_DESKTOP_GUIDE.md)
+- [Complete documentation index](docs/En/En_REPOSITORY_FILE_INDEX.md)
+- [Getting started](docs/En/Guides/En_GETTING_STARTED.md)
+- [Accessibility and assistive use](docs/En/Guides/En_ACCESSIBILITY_AND_ASSISTIVE_USE.md)
+- [Project policies and community rules](docs/En/Policies/En_PUBLIC_PROJECT_POLICY.md)
+- [Assistant behaviour guidelines](docs/En/Policies/En_ASSISTANT_BEHAVIOUR_GUIDELINES.md)
+- [Documentation standard](docs/En/Policies/En_DOCUMENTATION_STANDARD.md)
+- [Configuration references](docs/En/Reference/Configuration/En_README.md)
+- [Architecture and component references](docs/En/Reference/Architecture/En_index_info.md)
+- [Memory component references](docs/En/Reference/Components/Memory/En_memory-store_info.md)
+- [Stage 2 — MemoryStore progress](docs/En/Technical/Memory/En_STAGE2_MEMORY_PROGRESS.md)
+- [Tokenizer Lab calibration log](docs/En/Tokenizer_Lab/En_CALIBRATION_LOG.md)
+- [Tokenizer Lab source findings](docs/En/Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md)
 
-### English documentation
+### Русская версия
 
-- [CHANGELOG PREP](docs/En/CHANGELOG_PREP.md)
-- [COMMANDS REFERENCE](docs/En/COMMANDS_REFERENCE.md)
-- [COMMUNITY CHARTER](docs/En/COMMUNITY_CHARTER.md)
-- [CONTEXT MANAGER](docs/En/CONTEXT_MANAGER.md)
-- [CONTRIBUTOR DCO](docs/En/CONTRIBUTOR_DCO.md)
-- [FOC THHO OVERVIEW](docs/En/FOC_THHO_OVERVIEW.md)
-- [LICENSING POLICY](docs/En/LICENSING_POLICY.md)
-- [LLM OLLAMA SETUP](docs/En/LLM_OLLAMA_SETUP.md)
-- [LLM PROVIDER GUIDE](docs/En/LLM_PROVIDER_GUIDE.md)
-- [LLM PROVIDER MATRIX](docs/En/LLM_PROVIDER_MATRIX.md)
-- [LLM READINESS REPORT](docs/En/LLM_READINESS_REPORT.md)
-- [MINOR CONTRIBUTORS POLICY](docs/En/MINOR_CONTRIBUTORS_POLICY.md)
-- [NAME BRAND POLICY](docs/En/NAME_BRAND_POLICY.md)
-- [PATCH README](docs/En/PATCH_README.md)
-- [PREPARATION STATUS UPDATE](docs/En/PREPARATION_STATUS_UPDATE.md)
-- [PROJECT STATUS](docs/En/PROJECT_STATUS.md)
-- [RELEASE AND SECURITY PROCESS](docs/En/RELEASE_AND_SECURITY_PROCESS.md)
-- [REPOSITORY AUDIT](docs/En/REPOSITORY_AUDIT.md)
-- [REPOSITORY FILE INDEX](docs/En/REPOSITORY_FILE_INDEX.md)
-- [THIRD PARTY MATERIALS POLICY](docs/En/THIRD_PARTY_MATERIALS_POLICY.md)
-- [TOOL CALLING INTEGRATION](docs/En/TOOL_CALLING_INTEGRATION.md)
-- [Tokenizer Lab/STAGE2 SOURCE FINDINGS](docs/En/Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md)
-- [VISION DESKTOP GUIDE](docs/En/VISION_DESKTOP_GUIDE.md)
+См. [указатель документации на русском языке](docs/Ru/Ru_REPOSITORY_FILE_INDEX.md).
 
 ## Related project
 

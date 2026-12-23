@@ -19,26 +19,26 @@
 
 - [README.md](../../README.md)
 - [En_README.md](../../En_README.md)
-- [docs/Ru/Guides/Ru_ACCESSIBILITY_AND_ASSISTIVE_USE.md](../../docs/Ru/Guides/Ru_ACCESSIBILITY_AND_ASSISTIVE_USE.md)
-- [docs/Ru/Policies/Ru_ASSISTANT_BEHAVIOUR_GUIDELINES.md](../../docs/Ru/Policies/Ru_ASSISTANT_BEHAVIOUR_GUIDELINES.md)
+- [docs/Ru/Guides/Ru_./Guides/Ru_ACCESSIBILITY_AND_ASSISTIVE_USE.md](../../docs/Ru/Guides/Ru_./Guides/Ru_ACCESSIBILITY_AND_ASSISTIVE_USE.md)
+- [docs/Ru/Policies/Ru_./Policies/Ru_ASSISTANT_BEHAVIOUR_GUIDELINES.md](../../docs/Ru/Policies/Ru_./Policies/Ru_ASSISTANT_BEHAVIOUR_GUIDELINES.md)
 - [docs/Ru/Project/History/Ru_AUDIT_REPORT.md](../../docs/Ru/Project/History/Ru_AUDIT_REPORT.md)
 - [docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md](../../docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md)
 - [docs/Ru/Policies/Ru_CODE_OF_CONDUCT.md](../../docs/Ru/Policies/Ru_CODE_OF_CONDUCT.md)
 - [docs/Ru/Policies/Ru_CONTRIBUTING.md](../../docs/Ru/Policies/Ru_CONTRIBUTING.md)
 - [docs/Ru/Policies/Ru_DOCUMENTATION_STANDARD.md](../../docs/Ru/Policies/Ru_DOCUMENTATION_STANDARD.md)
-- [docs/Ru/Guides/Ru_GETTING_STARTED.md](../../docs/Ru/Guides/Ru_GETTING_STARTED.md)
+- [docs/Ru/Guides/Ru_./Guides/Ru_GETTING_STARTED.md](../../docs/Ru/Guides/Ru_./Guides/Ru_GETTING_STARTED.md)
 - [LICENSE.txt](../../LICENSE.txt)
 - [LICENSE_GUIDE.md](../../LICENSE_GUIDE.md)
 - [NOTICE.md](../../NOTICE.md)
 - [PROJECT_ROADMAP.md](../../PROJECT_ROADMAP.md)
-- [docs/Ru/Policies/Ru_PUBLIC_PROJECT_POLICY.md](../../docs/Ru/Policies/Ru_PUBLIC_PROJECT_POLICY.md)
-- [docs/Ru/Policies/Releases/Ru_PUBLIC_RELEASE_CHECKLIST.md](../../docs/Ru/Policies/Releases/Ru_PUBLIC_RELEASE_CHECKLIST.md)
-- [docs/Ru/Policies/Releases/Ru_RELEASING.md](../../docs/Ru/Policies/Releases/Ru_RELEASING.md)
+- [docs/Ru/Policies/Ru_./Policies/Ru_PUBLIC_PROJECT_POLICY.md](../../docs/Ru/Policies/Ru_./Policies/Ru_PUBLIC_PROJECT_POLICY.md)
+- [docs/Ru/Policies/Releases/Ru_./Policies/Releases/Ru_PUBLIC_RELEASE_CHECKLIST.md](../../docs/Ru/Policies/Releases/Ru_./Policies/Releases/Ru_PUBLIC_RELEASE_CHECKLIST.md)
+- [docs/Ru/Policies/Releases/Ru_./Policies/Releases/Ru_RELEASING.md](../../docs/Ru/Policies/Releases/Ru_./Policies/Releases/Ru_RELEASING.md)
 - [SAFETY.md](../../SAFETY.md)
 - [SECURITY.md](../../SECURITY.md)
-- [docs/Ru/Technical/Memory/Ru_STAGE2_MEMORY_PROGRESS.md](../../docs/Ru/Technical/Memory/Ru_STAGE2_MEMORY_PROGRESS.md)
-- [docs/Ru/Policies/Ru_THIRD_PARTY_NOTICES.md](../../docs/Ru/Policies/Ru_THIRD_PARTY_NOTICES.md)
-- [docs/Ru/Reference/Architecture/Ru_root-index_info.md](../../docs/Ru/Reference/Architecture/Ru_root-index_info.md)
+- [docs/Ru/Technical/Memory/Ru_./Technical/Memory/Ru_STAGE2_MEMORY_PROGRESS.md](../../docs/Ru/Technical/Memory/Ru_./Technical/Memory/Ru_STAGE2_MEMORY_PROGRESS.md)
+- [docs/Ru/Policies/Ru_./Policies/Ru_THIRD_PARTY_NOTICES.md](../../docs/Ru/Policies/Ru_./Policies/Ru_THIRD_PARTY_NOTICES.md)
+- [docs/Ru/Reference/Architecture/Ru_root-./Reference/Architecture/Ru_root-index_info.md](../../docs/Ru/Reference/Architecture/Ru_root-./Reference/Architecture/Ru_root-index_info.md)
 
 ## Языковая документация
 
@@ -65,39 +65,39 @@
 - [REPOSITORY_FILE_INDEX.md](./Ru_REPOSITORY_FILE_INDEX.md) · [English](../En/En_REPOSITORY_FILE_INDEX.md)
 - [THIRD_PARTY_MATERIALS_POLICY.md](./Ru_THIRD_PARTY_MATERIALS_POLICY.md) · [English](../En/En_THIRD_PARTY_MATERIALS_POLICY.md)
 - [TOOL_CALLING_INTEGRATION.md](./Ru_TOOL_CALLING_INTEGRATION.md) · [English](../En/En_TOOL_CALLING_INTEGRATION.md)
-- [Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md](./Tokenizer_Lab/Ru_STAGE2_SOURCE_FINDINGS.md) · [English](../En/Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md)
+- [Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md](./Tokenizer_Lab/Ru_STAGE2_SOURCE_FINDINGS.md) · [English](../En/Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md)
 - [VISION_DESKTOP_GUIDE.md](./Ru_VISION_DESKTOP_GUIDE.md) · [English](../En/En_VISION_DESKTOP_GUIDE.md)
 
 ### English version
 
-- [CHANGELOG_PREP.md](./Ru_CHANGELOG_PREP.md) · [Русский](../Ru/CHANGELOG_PREP.md)
-- [COMMANDS_REFERENCE.md](./Ru_COMMANDS_REFERENCE.md) · [Русский](../Ru/COMMANDS_REFERENCE.md)
-- [COMMUNITY_CHARTER.md](./Ru_COMMUNITY_CHARTER.md) · [Русский](../Ru/COMMUNITY_CHARTER.md)
-- [CONTEXT_MANAGER.md](./Ru_CONTEXT_MANAGER.md) · [Русский](../Ru/CONTEXT_MANAGER.md)
-- [CONTRIBUTOR_DCO.md](./Ru_CONTRIBUTOR_DCO.md) · [Русский](../Ru/CONTRIBUTOR_DCO.md)
-- [FOC_THHO_OVERVIEW.md](./Ru_FOC_THHO_OVERVIEW.md) · [Русский](../Ru/FOC_THHO_OVERVIEW.md)
-- [LICENSING_POLICY.md](./Ru_LICENSING_POLICY.md) · [Русский](../Ru/LICENSING_POLICY.md)
-- [LLM_OLLAMA_SETUP.md](./Ru_LLM_OLLAMA_SETUP.md) · [Русский](../Ru/LLM_OLLAMA_SETUP.md)
-- [LLM_PROVIDER_GUIDE.md](./Ru_LLM_PROVIDER_GUIDE.md) · [Русский](../Ru/LLM_PROVIDER_GUIDE.md)
-- [LLM_PROVIDER_MATRIX.md](./Ru_LLM_PROVIDER_MATRIX.md) · [Русский](../Ru/LLM_PROVIDER_MATRIX.md)
-- [LLM_READINESS_REPORT.md](./Ru_LLM_READINESS_REPORT.md) · [Русский](../Ru/LLM_READINESS_REPORT.md)
-- [MINOR_CONTRIBUTORS_POLICY.md](./Ru_MINOR_CONTRIBUTORS_POLICY.md) · [Русский](../Ru/MINOR_CONTRIBUTORS_POLICY.md)
-- [NAME_BRAND_POLICY.md](./Ru_NAME_BRAND_POLICY.md) · [Русский](../Ru/NAME_BRAND_POLICY.md)
-- [PATCH_README.md](./Ru_PATCH_README.md) · [Русский](../Ru/PATCH_README.md)
-- [PREPARATION_STATUS_UPDATE.md](./Ru_PREPARATION_STATUS_UPDATE.md) · [Русский](../Ru/PREPARATION_STATUS_UPDATE.md)
-- [PROJECT_STATUS.md](./Ru_PROJECT_STATUS.md) · [Русский](../Ru/PROJECT_STATUS.md)
-- [RELEASE_AND_SECURITY_PROCESS.md](./Ru_RELEASE_AND_SECURITY_PROCESS.md) · [Русский](../Ru/RELEASE_AND_SECURITY_PROCESS.md)
-- [REPOSITORY_AUDIT.md](./Ru_REPOSITORY_AUDIT.md) · [Русский](../Ru/REPOSITORY_AUDIT.md)
-- [REPOSITORY_FILE_INDEX.md](./Ru_REPOSITORY_FILE_INDEX.md) · [Русский](../Ru/REPOSITORY_FILE_INDEX.md)
-- [THIRD_PARTY_MATERIALS_POLICY.md](./Ru_THIRD_PARTY_MATERIALS_POLICY.md) · [Русский](../Ru/THIRD_PARTY_MATERIALS_POLICY.md)
-- [TOOL_CALLING_INTEGRATION.md](./Ru_TOOL_CALLING_INTEGRATION.md) · [Русский](../Ru/TOOL_CALLING_INTEGRATION.md)
-- [Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md](./Tokenizer_Lab/Ru_STAGE2_SOURCE_FINDINGS.md) · [Русский](../Ru/Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md)
-- [VISION_DESKTOP_GUIDE.md](./Ru_VISION_DESKTOP_GUIDE.md) · [Русский](../Ru/VISION_DESKTOP_GUIDE.md)
+- [CHANGELOG_PREP.md](./Ru_CHANGELOG_PREP.md) · [Русский](../Ru/Ru_CHANGELOG_PREP.md)
+- [COMMANDS_REFERENCE.md](./Ru_COMMANDS_REFERENCE.md) · [Русский](../Ru/Ru_COMMANDS_REFERENCE.md)
+- [COMMUNITY_CHARTER.md](./Ru_COMMUNITY_CHARTER.md) · [Русский](../Ru/Ru_COMMUNITY_CHARTER.md)
+- [CONTEXT_MANAGER.md](./Ru_CONTEXT_MANAGER.md) · [Русский](../Ru/Ru_CONTEXT_MANAGER.md)
+- [CONTRIBUTOR_DCO.md](./Ru_CONTRIBUTOR_DCO.md) · [Русский](../Ru/Ru_CONTRIBUTOR_DCO.md)
+- [FOC_THHO_OVERVIEW.md](./Ru_FOC_THHO_OVERVIEW.md) · [Русский](../Ru/Ru_FOC_THHO_OVERVIEW.md)
+- [LICENSING_POLICY.md](./Ru_LICENSING_POLICY.md) · [Русский](../Ru/Ru_LICENSING_POLICY.md)
+- [LLM_OLLAMA_SETUP.md](./Ru_LLM_OLLAMA_SETUP.md) · [Русский](../Ru/Ru_LLM_OLLAMA_SETUP.md)
+- [LLM_PROVIDER_GUIDE.md](./Ru_LLM_PROVIDER_GUIDE.md) · [Русский](../Ru/Ru_LLM_PROVIDER_GUIDE.md)
+- [LLM_PROVIDER_MATRIX.md](./Ru_LLM_PROVIDER_MATRIX.md) · [Русский](../Ru/Ru_LLM_PROVIDER_MATRIX.md)
+- [LLM_READINESS_REPORT.md](./Ru_LLM_READINESS_REPORT.md) · [Русский](../Ru/Ru_LLM_READINESS_REPORT.md)
+- [MINOR_CONTRIBUTORS_POLICY.md](./Ru_MINOR_CONTRIBUTORS_POLICY.md) · [Русский](../Ru/Ru_MINOR_CONTRIBUTORS_POLICY.md)
+- [NAME_BRAND_POLICY.md](./Ru_NAME_BRAND_POLICY.md) · [Русский](../Ru/Ru_NAME_BRAND_POLICY.md)
+- [PATCH_README.md](./Ru_PATCH_README.md) · [Русский](../Ru/Ru_PATCH_README.md)
+- [PREPARATION_STATUS_UPDATE.md](./Ru_PREPARATION_STATUS_UPDATE.md) · [Русский](../Ru/Ru_PREPARATION_STATUS_UPDATE.md)
+- [PROJECT_STATUS.md](./Ru_PROJECT_STATUS.md) · [Русский](../Ru/Ru_PROJECT_STATUS.md)
+- [RELEASE_AND_SECURITY_PROCESS.md](./Ru_RELEASE_AND_SECURITY_PROCESS.md) · [Русский](../Ru/Ru_RELEASE_AND_SECURITY_PROCESS.md)
+- [REPOSITORY_AUDIT.md](./Ru_REPOSITORY_AUDIT.md) · [Русский](../Ru/Ru_REPOSITORY_AUDIT.md)
+- [REPOSITORY_FILE_INDEX.md](./Ru_REPOSITORY_FILE_INDEX.md) · [Русский](../Ru/Ru_REPOSITORY_FILE_INDEX.md)
+- [THIRD_PARTY_MATERIALS_POLICY.md](./Ru_THIRD_PARTY_MATERIALS_POLICY.md) · [Русский](../Ru/Ru_THIRD_PARTY_MATERIALS_POLICY.md)
+- [TOOL_CALLING_INTEGRATION.md](./Ru_TOOL_CALLING_INTEGRATION.md) · [Русский](../Ru/Ru_TOOL_CALLING_INTEGRATION.md)
+- [Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md](./Tokenizer_Lab/Ru_STAGE2_SOURCE_FINDINGS.md) · [Русский](../Ru/Tokenizer_Lab/Ru_STAGE2_SOURCE_FINDINGS.md)
+- [VISION_DESKTOP_GUIDE.md](./Ru_VISION_DESKTOP_GUIDE.md) · [Русский](../Ru/Ru_VISION_DESKTOP_GUIDE.md)
 
 ## Материалы Tokenizer Lab
 
 - [Журнал калибровки (RU/EN)](../../docs/Ru/Tokenizer_Lab/Ru_CALIBRATION_LOG.md)
-- [Анализ исходников (RU/EN)](../../Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md)
+- [Анализ исходников (RU/EN)](./Tokenizer_Lab/Ru_STAGE2_SOURCE_FINDINGS.md)
 - [Происхождение merge-таблицы](../../docs/Ru/Tokenizer_Lab/Ru_MERGE_TABLE_PROVENANCE.md)
 
 ## Конфигурация и рабочие каталоги
@@ -149,7 +149,7 @@
 
 ### Точка входа
 - `src/index.js` — собирает компоненты, связывает зависимости, регистрирует действия и команды, запускает приложение.
-- `src/docs/Ru/Reference/Architecture/Ru_root-index_info.md` — подробная справка по порядку инициализации и связям компонентов.
+- `src/docs/Ru/Reference/Architecture/Ru_root-./Reference/Architecture/Ru_root-index_info.md` — подробная справка по порядку инициализации и связям компонентов.
 
 ### Знания
 - `docs/Ru/Reference/Components/Knowledge/Ru_Knowled_info.md` — справка по движку знаний и формированию контекста.

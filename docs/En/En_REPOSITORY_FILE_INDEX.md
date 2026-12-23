@@ -17,54 +17,54 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 - [README.md](../../README.md)
 - [En_README.md](../../En_README.md)
-- [docs/En/Guides/En_ACCESSIBILITY_AND_ASSISTIVE_USE.md](../../docs/En/Guides/En_ACCESSIBILITY_AND_ASSISTIVE_USE.md)
-- [docs/En/Policies/En_ASSISTANT_BEHAVIOUR_GUIDELINES.md](../../docs/En/Policies/En_ASSISTANT_BEHAVIOUR_GUIDELINES.md)
+- [docs/En/Guides/En_./Guides/En_ACCESSIBILITY_AND_ASSISTIVE_USE.md](../../docs/En/Guides/En_./Guides/En_ACCESSIBILITY_AND_ASSISTIVE_USE.md)
+- [docs/En/Policies/En_./Policies/En_ASSISTANT_BEHAVIOUR_GUIDELINES.md](../../docs/En/Policies/En_./Policies/En_ASSISTANT_BEHAVIOUR_GUIDELINES.md)
 - [docs/En/Project/History/En_AUDIT_REPORT.md](../../docs/En/Project/History/En_AUDIT_REPORT.md)
 - [docs/En/Project/Checkpoints/En_CHECKPOINT_MANIFEST.md](../../docs/En/Project/Checkpoints/En_CHECKPOINT_MANIFEST.md)
 - [docs/En/Policies/En_CODE_OF_CONDUCT.md](../../docs/En/Policies/En_CODE_OF_CONDUCT.md)
 - [docs/En/Policies/En_CONTRIBUTING.md](../../docs/En/Policies/En_CONTRIBUTING.md)
 - [docs/En/Policies/En_DOCUMENTATION_STANDARD.md](../../docs/En/Policies/En_DOCUMENTATION_STANDARD.md)
-- [docs/En/Guides/En_GETTING_STARTED.md](../../docs/En/Guides/En_GETTING_STARTED.md)
+- [docs/En/Guides/En_./Guides/En_GETTING_STARTED.md](../../docs/En/Guides/En_./Guides/En_GETTING_STARTED.md)
 - [LICENSE.txt](../../LICENSE.txt)
 - [LICENSE_GUIDE.md](../../LICENSE_GUIDE.md)
 - [NOTICE.md](../../NOTICE.md)
 - [PROJECT_ROADMAP.md](../../PROJECT_ROADMAP.md)
-- [docs/En/Policies/En_PUBLIC_PROJECT_POLICY.md](../../docs/En/Policies/En_PUBLIC_PROJECT_POLICY.md)
-- [docs/En/Policies/Releases/En_PUBLIC_RELEASE_CHECKLIST.md](../../docs/En/Policies/Releases/En_PUBLIC_RELEASE_CHECKLIST.md)
-- [docs/En/Policies/Releases/En_RELEASING.md](../../docs/En/Policies/Releases/En_RELEASING.md)
+- [docs/En/Policies/En_./Policies/En_PUBLIC_PROJECT_POLICY.md](../../docs/En/Policies/En_./Policies/En_PUBLIC_PROJECT_POLICY.md)
+- [docs/En/Policies/Releases/En_./Policies/Releases/En_PUBLIC_RELEASE_CHECKLIST.md](../../docs/En/Policies/Releases/En_./Policies/Releases/En_PUBLIC_RELEASE_CHECKLIST.md)
+- [docs/En/Policies/Releases/En_./Policies/Releases/En_RELEASING.md](../../docs/En/Policies/Releases/En_./Policies/Releases/En_RELEASING.md)
 - [SAFETY.md](../../SAFETY.md)
 - [SECURITY.md](../../SECURITY.md)
-- [docs/En/Technical/Memory/En_STAGE2_MEMORY_PROGRESS.md](../../docs/En/Technical/Memory/En_STAGE2_MEMORY_PROGRESS.md)
-- [docs/En/Policies/En_THIRD_PARTY_NOTICES.md](../../docs/En/Policies/En_THIRD_PARTY_NOTICES.md)
-- [docs/En/Reference/Architecture/En_root-index_info.md](../../docs/En/Reference/Architecture/En_root-index_info.md)
+- [docs/En/Technical/Memory/En_./Technical/Memory/En_STAGE2_MEMORY_PROGRESS.md](../../docs/En/Technical/Memory/En_./Technical/Memory/En_STAGE2_MEMORY_PROGRESS.md)
+- [docs/En/Policies/En_./Policies/En_THIRD_PARTY_NOTICES.md](../../docs/En/Policies/En_./Policies/En_THIRD_PARTY_NOTICES.md)
+- [docs/En/Reference/Architecture/En_root-./Reference/Architecture/En_root-index_info.md](../../docs/En/Reference/Architecture/En_root-./Reference/Architecture/En_root-index_info.md)
 
 ## Language-specific documentation
 
 ### Russian version
 
-- [CHANGELOG_PREP.md](./En_CHANGELOG_PREP.md) · [English](../En/CHANGELOG_PREP.md)
-- [COMMANDS_REFERENCE.md](./En_COMMANDS_REFERENCE.md) · [English](../En/COMMANDS_REFERENCE.md)
-- [COMMUNITY_CHARTER.md](./En_COMMUNITY_CHARTER.md) · [English](../En/COMMUNITY_CHARTER.md)
-- [CONTEXT_MANAGER.md](./En_CONTEXT_MANAGER.md) · [English](../En/CONTEXT_MANAGER.md)
-- [CONTRIBUTOR_DCO.md](./En_CONTRIBUTOR_DCO.md) · [English](../En/CONTRIBUTOR_DCO.md)
-- [FOC_THHO_OVERVIEW.md](./En_FOC_THHO_OVERVIEW.md) · [English](../En/FOC_THHO_OVERVIEW.md)
-- [LICENSING_POLICY.md](./En_LICENSING_POLICY.md) · [English](../En/LICENSING_POLICY.md)
-- [LLM_OLLAMA_SETUP.md](./En_LLM_OLLAMA_SETUP.md) · [English](../En/LLM_OLLAMA_SETUP.md)
-- [LLM_PROVIDER_GUIDE.md](./En_LLM_PROVIDER_GUIDE.md) · [English](../En/LLM_PROVIDER_GUIDE.md)
-- [LLM_PROVIDER_MATRIX.md](./En_LLM_PROVIDER_MATRIX.md) · [English](../En/LLM_PROVIDER_MATRIX.md)
-- [LLM_READINESS_REPORT.md](./En_LLM_READINESS_REPORT.md) · [English](../En/LLM_READINESS_REPORT.md)
-- [MINOR_CONTRIBUTORS_POLICY.md](./En_MINOR_CONTRIBUTORS_POLICY.md) · [English](../En/MINOR_CONTRIBUTORS_POLICY.md)
-- [NAME_BRAND_POLICY.md](./En_NAME_BRAND_POLICY.md) · [English](../En/NAME_BRAND_POLICY.md)
-- [PATCH_README.md](./En_PATCH_README.md) · [English](../En/PATCH_README.md)
-- [PREPARATION_STATUS_UPDATE.md](./En_PREPARATION_STATUS_UPDATE.md) · [English](../En/PREPARATION_STATUS_UPDATE.md)
-- [PROJECT_STATUS.md](./En_PROJECT_STATUS.md) · [English](../En/PROJECT_STATUS.md)
-- [RELEASE_AND_SECURITY_PROCESS.md](./En_RELEASE_AND_SECURITY_PROCESS.md) · [English](../En/RELEASE_AND_SECURITY_PROCESS.md)
-- [REPOSITORY_AUDIT.md](./En_REPOSITORY_AUDIT.md) · [English](../En/REPOSITORY_AUDIT.md)
-- [REPOSITORY_FILE_INDEX.md](./En_REPOSITORY_FILE_INDEX.md) · [English](../En/REPOSITORY_FILE_INDEX.md)
-- [THIRD_PARTY_MATERIALS_POLICY.md](./En_THIRD_PARTY_MATERIALS_POLICY.md) · [English](../En/THIRD_PARTY_MATERIALS_POLICY.md)
-- [TOOL_CALLING_INTEGRATION.md](./En_TOOL_CALLING_INTEGRATION.md) · [English](../En/TOOL_CALLING_INTEGRATION.md)
-- [Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md](./Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md) · [English](../En/Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md)
-- [VISION_DESKTOP_GUIDE.md](./En_VISION_DESKTOP_GUIDE.md) · [English](../En/VISION_DESKTOP_GUIDE.md)
+- [CHANGELOG_PREP.md](./En_CHANGELOG_PREP.md) · [English](../En/En_CHANGELOG_PREP.md)
+- [COMMANDS_REFERENCE.md](./En_COMMANDS_REFERENCE.md) · [English](../En/En_COMMANDS_REFERENCE.md)
+- [COMMUNITY_CHARTER.md](./En_COMMUNITY_CHARTER.md) · [English](../En/En_COMMUNITY_CHARTER.md)
+- [CONTEXT_MANAGER.md](./En_CONTEXT_MANAGER.md) · [English](../En/En_CONTEXT_MANAGER.md)
+- [CONTRIBUTOR_DCO.md](./En_CONTRIBUTOR_DCO.md) · [English](../En/En_CONTRIBUTOR_DCO.md)
+- [FOC_THHO_OVERVIEW.md](./En_FOC_THHO_OVERVIEW.md) · [English](../En/En_FOC_THHO_OVERVIEW.md)
+- [LICENSING_POLICY.md](./En_LICENSING_POLICY.md) · [English](../En/En_LICENSING_POLICY.md)
+- [LLM_OLLAMA_SETUP.md](./En_LLM_OLLAMA_SETUP.md) · [English](../En/En_LLM_OLLAMA_SETUP.md)
+- [LLM_PROVIDER_GUIDE.md](./En_LLM_PROVIDER_GUIDE.md) · [English](../En/En_LLM_PROVIDER_GUIDE.md)
+- [LLM_PROVIDER_MATRIX.md](./En_LLM_PROVIDER_MATRIX.md) · [English](../En/En_LLM_PROVIDER_MATRIX.md)
+- [LLM_READINESS_REPORT.md](./En_LLM_READINESS_REPORT.md) · [English](../En/En_LLM_READINESS_REPORT.md)
+- [MINOR_CONTRIBUTORS_POLICY.md](./En_MINOR_CONTRIBUTORS_POLICY.md) · [English](../En/En_MINOR_CONTRIBUTORS_POLICY.md)
+- [NAME_BRAND_POLICY.md](./En_NAME_BRAND_POLICY.md) · [English](../En/En_NAME_BRAND_POLICY.md)
+- [PATCH_README.md](./En_PATCH_README.md) · [English](../En/En_PATCH_README.md)
+- [PREPARATION_STATUS_UPDATE.md](./En_PREPARATION_STATUS_UPDATE.md) · [English](../En/En_PREPARATION_STATUS_UPDATE.md)
+- [PROJECT_STATUS.md](./En_PROJECT_STATUS.md) · [English](../En/En_PROJECT_STATUS.md)
+- [RELEASE_AND_SECURITY_PROCESS.md](./En_RELEASE_AND_SECURITY_PROCESS.md) · [English](../En/En_RELEASE_AND_SECURITY_PROCESS.md)
+- [REPOSITORY_AUDIT.md](./En_REPOSITORY_AUDIT.md) · [English](../En/En_REPOSITORY_AUDIT.md)
+- [REPOSITORY_FILE_INDEX.md](./En_REPOSITORY_FILE_INDEX.md) · [English](../En/En_REPOSITORY_FILE_INDEX.md)
+- [THIRD_PARTY_MATERIALS_POLICY.md](./En_THIRD_PARTY_MATERIALS_POLICY.md) · [English](../En/En_THIRD_PARTY_MATERIALS_POLICY.md)
+- [TOOL_CALLING_INTEGRATION.md](./En_TOOL_CALLING_INTEGRATION.md) · [English](../En/En_TOOL_CALLING_INTEGRATION.md)
+- [Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md](./Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md) · [English](../En/Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md)
+- [VISION_DESKTOP_GUIDE.md](./En_VISION_DESKTOP_GUIDE.md) · [English](../En/En_VISION_DESKTOP_GUIDE.md)
 
 ### English version
 
@@ -89,13 +89,13 @@ This index explains what each tracked file is for. It describes file purpose, no
 - [REPOSITORY_FILE_INDEX.md](./En_REPOSITORY_FILE_INDEX.md) · [Русский](../Ru/Ru_REPOSITORY_FILE_INDEX.md)
 - [THIRD_PARTY_MATERIALS_POLICY.md](./En_THIRD_PARTY_MATERIALS_POLICY.md) · [Русский](../Ru/Ru_THIRD_PARTY_MATERIALS_POLICY.md)
 - [TOOL_CALLING_INTEGRATION.md](./En_TOOL_CALLING_INTEGRATION.md) · [Русский](../Ru/Ru_TOOL_CALLING_INTEGRATION.md)
-- [Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md](./Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md) · [Русский](../Ru/Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md)
+- [Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md](./Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md) · [Русский](../Ru/Tokenizer_Lab/Ru_STAGE2_SOURCE_FINDINGS.md)
 - [VISION_DESKTOP_GUIDE.md](./En_VISION_DESKTOP_GUIDE.md) · [Русский](../Ru/Ru_VISION_DESKTOP_GUIDE.md)
 
 ## Tokenizer Lab documentation
 
 - [Calibration log (RU/EN)](../../docs/En/Tokenizer_Lab/En_CALIBRATION_LOG.md)
-- [Source findings (RU/EN)](../../Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md)
+- [Source findings (RU/EN)](./Tokenizer_Lab/En_STAGE2_SOURCE_FINDINGS.md)
 - [Merge-table provenance](../../docs/En/Tokenizer_Lab/En_MERGE_TABLE_PROVENANCE.md)
 
 ## Configuration and runtime folders
@@ -147,7 +147,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 ### Entry point
 - `src/index.js` — Composes components, wires dependencies, registers actions and commands, and starts the application.
-- `src/docs/En/Reference/Architecture/En_root-index_info.md` — Detailed guide to initialization order and component relationships.
+- `src/docs/En/Reference/Architecture/En_root-./Reference/Architecture/En_root-index_info.md` — Detailed guide to initialization order and component relationships.
 
 ### Knowledge
 - `docs/En/Reference/Components/Knowledge/En_Knowled_info.md` — Guide to the knowledge engine and context construction.
