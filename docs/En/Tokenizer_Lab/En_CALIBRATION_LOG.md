@@ -520,3 +520,28 @@ This measured result means that changing the merge-priority source alone did not
 The next isolated factor is whole-fragment vocabulary lookup. A separate script, `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs`, has been added with `with-lookup` (current Lab behavior) and `without-lookup` (skip lookup before byte-level BPE) modes. Both modes retain the same Lab pre-tokenizer, eligible merge candidates, and `merge-index` priority; the `with-lookup` baseline is checked against `TekkenBpeLab.countText()`. The script is published but has not yet been run locally. No numeric results for it are recorded pending the user's run.
 
 This remains Lab-only: its counts are not production spans or production token IDs. The pre-tokenization path remains a separate candidate; the cause of +2/+7 is not established. The production tokenizer and default Lab behavior were not changed; `config/llm.json` remains `enabled: false`.
+
+
+## 2026-12-23 — whole-fragment lookup measured; pre-tokenization comparison added
+
+The user ran `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs` locally. All five fragments returned equal counts in `with-lookup` and `without-lookup`, with delta 0; the built-in Lab default-baseline check passed in every case:
+
+- Full System body, long fixture: 188/188.
+- Full User body, long fixture: 10/10.
+- Full System body, multiline fixture: 13/13.
+- Full User body, multiline fixture: 94/94.
+- First line of long System: 162/162.
+
+This is a bounded negative result: whole-fragment lookup does not explain the production count differences on these five fragments under the experiment's conditions. Together with the previously measured merge-priority delta 0 on the same five fragments, both factors are excluded as standalone explanations for these observations. This is not universal proof for all inputs. The confirmed implementation difference remains in the pre-tokenization path; its causal contribution to +2/+7 is not yet proven.
+
+The exports of `src/llm/tokenizers/tekken-v13.js` were checked again:
+
+- `splitPreservingMatches(text, pattern)` is exported and returns an array of non-empty text pieces while preserving the original text.
+- `splitGpt2Custom(text)` is exported and also returns an array of pieces.
+- There is no public function that returns the final spans from the complete production pipeline. `#preTokenizerPatterns` and `#countPiece()` remain private; `countText()` returns a count only.
+- The new script composes the actual exported production helper functions in the same order used by `countText()`, with the three regex stages checked against the constructor's private source literals. This is a composition of real production helpers with source-verified pattern constants, not a call to a public full-pipeline spans method. The resulting pieces are not represented as output from a public production spans API.
+- BPE for those pieces is performed by Lab through `encodeTextWithPattern()`, one span per call. This is Lab BPE with merge-index priority, not production BPE and not production token IDs.
+
+Added `Tokenizer_Lab/experiment_pretokenization_compare.cjs`. For the same five prior fragments, it prints production `countText()`, production-helper composition + Lab BPE, and three Lab-only variants: original `asset.config.pattern` without collapse, compatibility pattern without collapse, and compatibility pattern with category collapse. Each mode prints its count and delta against the production count; raw compatibility mode is also checked against `TekkenBpeLab.countText()`.
+
+The new experiment is published but has not yet been run locally by the user. No numbers are recorded until actual output is provided. The script makes no Ollama request, performs no generation, and does not change `num_ctx`. No Lab variant result is production spans or production token IDs. The +2/+7 cause is not claimed as proven. The production tokenizer and default Lab behavior were not changed; `config/llm.json` remains `enabled: false`.

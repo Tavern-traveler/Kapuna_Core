@@ -420,3 +420,12 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 
 - Исправлено преобладание кириллицы в `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md`, выявленное проверкой `documentation-bilingual.test.js` (проверка № 105).
 - Изменено только языковое оформление русского текста; техническое содержание, числовые значения, хеши, перечни коммитов, результаты CI и выводы сохранены без изменений. Производственный код не менялся.
+
+
+## 2026-12-23 — измерен whole-fragment lookup; добавлен pre-tokenization experiment
+
+- Зафиксирован пользовательский локальный результат `experiment_whole_fragment_lookup.cjs`: delta 0 на всех пяти фрагментах (188/188, 10/10, 13/13, 94/94 и 162/162); Lab default baseline прошёл во всех случаях.
+- Вместе с ранее измеренным merge-priority delta 0 оба фактора исключены как самостоятельное объяснение этих пяти наблюдений. Это ограниченный результат, не универсальное доказательство; pre-tokenization остаётся подтверждённым различием кода и кандидатом на объяснение +2/+7, но причинность не доказана.
+- Проверены экспорты production tokenizer: `splitPreservingMatches` и `splitGpt2Custom` возвращают массивы частей, но полного публичного метода выдачи spans всего pipeline нет; regex-стадии хранятся в приватном поле. Новый скрипт использует реальные экспортированные helpers с pattern literals, сверенными с исходником, и явно обозначает этот режим как композицию helpers, а не публичный full-pipeline API.
+- Добавлен `Tokenizer_Lab/experiment_pretokenization_compare.cjs`: production-helper composition + Lab BPE и три Lab-only варианта (исходный Tekken pattern без collapse, compatibility pattern без collapse, compatibility pattern с category collapse). Новый эксперимент ожидает локального запуска; его чисел в документации нет.
+- Скрипт не вызывает Ollama, не генерирует, не меняет `num_ctx`. Production-код и стандартное поведение Lab не менялись; `config/llm.json` остаётся `enabled: false`.

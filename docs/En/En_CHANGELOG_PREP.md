@@ -425,3 +425,12 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 
 - Corrected Cyrillic dominance in `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md` after `documentation-bilingual.test.js` test #105 detected the language-balance violation.
 - Only the Russian prose wording was changed; technical content, numbers, hashes, commit lists, CI results, and conclusions remain unchanged. No production code was changed.
+
+
+## 2026-12-23 — whole-fragment lookup measured; pre-tokenization experiment added
+
+- Recorded the user's local `experiment_whole_fragment_lookup.cjs` result: delta 0 on all five fragments (188/188, 10/10, 13/13, 94/94, and 162/162); the Lab default baseline passed in every case.
+- Together with the previously measured merge-priority delta 0, both factors are excluded as standalone explanations for these five observations. This is bounded evidence, not universal proof; pre-tokenization remains a confirmed code-path difference and a candidate explanation for +2/+7, but causality is not proven.
+- Audited production tokenizer exports: `splitPreservingMatches` and `splitGpt2Custom` return arrays of pieces, but there is no public full-pipeline spans method; regex stages are held in a private field. The new script uses the actual exported helpers with pattern literals checked against source and labels this as helper composition, not a public full-pipeline API.
+- Added `Tokenizer_Lab/experiment_pretokenization_compare.cjs`: production-helper composition + Lab BPE and three Lab-only variants (original Tekken pattern without collapse, compatibility pattern without collapse, and compatibility pattern with category collapse). The new experiment is pending local execution; no experiment numbers are documented.
+- The script does not call Ollama, generate, or change `num_ctx`. Production code and default Lab behavior remain unchanged; `config/llm.json` remains `enabled: false`.
