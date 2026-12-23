@@ -261,13 +261,13 @@ GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actio
 
 В Tokenizer Lab зафиксированы подтверждённое различие завершающего LF, фактический выбор Tekken для Mistral 3 в Ollama, приоритеты merge-пар GGUF, проверка merge-таблицы и точное совпадение token ID в 343/343 случаях с активным runner Ollama на проверенном корпусе. Калибровка production prompt counter остаётся открытой (+2/+7); универсальное совпадение prompt/template не заявляется.
 
-## Обновление parity Stage 2
+## Обновление проверки совпадения токенизатора — этап 2
 
 Сравнивает точные prompt token ID с активным Ollama runner для четырёх калиброванных fixtures с явным System.
 Сравнивает все 343 случая диагностического корпуса с endpoint /tokenize активного llama.cpp runner через нативный compatibility splitter.
 Аудит закреплённых исходников Ollama/llama.cpp и результаты live runtime parity для 343 случаев.
 
-Четыре prompt fixtures совпали точно; полный корпус — 343/343 exact token-ID matches, 0 расхождений против активного runner Ollama 0.32.6. Это закрывает только рубеж tokenization parity Stage 2 для проверенного корпуса/runtime. Production-токенизатор не изменён; полная parity chat template и интеграция через приложение Kapuna_Core остаются отдельными рубежами.
+Четыре контрольных сценария prompt совпали точно; весь корпус — 343/343 точных совпадений token ID, 0 расхождений с активной средой Ollama 0.32.6. Это закрывает только рубеж совпадения токенизации для проверенного корпуса и runtime. Рабочий токенизатор не изменён; полное совпадение шаблона chat и интеграция через приложение Kapuna_Core остаются отдельными рубежами.
 
 ## Статус калибровки prompt count
 
