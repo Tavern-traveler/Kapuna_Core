@@ -221,3 +221,12 @@ GitHub Actions Tests #366 успешно завершился для докум�
 Скрипт обращается только к локальным адресам `127.0.0.1`, использует runner port через `--runner-port` или Windows auto-detection, не вызывает `/api/chat`, не генерирует токены, не меняет `num_ctx` и не запускается в CI. Новый файл можно проверить локально через `python -m py_compile Tokenizer_Lab/diagnose_production_prompt_delta.py` (Python 3.11+). CI workflow намеренно не изменялся.
 
 Предыдущая laboratory parity **343/343** остаётся proxy-результатом для проверенного корпуса, а не доказательством правильности production prompt counter. Наблюдаемые production deltas **+2** для длинного System и **+7** для многострочного User остаются открытыми. Production tokenizer и prompt-count logic не изменялись. Следующий шаг — локальный запуск пользователем; фактические результаты будут записаны отдельной записью после получения вывода.
+
+
+### 2026-12-23 — Production countText read-only analysis
+
+- Добавлены парные RU/EN документы с анализом production pre-tokenization, Unicode handling, vocabulary-rank BPE priority, отсутствия whole-fragment lookup и отличий lab.
+- Исправлен предыдущий breakdown: production prompt assembly считает BOS + четыре control special tokens (5 framing tokens), но не добавляет terminal LF. Прежнее «framing 4» было ошибочно выведено из отдельного count LF; −1 относится к отсутствующему terminal LF.
+- Локальные результаты: lab ↔ active Ollama exact 204/204 и 113/113; production prompt count 206 (+2) и 120 (+7). Lab IDs — proxy, не production IDs.
+- Добавлен offline chunk diagnostic \`Tokenizer_Lab/analyze_production_count_delta.py\`: line/lexical chunks, lab/production counts, first positive delta and context. Суммы chunk counts не равны обязательно whole-body count: chunk boundaries reset tokenization.
+- Причинный вклад priority source, whole-fragment lookup и pre-tokenizer segmentation пока гипотетический. Production tokenizer unchanged; prompt counter open; \`config/llm.json\` остаётся \`enabled: false\`.

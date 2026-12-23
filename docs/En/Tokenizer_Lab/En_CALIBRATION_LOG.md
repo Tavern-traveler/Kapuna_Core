@@ -484,3 +484,12 @@ Output includes the escaped prompt and exact UTF-8 bytes in hex, both complete I
 The script contacts only local `127.0.0.1` endpoints, accepts `--runner-port` or uses Windows auto-detection, does not call `/api/chat`, does not generate tokens, does not change `num_ctx`, and is not run in CI. The new file can be checked locally with `python -m py_compile Tokenizer_Lab/diagnose_production_prompt_delta.py` (Python 3.11+). The CI workflow was intentionally left unchanged.
 
 The previous laboratory parity result of **343/343** remains a proxy result for the tested corpus, not proof that the production prompt counter is correct. The observed production deltas of **+2** for long System and **+7** for multi-line User remain open. No production tokenizer or prompt-count logic was changed. The next step is a local user run; actual results will be recorded separately after the output is available.
+
+
+### 2026-12-23 — Production countText read-only analysis
+
+- Added paired RU/EN analysis documents covering production pre-tokenization, Unicode handling, vocabulary-rank BPE priority, missing whole-fragment lookup, and lab differences.
+- Corrected the previous breakdown: production prompt assembly counts BOS + four control special tokens (5 framing tokens), but does not append terminal LF. The previous “framing 4” was incorrectly derived from a separate LF count; −1 belongs to the missing terminal LF.
+- Local results: lab ↔ active Ollama exact 204/204 and 113/113; production prompt counts 206 (+2) and 120 (+7). Lab IDs are a proxy, not production IDs.
+- Added offline chunk diagnostic \`Tokenizer_Lab/analyze_production_count_delta.py\`: line/lexical chunks, lab/production counts, first positive delta and context. Chunk counts need not sum to whole-body counts because boundaries reset tokenization.
+- Causal contributions from priority source, whole-fragment lookup, and pre-tokenizer segmentation remain hypotheses. Production tokenizer unchanged; prompt counter open; \`config/llm.json\` remains \`enabled: false\`.

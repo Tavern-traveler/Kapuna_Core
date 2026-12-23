@@ -377,3 +377,10 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 
 - Documentation commit `9f1ab72883ef0690bebb04c832305f397aef9be4` passed GitHub Actions [Tests #768](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51338553158), Run ID `51338553158`: **692/692 on Windows and 692/692 on Ubuntu**, 0 failures and 0 skips; token-ID parity **343/343** on both platforms.
 - The Windows target-volume storage check passed. Changes were documentation-only; source code, tests, configuration, and workflows were not modified.
+
+
+### 2026-12-23 — Read-only production countText analysis
+
+- Added paired RU/EN analysis and a local offline chunk diagnostic for the two problematic prompt fixtures.
+- Corrected the breakdown: production prompt assembly counts five framing tokens but does not append terminal LF; the previous framing count of 4 was incorrect. The specific causes of +2/+7 are not yet proven.
+- Production tokenizer/runtime unchanged; the prompt-counter issue remains open; LLM configuration remains disabled.
