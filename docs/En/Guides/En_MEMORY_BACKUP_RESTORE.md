@@ -95,7 +95,7 @@ GitHub Actions validates behaviour on a Windows runner, but that does not replac
 Run the safe check in an existing directory on the target volume:
 
 ```powershell
-npm run memory:windows:verify -- "E:\Mukku_AI\Kapuna_Core"
+npm run memory:windows:verify -- "<path to a directory on the target Windows volume>"
 ```
 
 The check creates a unique temporary subdirectory inside the selected directory, creates test stores, performs replacement writes over existing files, closes and reopens the stores, verifies integrity, and checks that no `.tmp`/`.lock` files remain. It then removes only its own test subdirectory. Real user memory files are never opened or modified.
