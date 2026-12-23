@@ -110,7 +110,7 @@ No production source code, model configuration, Ollama `num_ctx`, or real LLM ac
 
 ## 9. Merge-table asset preservation / Сохранение merge-таблицы
 
-The complete original merge-table export is committed as byte-exact ordered parts. The assembly script verifies SHA-256 `7663C1C25DB059ED473AB21D85BA53F3DF50C48747296737990F0CFABE58AE30` and 269,443 records before writing the reconstructed JSON. See [MERGE_TABLE_PROVENANCE.md](MERGE_TABLE_PROVENANCE.md).
+The complete original merge-table export is committed as byte-exact ordered parts. The assembly script verifies SHA-256 `7663C1C25DB059ED473AB21D85BA53F3DF50C48747296737990F0CFABE58AE30` and 269,443 records before writing the reconstructed JSON. See [MERGE_TABLE_PROVENANCE.md](En_MERGE_TABLE_PROVENANCE.md).
 
 ## 10. First isolated lab implementation / Первая изолированная лабораторная реализация
 
