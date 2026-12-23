@@ -333,3 +333,108 @@ test('working-memory rename failure preserves the previous file and allows a lat
     assert.equal(recovered.content, 'Успешное повторное обновление');
     assert.equal(store.verifyIntegrity().isValid, true);
 });
+
+test('working-memory temporary snapshot is synced and closed before rename', async t => {
+    const { store, directory } = await createStore(t);
+    const filePath = path.join(directory, 'working-memory.json');
+    const originalOpen = fs.open;
+    const originalRename = fs.rename;
+    const operations = [];
+
+    t.mock.method(fs, 'open', async (...args) => {
+        const [target, flags] = args;
+        const handle = await originalOpen(...args);
+        if (
+            flags === 'r+' &&
+            String(target).startsWith(`${filePath}.`) &&
+            String(target).endsWith('.tmp')
+        ) {
+            return {
+                sync: async () => {
+                    operations.push('sync');
+                    return handle.sync();
+                },
+                close: async () => {
+                    operations.push('close');
+                    return handle.close();
+                }
+            };
+        }
+        return handle;
+    });
+
+    t.mock.method(fs, 'rename', async (...args) => {
+        operations.push('rename');
+        return originalRename(...args);
+    });
+
+    await store.add({
+        kind: 'context',
+        content: 'Данные должны быть синхронизированы до замены.',
+        source: 'Тест'
+    }, META);
+
+    assert.deepEqual(operations, ['sync', 'close', 'rename']);
+    assert.equal(store.verifyIntegrity().isValid, true);
+});
+
+test('working-memory sync failure preserves the previous snapshot and allows retry', async t => {
+    const { store, directory } = await createStore(t);
+    const filePath = path.join(directory, 'working-memory.json');
+    const stable = await store.add({
+        kind: 'task',
+        content: 'Стабильная запись до sync.',
+        source: 'Тест'
+    }, META);
+    const originalRaw = await fs.readFile(filePath, 'utf8');
+    const originalOpen = fs.open;
+    let failNextSync = true;
+
+    t.mock.method(fs, 'open', async (...args) => {
+        const [target, flags] = args;
+        const handle = await originalOpen(...args);
+        if (
+            flags === 'r+' &&
+            String(target).startsWith(`${filePath}.`) &&
+            String(target).endsWith('.tmp')
+        ) {
+            return {
+                sync: async () => {
+                    if (failNextSync) {
+                        failNextSync = false;
+                        const error = new Error('simulated working-memory sync failure');
+                        error.code = 'EIO';
+                        throw error;
+                    }
+                    return handle.sync();
+                },
+                close: (...closeArgs) => handle.close(...closeArgs)
+            };
+        }
+        return handle;
+    });
+
+    await assert.rejects(
+        () => store.add({
+            kind: 'note',
+            content: 'Эта запись не должна сохраниться.',
+            source: 'Тест'
+        }, META),
+        error => error.code === 'EIO'
+    );
+
+    assert.equal(await fs.readFile(filePath, 'utf8'), originalRaw);
+    assert.deepEqual((await store.list()).map(item => item.id), [stable.id]);
+    assert.deepEqual(await fs.readdir(directory), ['working-memory.json']);
+
+    const recovered = await store.add({
+        kind: 'note',
+        content: 'Повтор после ошибки sync.',
+        source: 'Тест'
+    }, META);
+
+    assert.ok(recovered.id);
+    assert.equal(store.verifyIntegrity().isValid, true);
+    assert.deepEqual(await fs.readdir(directory), ['working-memory.json']);
+});
+
