@@ -445,3 +445,11 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Это композиция экспортированных production helpers с source-verified regex stages и последующим Lab BPE, а не прямой вызов публичного production spans API. Lab spans/counts не являются production token IDs.
 - Отсутствующий terminal LF в production prompt assembly — отдельный, уже известный фактор **−1 на полном prompt**, не относящийся к body fragments. Более раннее значение **165** для первой строки long System и текущее **164** отмечены как наблюдение возможной разницы границы chunk (LF включён/исключён); для текущего запуска записано 164.
 - Production tokenizer и counter не менялись; исправление не применялось и требует отдельного согласования. Production prompt counter остаётся открытым до такого исправления. `config/llm.json` остаётся `enabled: false`; настройки Ollama и `num_ctx` не менялись.
+
+
+## 2026-12-23 — записан локальный результат span-by-span pre-tokenization diff
+
+- Зафиксированы пять результатов span-diff: полный long System — 109/106 spans, первый diff index 1; полный multiline System — 9/8, index 1; первая строка long System — 92/90, index 1; полный multiline User — 61/58, index 9; полный long User — 6/6, последовательности идентичны.
+- Локализованы конкретные границы: production-side composition разделяет `" —"` на `" "` + `"—"`, а `".\\n"` на `"."` + `"\\n"`; Lab compatibility + category collapse сохраняет эти пары вместе. На измеренных fixtures это объясняет body delta +3 для long System и +7 для multiline User.
+- Production-side spans — композиция экспортированных helpers и source-verified private regex stages, не публичный production spans API; Lab spans не являются production spans или production token IDs. Предыдущее наблюдение 165 против 164 для первой строки long System сохранено как различие chunk-подсчёта, не меняющее вывод.
+- Production tokenizer не изменён; исправление не применялось и требует отдельного согласования. Production prompt counter остаётся открытым. `config/llm.json` остаётся `enabled: false`; настройки Ollama и `num_ctx` не менялись.

@@ -306,3 +306,36 @@ GitHub Actions Tests #366 успешно завершился для докум�
 Наблюдение о границе фрагмента: более ранняя chunk-диагностика сообщала **165** для первой строки long System, тогда как текущий запуск сообщает **164**. Вероятное объяснение — включение или исключение завершающего перевода строки на границе chunk; точная причина этим сравнением отдельно не установлена. Для текущей таблицы сохранено непосредственно измеренное значение **164**. Это расхождение не меняет вывода по pre-tokenization для пяти body fragments.
 
 Production tokenizer и production prompt counter не изменялись. Исправление не выполнялось и не предлагается в рамках этой записи; оно требует отдельного явно согласованного шага. Production prompt counter остаётся открытой задачей до отдельного согласованного исправления. `config/llm.json` остаётся с `enabled: false`; настройки Ollama и `num_ctx` не менялись.
+
+
+### 2026-12-23 — локальный span-by-span diff pre-tokenization
+
+Пользователь локально запустил `Tokenizer_Lab/experiment_span_diff.cjs`. Скрипт сравнил последовательности spans по индексам для пяти фрагментов. Зафиксированы следующие результаты:
+
+| Фрагмент | Production-helper composition spans | Lab spans | Первый различающийся индекс |
+|---|---:|---:|---:|
+| Полный System, long fixture | 109 | 106 | 1 |
+| Полный System, multiline fixture | 9 | 8 | 1 |
+| Первая строка long System | 92 | 90 | 1 |
+| Полный User, multiline fixture | 61 | 58 | 9 |
+| Полный User, long fixture | 6 | 6 | последовательности идентичны |
+
+Конкретные различия в начале System-фрагментов (индекс 0 совпадает: `"Ты"`):
+
+- Индекс 1: production-helper composition возвращает `" "`, Lab — `" —"`.
+- Индекс 2: production-helper composition возвращает `"—"`, Lab — `" Карина"`.
+
+В multiline User (индекс 8 совпадает: `" корректно"`):
+
+- Индекс 9: production-helper composition возвращает `"."`, Lab — `".\\n"`.
+- Индекс 10: production-helper composition возвращает `"\\n"`, Lab — `"Список"`.
+
+**Локализованный шаблон различия:** production-side composition разделяет последовательность пробел + em dash (`" —"`) на отдельные spans `" "` и `"—"`, а точку + LF (`".\\n"`) — на `"."` и `"\\n"`. Lab compatibility pattern с category collapse сохраняет каждую из этих последовательностей в одном span; в измеренном сравнении Lab/Ollama они остаются объединёнными. Полный User длинного fixture совпал полностью (6/6 spans).
+
+На измеренных фрагментах это различие pre-tokenization segmentation объясняет body count delta **+3** для полного long System и **+7** для полного multiline User, наблюдавшиеся в предыдущем сравнении. Вывод ограничен этими fixtures и данным диагностическим сравнением; он не является универсальной гарантией для любых текстов.
+
+Методологическая граница: production-side spans — диагностическая композиция экспортированных production helpers и source-verified private regex stages. Это не публичный API полного production pipeline и не прямое чтение внутренних production spans. Lab spans не являются production spans или production token IDs.
+
+Отдельно сохраняется прежнее наблюдение: более ранняя chunk-диагностика сообщала 165 для первой строки long System, а последующее сравнение countText — 164. Текущий span-diff выводит 92 production-helper composition spans и 90 Lab spans для первой строки. Разница 165/164 относится к прежнему подсчёту chunk и не меняет локализованный шаблон segmentation.
+
+Production tokenizer и production prompt counter не изменялись. Исправление не применялось; его реализация требует отдельного явно согласованного шага. Production prompt counter остаётся открытой задачей до отдельного согласованного исправления. `config/llm.json` остаётся с `enabled: false`; настройки Ollama и `num_ctx` не менялись.

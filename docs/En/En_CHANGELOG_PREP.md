@@ -450,3 +450,11 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - This is a composition of exported production helpers with source-verified regex stages followed by Lab BPE, not a direct call to a public production spans API. Lab spans/counts are not production token IDs.
 - The missing terminal LF in production prompt assembly is a separate, already-known **−1 factor on the full prompt**, not on the body fragments. The earlier **165** and current **164** values for the first line of long System are recorded as a possible chunk-boundary difference (trailing LF included/excluded); the current run's measured value, 164, is recorded here.
 - The production tokenizer and counter were not changed; no fix was applied, and a fix requires separate agreement. The production prompt counter remains open until such a fix. `config/llm.json` remains `enabled: false`; Ollama settings and `num_ctx` were not changed.
+
+
+## 2026-12-23 — local span-by-span pre-tokenization diff recorded
+
+- Recorded five span-diff results: full long System — 109/106 spans, first diff at index 1; full multiline System — 9/8, index 1; first line of long System — 92/90, index 1; full multiline User — 61/58, index 9; full long User — 6/6, identical sequences.
+- Localized the concrete boundaries: production-side composition splits `" —"` into `" "` + `"—"`, and `".\\n"` into `"."` + `"\\n"`; Lab compatibility + category collapse keeps each pair together. On the measured fixtures, this explains the +3 body delta for long System and +7 for multiline User.
+- Production-side spans are a composition of exported helpers and source-verified private regex stages, not a public production spans API; Lab spans are not production spans or production token IDs. The earlier 165 vs 164 observation for the first line of long System remains documented as a chunk-count difference that does not change the conclusion.
+- The production tokenizer was not changed; no fix was applied, and a fix requires separate agreement. The production prompt counter remains open. `config/llm.json` remains `enabled: false`; Ollama settings and `num_ctx` were not changed.
