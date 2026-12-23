@@ -1,6 +1,6 @@
 # Kapuna_Core
 
-[🇷🇺 Русский](README.md) | [🇬🇧 English](README.en.md)
+[🇷🇺 Русский](README.md) | [🇬🇧 English](En_README.md)
 
 **Kapuna_Core** — независимое экспериментальное ядро персонального ИИ-помощника **Карина Хитори**.
 
