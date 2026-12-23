@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node src/index.js",
     "test": "node --test",
-    "start:mock": "node src/index.js --llm-config=config/llm.mock.json"
+    "start:mock": "node src/index.js --llm-config=config/llm.mock.json",
+    "memory:backup:verify": "node scripts/validate-memory-backup.js",
+    "memory:windows:verify": "node scripts/verify-windows-memory-storage.js"
   },
   "engines": {
     "node": ">=22.0.0"
