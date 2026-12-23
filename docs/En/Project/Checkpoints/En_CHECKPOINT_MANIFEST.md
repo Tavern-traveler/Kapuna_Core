@@ -1,3 +1,17 @@
+#### 2026-12-23 — Lab-only span-by-span pre-tokenization diff, COMMIT 1 CI
+
+- **COMMIT 1:** `46654e6fb4b374695fb1c8b054c924ff2420468f`. Changed only `Tokenizer_Lab/experiment_span_diff.cjs` and the paired RU/EN changelogs. The script compares, by index, the five fixture span lists from the exported-production-helper composition and from the Lab compatibility-pattern + category-collapse path. It prints list lengths, the first differing index, and the previous/current/next span text; identical lists are reported explicitly.
+- Production-side diagnostic spans are composed from exported `splitPreservingMatches()` and `splitGpt2Custom()` plus source-verified private regex stages. There is no public full-pipeline production spans API; these must not be described as direct production spans. Lab spans are diagnostic output, not production spans or token IDs.
+- The user has **not** run the span-diff script locally. No new span-diff numbers and no specific differing rule are recorded. The cause of the body count delta is confirmed at the pre-tokenization level for the previously measured fragments, but the particular rule/segment causing it is not yet localized. Local span-diff output is pending.
+- Exact-head GitHub Actions **Tests #798**, real Run ID **`51407557601`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51407557601), tested COMMIT 1 HEAD `46654e6fb4b374695fb1c8b054c924ff2420468f` — **success**.
+- Windows / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; token-ID parity **343/343**; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; token-ID parity **343/343**; the Windows-only storage replacement check was skipped as platform-specific.
+- The native compatibility-regex diagnostic reported **35 mismatches** on each platform. This is informational and configured with `continue-on-error: true`; both jobs and the workflow succeeded. The span-diff script itself is a user-run local diagnostic and was not executed by this CI run.
+- Pre-tokenization remains the confirmed cause of the body delta in the tested fragments; merge priority and whole-fragment lookup were excluded as standalone explanations by the earlier measured experiments. The specific differing pre-tokenization rule is still unknown.
+- No production tokenizer, prompt counter, prompt assembly, workflow, or runtime behavior was changed. No fix was applied; a fix requires separate explicit agreement. The production prompt counter remains open. The missing terminal LF remains a separate known full-prompt factor. `config/llm.json` was verified to remain `enabled: false`; Ollama settings and `num_ctx` were not changed.
+- **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1, exact-head CI #798, and its results.
+- The DCO trailers for COMMIT 1 and this COMMIT 2 were added through GitHub API web-operations, not local `git commit -s` commands.
+
 # Checkpoint Manifest
 
 ### 1. Current verification
