@@ -80,7 +80,7 @@ The documentation checkpoint `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` passed G
 - The workflow now includes a separate safe file-replacement check on the Windows runner. It uses RUNNER_TEMP; this validates the script in CI but does not replace execution on the user's actual storage volume.
 ## Final Windows-runner and CI verification — 2026-12-23
 
-- GitHub Actions [Tests #51282433054](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51282433054) completed successfully at HEAD 19d47ea27e3628ada992a1b27934a22bc30722c0.
+- GitHub Actions [Tests #51283112047](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283112047) completed successfully at HEAD c566a4c4fb94da3394e63011906cd0f9f32cbea0.
 - Windows / Node.js 22: **671/671**, 0 failures, 0 skips.
 - Ubuntu / Node.js 22: **671/671**, 0 failures, 0 skips.
 - The separate Windows step, Verify memory storage replacement on Windows runner, passed: both stores replaced existing files, reopened, and passed integrity checks; no .tmp or .lock files remained.
