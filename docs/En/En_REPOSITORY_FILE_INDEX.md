@@ -35,6 +35,11 @@ This index explains what each tracked file is for. It describes file purpose, no
 - [SAFETY.md](../../SAFETY.md)
 - [SECURITY.md](../../SECURITY.md)
 - [Stage 2 MemoryStore progress](./Technical/Memory/En_STAGE2_MEMORY_PROGRESS.md)
+- [Memory backup, restore, and migration guide](./Guides/En_MEMORY_BACKUP_RESTORE.md)
+- [Short-term working memory reference](./Reference/Components/Memory/En_WorkingMemoryStore_info.md)
+- `scripts/validate-memory-backup.js` — validates explicitly selected backups on temporary copies without changing source files.
+- `scripts/verify-windows-memory-storage.js` — checks replacement and reopening of both stores in a test directory on the target Windows volume.
+- `testes/memory-backup-validation.test.js` — tests read-only backup validation and rejection of corrupted backups.
 - [Third-party notices](./Policies/En_THIRD_PARTY_NOTICES.md)
 - [Application entry-point guide](./Reference/Architecture/En_root-index_info.md)
 
