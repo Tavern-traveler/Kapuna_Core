@@ -1,4 +1,4 @@
-# Names and Identity Policy / Политика названий и обозначений
+# Names and Identity Policy
 
 ## English
 
