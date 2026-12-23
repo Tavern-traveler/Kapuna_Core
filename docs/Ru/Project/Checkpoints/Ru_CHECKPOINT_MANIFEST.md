@@ -2,6 +2,16 @@
 
 ### 1. Текущая проверка
 
+#### 2026-12-23 — production prompt delta diagnostic, COMMIT 1
+
+- Exact HEAD: `42317121b03801b3ee757988da1e5052d584a153`. GitHub Actions [Tests #776](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51368079883), Run ID `51368079883`, completed successfully on this exact HEAD.
+- Windows / Node.js 22: **700/700 passed, 0 failed, 0 skipped**; token-ID diagnostic **343/343**; Windows target-volume storage check passed.
+- Ubuntu / Node.js 22: **700/700 passed, 0 failed, 0 skipped**; token-ID diagnostic **343/343**; Windows-only storage check skipped as platform-specific.
+- The native compatibility-regex diagnostic returned exit code 1 on both platforms. Its workflow step is explicitly `continue-on-error: true`; both jobs and the workflow completed successfully. This informational result is not a blocking test failure.
+- The new production prompt diagnostic is local-only and was not executed in CI. The existing workflow syntax step does not list this new file; no workflow change was made. A local `py_compile` syntax check passed under Python 3.13.5; the user can also run it under their Python 3.11 environment.
+- Production prompt counter remains open: the observed +2 long-System and +7 multi-line-User deltas are not localized or fixed by this commit. Lab token IDs are a verified proxy for the tested runner fixtures, not production token IDs or proof of production parity. Production Tekken continues to expose counts only.
+- `config/llm.json` remains `enabled: false`. No production tokenizer, runtime logic, workflow, or model settings changed. DCO trailer was added via a GitHub API web operation, not local `git commit -s`.
+
 #### 2026-12-23 — Stage 4 hardening, COMMIT 1
 
 - Точный HEAD: \`8c2456c13327a9a69c1d1cd2bcf0974a2ea800cc\`. GitHub Actions [Tests #770](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345099277), Run ID \`51345099277\`, завершился успешно на этом HEAD.
