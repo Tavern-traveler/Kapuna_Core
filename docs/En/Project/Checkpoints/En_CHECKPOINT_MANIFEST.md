@@ -16,7 +16,9 @@
 
 - Stage 1 is complete for the currently implemented CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope.
 - Stage 2 remains in progress.
-- MemoryStore synchronizes its temporary snapshot file before rename. This does not claim full power-loss durability: the parent directory is not synchronized after rename. WorkingMemoryStore temporary-file synchronization remains a separate open item.
+- MemoryStore and WorkingMemoryStore flush completed temporary snapshots with FileHandle.sync() and close the handle before rename. The parent directory is not separately synchronized after rename; complete power-loss durability is not claimed.
+- An explicit-path backup validator uses isolated temporary copies, and bilingual backup/restore/migration procedures are provided. The validator does not modify source backup files.
+- A safe target-volume Windows check is available. Its local execution on the user's actual volume is still pending.
 - Stale or unknown MemoryStore locks remain fail-closed. Automatic deletion of such locks is not implemented.
 - The logger has no rotation or explicit close API.
 - Real LLM integration through the Kapuna_Core application remains deferred. The default LLM configuration is disabled.
