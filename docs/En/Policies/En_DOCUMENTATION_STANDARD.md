@@ -4,13 +4,15 @@
 
 This standard makes Kapuna_Core understandable to readers who speak Russian or English, including beginners. Documentation must explain what a file or component does, why it exists, how it is used, its dependencies, safety boundaries, and important limitations.
 
-### Required languages
+### Required languages and layout
 
-- Human-facing documentation must contain both Russian and English versions unless the file is explicitly language-specific or is a standard legal/source artifact.
-- The two versions must communicate equivalent facts, warnings, examples, steps, and limitations. A short summary in one language is not an adequate replacement for a detailed explanation in the other.
-- Separate language files are acceptable only when each file clearly links to its counterpart and project navigation makes both versions easy to find.
-- Put one complete language version first and the other complete version last; do not interleave paragraphs or alternate languages line by line. Add language navigation near the top.
-- Exact technical material may remain unchanged in both versions: paths, identifiers, commands, code, configuration keys, API names, protocol values, hashes, URLs, and quoted source text.
+- Human-facing documentation must have separate Russian and English counterparts, except for explicitly exempt legal or source artifacts.
+- The Russian version belongs under `docs/Ru/`; the English version belongs under `docs/En/`.
+- The relative directory structure and document names must match. Each pair uses the `Ru_` and `En_` filename prefixes; for example, `docs/Ru/Guides/Ru_GETTING_STARTED.md` and `docs/En/Guides/En_GETTING_STARTED.md`.
+- Each file contains prose in its designated language only. A Russian document must not contain English-language sections, and an English document must not contain Russian-language sections. Exact technical identifiers, commands, code, configuration keys, API names, hashes, URLs, and direct quotations may remain untranslated.
+- The two versions must be semantically equivalent and cover the same facts, warnings, examples, steps, and limitations. A short summary in one language is not a substitute for a complete counterpart.
+- Each version must link to its language counterpart near the beginning, using a valid relative path.
+- Do not create combined RU/EN documents where the paired `docs/Ru/` and `docs/En/` layout applies.
 
 ### Minimum content for file guides
 
@@ -34,19 +36,21 @@ Use plain language, expand uncommon abbreviations on first use, provide safe def
 
 ### Review checklist
 
-- [ ] Russian and English versions are both present where required.
-- [ ] Both versions are semantically equivalent and occupy separate language blocks.
-- [ ] One language version begins the document and the other completes it; language navigation is available near the top.
-- [ ] File paths and technical identifiers are accurate.
-- [ ] Examples and commands match the current implementation.
-- [ ] Safety warnings and limitations are included in both languages.
+- [ ] Every human-facing document has a counterpart in the other language directory.
+- [ ] Categories, relative paths, and filenames match after removing the `Ru_` / `En_` prefixes.
+- [ ] Each file's prose uses the language assigned to its directory.
+- [ ] Both versions are equivalent in facts, steps, examples, warnings, and limitations.
+- [ ] Links to language counterparts and other documents resolve to existing paths.
+- [ ] Paths, commands, and technical identifiers match the current implementation.
 - [ ] No secrets or private runtime data are included.
 
 ### File naming and language contract
 
-- Human-facing information and file-guide documents use Markdown (.md). Do not create new .txt information guides.
-- A filename ending in `_RU.md`, `_Ru.md`, or `.ru.md` means the document contains Russian prose only. Technical identifiers, commands, code, product names, and quoted source text may remain unchanged.
-- A filename ending in `_EN.md`, `_En.md`, or `.en.md` means the document contains English prose only, with the same exception for exact technical identifiers and quoted source text.
-- A filename marked `RU_EN`, `Ru_En`, `RU-EN`, or an equivalent bilingual marker must contain complete Russian and English versions. Each version must cover the same facts, steps, examples, warnings, and limitations. A translated title or short summary is not enough.
-- Do not infer language compliance from filenames, headings, or a few Cyrillic characters. Review the actual prose in both sections.
-- Update links and tests whenever a documentation file is renamed or its extension changes.
+- Information and file-guide documents use Markdown (`.md`). Do not create new information guides in `.txt`.
+- Language is determined by the directory and filename prefix: `docs/Ru/.../Ru_X.md` is the Russian version; `docs/En/.../En_X.md` is the English version.
+- For each pair, the relative path and filename must match after removing the `Ru_` or `En_` prefix.
+- Suffixes such as `_RU`, `_EN`, `.ru`, `.en`, and combined `RU_EN` markers are not the current scheme for new documentation.
+- `testes/documentation-bilingual.test.js` checks that both language directories exist, that both Markdown sets are non-empty, that document pairs match by category and filename after removing the language prefix, and that each file is dominated by the expected language.
+- This guard checks structure and language dominance; it does not prove full semantic translation equivalence and does not replace a separate Markdown-link audit.
+- When a document is renamed, moved, or changes extension, update all incoming and outgoing links, indexes, and tests.
+
