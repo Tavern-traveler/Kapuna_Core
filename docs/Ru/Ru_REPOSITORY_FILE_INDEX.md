@@ -123,7 +123,7 @@
 
 ### Точка входа
 - `src/index.js` — собирает компоненты, связывает зависимости, регистрирует действия и команды, запускает приложение.
-- `src/docs/Ru/Reference/Architecture/Ru_root-./Reference/Architecture/Ru_root-index_info.md` — подробная справка по порядку инициализации и связям компонентов.
+- `./Reference/Architecture/Ru_index_info.md` — подробная справка по порядку инициализации и связям компонентов.
 
 ### Знания
 - `docs/Ru/Reference/Components/Knowledge/Ru_Knowled_info.md` — справка по движку знаний и формированию контекста.
@@ -197,7 +197,7 @@
 - `testes/command-registry.test.js` — проверяет регистрацию и выполнение CLI-команд с разрешениями.
 - `testes/core-actions.test.js` — проверяет встроенные действия приложения.
 - `testes/core-commands.test.js` — проверяет встроенные команды CLI.
-- `testes/documentation-bilingual.test.js` — проверяет русские и английские разделы в справках `_info.md` и двуязычные блоки в документах `_RU_EN.md`, а также соответствие основного языка суффиксам `.ru.md` / `.en.md`.
+- `testes/documentation-bilingual.test.js` — проверяет соответствие каталогов `docs/Ru` и `docs/En`, парность файлов с префиксами `Ru_` и `En_`, преобладание языка и размещение документации.
 - `testes/error-handler.test.js` — проверяет обработку и нормализацию ошибок.
 - `testes/fixtures/permissions-read-only.json` — тестовая конфигурация только с разрешениями чтения.
 - `testes/integration.test.js` — проверяет совместную работу и изоляцию компонентов ядра.
@@ -251,7 +251,7 @@
 
 ## Примечание о текущей проверке
 
-GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) был последним завершённым CI до этого документационного обновления и проверял HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: **664/664 на Windows и 664/664 на Ubuntu**, ошибок и пропусков нет. Исходная диагностика Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих платформах. Отдельная пользовательская проверка против активного Ollama runner также дала 343/343, но это самостоятельный локальный тест. Калибровка production prompt counter остаётся открытой (+2/+7). Точные границы и ограничения приведены в `REPOSITORY_AUDIT_RU_EN.md`.
+GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) был последним завершённым CI до этого документационного обновления и проверял HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: **664/664 на Windows и 664/664 на Ubuntu**, ошибок и пропусков нет. Исходная диагностика Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих платформах. Отдельная пользовательская проверка против активного Ollama runner также дала 343/343, но это самостоятельный локальный тест. Калибровка production prompt counter остаётся открытой (+2/+7). Точные границы и ограничения приведены в `./Ru_REPOSITORY_AUDIT.md`.
 ## Документация калибровки
 
 В Tokenizer Lab зафиксированы подтверждённое различие завершающего LF, фактический выбор Tekken для Mistral 3 в Ollama, приоритеты merge-пар GGUF, проверка merge-таблицы и точное совпадение token ID в 343/343 случаях с активным runner Ollama на проверенном корпусе. Калибровка production prompt counter остаётся открытой (+2/+7); универсальное совпадение prompt/template не заявляется.

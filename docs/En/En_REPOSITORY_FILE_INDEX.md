@@ -121,7 +121,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 ### Entry point
 - `src/index.js` — Composes components, wires dependencies, registers actions and commands, and starts the application.
-- `src/docs/En/Reference/Architecture/En_root-./Reference/Architecture/En_root-index_info.md` — Detailed guide to initialization order and component relationships.
+- `./Reference/Architecture/En_index_info.md` — Detailed guide to initialization order and component relationships.
 
 ### Knowledge
 - `docs/En/Reference/Components/Knowledge/En_Knowled_info.md` — Guide to the knowledge engine and context construction.
@@ -195,7 +195,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `testes/command-registry.test.js` — Tests CLI command registration and permission-gated execution.
 - `testes/core-actions.test.js` — Tests built-in application actions.
 - `testes/core-commands.test.js` — Tests built-in CLI commands.
-- `testes/documentation-bilingual.test.js` — Checks Russian/English sections in `_info.md` guides, bilingual blocks in `_RU_EN.md` documents, and dominant-language checks for `.ru.md` / `.en.md` suffixes.
+- `testes/documentation-bilingual.test.js` — Checks the matching `docs/Ru` and `docs/En` trees, `Ru_` and `En_` filename prefixes, language dominance, and documentation placement.
 - `testes/error-handler.test.js` — Tests error handling and normalization.
 - `testes/fixtures/permissions-read-only.json` — Test fixture containing read-only permissions.
 - `testes/integration.test.js` — Tests integrated component behaviour and isolation.
@@ -249,7 +249,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 ## Current verification note
 
-GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) was the latest completed CI before this documentation update, for HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The CI's original Tekken/Mistral Common 343-case diagnostic passed 343/343 on both platforms. The separate user-run comparison against the active Ollama runner also passed 343/343, but it is a distinct local test. Production prompt-count calibration remains open (+2/+7). See `REPOSITORY_AUDIT_RU_EN.md` for exact scope and limitations.
+GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) was the latest completed CI before this documentation update, for HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The CI's original Tekken/Mistral Common 343-case diagnostic passed 343/343 on both platforms. The separate user-run comparison against the active Ollama runner also passed 343/343, but it is a distinct local test. Production prompt-count calibration remains open (+2/+7). See `../Ru/Ru_REPOSITORY_AUDIT.md` for exact scope and limitations.
 ## 2026-12-22 calibration documentation
 
 The Tokenizer Lab records the confirmed final-LF differential, Ollama's effective Mistral 3 Tekken selection, GGUF merge-pair priority semantics, merge-table validation, and 343/343 exact token-ID matches against the active Ollama runner for the tested corpus. Production prompt-count calibration remains open (+2/+7); universal prompt/template parity is not claimed.
