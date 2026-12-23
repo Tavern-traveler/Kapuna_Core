@@ -345,10 +345,11 @@ Kapuna_Core задуман как доброжелательный, модуль
 
 ## Related documents / Связанные документы
 
-- [Public Project Policy / Политика открытого проекта](PUBLIC_PROJECT_POLICY.md)
-- [Public Release Checklist / Контрольный список публичного выпуска](PUBLIC_RELEASE_CHECKLIST.md)
-- [Accessibility and Assistive Use / Доступность и помощь пользователям](ACCESSIBILITY_AND_ASSISTIVE_USE.md)
-- [Assistant Behaviour Guidelines / Принципы поведения помощника](ASSISTANT_BEHAVIOUR_GUIDELINES.md)
-- [Documentation Standard / Стандарт документации](DOCUMENTATION_STANDARD.md)
-- [Safety Notes / Правила безопасности](SAFETY.md)
-- [Getting Started / Начало работы](GETTING_STARTED.md)
+- [Public Project Policy](docs/En/Policies/En_PUBLIC_PROJECT_POLICY.md) / [Политика открытого проекта](docs/Ru/Policies/Ru_PUBLIC_PROJECT_POLICY.md)
+- [Public Release Checklist](docs/En/Policies/Releases/En_PUBLIC_RELEASE_CHECKLIST.md) / [Контрольный список публичного выпуска](docs/Ru/Policies/Releases/Ru_PUBLIC_RELEASE_CHECKLIST.md)
+- [Accessibility and Assistive Use](docs/En/Guides/En_ACCESSIBILITY_AND_ASSISTIVE_USE.md) / [Доступность и помощь пользователям](docs/Ru/Guides/Ru_ACCESSIBILITY_AND_ASSISTIVE_USE.md)
+- [Assistant Behaviour Guidelines](docs/En/Policies/En_ASSISTANT_BEHAVIOUR_GUIDELINES.md) / [Принципы поведения помощника](docs/Ru/Policies/Ru_ASSISTANT_BEHAVIOUR_GUIDELINES.md)
+- [Documentation Standard](docs/En/Policies/En_DOCUMENTATION_STANDARD.md) / [Стандарт документации](docs/Ru/Policies/Ru_DOCUMENTATION_STANDARD.md)
+- [Safety Notes](SAFETY.md)
+- [Getting Started](docs/En/Guides/En_GETTING_STARTED.md) / [Начало работы](docs/Ru/Guides/Ru_GETTING_STARTED.md)
+- [Memory Backup, Restore, and Migration](docs/En/Guides/En_MEMORY_BACKUP_RESTORE.md) / [Резервное копирование, восстановление и миграция памяти](docs/Ru/Guides/Ru_MEMORY_BACKUP_RESTORE.md)
