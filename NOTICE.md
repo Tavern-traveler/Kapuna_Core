@@ -12,6 +12,8 @@ This notice identifies the author of the original project materials. It does not
 
 Third-party components remain subject to their own copyright and licence notices. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the relevant upstream notices before redistribution.
 
+The English text of Apache License 2.0 in `LICENSE.txt` is the authoritative legal text.
+
 ## Русский
 
 Оригинальные материалы проекта: Copyright 2026 Fullundrianec.
@@ -24,4 +26,4 @@ https://www.apache.org/licenses/LICENSE-2.0
 
 Сторонние компоненты продолжают регулироваться собственными авторскими правами и уведомлениями о лицензиях. Перед распространением необходимо учитывать [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) и соответствующие уведомления авторов.
 
-The English text of Apache License 2.0 in `LICENSE.txt` is the authoritative legal text. / Английский текст Apache License 2.0 в `LICENSE.txt` является официальным текстом лицензии.
+Английский текст Apache License 2.0 в `LICENSE.txt` является официальным текстом лицензии.

@@ -1,10 +1,11 @@
 # Stage 2 — MemoryStore Integrity and Compatibility
 # Этап 2 — целостность и совместимость MemoryStore
 
-This document records the implementation direction and engineering checks for the memory-store stage. It intentionally excludes private user memory contents and machine-specific data.
-Документ описывает направление реализации и инженерные проверки этапа хранилища памяти. Содержимое личной памяти пользователей и данные конкретных компьютеров намеренно не публикуются.
+[🇬🇧 English](#english) | [🇷🇺 Русский](#русский)
 
 ## English
+
+This document records the implementation direction and engineering checks for the memory-store stage. It intentionally excludes private user memory contents and machine-specific data.
 
 ### Implemented design
 
@@ -41,7 +42,27 @@ A multi-process integration test checks that one writer succeeds and a stale wri
 
 Test counts in older entries referred to their own checkpoints and are not current totals. The later CI checkpoint at commit `cb33f9d` passed 520/520 tests on both Ubuntu and Windows. Subsequent documentation changes require a fresh CI run before merge.
 
+## Stage 2 current implementation checkpoint
+
+- Stage 1 was closed on 2026-12-22. Its code/test commit `48cec0783b1769e3581d14b4b9b8a80135c44cd1` passed GitHub Actions #438 with 660/660 tests on Windows and Ubuntu.
+- MemoryStore persistence now flushes the completed temporary snapshot with `FileHandle.sync()` before renaming it over the primary file. The temporary handle is closed before rename.
+- This improves the durability boundary for file contents, but does not sync the containing directory after rename and must not be described as a complete power-loss guarantee.
+- Deterministic tests cover sync-before-close-before-rename ordering and a sync failure that preserves the previous snapshot, cleans temporary/lock files, and allows a later write.
+- Windows-specific validation on the user's target volume is still required. Do not simulate physical power loss or risk real runtime memory during calibration.
+- The backup/migration/restore procedure remains open. No automatic backup creator or automatic backup selection has been implemented.
+
+## Stage 2 update after MemoryStore snapshot flush
+
+- Current main code/test commit: `2a467d153438abd1e57c24bb381c592cce99b542`.
+- GitHub Actions [Tests #440](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51133922443) completed successfully: **662/662 on Windows and 662/662 on Ubuntu**, 0 failures, 0 skipped.
+- MemoryStore now calls `FileHandle.sync()` on the completed temporary snapshot before rename. This flushes file contents but does not sync the containing directory after replacement; do not describe it as a complete power-loss guarantee.
+- WorkingMemoryStore still writes its temporary data file with `fs.writeFile()` and renames it without a separate data-file sync. Its lock metadata is synced. Decide whether to apply the same file-content flush contract after reviewing its lifecycle and short-lived data requirements.
+- `memory/README.md` previously described `store.json.backup` as application-created. No automatic backup creator exists in the source; the documentation is being corrected to describe manual backups only.
+- Remaining Stage 2 work: target-volume Windows validation, backup/restore/migration procedure, and the explicit hash-chain-not-signature security note in user-facing memory documentation.
+
 ## Русский
+
+Документ описывает направление реализации и инженерные проверки этапа хранилища памяти. Содержимое личной памяти пользователей и данные конкретных компьютеров намеренно не публикуются.
 
 ### Реализованная конструкция
 
@@ -77,27 +98,6 @@ Test counts in older entries referred to their own checkpoints and are not curre
 ### История проверок
 
 Число тестов в старых записях относится к соответствующим контрольным точкам и не является текущим итогом. Более поздняя контрольная точка CI на коммите `cb33f9d` прошла с результатом 520/520 на Ubuntu и Windows. После последующих изменений документации перед слиянием требуется новый запуск CI.
-
-
-## Stage 2 current implementation checkpoint / Текущая контрольная точка реализации Stage 2
-
-- Stage 1 was closed on 2026-12-22. Its code/test commit `48cec0783b1769e3581d14b4b9b8a80135c44cd1` passed GitHub Actions #438 with 660/660 tests on Windows and Ubuntu.
-- MemoryStore persistence now flushes the completed temporary snapshot with `FileHandle.sync()` before renaming it over the primary file. The temporary handle is closed before rename.
-- This improves the durability boundary for file contents, but does not sync the containing directory after rename and must not be described as a complete power-loss guarantee.
-- Deterministic tests cover sync-before-close-before-rename ordering and a sync failure that preserves the previous snapshot, cleans temporary/lock files, and allows a later write.
-- Windows-specific validation on the user's target volume is still required. Do not simulate physical power loss or risk real runtime memory during calibration.
-- The backup/migration/restore procedure remains open. No automatic backup creator or automatic backup selection has been implemented.
-
-
-## Stage 2 update after MemoryStore snapshot flush / Обновление Stage 2 после синхронизации снимка MemoryStore
-
-- Current main code/test commit: `2a467d153438abd1e57c24bb381c592cce99b542`.
-- GitHub Actions [Tests #440](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51133922443) completed successfully: **662/662 on Windows and 662/662 on Ubuntu**, 0 failures, 0 skipped.
-- MemoryStore now calls `FileHandle.sync()` on the completed temporary snapshot before rename. This flushes file contents but does not sync the containing directory after replacement; do not describe it as a complete power-loss guarantee.
-- WorkingMemoryStore still writes its temporary data file with `fs.writeFile()` and renames it without a separate data-file sync. Its lock metadata is synced. Decide whether to apply the same file-content flush contract after reviewing its lifecycle and short-lived data requirements.
-- `memory/README.md` previously described `store.json.backup` as application-created. No automatic backup creator exists in the source; the documentation is being corrected to describe manual backups only.
-- Remaining Stage 2 work: target-volume Windows validation, backup/restore/migration procedure, and the explicit hash-chain-not-signature security note in user-facing memory documentation.
-
 
 ## Русская версия дополнительных обновлений Stage 2
 

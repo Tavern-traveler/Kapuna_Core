@@ -1,6 +1,8 @@
 # Справочник команд CLI / CLI commands reference
 
-Документ описывает зарегистрированные команды пользовательского CLI и разрешения, проверяемые фактическими обработчиками. / This document describes the registered user-facing CLI commands and the permissions checked by their actual handlers.
+[🇷🇺 Русский](#русский) | [🇬🇧 English](#english)
+
+Документ описывает зарегистрированные команды пользовательского CLI и разрешения, проверяемые фактическими обработчиками.
 
 ## Русский
 
@@ -80,7 +82,15 @@
 
 Операции WorkingMemoryStore и KnowledgeEngine не имеют отдельных верхнеуровневых CLI-команд. Ограниченный контекст чтения из них также автоматически передаётся обычному диалогу через доверенные read-действия; прямой запуск операций доступен через «выполнить» и через ограниченный набор инструментов там, где он объявлен для запроса.
 
+## Примечания о разрешениях
+
+- В `config/permissions.json` заданы разрешения памяти по умолчанию: `memory.read`, `memory.write`, `memory.delete` и `memory.confirm`. Разрешение `desktop.capture` намеренно не выдаётся по умолчанию.
+- `CommandRegistry` проверяет разрешение уровня команды, если оно зарегистрировано. `ActionRegistry` независимо проверяет входные данные и разрешение конкретного действия непосредственно перед выполнением.
+- Allowlist инструментов LLM уже полного каталога действий. Текущий путь запроса предоставляет ограниченные операции чтения, а также `memory.add` и `working-memory.add`; каждый предложенный вызов всё равно требует явного подтверждения через CLI.
+
 ## English
+
+This document describes the registered user-facing CLI commands and the permissions checked by their actual handlers.
 
 ### General commands
 
@@ -158,7 +168,7 @@ Example: выполнить knowledge.context {"query":"topic","limit":8}
 
 WorkingMemoryStore and KnowledgeEngine do not have separate top-level CLI commands. Their bounded read context is also supplied automatically to ordinary dialogue through trusted read actions; direct action execution is available through «выполнить» and through the restricted tool set when declared for a request.
 
-## Permission notes / Примечания о разрешениях
+## Permission notes
 
 - config/permissions.json contains the default memory permissions: memory.read, memory.write, memory.delete, and memory.confirm. desktop.capture is intentionally not granted by default.
 - CommandRegistry checks a command-level permission when one is registered. ActionRegistry independently validates inputs and checks the action's permission at execution time.

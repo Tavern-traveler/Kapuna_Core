@@ -267,6 +267,9 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Corrected the Roadmap Stage 9 mismatch: the Russian version now records the implemented basic Vision analysis and keeps image generation as future work.
 - Updated current CI evidence in Project Status, Checkpoint Manifest, and Repository File Index.
 - Reworked `RELEASING.md` into two separate language versions, English first and Russian last.
+- Reordered `STAGE2_MEMORY_PROGRESS.md` into a complete English block followed by a complete Russian block, including the later checkpoint updates.
+- Moved the authoritative-English-licence note in `NOTICE.md` into the corresponding language sections.
+- Added the missing Russian equivalent of the permission notes in `COMMANDS_REFERENCE_RU_EN.md` and placed each language's notes in its own block.
 - Extended `documentation-bilingual.test.js`: it now checks not only `*_info.md` guides but also substantial language blocks in `*_RU_EN.md` documents; the legacy `*_info.txt` guard remains.
 - GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) passed for the preceding documentation checkpoint: **663/663 on Windows and 663/663 on Ubuntu**, with no failures or skipped tests. The expanded guard runs on the next commit.
 
