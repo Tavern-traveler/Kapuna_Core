@@ -135,6 +135,10 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `src/knowledge/knowledge-engine.js` — Analyzes memory entries and their relationships.
 - `src/knowledge/memory-recall-engine.js` — Searches and ranks relevant memories.
 - `docs/En/Technical/Knowledge/En_KNOWLEDGE_PROVENANCE_DESIGN.md` — records current provenance, temporal-validity, and trust-metadata boundaries without a schema change.
+- src/knowledge/vetted/README.md — documents safety boundaries and mandatory human curation for the separate read-only module.
+- src/knowledge/vetted/loader.js, retrieval.js, index.js — strict local loading and lexical retrieval of curated records; no network or MemoryStore writes.
+- src/knowledge/vetted/data/PLACEHOLDER.json — a test fixture, not medical guidance or a reviewed source.
+- docs/En/Technical/Knowledge/En_FIRST_AID_MODULE_DESIGN.md — ADR for the pilot skeleton and licensing/human-review requirements.
 
 ### LLM
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — Guide to native tool calling, the restricted allowlist, and CLI approvals.
@@ -236,6 +240,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `testes/memory-persistence-lifecycle.test.js` — Tests memory persistence, loading, and lifecycle.
 - `testes/memory-recall-engine.test.js` — Tests memory retrieval and ranking.
 - `testes/memory-recall-integration.test.js` — Tests memory-recall integration.
+- testes/vetted-knowledge.test.js — tests strict loading, placeholder handling, retrieval, source metadata, fail-closed behaviour, and absence of network access.
 - `testes/memory-store-cascade.test.js` — Tests cascading changes in the memory store.
 - `testes/memory-store-deleted-relations.test.js` — Tests handling of deleted relations.
 - `testes/memory-store-migration-relations.test.js` — Tests migration of memory relationship structures.

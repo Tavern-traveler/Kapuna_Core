@@ -1,3 +1,11 @@
+## 2026-12-23 — vetted first-aid module skeleton
+
+- Added a separate read-only local loader and lexical retrieval module; it is isolated from MemoryStore and is not wired into runtime context.
+- Added strict JSON and constrained YAML-subset schema validation, rejection of unknown fields, bounded results, and fail-closed behaviour for unknown queries.
+- The repository contains only an explicitly marked PLACEHOLDER record. No real medical content, reviewed sources, or approved licences are included; human curation is mandatory before any material is added.
+- Added a system-prompt instruction to cite only applicable reviewed records and their disclaimer, never invent procedures/dosages/emergency numbers, and respect jurisdiction. This is a model instruction, not technical enforcement.
+- Real LLM remains disabled (config/llm.json: enabled=false); production prompt-counter calibration (+2/+7) remains open. Retrieval is not wired into runtime.
+
 # Preparation Changelog
 
 [🇬🇧 English](En_CHANGELOG_PREP.md) | [🇷🇺 Русский](../Ru/Ru_CHANGELOG_PREP.md)

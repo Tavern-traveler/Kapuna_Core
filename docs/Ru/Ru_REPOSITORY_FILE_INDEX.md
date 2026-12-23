@@ -137,6 +137,10 @@
 - `src/knowledge/knowledge-engine.js` — анализирует записи памяти и связи между ними.
 - `src/knowledge/memory-recall-engine.js` — ищет и ранжирует подходящие воспоминания.
 - `docs/Ru/Technical/Knowledge/Ru_KNOWLEDGE_PROVENANCE_DESIGN.md` — фиксирует текущие границы provenance, temporal validity и trust metadata без изменения схемы.
+- src/knowledge/vetted/README.md — описывает границы безопасности и обязательную человеческую курацию отдельного read-only модуля.
+- src/knowledge/vetted/loader.js, retrieval.js, index.js — локальная строгая загрузка и лексический retrieval курируемых записей; без сети и записи в MemoryStore.
+- src/knowledge/vetted/data/PLACEHOLDER.json — тестовая заглушка, не медицинская рекомендация и не проверенный источник.
+- docs/Ru/Technical/Knowledge/Ru_FIRST_AID_MODULE_DESIGN.md — ADR пилотного скелета и требований к лицензированию/человеческой проверке.
 
 ### Языковая модель
 - `TOOL_CALLING_INTEGRATION_RU_EN.md` — описание нативного tool calling, ограниченного allowlist и CLI-подтверждений.
@@ -238,6 +242,7 @@
 - `testes/memory-persistence-lifecycle.test.js` — проверяет сохранение, загрузку и жизненный цикл памяти.
 - `testes/memory-recall-engine.test.js` — проверяет поиск и ранжирование воспоминаний.
 - `testes/memory-recall-integration.test.js` — проверяет интеграцию механизма извлечения воспоминаний.
+- testes/vetted-knowledge.test.js — проверяет строгую загрузку, placeholder, retrieval, источники, fail-closed и отсутствие сети.
 - `testes/memory-store-cascade.test.js` — проверяет каскадные изменения в хранилище памяти.
 - `testes/memory-store-deleted-relations.test.js` — проверяет обработку удалённых связей.
 - `testes/memory-store-migration-relations.test.js` — проверяет миграцию структуры отношений памяти.

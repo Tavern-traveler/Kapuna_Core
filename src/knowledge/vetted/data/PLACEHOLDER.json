@@ -1,0 +1,18 @@
+{
+  "id": "first-aid-bleeding-001",
+  "topic": "bleeding",
+  "title": "PLACEHOLDER — тема кровотечения для проверки retrieval",
+  "content": "PLACEHOLDER — replace with vetted text from an approved source. NOT MEDICAL ADVICE. DO NOT USE FOR CARE.",
+  "source": {
+    "title": "PLACEHOLDER — license review required",
+    "publisher": "PLACEHOLDER — license review required",
+    "date": "PLACEHOLDER — not a source publication date",
+    "url": "PLACEHOLDER — no source URL",
+    "license": "PLACEHOLDER — license review required"
+  },
+  "jurisdiction": "international",
+  "emergencyNumber": "112 (PLACEHOLDER ONLY — NOT VERIFIED FOR ANY JURISDICTION)",
+  "disclaimer": "PLACEHOLDER — NOT MEDICAL ADVICE. This does not replace a doctor or rescuers. 112 is a placeholder only; verify the local emergency number for the applicable jurisdiction.",
+  "verifiedBy": "PLACEHOLDER — no human curator review",
+  "verifiedAt": "PLACEHOLDER — not verified"
+}
