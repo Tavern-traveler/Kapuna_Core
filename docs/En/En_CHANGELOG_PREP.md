@@ -297,11 +297,10 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Explicit limitations remain: unknown locks and backups are not automatically selected or deleted; the hash chain is not a digital signature; complete power-loss durability is not claimed because the parent directory is not separately synchronized after rename. Actual power loss and directory-metadata durability were not simulated.
 
 
-## 2026-12-23 — reminder dialogue context and approval-only actions
+## 2026-12-23 — announcing overdue reminders
 
-- Added safe delivery of due reminders in ordinary dialogue. Host code reads WorkingMemoryStore only through the permission-checked `working-memory.list` action with `actor: user`; if the read is denied or fails, the reminders field is omitted and the dialogue continues.
-- Host code selects only active reminders/promises within a ±5-minute window around the current time, sorts by `expiresAt`, limits the result to 10 items, and caps each item’s text at 500 characters. Expiry is computed separately; completed and cancelled records are not spoken.
-- Reminders are supplied separately from `activeWorkingMemory`; ContextManager’s overall context limit remains 12,000 characters. The system instruction permits Karina only to announce a due reminder: she must not execute, modify, confirm, or invent anything about it.
-- Creating, changing, and completing reminders remain proposals that require separate explicit approval. Integration coverage was added for reminder context and approval-only behavior.
-- Implementation commits: `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0`. The complete local Windows test suite on the latest code HEAD passed **680/680**, with 0 failures and 0 skips.
-- The latest code HEAD `aec72e06255acd460b851e917fa2c9a9480f0cce` passed GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092): **680/680 on Windows and 680/680 on Ubuntu**, with no failures or skips; token-ID parity was **343/343** on both platforms.
+- Added safe delivery of overdue reminders in ordinary dialogue. Host code reads WorkingMemoryStore only through the permission-checked `working-memory.list` action with `actor: user`; if the read is denied or fails, the reminders field is omitted and the dialogue continues.
+- Host code selects only active reminders/promises whose `expiresAt <= now`; all future deadlines are excluded, including those within the next five minutes. Results are sorted by `expiresAt`, limited to 10 items, and capped at 500 text characters per item. Completed and cancelled records are not announced.
+- Reminders are supplied separately from `activeWorkingMemory`; ContextManager’s overall context limit remains 12,000 characters. The system instruction permits Karina only to announce an overdue reminder: she must not execute, modify, confirm, or invent anything about it.
+- Reminder creation, modification, and completion continue to use the existing proposal flow and separate explicit approval. This change adds regression coverage for the pre-existing approval-only behavior; the approval gate itself was not rewritten.
+- Previous implementation and test commits: `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0`. The filter correction and its tests will be verified by a separate CI run; no new CI result is claimed here.

@@ -39,15 +39,11 @@ const { ContextManager } = require('./llm/context-manager');
 const { createMinistral3TokenCounter } = require('./llm/tokenizers/tekken-v13');
 const path = require('node:path');
 
-const REMINDER_DUE_WINDOW_MS = 5 * 60 * 1000;
 const MAX_CONTEXT_REMINDERS = 10;
 const MAX_REMINDER_CONTENT_CHARS = 500;
 
-function selectDueReminders(items, nowMs = Date.now(), windowMs = REMINDER_DUE_WINDOW_MS) {
+function selectDueReminders(items, nowMs = Date.now()) {
     if (!Array.isArray(items)) return [];
-
-    const lowerBound = nowMs - windowMs;
-    const upperBound = nowMs + windowMs;
 
     return items
         .filter(item => item && item.status === 'active' &&
@@ -55,16 +51,15 @@ function selectDueReminders(items, nowMs = Date.now(), windowMs = REMINDER_DUE_W
             typeof item.expiresAt === 'string' &&
             typeof item.content === 'string')
         .map(item => ({ item, expiresAtMs: Date.parse(item.expiresAt) }))
-        .filter(({ expiresAtMs }) => Number.isFinite(expiresAtMs) &&
-            expiresAtMs >= lowerBound && expiresAtMs <= upperBound)
+        .filter(({ expiresAtMs }) => Number.isFinite(expiresAtMs) && expiresAtMs <= nowMs)
         .sort((left, right) => left.expiresAtMs - right.expiresAtMs)
         .slice(0, MAX_CONTEXT_REMINDERS)
-        .map(({ item, expiresAtMs }) => ({
+        .map(({ item }) => ({
             id: item.id,
             kind: item.kind,
             content: item.content.slice(0, MAX_REMINDER_CONTENT_CHARS),
             expiresAt: item.expiresAt,
-            isExpired: expiresAtMs <= nowMs
+            isExpired: true
         }));
 }
 
