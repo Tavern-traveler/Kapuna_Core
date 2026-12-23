@@ -58,14 +58,18 @@ Implemented:
 - Entry and relation operations, replay, migration, and integrity checks have automated tests.
 - Concurrent writers use a lock/revision check; stale writers fail with a conflict instead of silently overwriting newer data.
 - Both MemoryStore and WorkingMemoryStore flush completed temporary snapshots with FileHandle.sync() and close the handle before rename.
-- Automated tests cover sync ordering, sync failure recovery, replacement, restart, and stale-writer conflicts.
-- Explicit-path backup validation runs against isolated temporary copies and verifies both stores without modifying source backups.
+- Automated tests cover partial temporary writes, sync failures, rename failures, controlled child-process interruption before rename, owner-verified cleanup, restart, and stale-writer conflicts.
+- Explicit-path backup validation runs against isolated temporary copies, verifies both stores, and does not modify source backups.
 - A safe target-volume Windows verification command and bilingual backup/restore/migration procedures are provided.
 - Runtime user memory is kept out of the repository.
 
+Verification:
+- GitHub Actions [Tests #51282433054](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51282433054) passed at HEAD 19d47ea27e3628ada992a1b27934a22bc30722c: **671/671 on Windows and 671/671 on Ubuntu**, 0 failures and 0 skips.
+- The separate Windows storage smoke check passed; both stores replaced existing files, reopened, and passed integrity checks with no temporary or lock files left.
+- Tekken token-ID parity passed **343/343** on both platforms.
+
 Remaining:
 - Run the target-volume Windows verification on the user's actual storage volume; GitHub-hosted Windows CI is not a substitute.
-- Run and record fresh full CI for the exact final Stage 2 commit.
 - Do not automatically select backups, lock files, or temporary files, and never invent historical events.
 - Hash chains detect inconsistencies; they are not a digital signature against an attacker who can rewrite the complete store.
 - Do not claim complete power-loss durability: the parent directory is not synchronized after rename.
@@ -228,14 +232,18 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Операции с записями и отношениями, воспроизведение, миграция и проверки целостности покрыты автоматическими тестами.
 - Параллельные записи используют блокировку и проверку ревизии; устаревший экземпляр получает конфликт вместо молчаливой перезаписи новых данных.
 - Оба хранилища — MemoryStore и WorkingMemoryStore — синхронизируют готовые временные снимки через FileHandle.sync() и закрывают handle до rename.
-- Автоматические тесты проверяют порядок sync, восстановление после ошибки sync, замену файла, перезапуск и конфликт устаревших писателей.
-- Проверка резервных копий с явно заданными путями работает на изолированных временных копиях и не изменяет исходные файлы.
+- Автоматические тесты проверяют частичную запись временного файла, ошибки sync и rename, контролируемое прерывание дочернего процесса до rename, проверку владельца блокировки и восстановление после перезапуска.
+- Проверка резервных копий с явно заданными путями работает на изолированных временных копиях, проверяет оба хранилища и не изменяет исходные файлы.
 - Добавлена безопасная команда проверки на целевом Windows-томе и двуязычные процедуры резервного копирования, проверки, восстановления и миграции.
 - Личные рабочие данные памяти не включаются в репозиторий.
 
+Проверка:
+- GitHub Actions [Tests #51282433054](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51282433054) прошёл на HEAD 19d47ea27e3628ada992a1b27934a22bc30722c: **671/671 на Windows и 671/671 на Ubuntu**, 0 ошибок и 0 пропусков.
+- Отдельная Windows storage-проверка прошла: оба хранилища заменили существующие файлы, переоткрылись и прошли проверку целостности; временные и lock-файлы не остались.
+- Совпадение token ID Tekken — **343/343** на обеих платформах.
+
 Осталось:
 - Запустить проверку Windows на фактическом томе хранения пользователя; Windows runner GitHub Actions её не заменяет.
-- Выполнить и зафиксировать полный свежий CI для точного итогового коммита Stage 2.
 - Не выбирать резервные копии, lock-файлы или временные файлы автоматически и никогда не создавать исторические события задним числом.
 - Hash-chain помогает обнаруживать несоответствия, но не является цифровой подписью против злоумышленника, способного переписать всё хранилище.
 - Не заявлять полную устойчивость при потере питания: родительский каталог после rename не синхронизируется.
