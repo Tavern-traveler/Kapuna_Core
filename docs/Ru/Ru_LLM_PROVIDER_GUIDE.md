@@ -1,6 +1,6 @@
 # Руководство по добавлению LLM-провайдеров
 
-[🇬🇧 English](LLM_PROVIDER_GUIDE.md) | [🇷🇺 Русский](LLM_PROVIDER_GUIDE.ru.md)
+[🇬🇧 English](../En/En_LLM_PROVIDER_GUIDE.md) | [🇷🇺 Русский](Ru_LLM_PROVIDER_GUIDE.md)
 
 ## Принцип
 
@@ -12,7 +12,7 @@ Kapuna_Core не привязана к конкретной модели или 
 - `ollama` — локальный `/api/chat`, любая установленная совместимая текстовая модель по точному тегу; только loopback HTTP.
 - `openai-compatible` — `/v1/chat/completions`, совместимые локальные серверы и HTTPS API; удалённый HTTP запрещён, ключ читается из переменной окружения по имени `apiKeyEnv`.
 
-Подробная матрица моделей, endpoint, ограничений и примеров: [LLM_PROVIDER_MATRIX_RU_EN.md](LLM_PROVIDER_MATRIX_RU_EN.md).
+Подробная матрица моделей, endpoint, ограничений и примеров: [LLM_PROVIDER_MATRIX_RU_EN.md](Ru_LLM_PROVIDER_MATRIX.md).
 
 ## Контракт адаптера
 
