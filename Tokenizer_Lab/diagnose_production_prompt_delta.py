@@ -21,11 +21,11 @@ import sys
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from diagnose_prompt_parity import CASES, MODEL, ROOT
+from diagnose_prompt_parity import CASES, MODEL, OLLAMA_URL, ROOT
 
 EXPECTED_OLLAMA_VERSION = "0.32.6"
 EXPECTED_TEMPLATE_SHA256 = "24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181"
-API_BASE = "http://127.0.0.1:11434"
+API_BASE = OLLAMA_URL.rsplit("/", 1)[0]
 TARGET_CASE_NAMES = ("long_system_plus_user", "system_plus_multiline_user")
 
 # The lab module returns token IDs; the production module returns counts only.
@@ -129,9 +129,9 @@ def discover_runner_port(explicit_port: int | None) -> int:
 
     command = (
         "$p = Get-CimInstance Win32_Process | "
-        "Where-Object { $_.Name -match '^ollama(\\.exe)?$' -and "
+        "Where-Object { $_.CommandLine -match '(?i)ollama' -and "
         "$_.CommandLine -match '\\brunner\\b' } | "
-        "Select-Object ProcessId, CommandLine; "
+        "Select-Object ProcessId, Name, CommandLine; "
         "$p | ConvertTo-Json -Compress"
     )
     completed = subprocess.run(
@@ -146,8 +146,9 @@ def discover_runner_port(explicit_port: int | None) -> int:
     raw = completed.stdout.strip()
     if not raw:
         raise RuntimeError(
-            "No active Ollama runner process was found. Load the model first with "
-            "'ollama run ministral-3:3b' or pass --runner-port."
+            "No active Ollama runner process was found in Windows process command lines. "
+            "An 'ollama run' client process alone does not prove that a runner is listening. "
+            "Check that the model is loaded, then pass --runner-port only for a live runner port."
         )
     processes = json.loads(raw)
     if isinstance(processes, dict):
@@ -156,7 +157,7 @@ def discover_runner_port(explicit_port: int | None) -> int:
     candidates = []
     for process in processes:
         command_line = process.get("CommandLine") or ""
-        match = re.search(r"(?:^|\s)--port\s+(\d+)(?:\s|$)", command_line)
+        match = re.search(r"(?:^|\s)--port(?:\s+|=)(\d+)(?:\s|$)", command_line)
         if match:
             candidates.append(int(match.group(1)))
     unique_ports = sorted(set(candidates))
@@ -225,40 +226,49 @@ def main() -> int:
             ), file=sys.stderr)
             return 2
 
+    version_url = API_BASE + "/version"
     try:
-        version = get_json(API_BASE + "/version")
-        show = post_json(API_BASE + "/show", {"model": MODEL, "verbose": True})
-        runner_port = discover_runner_port(args.runner_port)
-        runner_base = "http://127.0.0.1:{}".format(runner_port)
-        health = get_json(runner_base + "/health")
+        version = get_json(version_url)
     except (
-        HTTPError, URLError, OSError, RuntimeError, subprocess.SubprocessError,
-        TimeoutError, ValueError, json.JSONDecodeError
+        HTTPError, URLError, OSError, TimeoutError, ValueError, json.JSONDecodeError
     ) as error:
-        print("Ollama/runner preflight failed: {}".format(error), file=sys.stderr)
+        print(
+            "Ollama version check failed (GET {}): {}".format(version_url, error),
+            file=sys.stderr,
+        )
         return 3
 
-    template = show.get("template")
-    template_hash = (
-        hashlib.sha256(template.encode("utf-8")).hexdigest()
-        if isinstance(template, str) else None
-    )
+    version_value = version.get("version") if isinstance(version, dict) else None
     print("Model: {}".format(MODEL))
-    print("Ollama version: {}".format(version.get("version", "unknown")))
-    print("Template SHA-256: {}".format(template_hash or "missing"))
-    print("Runner endpoint: {}/tokenize".format(runner_base))
-    print("Runner health: {}".format(json.dumps(health, ensure_ascii=True)))
-    print("Tokenization request: add_special=true, parse_special=true")
-    print("Network scope: local 127.0.0.1 only; no /api/chat, no generation, no num_ctx change.")
-
-    if version.get("version") != EXPECTED_OLLAMA_VERSION:
+    print("Ollama API base: {}".format(API_BASE))
+    print("Ollama version: {}".format(version_value or "unknown"))
+    if version_value != EXPECTED_OLLAMA_VERSION:
         print(
             "Expected Ollama {}, got {}. Refusing to compare.".format(
-                EXPECTED_OLLAMA_VERSION, version.get("version")
+                EXPECTED_OLLAMA_VERSION, version_value
             ),
             file=sys.stderr,
         )
         return 4
+
+    show_url = API_BASE + "/show"
+    try:
+        show = post_json(show_url, {"model": MODEL, "verbose": True})
+    except (
+        HTTPError, URLError, OSError, TimeoutError, ValueError, json.JSONDecodeError
+    ) as error:
+        print(
+            "Ollama model/template check failed (POST {}): {}".format(show_url, error),
+            file=sys.stderr,
+        )
+        return 3
+
+    template = show.get("template") if isinstance(show, dict) else None
+    template_hash = (
+        hashlib.sha256(template.encode("utf-8")).hexdigest()
+        if isinstance(template, str) else None
+    )
+    print("Template SHA-256: {}".format(template_hash or "missing"))
     if template_hash != EXPECTED_TEMPLATE_SHA256:
         print(
             "Template SHA-256 {} does not match pinned value {}. Refusing to compare.".format(
@@ -267,6 +277,33 @@ def main() -> int:
             file=sys.stderr,
         )
         return 4
+
+    try:
+        runner_port = discover_runner_port(args.runner_port)
+    except (
+        RuntimeError, OSError, subprocess.SubprocessError, TimeoutError,
+        ValueError, json.JSONDecodeError
+    ) as error:
+        print("Ollama runner discovery failed: {}".format(error), file=sys.stderr)
+        return 3
+
+    runner_base = "http://127.0.0.1:{}".format(runner_port)
+    health_url = runner_base + "/health"
+    try:
+        health = get_json(health_url)
+    except (
+        HTTPError, URLError, OSError, TimeoutError, ValueError, json.JSONDecodeError
+    ) as error:
+        print(
+            "Ollama runner health check failed (GET {}): {}".format(health_url, error),
+            file=sys.stderr,
+        )
+        return 3
+
+    print("Runner endpoint: {}/tokenize".format(runner_base))
+    print("Runner health: {}".format(json.dumps(health, ensure_ascii=True)))
+    print("Tokenization request: add_special=true, parse_special=true")
+    print("Network scope: local 127.0.0.1 only; no /api/chat, no generation, no num_ctx change.")
 
     try:
         completed = subprocess.run(

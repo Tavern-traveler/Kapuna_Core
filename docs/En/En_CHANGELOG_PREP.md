@@ -1,3 +1,9 @@
+## 2026-12-23 — corrected Ollama API addressing and runner diagnostics
+
+- The local diagnostic now derives its API base from the existing prompt-parity script's `OLLAMA_URL`, preserving the `/api` prefix and targeting `/api/version` and `/api/show`. The previous root-level `/version` and `/show` paths caused HTTP 404 responses.
+- Preflight checks are now staged: Ollama version and pinned template SHA-256 are verified before runner discovery. Version, show, runner-discovery, and health failures identify the specific stage and URL. Runner discovery checks Ollama command lines without requiring one exact executable name and accepts both `--port N` and `--port=N`.
+- Changes are limited to the local diagnostic script and documentation. The production tokenizer, prompt rendering/counting, workflow, Ollama settings, and `config/llm.json` were not changed; the real LLM remains disabled and +2/+7 remain open.
+
 ## 2026-12-23 — cosmetic terminal-LF diagnostic display fix
 
 - Fixed only the template-framing description line in `Tokenizer_Lab/diagnose_production_prompt_delta.py`: the terminal LF is now explicitly labeled as the `0x0A` byte, without an ambiguous literal `\\n` display.
