@@ -58,3 +58,16 @@ Test counts in older entries referred to their own checkpoints and are not curre
 ## 2026-12-23 — latest full-suite verification
 
 The documentation checkpoint `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` passed GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886): **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic passed 343/343 on both platforms. This full-suite result does not replace the pending target-volume Windows durability check or establish power-loss durability.
+## 2026-12-23 update — WorkingMemoryStore flush and operational tooling
+
+- `WorkingMemoryStore.#persist()` now writes the temporary snapshot, opens it through `FileHandle`, calls `sync()`, closes the handle, and only then calls `rename()`. This aligns file-content flush ordering with `MemoryStore` and respects the Windows requirement to close a file before replacement.
+- Added tests for `sync → close → rename` ordering and for a `sync` failure that preserves the previous snapshot, cleans temporary/lock files, and allows a successful retry.
+- Added `scripts/validate-memory-backup.js` and `npm run memory:backup:verify`. The tool requires explicit paths to both files, copies them into an isolated temporary directory, validates both histories, and does not modify the source backups. Any legacy MemoryStore migration needed during initialization occurs only on the temporary copy.
+- Added `scripts/verify-windows-memory-storage.js` and `npm run memory:windows:verify`. It creates only its own test directory on an existing target Windows volume, performs replacement writes, restarts both stores, checks integrity, and removes only its own test directory.
+- Added matching Russian and English guides for backup, validation, restore, and migration. They document the prohibition on automatic backup/lock/temp selection, preservation of a rollback copy, MemoryStore v1/v2/v3 migration differences, and hash-chain limitations.
+- Updated WorkingMemoryStore documentation: temporary file contents are flushed before replacement, but the parent directory is not separately synchronized after `rename()`.
+
+**Remaining Stage 2 evidence gates:**
+- Run `npm run memory:windows:verify -- "<directory on the target Windows volume>"` on the user's actual volume and retain the output. A GitHub-hosted Windows runner is not a substitute.
+- Run the full CI against the exact final HEAD after all changes and record the actual Windows/Ubuntu test counts.
+- Do not claim complete power-loss durability: physical power loss is not simulated, and parent-directory synchronization after rename is not implemented.
