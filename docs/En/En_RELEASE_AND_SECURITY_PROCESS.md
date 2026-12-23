@@ -14,6 +14,6 @@ A release must not be published until the release checklist, applicable tests, d
 
 ### Security reports
 
-Use GitHub's private vulnerability reporting or Security Advisories when enabled for the repository. Until a private channel is available, follow the current instructions in [SECURITY.md](SECURITY.md). Do not ask reporters to disclose exploitable details in public issues.
+Use GitHub's private vulnerability reporting or Security Advisories when enabled for the repository. Until a private channel is available, follow the current instructions in [SECURITY.md](../../SECURITY.md). Do not ask reporters to disclose exploitable details in public issues.
 
 Maintainers should acknowledge reports, assess impact, coordinate a fix, and publish an advisory when disclosure is appropriate. Do not publish sensitive exploit details before users have a reasonable opportunity to update.
