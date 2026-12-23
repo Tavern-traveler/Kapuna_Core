@@ -416,7 +416,7 @@ test('working-memory sync failure preserves the previous snapshot and allows ret
 
     await assert.rejects(
         () => store.add({
-            kind: 'note',
+            kind: 'task',
             content: 'Эта запись не должна сохраниться.',
             source: 'Тест'
         }, META),
