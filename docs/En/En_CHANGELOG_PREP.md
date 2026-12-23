@@ -1,3 +1,11 @@
+## 2026-12-23 — PROJECT_STATUS reconciliation with current main
+
+- Updated only the paired `Ru_PROJECT_STATUS.md` and `En_PROJECT_STATUS.md` to the current GitHub `main` checkpoint: HEAD `77c4a435a442bebb17a4251770cb2edad907edd0`, GitHub Actions Tests #773, Run ID `51352201709`; Windows and Ubuntu — **700/700**, 0 failures, 0 skipped, token-ID parity **343/343** on both platforms.
+- Clarified the Stage 4 boundary: the agreed hardening scope is closed, while GUI confirmation, OS-level authentication, authentication for future plugin/service entry points, and a secret vault remain deferred.
+- Explicitly recorded that `config/llm.json` remains `enabled: false`, and the laboratory 343/343 result does not close the production prompt-counter +2/+7 deltas.
+- Clarified the provider-independent boundary: provider/model selection remains in trusted host configuration; calibration against `ministral-3:3b` does not bind the core to one model.
+- Documentation only; no runtime, source, test, configuration, tokenizer, or workflow files were changed.
+
 ## 2026-12-23 — Stage 4 hardening: agreed scope closed
 
 - COMMIT 1: `8c2456c13327a9a69c1d1cd2bcf0974a2ea800cc`; CI #770, Run ID `51345099277`, exact HEAD — success: Windows **700/700**, Ubuntu **700/700**, 0 failures, 0 skipped; token-ID parity **343/343** on both platforms.

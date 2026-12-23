@@ -2,18 +2,18 @@
 
 **Checkpoint:** 2026-12-23
 
-**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Current HEAD:** `869ca613b1d06e101c02c04cdb180c4e43b8caf6`. **Exact-head CI:** [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345804758), Run ID `51345804758` — success; Windows **700/700**, Ubuntu **700/700**, 0 failures, 0 skipped; token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, distinct from a local PowerShell run.
+**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Current HEAD:** `77c4a435a442bebb17a4251770cb2edad907edd0`. **Exact-head CI:** [Tests #773](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51352201709), Run ID `51352201709` — success; Windows **700/700**, Ubuntu **700/700**, 0 failures, 0 skipped; token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, distinct from a local PowerShell run.
 
 **Stage 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented.
 
-**Other open gates:** lab token-ID parity is confirmed for the 343-case corpus against the active Ollama runner; production prompt counting still has unresolved +2/+7 deltas on long/multiline fixtures; real LLM activation remains deferred.
+**Other open gates:** the Tokenizer Lab has 343/343 exact token-ID parity on the tested corpus, including the separately user-run comparison against the active Ollama runner; production prompt counting still has unresolved +2/+7 deltas on long/multiline fixtures. The lab result does not close production prompt-counter calibration. Real LLM activation remains deferred; `config/llm.json` remains `enabled: false`.
 
 
 ## Stage 4 — agreed hardening scope
 
 The agreed continued-hardening scope is closed: paired trust-boundary ADRs, the entry-point inventory, and eight bypass regression tests are in place. CI #770 and #771 passed on their exact commit heads. Code review and the eight new tests found no actual permission/approval-gate bypass. This does **not** mean Stage 4 is fully complete.
 
-Future work remains: GUI confirmation for consequential actions; OS-level authentication and a trusted principal; authentication/authorization for future plugin/service entry points; and a secret vault. `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`, and production prompt-counter deltas (+2/+7) remain open.
+Future work remains: GUI confirmation for consequential actions; OS-level authentication and a trusted principal; authentication/authorization for future plugin/service entry points; and a secret vault. `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`, and production prompt-counter deltas (+2/+7) remain open. The 343/343 Tokenizer Lab result does not resolve these production prompt-counter deltas.
 
 ## 1. Project identity
 
@@ -61,7 +61,7 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 ### LLM boundary and tool calling
 
-- Provider-independent `LLMClient` and provider registry.
+- Provider-independent `LLMClient` and provider registry. Provider/model selection remains a trusted host-configuration decision, not a value selected or overridden by model output. Calibration against `ministral-3:3b` is a diagnostic checkpoint only; it does not bind the core to that model. Supported providers/models remain selectable through trusted configuration.
 
 - Mock, Ollama, and OpenAI-compatible adapters.
 
@@ -139,7 +139,7 @@ Direct user tests of `ministral-3:3b` through Ollama are useful model/API diagno
 
 
 
-The publication copy is based on GitHub `main` at the commit above. The transferred code/test/tokenizer files have been copied and hash-verified; documentation refresh is being prepared separately. Nothing in this checkpoint claims that GitHub has already been updated. The final publication must preserve GitHub-only community, accessibility, policy, and release documents; no force-push or mass deletion is permitted.
+The local synchronization was verified for checkpoint `77c4a435a442bebb17a4251770cb2edad907edd0`: GitPublish is on `main` at the same HEAD, with clean tracked worktree and staged diffs; the only untracked item is the local `.vs/` directory. GitUpload was checked against 303 files from the GitHub ZIP: no files were missing, 291 matched byte-for-byte, and the remaining 12 matched after CRLF/LF normalization. Local `npm test` in GitUpload passed **700/700**; `Tokenizer_Lab/.venv` was temporarily moved outside the repository tree for that run and then restored. Excluded local directories (`.vs`, `node_modules`, `logs`, `memory`, `.venv`) are not claimed to be byte-for-byte verified. Preserve GitHub-only community, accessibility, policy, and release documents; no force-push or mass deletion is permitted.
 
 
 
@@ -149,18 +149,11 @@ Do not publish `node_modules`, Python `.venv`, `__pycache__`, runtime logs, memo
 
 ## 7. Next gates
 
-
-
-1. Finish documentation reconciliation and verify all internal links and file-index entries.
-
-2. Review `.gitignore` and the complete Git diff, especially deletions and any local-only files.
-
-3. Stage and commit only after the user reviews the final change summary.
-
-4. Push to `main` and run GitHub Actions on the exact new commit.
-
-5. Keep real LLM integration deferred until tokenizer/context calibration and the remaining preparation gates are explicitly closed.
-
+1. Stage 5 multi-task planning and execution remains deferred in `PROJECT_ROADMAP.md`; before starting it, design dry-run previews, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations.
+2. Preserve the remaining Stage 4 work: GUI confirmation, OS-level authentication, authentication/authorization review for future plugin/service entry points, and a secret vault.
+3. Localize the production prompt-counter +2/+7 deltas; the 343/343 laboratory result does not close this work.
+4. Keep `config/llm.json` at `enabled: false` until prompt calibration and the remaining preparation/security/provider gates are explicitly closed.
+5. Start real LLM integration only after the applicable Roadmap gates are explicitly closed.
 
 ## 2026-12-22 — latest tokenizer calibration
 
@@ -189,10 +182,10 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 
 
 
-## 2026-12-23 — verified code/test baseline before documentation reconciliation
+## 2026-12-23 — current verified checkpoint after Stage 4 documentation reconciliation
 
-- Current HEAD after Stage 4 hardening: `869ca613b1d06e101c02c04cdb180c4e43b8caf6`.
-- GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345804758), Run ID `51345804758`: **700/700 on Windows and 700/700 on Ubuntu**, 0 failures and 0 skipped; token-ID parity **343/343** on both platforms.
+- Current GitHub `main` HEAD: `77c4a435a442bebb17a4251770cb2edad907edd0`.
+- GitHub Actions [Tests #773](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51352201709), Run ID `51352201709`, exact HEAD: **700/700 on Windows and 700/700 on Ubuntu**, 0 failures and 0 skipped; token-ID parity **343/343** on both platforms.
 - Stage 4 hardening is closed within the agreed scope: ADR, inventory, and eight bypass tests; no actual bypass was found. Stage 4 is not declared fully complete. GUI confirmation, OS-level authentication, plugin/service authentication, and a secret vault remain future work.
-- `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`; production prompt-counter differences (+2 on long System and +7 on multi-line User) remain open.
+- `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`; production prompt-counter differences (+2 on long System and +7 on multi-line User) remain open. The laboratory 343/343 result does not close production prompt-counter calibration.
 - Stage 3 remains closed as a provenance-infrastructure design milestone. The separate read-only vetted pilot contains only PLACEHOLDER data and is not wired into runtime; no real medical content or approved sources are present.

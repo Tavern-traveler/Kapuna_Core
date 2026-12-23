@@ -1,3 +1,11 @@
+## 2026-12-23 — сверка PROJECT_STATUS с актуальной main
+
+- Обновлены только парные `Ru_PROJECT_STATUS.md` и `En_PROJECT_STATUS.md` с текущей контрольной точкой GitHub `main`: HEAD `77c4a435a442bebb17a4251770cb2edad907edd0`, GitHub Actions Tests #773, Run ID `51352201709`; Windows и Ubuntu — **700/700**, 0 ошибок и 0 пропусков, token-ID parity **343/343** на обеих платформах.
+- Уточнены границы Stage 4: согласованный объём hardening закрыт, но GUI confirmation, OS-level authentication, аутентификация будущих plugin/service entry points и secret vault остаются отложенными задачами.
+- Явно отражено, что `config/llm.json` остаётся `enabled: false`; production prompt counter +2/+7 не закрыт лабораторным результатом 343/343.
+- Уточнена provider-independent boundary: выбор провайдера/модели остаётся в доверенной host-конфигурации; калибровка на `ministral-3:3b` не привязывает ядро к одной модели.
+- Изменения документационные; runtime, исходники, тесты, конфигурация, tokenizer и workflow не изменялись.
+
 ## 2026-12-23 — Stage 4 hardening: согласованный объём закрыт
 
 - COMMIT 1: `8c2456c13327a9a69c1d1cd2bcf0974a2ea800cc`; CI #770, Run ID `51345099277`, точный HEAD — success: Windows **700/700**, Ubuntu **700/700**, 0 ошибок и 0 пропусков; token-ID parity **343/343** на обеих платформах.
