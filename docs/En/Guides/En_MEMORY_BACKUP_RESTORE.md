@@ -18,7 +18,8 @@ Example PowerShell commands (the destination must exist and be access-controlled
 
 ```powershell
 $backup = "D:\Kapuna_Backups\2026-12-23"
-New-Item -ItemType Directory -Force -Path $backup | Out-Null
+if (Test-Path $backup) { throw "Backup directory already exists; choose a new checkpoint path." }
+New-Item -ItemType Directory -Path $backup | Out-Null
 Copy-Item ".\memory\store.json" $backup
 Copy-Item ".\memory\working-memory.json" $backup
 Get-FileHash "$backup\store.json" -Algorithm SHA256
