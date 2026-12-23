@@ -1,6 +1,6 @@
 # Adding LLM providers
 
-[🇬🇧 English](LLM_PROVIDER_GUIDE.md) | [🇷🇺 Русский](LLM_PROVIDER_GUIDE.ru.md)
+[🇬🇧 English](En_LLM_PROVIDER_GUIDE.md) | [🇷🇺 Русский](../Ru/Ru_LLM_PROVIDER_GUIDE.md)
 
 ## Principle
 
@@ -12,7 +12,7 @@ Kapuna_Core is not tied to a specific model or model family. The core calls the 
 - `ollama` — local `/api/chat`; any installed compatible text model by its exact tag; loopback HTTP only.
 - `openai-compatible` — `/v1/chat/completions`; compatible local servers and HTTPS APIs; remote HTTP is rejected, and credentials are read from an environment variable named by `apiKeyEnv`.
 
-See [LLM_PROVIDER_MATRIX_RU_EN.md](LLM_PROVIDER_MATRIX_RU_EN.md) for the model/provider matrix, endpoints, limitations, and examples.
+See [LLM_PROVIDER_MATRIX_RU_EN.md](En_LLM_PROVIDER_MATRIX.md) for the model/provider matrix, endpoints, limitations, and examples.
 
 ## Adapter contract
 
