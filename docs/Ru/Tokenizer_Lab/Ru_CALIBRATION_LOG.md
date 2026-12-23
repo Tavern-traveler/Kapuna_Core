@@ -230,3 +230,12 @@ GitHub Actions Tests #366 успешно завершился для докум�
 - Локальные результаты: lab ↔ active Ollama exact 204/204 и 113/113; production prompt count 206 (+2) и 120 (+7). Lab IDs — proxy, не production IDs.
 - Добавлен offline chunk diagnostic \`Tokenizer_Lab/analyze_production_count_delta.py\`: line/lexical chunks, lab/production counts, first positive delta and context. Суммы chunk counts не равны обязательно whole-body count: chunk boundaries reset tokenization.
 - Причинный вклад priority source, whole-fragment lookup и pre-tokenizer segmentation пока гипотетический. Production tokenizer unchanged; prompt counter open; \`config/llm.json\` остаётся \`enabled: false\`.
+
+
+### 2026-12-23 — chunk localization complete; production spans unavailable
+
+- Пользовательский локальный запуск `analyze_production_count_delta.py` завершился успешно. Для длинного System первая строка дала +3, вторая 0; лексические фрагменты — 0. Для многострочного User строки дали +1, +1, +1, +1, +2, 0, 0; сумма независимых строк +5, целое тело +7; лексические фрагменты — 0.
+- Проверен публичный интерфейс production tokenizer. `splitPreservingMatches` и `splitGpt2Custom` экспортируются как вспомогательные функции, но полного публичного метода, возвращающего результат всей последовательности pre-tokenization, нет. `#preTokenizerPatterns` и `#countPiece` приватны; `countText()` возвращает только количество.
+- Не создан `compare_pretokenization_spans.py`: сборка внешней копии полного pipeline не была бы прямым вызовом production и нарушила бы условие не имитировать скрытую реализацию. Списки production spans и независимые BPE counts не получены.
+- Chunk boundaries влияют на измерение, но причина +2/+7 не доказана. Нельзя выбрать между различием segmentation и BPE merge priority без настоящих production spans.
+- Следующий шаг требует отдельного решения о диагностическом публичном интерфейсе spans (и, при необходимости, BPE для одной готовой части). Production tokenizer и `config/llm.json` не изменялись; `enabled: false`.

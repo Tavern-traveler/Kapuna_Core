@@ -493,3 +493,12 @@ The previous laboratory parity result of **343/343** remains a proxy result for 
 - Local results: lab ↔ active Ollama exact 204/204 and 113/113; production prompt counts 206 (+2) and 120 (+7). Lab IDs are a proxy, not production IDs.
 - Added offline chunk diagnostic \`Tokenizer_Lab/analyze_production_count_delta.py\`: line/lexical chunks, lab/production counts, first positive delta and context. Chunk counts need not sum to whole-body counts because boundaries reset tokenization.
 - Causal contributions from priority source, whole-fragment lookup, and pre-tokenizer segmentation remain hypotheses. Production tokenizer unchanged; prompt counter open; \`config/llm.json\` remains \`enabled: false\`.
+
+
+## 2026-12-23 — chunk localization complete; production spans unavailable
+
+- The user's local run of `analyze_production_count_delta.py` completed successfully. For long System, the first line showed +3 and the second 0; lexical fragments showed 0. For multiline User, lines showed +1, +1, +1, +1, +2, 0, 0; independent-line sum +5 versus whole-body +7; lexical fragments showed 0.
+- The production tokenizer's public surface was audited. `splitPreservingMatches` and `splitGpt2Custom` are exported helpers, but there is no public method returning the output of the complete pre-tokenization sequence. `#preTokenizerPatterns` and `#countPiece` are private; `countText()` returns only a count.
+- `compare_pretokenization_spans.py` was not created: assembling an external copy of the full pipeline would not invoke production directly and would violate the guardrail against imitating hidden implementation. Actual production span lists and independent BPE counts were not obtained.
+- Chunk boundaries affect the measurement, but the +2/+7 cause is not proven. Without actual production spans, segmentation mismatch cannot be separated from BPE merge-priority mismatch.
+- The next step requires a separate decision about a public diagnostic spans interface (and, if needed, BPE counting for one already-segmented piece). Production tokenizer and `config/llm.json` were not changed; `enabled: false`.

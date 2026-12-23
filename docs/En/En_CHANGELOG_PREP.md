@@ -1,3 +1,10 @@
+## 2026-12-23 — production pre-tokenization span access analysis
+
+- Audited the public `tekken-v13.js` surface: two splitting helpers are exported, but there is no public method returning spans from the complete production pipeline; the pattern array and per-piece BPE counter are private.
+- Under the task guardrail, no span-comparison script was created. The paired RU/EN analysis instead records the available exports, the interface limitation, and why an external copy of the pipeline must not be presented as actual production spans.
+- Recorded chunk-localization results: long System +3 on its first line; multiline User +1/+1/+1/+1/+2/0/0 by line, independent-line sum +5 versus +7 for the whole body; lexical fragments delta 0.
+- The +2/+7 cause remains unproven. Production tokenizer, configuration, tests, and workflow were not changed; `config/llm.json` remains `enabled: false`.
+
 ## 2026-12-23 — corrected Ollama API addressing and runner diagnostics
 
 - The local diagnostic now derives its API base from the existing prompt-parity script's `OLLAMA_URL`, preserving the `/api` prefix and targeting `/api/version` and `/api/show`. The previous root-level `/version` and `/show` paths caused HTTP 404 responses.

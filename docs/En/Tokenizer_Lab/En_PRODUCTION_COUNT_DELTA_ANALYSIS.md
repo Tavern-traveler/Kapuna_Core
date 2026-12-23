@@ -51,6 +51,34 @@ Ranked by proximity to the counting mechanism; causality is not yet proven.
 
 \`Tokenizer_Lab/analyze_production_count_delta.py\` compares lab and production \`countText(chunk)\` locally for line-level and lexical chunks, printing the first positive delta and surrounding context. It does not call Ollama, generate tokens, change num_ctx, or write production source. Chunk boundaries reset tokenization, so chunk-count sums need not equal whole-body counts: this is a localization aid, not additive proof.
 
+## Access audit for actual production spans — 2026-12-23
+
+The public surface of `src/llm/tokenizers/tekken-v13.js` was inspected before attempting a span diagnostic.
+
+- The module exports `splitPreservingMatches` and `splitGpt2Custom`. These are callable helper functions, but neither one alone executes the complete production pipeline or returns the final production span list.
+- The exact `countText()` sequence is: split with `#preTokenizerPatterns[0]`, apply `splitGpt2Custom()`, then split with `#preTokenizerPatterns[1]` and `#preTokenizerPatterns[2]`. The `#preTokenizerPatterns` array is a private instance field.
+- `#countPiece()`, which performs BPE for one piece, is also private. Public `countText(span)` reruns the entire pre-tokenization pipeline, so it cannot be treated as a direct BPE-only call for that span without additional verification.
+- `getMetadata()` describes the pre-tokenizer but does not expose spans. There is no public full-pipeline `preTokenize()` / `getPieces()` method.
+
+Calling the two exported helpers separately is not equivalent to invoking the complete production pipeline. Assembling an external copy of the sequence and private patterns would create a mirrored diagnostic implementation, not retrieve spans directly from production. That workaround was deliberately not used. The private BPE stage was likewise not approximated.
+
+**Decision under the task's guardrail:** the current public interface cannot provide actual production spans. Therefore, `Tokenizer_Lab/compare_pretokenization_spans.py` was not created; no span lists, first differing span, or independent per-span BPE counts are claimed. This is an interface limitation, not a negative span-comparison result.
+
+## Chunk-localization result — 2026-12-23
+
+From the user's local diagnostic output:
+
+- `long_system_plus_user`, System: first line Lab 162 / production 165 (+3), second line 26/26 (0); lexical fragments all had delta 0.
+- `system_plus_multiline_user`, System: whole body +1; lexical fragments all had delta 0.
+- `system_plus_multiline_user`, User: lines 0–3 each show +1, line 4 shows +2, and lines 5–6 show 0. The sum of independently tokenized lines is +5, while the whole body previously measured +7.
+- User lexical fragments also had delta 0.
+
+The difference between the sum of independent lines (+5) and the whole User body (+7) confirms that independent chunk boundaries affect the measurement. It does not prove a specific cause within pre-tokenization or BPE: each separately counted chunk restarts the complete pipeline.
+
+**The cause remains open:** without actual production spans, we cannot establish whether Lab and production boundaries match. Therefore these results cannot separate a segmentation mismatch from a BPE merge-priority mismatch. Confirmed implementation differences remain candidate contributors, not proven explanations for +2/+7.
+
+**Next permissible step:** separately decide whether to expose a production diagnostic interface for spans and, if needed, a separate interface to count BPE for one already-segmented piece. Production code remains unchanged pending that decision.
+
 ## Why production was not changed
 
 Structural differences are confirmed, but chunk evidence does not yet link a specific step to each excess token. A premature fix could hide +2/+7 and break 29/25/204/113 or 343/343. Next: user-run chunk diagnostic, then minimal regression fixtures. Production tokenizer unchanged; \`config/llm.json\` remains \`enabled: false\`.
