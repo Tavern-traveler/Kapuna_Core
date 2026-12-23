@@ -3,7 +3,7 @@
 **Current checkpoint / 2026-12-23:** branch [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), last CI-verified HEAD before this documentation update `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) passed on this exact commit: **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The CI also passed the 343-case original Tekken/Mistral Common token-ID diagnostic on both platforms. This is GitHub-hosted CI, not a local PowerShell run.
 
 
-[🇬🇧 English](LLM_READINESS_REPORT.en.md) | [🇷🇺 Русский](LLM_READINESS_REPORT.md)
+[🇬🇧 English](En_LLM_READINESS_REPORT.md) | [🇷🇺 Русский](../Ru/Ru_LLM_READINESS_REPORT.md)
 
 Checkpoint date: 2026-12-23
 Status: **Native tool-call transport and the approval-gated follow-up cycle are implemented; live model compatibility through the application adapter and interactive Windows Vision verification remain pending. Automated Windows CI has passed.**
