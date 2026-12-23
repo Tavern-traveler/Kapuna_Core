@@ -1,6 +1,6 @@
 # Kapuna_Core
 
-[🇷🇺 Русский](README.md) | [🇬🇧 English](README.en.md)
+[🇷🇺 Русский](README.md) | [🇬🇧 English](En_README.md)
 
 **Kapuna_Core** is the independent experimental core of the personal AI assistant **Karina Hitori**.
 
@@ -55,33 +55,57 @@ The project is experimental and **not intended for independent use by children**
 
 ## Documentation
 
-- [Preparation status update](PREPARATION_STATUS_UPDATE_RU_EN.md)
-- [Repository file index (RU/EN)](REPOSITORY_FILE_INDEX_RU_EN.md)
-- [LLM provider and model compatibility (RU/EN)](LLM_PROVIDER_MATRIX_RU_EN.md)
-- [Native tool-calling and CLI approval integration (RU/EN)](TOOL_CALLING_INTEGRATION_RU_EN.md)
-- [Vision and desktop viewing (RU/EN)](VISION_DESKTOP_GUIDE_RU_EN.md)
-- [Ollama and GGUF import guide (RU/EN)](LLM_OLLAMA_SETUP_RU_EN.md)
-- [Bilingual documentation standard](DOCUMENTATION_STANDARD.md)
-- [Public project policy](PUBLIC_PROJECT_POLICY.md)
-- [Public release checklist](PUBLIC_RELEASE_CHECKLIST.md)
-- [Accessibility and assistive use](ACCESSIBILITY_AND_ASSISTIVE_USE.md)
-- [Assistant behaviour guidelines](ASSISTANT_BEHAVIOUR_GUIDELINES.md)
-- [Preparation changelog](CHANGELOG_PREP.en.md) / [Русская версия](CHANGELOG_PREP.md)
-- [Development roadmap](PROJECT_ROADMAP.md)
-- [Checkpoint manifest](CHECKPOINT_MANIFEST.md)
-- [LLM boundary readiness report](LLM_READINESS_REPORT.en.md) / [Русская версия](LLM_READINESS_REPORT.md)
-- [Guide to adding an LLM provider](LLM_PROVIDER_GUIDE.md) / [Русская версия](LLM_PROVIDER_GUIDE.ru.md)
-- [Release process](RELEASING.md)
-- [Apache License 2.0](LICENSE.txt)
-- [Licence guide](LICENSE_GUIDE.md)
-- [Third-party notices](THIRD_PARTY_NOTICES.md)
-- [Attribution notice](NOTICE.md)
-- [Licensing policy](LICENSING_POLICY_RU_EN.md)
-- [Third-party materials policy](THIRD_PARTY_MATERIALS_POLICY_RU_EN.md)
-- [Release and security process](RELEASE_AND_SECURITY_PROCESS_RU_EN.md)
-- [FOC × THHO community charter](02_COMMUNITY_CHARTER_RU_EN.md)
-- [Names and identity policy](03_NAME_BRAND_POLICY_RU_EN.md)
-- [FOC × THHO background and philosophy](FOC_THHO_OVERVIEW_RU_EN.md)
+### Russian documentation
+
+- [CHANGELOG PREP](docs/Ru/CHANGELOG_PREP.md)
+- [COMMANDS REFERENCE](docs/Ru/COMMANDS_REFERENCE.md)
+- [COMMUNITY CHARTER](docs/Ru/COMMUNITY_CHARTER.md)
+- [CONTEXT MANAGER](docs/Ru/CONTEXT_MANAGER.md)
+- [CONTRIBUTOR DCO](docs/Ru/CONTRIBUTOR_DCO.md)
+- [FOC THHO OVERVIEW](docs/Ru/FOC_THHO_OVERVIEW.md)
+- [LICENSING POLICY](docs/Ru/LICENSING_POLICY.md)
+- [LLM OLLAMA SETUP](docs/Ru/LLM_OLLAMA_SETUP.md)
+- [LLM PROVIDER GUIDE](docs/Ru/LLM_PROVIDER_GUIDE.md)
+- [LLM PROVIDER MATRIX](docs/Ru/LLM_PROVIDER_MATRIX.md)
+- [LLM READINESS REPORT](docs/Ru/LLM_READINESS_REPORT.md)
+- [MINOR CONTRIBUTORS POLICY](docs/Ru/MINOR_CONTRIBUTORS_POLICY.md)
+- [NAME BRAND POLICY](docs/Ru/NAME_BRAND_POLICY.md)
+- [PATCH README](docs/Ru/PATCH_README.md)
+- [PREPARATION STATUS UPDATE](docs/Ru/PREPARATION_STATUS_UPDATE.md)
+- [PROJECT STATUS](docs/Ru/PROJECT_STATUS.md)
+- [RELEASE AND SECURITY PROCESS](docs/Ru/RELEASE_AND_SECURITY_PROCESS.md)
+- [REPOSITORY AUDIT](docs/Ru/REPOSITORY_AUDIT.md)
+- [REPOSITORY FILE INDEX](docs/Ru/REPOSITORY_FILE_INDEX.md)
+- [THIRD PARTY MATERIALS POLICY](docs/Ru/THIRD_PARTY_MATERIALS_POLICY.md)
+- [TOOL CALLING INTEGRATION](docs/Ru/TOOL_CALLING_INTEGRATION.md)
+- [Tokenizer Lab/STAGE2 SOURCE FINDINGS](docs/Ru/Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md)
+- [VISION DESKTOP GUIDE](docs/Ru/VISION_DESKTOP_GUIDE.md)
+
+### English documentation
+
+- [CHANGELOG PREP](docs/En/CHANGELOG_PREP.md)
+- [COMMANDS REFERENCE](docs/En/COMMANDS_REFERENCE.md)
+- [COMMUNITY CHARTER](docs/En/COMMUNITY_CHARTER.md)
+- [CONTEXT MANAGER](docs/En/CONTEXT_MANAGER.md)
+- [CONTRIBUTOR DCO](docs/En/CONTRIBUTOR_DCO.md)
+- [FOC THHO OVERVIEW](docs/En/FOC_THHO_OVERVIEW.md)
+- [LICENSING POLICY](docs/En/LICENSING_POLICY.md)
+- [LLM OLLAMA SETUP](docs/En/LLM_OLLAMA_SETUP.md)
+- [LLM PROVIDER GUIDE](docs/En/LLM_PROVIDER_GUIDE.md)
+- [LLM PROVIDER MATRIX](docs/En/LLM_PROVIDER_MATRIX.md)
+- [LLM READINESS REPORT](docs/En/LLM_READINESS_REPORT.md)
+- [MINOR CONTRIBUTORS POLICY](docs/En/MINOR_CONTRIBUTORS_POLICY.md)
+- [NAME BRAND POLICY](docs/En/NAME_BRAND_POLICY.md)
+- [PATCH README](docs/En/PATCH_README.md)
+- [PREPARATION STATUS UPDATE](docs/En/PREPARATION_STATUS_UPDATE.md)
+- [PROJECT STATUS](docs/En/PROJECT_STATUS.md)
+- [RELEASE AND SECURITY PROCESS](docs/En/RELEASE_AND_SECURITY_PROCESS.md)
+- [REPOSITORY AUDIT](docs/En/REPOSITORY_AUDIT.md)
+- [REPOSITORY FILE INDEX](docs/En/REPOSITORY_FILE_INDEX.md)
+- [THIRD PARTY MATERIALS POLICY](docs/En/THIRD_PARTY_MATERIALS_POLICY.md)
+- [TOOL CALLING INTEGRATION](docs/En/TOOL_CALLING_INTEGRATION.md)
+- [Tokenizer Lab/STAGE2 SOURCE FINDINGS](docs/En/Tokenizer_Lab/STAGE2_SOURCE_FINDINGS.md)
+- [VISION DESKTOP GUIDE](docs/En/VISION_DESKTOP_GUIDE.md)
 
 ## Related project
 
