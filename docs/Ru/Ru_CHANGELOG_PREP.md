@@ -1,3 +1,13 @@
+## 2026-12-23 — Stage 4 hardening: граница доверия и bypass-проверки
+
+- Добавлены парные ADR о фактической границе доверия host, структурной природе actor/context, местах проверки разрешений, гарантиях и ограничениях approval gate.
+- Добавлена парная инвентаризация CLI, CLI approval bridge, CommandRegistry, ActionRegistry, ToolRequestOrchestrator и PermissionManager с прямыми ссылками на существующие тесты и статусами covered/partial/gap.
+- Добавлен отдельный файл с восемью regression-тестами: actor spoofing, отказ ActionRegistry и CommandRegistry без обязательного разрешения, undeclared model tool, отсутствие approvalAuthorizer, replay proposal ID, неизвестный permission ID и ошибка обязательного аудита.
+- Изменения ограничены документацией и тестами. Runtime-логика, approval gate, permission manager, реестры, схемы памяти, конфигурация и workflow не менялись.
+- GUI, OS-level authentication, plugin/service entry points и хранилище секретов не реализованы; Stage 4 остаётся в продолжающемся hardening, а не объявляется полностью завершённым.
+- Реальная LLM остаётся выключенной (\`config/llm.json: enabled=false\`); калибровка production prompt counter (+2/+7) остаётся открытой.
+- Локальные \`npm ci\`/\`npm test\` из удалённой GitHub-операции не запускались. Результат CI будет записан в манифестах только после проверки точного HEAD.
+
 ## 2026-12-23 — корректирующий коммит пилота курируемых знаний
 
 - Commit 1 (`8de3d70`) завершился красным CI из-за двух ошибок оформления: README модуля находился вне разрешённого дерева документации, а тест system prompt учитывал регистр первой буквы.

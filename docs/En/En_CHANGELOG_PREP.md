@@ -1,3 +1,13 @@
+## 2026-12-23 — Stage 4 hardening: trust boundary and bypass checks
+
+- Added paired ADR documents for the actual trusted-host boundary, structural actor/context semantics, permission-check locations, and the guarantees and limitations of the approval gate.
+- Added a paired inventory of the CLI, CLI approval bridge, CommandRegistry, ActionRegistry, ToolRequestOrchestrator, and PermissionManager, with direct references to existing tests and covered/partial/gap statuses.
+- Added a dedicated file with eight regression tests for actor spoofing, ActionRegistry and CommandRegistry denial without required permissions, undeclared model tools, missing approvalAuthorizer, proposal-ID replay, unknown permission IDs, and mandatory-audit failure.
+- Changes are limited to documentation and tests. Runtime logic, approval gate, permission manager, registries, memory schemas, configuration, and workflows were not changed.
+- GUI, OS-level authentication, plugin/service entry points, and secret storage are not implemented; Stage 4 remains in continued hardening and is not declared fully complete.
+- Real LLM remains disabled (\`config/llm.json: enabled=false\`); production prompt-counter calibration (+2/+7) remains open.
+- Local \`npm ci\`/\`npm test\` were not run from the remote GitHub operation. CI results will be recorded in the manifests only after the exact HEAD is verified.
+
 ## 2026-12-23 — corrective commit for the vetted knowledge pilot
 
 - Commit 1 (`8de3d70`) had a red CI result due to two documentation/test-formatting issues: the module README was outside the approved documentation tree, and the system-prompt test was case-sensitive.

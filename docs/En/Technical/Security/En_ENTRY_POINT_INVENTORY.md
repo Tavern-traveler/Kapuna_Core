@@ -1,0 +1,29 @@
+# Entry-point and security-check inventory
+
+[Русская версия](../../../Ru/Technical/Security/Ru_ENTRY_POINT_INVENTORY.md)
+
+## Purpose and scope
+
+This document records current entry points, permission-check locations, and actual test coverage at the current HEAD. “Covered” means the behaviour has direct tests; it does not prove OS authentication, cryptographic identity, or protection from arbitrary code inside the process.
+
+## Inventory
+
+| Entry point | Where permission / trust is checked | Existing test | Status |
+|---|---|---|---|
+| CLI — \`src/core/command-line.js\` | CommandLine itself does not check permissions: it parses a line and calls CommandRegistry.execute(). The registry checks a permission if the command declares one; delegated actions are additionally checked by ActionRegistry. | \`testes/command-line.test.js\` checks dispatch and context; \`testes/command-registry.test.js\` checks denial before the handler. | partial — no end-to-end denial test through the actual CLI path. |
+| CLI approval bridge — \`src/llm/cli-approval-bridge.js\` | A one-use permit for the exact proposal ID; the gate then checks expiry, synchronous audit, and ActionRegistry.execute() with a repeated permission check. | \`testes/cli-approval-bridge.test.js\`; \`testes/llm-tool-approval-gate.test.js\`. | partial — no GUI or OS-level operator authentication. |
+| CommandRegistry — \`src/commands/command-registry.js\` | PermissionManager.require() runs before the handler when the command was registered with a permission. | \`testes/command-registry.test.js\`; new \`testes/trust-boundary-bypass.test.js\`. | covered for commands with a declared permission; commands without one do not receive an automatic deny. |
+| ActionRegistry — \`src/actions/action-registry.js\` | Validates the actor label, input schema, and PermissionManager.require() for actions with a declared permission. | \`testes/action-registry.test.js\`; \`testes/llm-tool-proposal-validator.test.js\`; new bypass test. | partial — actor is a structural label, not authentication; permission is not mandatory for every registration. |
+| Tool request orchestrator — \`src/llm/tool-request-orchestrator.js\` | Host supplies a fixed allowlist; ProposalValidator checks declared tools and schemas; the gate requires approval, audit, and an execution-time permission check. | \`testes/llm-tool-request-orchestrator.test.js\`; \`testes/llm-tool-proposal-validator.test.js\`; \`testes/llm-tool-approval-gate.test.js\`; new bypass test. | covered for the mock/model-proposal path; real LLM is disabled, so the live provider path is not verified. |
+| PermissionManager — \`src/security/permission-manager.js\` | The trusted catalogue is checked during grant, revoke, isAllowed, and require; unknown IDs are rejected. | \`testes/permission-manager.test.js\`; new bypass test. | covered for catalogue and permission operations; it does not establish caller identity. |
+| Future GUI / plugins / external services | No entry point or corresponding authentication boundary exists yet. | None — these components are not implemented. | gap — requires a separate review before adding an entry point or expanding access. |
+
+## Coverage summary
+
+- Current CLI and in-process registries have tests for denial when a declared permission is missing.
+- The model-proposal path is tested for its fixed allowlist, schema, approval, replay, concurrency, and mandatory audit.
+- Actor \`user\` is not proof of identity; direct access to internal objects remains a trusted host API.
+- The CLI approval bridge is not a GUI and does not perform OS-level authentication.
+- Existing tests do not prove the security of future UI, plugin, or service entry points; none of those entry points currently exist.
+
+This inventory does not declare Stage 4 fully complete.

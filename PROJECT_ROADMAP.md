@@ -95,17 +95,19 @@ Remaining:
 ### Stage 4 — Actions, permissions, and audit (initial implementation completed; continued hardening)
 
 Implemented:
-- ActionRegistry performs schema validation and permission checks.
-- Model tool requests are validated against the exact allowlist declared for the originating request.
-- Tool requests remain proposals; trusted approval, synchronous audit, and execution-time permission checks are separate.
-- The CLI approval bridge requires a human-entered one-time confirmation.
+- ActionRegistry performs schema validation and permission checks for actions that declare a permission.
+- Model tool requests are validated against the exact allowlist declared by the host for the originating request.
+- Tool requests remain proposals; trusted approval, synchronous pre-execution audit, and execution-time permission checks are separate.
+- The CLI approval bridge requires a one-use permit for the exact proposal ID.
+- Stage 4 hardening review documented the trusted-host boundary, the non-authenticating actor label, current approval-gate guarantees/limits, and existing entry points.
+- Added eight bypass regression tests for actor labels, permission denial, undeclared model tools, missing approval authorization, replay, unknown permission IDs, and audit failure.
 
 Remaining:
-- Design a robust host authentication/authorization boundary before real provider integration.
-- Add a clear, accessible confirmation interface for consequential actions.
-- Review trusted-host authentication and every future UI/plugin/service entry point before expanding access. The production permission catalogue is implemented and enforced; unknown identifiers are rejected during loading, grant, revoke, and checks.
-- Continue testing bypasses as new UI, plugin, and service entry points are added.
-
+- Establish OS-level host authentication and a trusted principal at the outer process boundary before enabling a real provider. The current actor/context is a structural label, not cryptographic authentication.
+- Add a clear, accessible confirmation interface for consequential actions; the current confirmation path is CLI-only.
+- Review authentication and authorization for every future UI/plugin/service entry point before adding or expanding access. No GUI, plugin, or external service entry point is implemented today.
+- Continue bypass testing whenever a new entry point or trust boundary is introduced.
+- Keep real LLM disabled until the separate prompt-counter calibration (+2/+7) and provider-authentication review are complete.
 ### Stage 5 — Multi-task planning and execution (deferred)
 
 A future planner may split independent tasks for parallel work, sequence dependent tasks, combine results, and check contradictions. It must include dry-run previews, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. This is deliberately outside the first LLM Ready milestone.
@@ -278,17 +280,19 @@ Kapuna_Core задуман как доброжелательный, модуль
 ### Этап 4 — Действия, разрешения и аудит (первичная реализация завершена; укрепление продолжается)
 
 Реализовано:
-- ActionRegistry проверяет схемы и разрешения.
-- Запросы инструментов от модели проверяются по точному списку разрешений, объявленному для исходного запроса.
-- Запросы инструментов остаются предложениями; доверенное подтверждение, синхронный аудит и проверка разрешений при выполнении разделены.
-- CLI-мост подтверждения требует однократного подтверждения, введённого человеком.
+- ActionRegistry проверяет схемы и разрешения для действий, которым назначено разрешение.
+- Запросы инструментов модели проверяются по точному allowlist, заданному host-кодом для исходного запроса.
+- Запросы инструментов остаются предложениями; доверенное подтверждение, синхронный аудит до выполнения и проверка разрешения во время выполнения разделены.
+- CLI-мост подтверждения требует одноразовый permit для точного ID предложения.
+- В рамках hardening Stage 4 документированы граница доверенного host, неаутентифицирующая природа actor-метки, гарантии/ограничения approval gate и существующие точки входа.
+- Добавлены восемь bypass regression-тестов для actor-меток, отказа по разрешению, необъявленных model tools, отсутствующего approval authorizer, replay, неизвестных permission ID и ошибки аудита.
 
 Осталось:
-- Разработать надёжную границу аутентификации и авторизации host до подключения реального провайдера.
-- Создать понятный и доступный интерфейс подтверждения значимых действий.
-- Проверить аутентификацию доверенного host и все будущие точки входа UI/плагинов/сервисов до расширения доступа. Производственный каталог разрешений реализован и проверяется при загрузке, выдаче, отзыве и проверке прав; неизвестные идентификаторы отклоняются.
-- Продолжать проверять обходы при появлении новых точек входа UI, плагинов и сервисов.
-
+- До включения реального провайдера установить OS-level аутентификацию host и доверенный principal на внешней границе процесса. Текущий actor/context — структурная метка, а не криптографическая аутентификация.
+- Создать понятный и доступный интерфейс подтверждения значимых действий; текущий путь подтверждения работает только через CLI.
+- Проверять аутентификацию и авторизацию каждой будущей точки входа UI/plugin/service до добавления или расширения доступа. На сегодня GUI, plugin и внешние service entry points не реализованы.
+- Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия.
+- Не включать реальную LLM до отдельной калибровки prompt counter (+2/+7) и проверки аутентификации провайдера.
 ### Этап 5 — Планирование и выполнение нескольких задач (отложено)
 
 Будущий планировщик сможет разделять независимые задачи для параллельной работы, выстраивать зависимые последовательности, объединять результаты и проверять противоречия. Ему потребуются предварительный просмотр действий, отмена, тайм-ауты, ограничения ресурсов, аудит и явное подтверждение значимых операций. Этот этап намеренно не входит в первый этап LLM Ready.

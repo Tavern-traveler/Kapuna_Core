@@ -1,0 +1,29 @@
+# Инвентаризация точек входа и проверок безопасности
+
+[English version](../../../En/Technical/Security/En_ENTRY_POINT_INVENTORY.md)
+
+## Назначение и границы
+
+Документ фиксирует существующие точки входа, места проверок разрешений и фактическое тестовое покрытие на текущем HEAD. «Covered» означает, что поведение имеет прямые тесты; это не доказывает OS-аутентификацию, криптографическую идентичность или защиту от произвольного кода внутри процесса.
+
+## Инвентаризация
+
+| Точка входа | Где проверяется разрешение / доверие | Существующий тест | Статус |
+|---|---|---|---|
+| CLI — \`src/core/command-line.js\` | Сам CommandLine не проверяет разрешения: разбирает строку и вызывает CommandRegistry.execute(). Реестр проверяет разрешение, если у команды оно объявлено; делегированные действия дополнительно проверяются ActionRegistry. | \`testes/command-line.test.js\` проверяет передачу команды и контекста; \`testes/command-registry.test.js\` проверяет отказ до обработчика. | partial — нет сквозного теста запрета через настоящий CLI-путь. |
+| CLI approval bridge — \`src/llm/cli-approval-bridge.js\` | Одноразовый permit на точный proposal ID; затем gate проверяет срок, синхронный аудит и ActionRegistry.execute() с повторной проверкой разрешения. | \`testes/cli-approval-bridge.test.js\`; \`testes/llm-tool-approval-gate.test.js\`. | partial — нет GUI и OS-подтверждения личности оператора. |
+| CommandRegistry — \`src/commands/command-registry.js\` | PermissionManager.require() вызывается до обработчика, если команда зарегистрирована с permission. | \`testes/command-registry.test.js\`; новый \`testes/trust-boundary-bypass.test.js\`. | covered для команд с объявленным permission; команды без permission не получают автоматический deny. |
+| ActionRegistry — \`src/actions/action-registry.js\` | Проверяются actor-метка, input schema и PermissionManager.require() для действий с объявленным permission. | \`testes/action-registry.test.js\`; \`testes/llm-tool-proposal-validator.test.js\`; новый bypass-тест. | partial — actor является структурной меткой, а не аутентификацией; permission не обязателен для каждой регистрации. |
+| Tool request orchestrator — \`src/llm/tool-request-orchestrator.js\` | Host задаёт фиксированный allowlist; ProposalValidator проверяет объявленные инструменты и схемы; gate требует подтверждение, аудит и execution-time permission check. | \`testes/llm-tool-request-orchestrator.test.js\`; \`testes/llm-tool-proposal-validator.test.js\`; \`testes/llm-tool-approval-gate.test.js\`; новый bypass-тест. | covered для mock/model-proposal пути; реальный LLM выключен, поэтому live provider path не проверен. |
+| PermissionManager — \`src/security/permission-manager.js\` | Trusted catalogue проверяется при grant, revoke, isAllowed и require; неизвестный ID отклоняется. | \`testes/permission-manager.test.js\`; новый bypass-тест. | covered для каталога и операций разрешений; не устанавливает личность вызывающего. |
+| Будущие GUI / plugins / external services | Точка входа и соответствующая auth boundary пока отсутствуют. | Нет — компоненты не реализованы. | gap — требуется отдельная проверка до добавления или расширения доступа. |
+
+## Итоги покрытия
+
+- Текущие CLI и in-process реестры имеют тесты на отказ при отсутствии объявленного разрешения.
+- Путь предложения модели проверяется на фиксированный allowlist, схему, подтверждение, replay, конкуренцию и обязательный аудит.
+- Actor \`user\` не является доказательством личности; прямой доступ к внутренним объектам остаётся доверенным host API.
+- CLI approval bridge не является GUI и не выполняет OS-level authentication.
+- Тесты не доказывают безопасность будущих UI, plugin или service entry points; таких точек входа пока нет.
+
+Эта инвентаризация не объявляет Stage 4 полностью завершённым.
