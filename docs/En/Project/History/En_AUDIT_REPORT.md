@@ -24,7 +24,7 @@ Subsequent work introduced or strengthened:
 - KnowledgeEngine, KnowledgeContextBuilder, and read-only MemoryRecallEngine;
 - provider-independent LLM contracts with a local Mock adapter;
 - proposal validation and a separate trusted approval path;
-- a bilingual documentation standard and automated presence check for Russian and English sections in `*_info.md` guides.
+- a paired Russian/English documentation standard under `docs/Ru/` and `docs/En/`, with matching relative paths and `Ru_` / `En_` filename prefixes; automated checks now validate the paired trees, language dominance, and local Markdown links.
 
 ### Current limitations
 
