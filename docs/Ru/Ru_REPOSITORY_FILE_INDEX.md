@@ -37,6 +37,11 @@
 - [SAFETY.md](../../SAFETY.md)
 - [SECURITY.md](../../SECURITY.md)
 - [Прогресс Stage 2 — MemoryStore](./Technical/Memory/Ru_STAGE2_MEMORY_PROGRESS.md)
+- [Резервное копирование, восстановление и миграция памяти](./Guides/Ru_MEMORY_BACKUP_RESTORE.md)
+- [Справочник краткосрочной рабочей памяти](./Reference/Components/Memory/Ru_WorkingMemoryStore_info.md)
+- `scripts/validate-memory-backup.js` — проверяет явно выбранные резервные копии на временных копиях, не изменяя исходные файлы.
+- `scripts/verify-windows-memory-storage.js` — проверяет замену и повторное открытие хранилищ в тестовом каталоге на целевом Windows-томе.
+- `testes/memory-backup-validation.test.js` — проверяет read-only валидацию и отказ при повреждённой резервной копии.
 - [Уведомления о сторонних компонентах](./Policies/Ru_THIRD_PARTY_NOTICES.md)
 - [Справка о точке входа приложения](./Reference/Architecture/Ru_root-index_info.md)
 
