@@ -1,6 +1,6 @@
 # Kapuna_Core LLM Readiness Report
 
-**Current checkpoint / 2026-12-23:** branch [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), last CI-verified HEAD before this documentation update `5509b97e97102598f605688c2e7d968fbe6977d2`. GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) passed on this exact commit: **663/663 on Windows and 663/663 on Ubuntu**, with zero failures and skipped tests. The CI also passed the 343-case original Tekken/Mistral Common token-ID diagnostic on both platforms. This is GitHub-hosted CI, not a local PowerShell run.
+**Current checkpoint / 2026-12-23:** branch [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), last CI-verified HEAD before this documentation update `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) passed on this exact commit: **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The CI also passed the 343-case original Tekken/Mistral Common token-ID diagnostic on both platforms. This is GitHub-hosted CI, not a local PowerShell run.
 
 
 [🇬🇧 English](LLM_READINESS_REPORT.en.md) | [🇷🇺 Русский](LLM_READINESS_REPORT.md)
@@ -47,7 +47,7 @@ Status: **Native tool-call transport and the approval-gated follow-up cycle are 
 1. The initial actor-context review is complete: CLI assigns `user`, model arguments cannot replace the actor, and `assistant`/`system` are rejected. Final authentication remains the responsibility of the trusted host/composition root; a string label is not cryptographic proof.
 2. The CLI approval bridge and trusted tool-request orchestration are implemented. GUI confirmation and accessible interactive dialogs remain future work.
 3. The full suite passed locally on Windows and Linux (569/569 in each environment); tests include temporary-write failures, rename failures, cleanup after lock-metadata creation failure, and process concurrency. This does not replace verification on every target filesystem.
-4. GitHub Actions for the current documentation HEAD passed: [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514), 663/663 on Windows and Ubuntu. A local Windows PowerShell run remains a separate check and is not inferred from the hosted Windows runner.
+4. GitHub Actions for the current documentation HEAD passed: [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886), 664/664 on Windows and Ubuntu. A local Windows PowerShell run remains a separate check and is not inferred from the hosted Windows runner.
 5. Complete the trusted-host authentication review and define an accessible approval interface before expanding beyond the CLI bridge.
 6. Define backup, recovery, and user-data migration procedures.
 7. Review additional real providers only through a separate decision, including secret storage and network-access policy.
@@ -75,13 +75,13 @@ Two processes with a stale snapshot can no longer silently overwrite each other'
 
 ## Additional security review
 
-Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; later checkpoints reached 569/569, 649/649, 657/657, and **663/663**. The latest exact-HEAD result is GitHub Actions Tests #487 on Windows and Ubuntu. Do not treat the earlier counts as the current test status.
+Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; later checkpoints reached 569/569, 649/649, 657/657, and **664/664**. The latest exact-HEAD result is GitHub Actions Tests #491 on Windows and Ubuntu. Do not treat the earlier counts as the current test status.
 
 Provider adapters receive only a frozen normalized request and an internal AbortSignal.
 
 ## Conclusion
 
-Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. The last CI-verified HEAD before this documentation update, `5509b97e97102598f605688c2e7d968fbe6977d2`, passed GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 tests on Ubuntu and 663/663 on Windows**, with no failures or skips. Direct user tests of Ministral 3:3B through Ollama do not constitute a live test of the Kapuna_Core application adapter; real LLM integration remains deferred. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
+Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. The last CI-verified HEAD before this documentation update, `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`, passed GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886): **664/664 tests on Ubuntu and 664/664 on Windows**, with no failures or skips. Direct user tests of Ministral 3:3B through Ollama do not constitute a live test of the Kapuna_Core application adapter; real LLM integration remains deferred. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
 
 ## Public source-tree cleanup
 
@@ -187,4 +187,4 @@ Production prompt counting remains an open readiness gate. The live Ollama compa
 
 ## 2026-12-23 — current documentation and CI checkpoint
 
-Documentation commit `5509b97e97102598f605688c2e7d968fbe6977d2` passed GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 on Windows and 663/663 on Ubuntu**, with no failures or skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic also passed 343/343 on both platforms. The user's separate 343/343 comparison against the active Ollama runner remains a distinct local result. Production prompt counting still has +2/+7 differences; real LLM integration remains disabled.
+Documentation commit `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` passed GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886): **664/664 on Windows and 664/664 on Ubuntu**, with no failures or skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic also passed 343/343 on both platforms. The user's separate 343/343 comparison against the active Ollama runner remains a distinct local result. Production prompt counting still has +2/+7 differences; real LLM integration remains disabled.
