@@ -1,3 +1,9 @@
+## 2026-12-23 — добавлена диагностика production prompt counter +2/+7
+
+- Добавлен локальный `Tokenizer_Lab/diagnose_production_prompt_delta.py`: сравнивает runner `/tokenize` и лабораторные token-ID arrays для двух проблемных fixtures, выводит точные prompt bytes, первый diff и разбивку System/User/LF против production counts.
+- Лабораторные ID используются как проверенный proxy для Ollama, не как production IDs; production Tekken API по-прежнему возвращает только counts. Parity 343/343 не является доказательством production prompt parity.
+- Production tokenizer и runtime logic не менялись. Скрипт предназначен для локального запуска; CI workflow не менялся. Реальная LLM остаётся выключенной (`config/llm.json: enabled=false`), а +2/+7 остаются открытыми до локального запуска и анализа результата.
+
 ## 2026-12-23 — сверка PROJECT_STATUS с актуальной main
 
 - Обновлены только парные `Ru_PROJECT_STATUS.md` и `En_PROJECT_STATUS.md` с текущей контрольной точкой GitHub `main`: HEAD `77c4a435a442bebb17a4251770cb2edad907edd0`, GitHub Actions Tests #773, Run ID `51352201709`; Windows и Ubuntu — **700/700**, 0 ошибок и 0 пропусков, token-ID parity **343/343** на обеих платформах.

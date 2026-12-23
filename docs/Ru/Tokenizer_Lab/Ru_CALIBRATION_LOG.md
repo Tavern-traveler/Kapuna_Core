@@ -208,3 +208,16 @@ GitHub Actions Tests #366 успешно завершился для докум�
 Документационный коммит, проверявшийся в этой исторической записи: `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) завершился успешно: **664/664 на Windows и 664/664 на Ubuntu**, ошибок и пропусков нет. CI-проверка исходного Tekken/Mistral Common на 343 сценариях также прошла 343/343 на обеих платформах. Это отдельная проверка от пользовательского прямого сравнения 343/343 против активного Ollama runner.
 
 Расхождения production prompt counter оставались открытыми: +2 для fixture с длинным System и +7 для fixture с многострочным User. Лабораторный результат token-ID parity не закрывает контрольную точку production prompt counting.
+
+
+### 2026-12-23 — Диагностика расхождений production prompt counter +2/+7
+
+Добавлен локальный скрипт `Tokenizer_Lab/diagnose_production_prompt_delta.py`. Он использует точные fixtures `long_system_plus_user` и `system_plus_multiline_user` из `diagnose_prompt_parity.py`, а также тот же pinned explicit-System renderer, что и `diagnose_ollama_token_id_parity.py`. До сравнения скрипт fail-closed проверяет Ollama `0.32.6` и SHA-256 Go template `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
+
+Для каждого fixture он запрашивает token-ID array у активного локального runner `POST /tokenize` с `add_special=true`, `parse_special=true`; получает полный prompt ID array лаборатории через `TekkenBpeLab.encodeOllamaMinistral3Prompt()`; и отдельно получает production prompt count через `TekkenV13Tokenizer.countOllamaMinistral3Prompt()`. Production Tekken API по-прежнему возвращает только количества, не token-ID arrays. Поэтому лабораторные ID используются только как проверенный proxy/reference для Ollama, а не как production ID или доказательство production parity.
+
+Вывод включает escaped prompt и точные UTF-8 bytes в hex, оба полных ID массива и их длины, первый различающийся индекс с соседними ID (если массивы не совпали), production count и разницу `production count - lab ID length`. Разбивка отдельно показывает System body, User body и конечный LF: для каждой части сравниваются длина lab ID и production `countText()`. BOS и четыре special control markers выводятся отдельной строкой: production `countText()` не интерпретирует их как special tokens, поэтому production framing overhead вычисляется из полного prompt count и body/LF counts, а не выдаётся за прямой `countText()` результат.
+
+Скрипт обращается только к локальным адресам `127.0.0.1`, использует runner port через `--runner-port` или Windows auto-detection, не вызывает `/api/chat`, не генерирует токены, не меняет `num_ctx` и не запускается в CI. Новый файл можно проверить локально через `python -m py_compile Tokenizer_Lab/diagnose_production_prompt_delta.py` (Python 3.11+). CI workflow намеренно не изменялся.
+
+Предыдущая laboratory parity **343/343** остаётся proxy-результатом для проверенного корпуса, а не доказательством правильности production prompt counter. Наблюдаемые production deltas **+2** для длинного System и **+7** для многострочного User остаются открытыми. Production tokenizer и prompt-count logic не изменялись. Следующий шаг — локальный запуск пользователем; фактические результаты будут записаны отдельной записью после получения вывода.
