@@ -438,3 +438,161 @@ test('working-memory sync failure preserves the previous snapshot and allows ret
     assert.deepEqual(await fs.readdir(directory), ['working-memory.json']);
 });
 
+test('working-memory partial temporary write failure preserves the committed snapshot and allows retry', async t => {
+    const { store, directory } = await createStore(t);
+    const filePath = path.join(directory, 'working-memory.json');
+    const stable = await store.add({
+        kind: 'task',
+        content: 'Стабильная запись до частичной записи.',
+        source: 'Тест'
+    }, META);
+    const originalRaw = await fs.readFile(filePath, 'utf8');
+    const originalWriteFile = fs.writeFile;
+    let failNextTemporaryWrite = true;
+
+    t.mock.method(fs, 'writeFile', async (...args) => {
+        const [target, data, options] = args;
+        if (
+            failNextTemporaryWrite &&
+            String(target).startsWith(`${filePath}.`) &&
+            String(target).endsWith('.tmp')
+        ) {
+            failNextTemporaryWrite = false;
+            await originalWriteFile(
+                target,
+                String(data).slice(0, Math.max(1, Math.floor(String(data).length / 2))),
+                options
+            );
+            const error = new Error('simulated partial working-memory write failure');
+            error.code = 'EIO';
+            throw error;
+        }
+        return originalWriteFile(...args);
+    });
+
+    await assert.rejects(
+        () => store.add({
+            kind: 'task',
+            content: 'Эта частичная запись не должна сохраниться.',
+            source: 'Тест'
+        }, META),
+        error => error.code === 'EIO'
+    );
+
+    assert.equal(await fs.readFile(filePath, 'utf8'), originalRaw);
+    assert.deepEqual((await store.list()).map(item => item.id), [stable.id]);
+    assert.deepEqual(await fs.readdir(directory), ['working-memory.json']);
+
+    const recovered = await store.add({
+        kind: 'task',
+        content: 'Повтор после частичной записи.',
+        source: 'Тест'
+    }, META);
+
+    assert.ok(recovered.id);
+    assert.equal(store.verifyIntegrity().isValid, true);
+    assert.deepEqual(await fs.readdir(directory), ['working-memory.json']);
+});
+
+test(
+    'working-memory process interruption before rename preserves committed data and supports verified recovery',
+    { timeout: 30000 },
+    async t => {
+        const { spawn } = require('node:child_process');
+        const { store, directory } = await createStore(t);
+        const filePath = path.join(directory, 'working-memory.json');
+        const stable = await store.add({
+            kind: 'task',
+            content: 'Стабильная запись до аварийного завершения.',
+            source: 'Тест'
+        }, META);
+        const originalRaw = await fs.readFile(filePath, 'utf8');
+        const lockPath = `${filePath}.lock`;
+
+        const childScript = `
+            'use strict';
+            const fs = require('node:fs/promises');
+            const WorkingMemoryStore = require('./src/memory/working-memory-store');
+            fs.rename = async () => {
+                process.exit(86);
+            };
+            (async () => {
+                const childStore = new WorkingMemoryStore({ filePath: process.argv[1] });
+                await childStore.initialize();
+                await childStore.add({
+                    kind: 'task',
+                    content: 'Запись прервана до rename.',
+                    source: 'child-crash-test'
+                }, {
+                    actor: 'system',
+                    reason: 'Контролируемое аварийное завершение'
+                });
+                process.exit(0);
+            })().catch(error => {
+                console.error(error);
+                process.exit(1);
+            });
+        `;
+
+        const child = spawn(
+            process.execPath,
+            ['-e', childScript, filePath],
+            {
+                cwd: path.join(__dirname, '..'),
+                stdio: ['ignore', 'ignore', 'pipe']
+            }
+        );
+
+        let childStderr = '';
+        child.stderr.setEncoding('utf8');
+        child.stderr.on('data', chunk => {
+            childStderr += chunk;
+        });
+
+        const exit = await new Promise((resolve, reject) => {
+            child.once('error', reject);
+            child.once('exit', (code, signal) => resolve({ code, signal }));
+        });
+
+        assert.equal(
+            exit.code,
+            86,
+            `Дочерний процесс должен завершиться до rename. stderr: ${childStderr}`
+        );
+        assert.equal(await fs.readFile(filePath, 'utf8'), originalRaw);
+
+        const lockOwner = JSON.parse(await fs.readFile(lockPath, 'utf8'));
+        assert.equal(lockOwner.pid, child.pid);
+        assert.equal(lockOwner.hostname, os.hostname());
+
+        const files = await fs.readdir(directory);
+        const temporaryFiles = files.filter(name =>
+            name.startsWith(`${path.basename(filePath)}.`) && name.endsWith('.tmp')
+        );
+        assert.equal(temporaryFiles.length, 1);
+
+        const orphanSnapshot = JSON.parse(
+            await fs.readFile(path.join(directory, temporaryFiles[0]), 'utf8')
+        );
+        assert.equal(orphanSnapshot.version, 1);
+        assert.equal(orphanSnapshot.items.length, 2);
+
+        // Remove artifacts only after the child has exited and lock ownership is verified.
+        await fs.unlink(lockPath);
+        await fs.unlink(path.join(directory, temporaryFiles[0]));
+
+        const reopened = new WorkingMemoryStore({ filePath, clock: () => START });
+        await reopened.initialize();
+        assert.equal(reopened.verifyIntegrity().isValid, true);
+        assert.deepEqual((await reopened.list()).map(item => item.id), [stable.id]);
+
+        const recovered = await reopened.add({
+            kind: 'task',
+            content: 'Запись после восстановления.',
+            source: 'Тест'
+        }, META);
+        assert.ok(recovered.id);
+        assert.deepEqual(await fs.readdir(directory), ['working-memory.json']);
+    }
+);
+
