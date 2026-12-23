@@ -120,3 +120,39 @@ test('all *_RU_EN.md documents contain substantial Russian and English blocks at
         'Bilingual Markdown document requirements were not met:\n' + failures.join('\n')
     );
 });
+
+
+test('language-specific Markdown suffixes match their prose language', () => {
+    const russianFiles = [
+        ...collectFilesBySuffix(projectRoot, '_RU.md'),
+        ...collectFilesBySuffix(projectRoot, '.ru.md')
+    ];
+    const englishFiles = [
+        ...collectFilesBySuffix(projectRoot, '_EN.md'),
+        ...collectFilesBySuffix(projectRoot, '.en.md')
+    ];
+    const failures = [];
+
+    assert.ok(russianFiles.length > 0, 'At least one Russian-only Markdown file should exist.');
+    assert.ok(englishFiles.length > 0, 'At least one English-only Markdown file should exist.');
+
+    for (const file of russianFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        const latin = (content.match(/[A-Za-z]/g) || []).length;
+        const cyrillic = (content.match(/[А-Яа-яЁё]/g) || []).length;
+        if (cyrillic <= latin) {
+            failures.push(path.relative(projectRoot, file) + ': Russian prose must be the dominant language');
+        }
+    }
+
+    for (const file of englishFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        const latin = (content.match(/[A-Za-z]/g) || []).length;
+        const cyrillic = (content.match(/[А-Яа-яЁё]/g) || []).length;
+        if (latin <= cyrillic) {
+            failures.push(path.relative(projectRoot, file) + ': English prose must be the dominant language');
+        }
+    }
+
+    assert.deepEqual(failures, [], 'Language-specific Markdown suffix requirements were not met:\n' + failures.join('\n'));
+});

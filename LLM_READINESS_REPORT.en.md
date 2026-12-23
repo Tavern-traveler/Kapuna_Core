@@ -12,7 +12,7 @@ Status: **Native tool-call transport and the approval-gated follow-up cycle are 
 
 - Node.js 22.16.0
 - npm 10.9.2
-- The previous integration checkpoint passed **569/569** in the user's local Windows run, with 0 failures and 0 skipped (user-provided PowerShell/Node.js test-runner output). `npm ci` completed successfully and installed 2 packages from the lockfile. An independent run of the same prepared archive in the Linux environment also passed **569/569**. Fresh GitHub Actions for this checkpoint has not yet run.
+- At the earlier integration checkpoint, the user's local Windows run passed **569/569**, with 0 failures and 0 skipped (user-provided PowerShell/Node.js test-runner output). `npm ci` completed successfully and installed 2 packages from the lockfile. An independent run of the same prepared archive in the Linux environment also passed **569/569**. GitHub Actions had not yet run for that historical checkpoint at the time.
 - Test count is not code coverage.
 - Original archives and user memory files were not modified.
 

@@ -1,33 +1,33 @@
-# Kapuna_Core — Project status / Статус проекта
+# Kapuna_Core — Project status
 
-## English version / Английская версия
-
-
-
-**Checkpoint / Контрольная точка:** 2026-12-23
-
-**Current main branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Last CI-verified documentation HEAD before this update:** `5509b97e97102598f605688c2e7d968fbe6977d2`. **Exact-head CI:** [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) — success; 663/663 on Windows and Ubuntu, 0 failures, 0 skipped. This is GitHub-hosted CI, not a local PowerShell run.
-
-**Stage 1 / Этап 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented. / Завершён в рамках текущих CLI, approval-bridge, command surfaces, жизненного цикла logger и контролируемого прерывания/восстановления MemoryStore. Устаревшие/неизвестные блокировки по-прежнему обрабатываются fail-closed; crash-тест выполняет ручную очистку с проверкой владельца после подтверждения завершения дочернего процесса. API ротации/закрытия logger не реализованы.
-
-**Other open gates / Другие открытые контрольные точки:** lab token-ID parity is confirmed for the 343-case corpus against the active Ollama runner; production prompt counting still has unresolved +2/+7 deltas on long/multiline fixtures; real LLM activation remains deferred. / Лабораторная token-ID parity подтверждена на корпусе из 343 случаев против активного Ollama runner; в production prompt counter остаются расхождения +2/+7 на длинном и многострочном сценариях; реальная LLM-интеграция отложена.
-
-
-## 1. Project identity / Идентичность проекта
+## English version
 
 
 
-**Kapuna_Core** is the independent experimental core for the personal assistant **Karina Hitori**. It remains separate from `Mukku_Core`; source code, configuration, memory, documentation, and history must not be mixed. / **Kapuna_Core** — независимое экспериментальное ядро персонального помощника **Карина Хитори**. Оно остаётся отдельным от `Mukku_Core`; исходники, конфигурации, память, документация и история не смешиваются.
+**Checkpoint:** 2026-12-23
+
+**Current main branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Last CI-verified documentation HEAD before this update:** `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. **Exact-head CI:** [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) — success; 664/664 on Windows and Ubuntu, 0 failures, 0 skipped. This is GitHub-hosted CI, not a local PowerShell run.
+
+**Stage 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented.
+
+**Other open gates:** lab token-ID parity is confirmed for the 343-case corpus against the active Ollama runner; production prompt counting still has unresolved +2/+7 deltas on long/multiline fixtures; real LLM activation remains deferred.
+
+
+## 1. Project identity
 
 
 
-The project is being prepared in JavaScript/Node.js. The current goal is to complete the non-LLM foundation and safety boundaries before any real LLM integration. / Проект развивается на JavaScript/Node.js. Текущая цель — завершить фундамент без реальной LLM и границы безопасности до её подключения.
+**Kapuna_Core** is the independent experimental core for the personal assistant **Karina Hitori**. It remains separate from `Mukku_Core`; source code, configuration, memory, documentation, and history must not be mixed.
 
 
 
-## 2. Current verification / Текущая проверка
+The project is being prepared in JavaScript/Node.js. The current goal is to complete the non-LLM foundation and safety boundaries before any real LLM integration.
 
-- Current exact documentation HEAD `5509b97e97102598f605688c2e7d968fbe6977d2`: [GitHub Actions Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) — **success**, 663/663 on Windows and Ubuntu, 0 failures, 0 skipped.
+
+
+## 2. Current verification
+
+- Current exact documentation HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: [GitHub Actions Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) — **success**, 664/664 on Windows and Ubuntu, 0 failures, 0 skipped.
 - The 343-case original Tekken/Mistral Common token-ID diagnostic also passed 343/343 on both CI platforms. The separate user-run comparison against the active Ollama runner is a distinct local result.
 - Workflow uses the Node.js 22 matrix, installs dependencies with `npm ci`, compiles the pinned C++ regex harness on each OS, runs Python syntax checks, runs `npm test`, and runs the original Tekken 343-case Mistral Common parity diagnostic.
 - The CI 343-case diagnostic is against Mistral Common/original Tekken pattern. The separate user-run 343/343 comparison against the active Ollama llama.cpp runner was performed locally and is recorded in the Tokenizer Lab; it is not an Ollama-backed CI test.
@@ -37,11 +37,11 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 - The informational native compatibility-regex differential step is configured with `continue-on-error: true`; its non-zero diagnostic result does not change the successful workflow conclusion. See the audit report for scope and limitations.
 - Earlier local transfer checks (47 source/test/tokenizer file hashes and `git diff --check`) are historical checks of the publication-copy transfer, not fresh verification of every file in the current GitHub tree.
 
-## 3. Implemented foundations / Реализованные основы
+## 3. Implemented foundations
 
 
 
-### Core, memory, knowledge, and security / Ядро, память, знания и безопасность
+### Core, memory, knowledge, and security
 
 - Core lifecycle, command/action registries, permission checks, and security audit infrastructure.
 
@@ -51,7 +51,7 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 
 
-### LLM boundary and tool calling / Граница LLM и вызов инструментов
+### LLM boundary and tool calling
 
 - Provider-independent `LLMClient` and provider registry.
 
@@ -65,7 +65,7 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 
 
-### Context management / Управление контекстом
+### Context management
 
 - `ContextManager` is connected to ordinary dialogue and the tool-request path.
 
@@ -75,7 +75,7 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 
 
-### Vision / Зрение
+### Vision
 
 - Independent `VisionService`, provider registry, and Ollama image-analysis adapter.
 
@@ -87,7 +87,7 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 
 
-## 4. Tokenizer calibration / Калибровка токенизатора
+## 4. Tokenizer calibration
 
 **Stage 2 tokenization parity gate: PASS for the tested corpus and runtime configuration.**
 
@@ -104,7 +104,7 @@ This confirms the Tokenizer Lab implementation against the tested 343-case corpu
 
 The production JavaScript tokenizer has **not** been modified. The successful lab result is not authorization to replace production code without a separate integration/regression review. Real LLM activation remains deferred. Full details and exact command outputs are recorded in Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md and Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md.
 
-## 5. Deferred / Отложено
+## 5. Deferred
 
 
 
@@ -124,7 +124,7 @@ Direct user tests of `ministral-3:3b` through Ollama are useful model/API diagno
 
 
 
-## 6. Safe publication boundary / Безопасная граница публикации
+## 6. Safe publication boundary
 
 
 
@@ -136,7 +136,7 @@ Do not publish `node_modules`, Python `.venv`, `__pycache__`, runtime logs, memo
 
 
 
-## 7. Next gates / Следующие рубежи
+## 7. Next gates
 
 
 
@@ -151,7 +151,7 @@ Do not publish `node_modules`, Python `.venv`, `__pycache__`, runtime logs, memo
 5. Keep real LLM integration deferred until tokenizer/context calibration and the remaining preparation gates are explicitly closed.
 
 
-## 2026-12-22 — latest tokenizer calibration / Последняя калибровка токенизатора
+## 2026-12-22 — latest tokenizer calibration
 
 The terminal LF in the exact Ollama template is confirmed to account for the +1 prompt-count delta over Mistral Common in the four controlled explicit-System cases. Ollama v0.32.6 may change GGUF `default` to effective Tekken selection in its Mistral 3 compatibility handler. llama.cpp b10242 uses the original merge-table pair index as BPE priority, not the output token's vocabulary rank.
 
@@ -168,7 +168,7 @@ The follow-up commit `01fd5978af7dad838a0832c35684bba9ec1a5d60` passed the full 
 The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` passed the GitHub Actions matrix: **649/649 passed, 0 failed on Ubuntu; 649/649 passed, 0 failed on Windows**. Workflow run: [Tests #258](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001803641). The byte-exact merge-table parts, restoration script, provenance note, and documentation updates are included in this tested commit.
 
 
-## 2026-12-22 — Tokenizer Lab Stage 2 update / Обновление Tokenizer Lab Stage 2
+## 2026-12-22 — Tokenizer Lab Stage 2 update
 
 **Confirmed laboratory result:** `diagnose_llama_runner_343_parity.py --runner-port 62345` returned 343 cases, 343 exact token-ID matches, and 0 mismatches against the active Ollama 0.32.6 llama.cpp runner `/tokenize` endpoint. The tested model was `ministral-3:3b`; the Tekken asset SHA-256 was `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`; merge-table SHA-256 was `7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30`. This confirms parity for the tested corpus and runtime, not universal input coverage.
 
@@ -180,11 +180,11 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 
 ## 2026-12-23 — current documentation and CI checkpoint
 
-The documentation HEAD `5509b97e97102598f605688c2e7d968fbe6977d2` passed GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 on Windows and 663/663 on Ubuntu**, with zero failures and skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic passed 343/343 on both platforms. This hosted CI result does not replace a local Windows PowerShell run. The user's separate 343/343 comparison against the active Ollama runner remains distinct from the CI reference test. Production prompt-count differences (+2 and +7) remain unresolved; real LLM integration stays deferred.
+The documentation HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` passed GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886): **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic passed 343/343 on both platforms. This hosted CI result does not replace a local Windows PowerShell run. The user's separate 343/343 comparison against the active Ollama runner remains distinct from the CI reference test. Production prompt-count differences (+2 and +7) remain unresolved; real LLM integration stays deferred.
 
 ## Полная русская версия
 
-**Контрольная точка:** 23.12.2026. Основная ветка репозитория — main. Последний документационный HEAD, проверенный CI до этого обновления: `5509b97e97102598f605688c2e7d968fbe6977d2`. GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) завершился успешно: Windows — 663/663, Ubuntu — 663/663, ошибок и пропусков нет. Это проверка на серверах GitHub, а не локальный запуск PowerShell.
+**Контрольная точка:** 23.12.2026. Основная ветка репозитория — main. Последний документационный HEAD, проверенный CI до этого обновления: `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) завершился успешно: Windows — 664/664, Ubuntu — 664/664, ошибок и пропусков нет. Это проверка на серверах GitHub, а не локальный запуск PowerShell.
 
 ### 1. Идентичность и назначение проекта
 
@@ -275,7 +275,7 @@ Production JavaScript tokenizer не изменялся. Успех лабора
 
 ### 9. Текущая контрольная точка документации и CI — 23.12.2026
 
-- Точный документационный HEAD \`5509b97e97102598f605688c2e7d968fbe6977d2\` прошёл GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 на Windows и 663/663 на Ubuntu**, ошибок и пропусков нет.
+- Точный документационный HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` прошёл GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886): **664/664 на Windows и 664/664 на Ubuntu**, ошибок и пропусков нет.
 - Исходная диагностика token ID Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих CI-платформах.
 - Это результат GitHub-hosted CI и не заменяет отдельный локальный запуск Windows PowerShell.
 - Пользовательский результат 343/343 против активного Ollama runner является отдельной локальной проверкой.

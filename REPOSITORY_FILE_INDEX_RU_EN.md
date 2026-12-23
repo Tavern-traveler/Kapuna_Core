@@ -196,7 +196,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `testes/command-registry.test.js` — Tests CLI command registration and permission-gated execution.
 - `testes/core-actions.test.js` — Tests built-in application actions.
 - `testes/core-commands.test.js` — Tests built-in CLI commands.
-- `testes/documentation-bilingual.test.js` — Checks Russian/English sections in `_info.md` guides and bilingual blocks in `_RU_EN.md` documents.
+- `testes/documentation-bilingual.test.js` — Checks Russian/English sections in `_info.md` guides, bilingual blocks in `_RU_EN.md` documents, and dominant-language checks for `.ru.md` / `.en.md` suffixes.
 - `testes/error-handler.test.js` — Tests error handling and normalization.
 - `testes/fixtures/permissions-read-only.json` — Test fixture containing read-only permissions.
 - `testes/integration.test.js` — Tests integrated component behaviour and isolation.
@@ -250,7 +250,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 ## Current verification note
 
-GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) was the latest completed CI before this documentation update, for HEAD `5509b97e97102598f605688c2e7d968fbe6977d2`: **663/663 on Windows and 663/663 on Ubuntu**, with zero failures and skipped tests. The CI's original Tekken/Mistral Common 343-case diagnostic passed 343/343 on both platforms. The separate user-run comparison against the active Ollama runner also passed 343/343, but it is a distinct local test. Production prompt-count calibration remains open (+2/+7). See `REPOSITORY_AUDIT_RU_EN.md` for exact scope and limitations.
+GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) was the latest completed CI before this documentation update, for HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The CI's original Tekken/Mistral Common 343-case diagnostic passed 343/343 on both platforms. The separate user-run comparison against the active Ollama runner also passed 343/343, but it is a distinct local test. Production prompt-count calibration remains open (+2/+7). See `REPOSITORY_AUDIT_RU_EN.md` for exact scope and limitations.
 ## 2026-12-22 calibration documentation
 
 The Tokenizer Lab records the confirmed final-LF differential, Ollama's effective Mistral 3 Tekken selection, GGUF merge-pair priority semantics, merge-table validation, and 343/343 exact token-ID matches against the active Ollama runner for the tested corpus. Production prompt-count calibration remains open (+2/+7); universal prompt/template parity is not claimed.
@@ -467,7 +467,7 @@ No new production code files were added or changed by this documentation update.
 - `testes/command-registry.test.js` — проверяет регистрацию и выполнение CLI-команд с разрешениями.
 - `testes/core-actions.test.js` — проверяет встроенные действия приложения.
 - `testes/core-commands.test.js` — проверяет встроенные команды CLI.
-- `testes/documentation-bilingual.test.js` — проверяет русские и английские разделы в справках `_info.md` и двуязычные блоки в документах `_RU_EN.md`.
+- `testes/documentation-bilingual.test.js` — проверяет русские и английские разделы в справках `_info.md` и двуязычные блоки в документах `_RU_EN.md`, а также соответствие основного языка суффиксам `.ru.md` / `.en.md`.
 - `testes/error-handler.test.js` — проверяет обработку и нормализацию ошибок.
 - `testes/fixtures/permissions-read-only.json` — тестовая конфигурация только с разрешениями чтения.
 - `testes/integration.test.js` — проверяет совместную работу и изоляцию компонентов ядра.
@@ -521,7 +521,7 @@ No new production code files were added or changed by this documentation update.
 
 ## Примечание о текущей проверке
 
-GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) был последним завершённым CI до этого документационного обновления и проверял HEAD `5509b97e97102598f605688c2e7d968fbe6977d2`: **663/663 на Windows и 663/663 на Ubuntu**, ошибок и пропусков нет. Исходная диагностика Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих платформах. Отдельная пользовательская проверка против активного Ollama runner также дала 343/343, но это самостоятельный локальный тест. Калибровка production prompt counter остаётся открытой (+2/+7). Точные границы и ограничения приведены в `REPOSITORY_AUDIT_RU_EN.md`.
+GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) был последним завершённым CI до этого документационного обновления и проверял HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: **664/664 на Windows и 664/664 на Ubuntu**, ошибок и пропусков нет. Исходная диагностика Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих платформах. Отдельная пользовательская проверка против активного Ollama runner также дала 343/343, но это самостоятельный локальный тест. Калибровка production prompt counter остаётся открытой (+2/+7). Точные границы и ограничения приведены в `REPOSITORY_AUDIT_RU_EN.md`.
 ## Документация калибровки
 
 В Tokenizer Lab зафиксированы подтверждённое различие завершающего LF, фактический выбор Tekken для Mistral 3 в Ollama, приоритеты merge-пар GGUF, проверка merge-таблицы и точное совпадение token ID в 343/343 случаях с активным runner Ollama на проверенном корпусе. Калибровка production prompt counter остаётся открытой (+2/+7); универсальное совпадение prompt/template не заявляется.

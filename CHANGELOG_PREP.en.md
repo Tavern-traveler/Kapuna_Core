@@ -270,6 +270,12 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Reordered `STAGE2_MEMORY_PROGRESS.md` into a complete English block followed by a complete Russian block, including the later checkpoint updates.
 - Moved the authoritative-English-licence note in `NOTICE.md` into the corresponding language sections.
 - Added the missing Russian equivalent of the permission notes in `COMMANDS_REFERENCE_RU_EN.md` and placed each language's notes in its own block.
-- Extended `documentation-bilingual.test.js`: it now checks not only `*_info.md` guides but also substantial language blocks in `*_RU_EN.md` documents; the legacy `*_info.txt` guard remains.
+- Extended `documentation-bilingual.test.js`: it checks `*_info.md` guides, substantial language blocks in `*_RU_EN.md` documents, and the dominant prose language for `.ru.md` / `.en.md` suffixes; the legacy `*_info.txt` guard remains.
 - GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) passed for the preceding documentation checkpoint: **663/663 on Windows and 663/663 on Ubuntu**, with no failures or skipped tests. The expanded guard runs on the next commit.
+
+## 2026-12-23 — CI verification of the documentation language standard
+
+- GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) passed for documentation checkpoint `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: **664/664 on Windows and 664/664 on Ubuntu**, with no failures or skipped tests.
+- The original Tekken/Mistral Common 343-case diagnostic passed 343/343 on both platforms.
+- The expanded documentation guard passed on both operating systems: language blocks in all 21 `*_RU_EN.md` documents, all 23 `*_info.md` guides, and the single-language `.ru.md` / `.en.md` suffix checks.
 

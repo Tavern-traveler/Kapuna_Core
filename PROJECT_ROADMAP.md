@@ -109,7 +109,7 @@ Implemented:
 - Default configuration leaves LLM disabled; the user may explicitly select a separate local Ollama profile for experiments. Current diagnostic model: `ministral-3:3b`; Qwen3 is the comparison fallback.
 
 Verification checkpoint:
-- The last CI-verified [main branch](https://github.com/Tavern-traveler/Kapuna_Core/tree/main) documentation HEAD before this update was `5509b97e97102598f605688c2e7d968fbe6977d2`. GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) passed on this exact HEAD: **663/663 on Windows and 663/663 on Ubuntu**, with 0 failures and 0 skipped tests. The CI also passed the 343-case original Tekken/Mistral Common token-ID diagnostic on both platforms. This is GitHub-hosted CI, not a local PowerShell run.
+- The last CI-verified [main branch](https://github.com/Tavern-traveler/Kapuna_Core/tree/main) documentation HEAD before this update was `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) passed on this exact HEAD: **664/664 on Windows and 664/664 on Ubuntu**, with 0 failures and 0 skipped tests. The CI also passed the 343-case original Tekken/Mistral Common token-ID diagnostic on both platforms. This is GitHub-hosted CI, not a local PowerShell run.
 - The Tokenizer Lab's 343-case token-ID comparison against the active Ollama runner was separately performed by the user and passed 343/343; CI's 343-case diagnostic uses Mistral Common as its reference. These are distinct checks. Production prompt-count calibration remains open (+2 long-System, +7 multi-line-User).
 
 ### Stage 7 — Real LLM provider integration (deferred; not started)
@@ -117,7 +117,7 @@ Verification checkpoint:
 The current diagnostic model is `ministral-3:3b`; Qwen3 remains a comparison fallback. The user directly tested the model through Ollama, including structured tool calls and a manual round trip. These direct tests do not constitute a live test of the Kapuna_Core application adapter. Real LLM integration remains deferred until the non-LLM preparation and tokenizer/context calibration are complete. Remaining work:
 - after the preparation gate is explicitly closed, run a controlled tool-calling smoke test through the Kapuna_Core Ollama adapter and CLI approval path;
 - verify memory/knowledge reads and approval-gated add proposals end-to-end with the real provider;
-- GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) has passed 663/663 on Windows and Ubuntu for the exact documentation HEAD; a separate local Windows PowerShell run remains a distinct pending check;
+- GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) has passed 664/664 on Windows and Ubuntu for the exact documentation HEAD; a separate local Windows PowerShell run remains a distinct pending check;
 - complete Tekken v13 preflight parity research against Mistral Common and Ollama 0.32.6 `prompt_eval_count`; confirm the actual allocated runtime context window without changing `num_ctx` by assumption;
 - keep Thinking deferred until a capability-aware configuration is designed;
 - review host authentication, cancellation, provider terms, privacy, model licences, costs, and secret storage before expanding beyond the local experiment.
@@ -275,7 +275,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - По умолчанию LLM отключена; пользователь может явно выбрать отдельный локальный профиль Ollama для экспериментов. Текущая диагностическая модель — `ministral-3:3b`; Qwen3 оставлена резервной для сравнений.
 
 Контрольная проверка:
-- Последний CI-проверенный документационный HEAD ветки [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main) до этого обновления был `5509b97e97102598f605688c2e7d968fbe6977d2`. GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) успешно прошёл на точном HEAD: **663/663 на Windows и 663/663 на Ubuntu**, 0 ошибок и 0 пропусков. В CI также успешно прошла 343-сценарная проверка token ID исходного Tekken/Mistral Common на обеих платформах. Это результат CI на серверах GitHub, а не локальный запуск PowerShell.
+- Последний CI-проверенный документационный HEAD ветки [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main) до этого обновления был `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) успешно прошёл на точном HEAD: **664/664 на Windows и 664/664 на Ubuntu**, 0 ошибок и 0 пропусков. В CI также успешно прошла 343-сценарная проверка token ID исходного Tekken/Mistral Common на обеих платформах. Это результат CI на серверах GitHub, а не локальный запуск PowerShell.
 - Отдельное сравнение лабораторного токенизатора с активным Ollama runner выполнено пользователем: 343/343 exact token-ID matches. CI использует Mistral Common как reference для своего 343-case теста. Калибровка production prompt counter остаётся открытой (+2 для длинного System, +7 для многострочного User).
 
 ### Этап 7 — Подключение реального LLM-провайдера (отложено; не начато)
@@ -283,7 +283,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 Для текущей диагностики выбрана `ministral-3:3b`; Qwen3 оставлена резервной для сравнений. Пользователь напрямую проверил русские запросы, структурированные tool calls и полный ручной round-trip через Ollama. Адаптер приложения ещё не проходил live-проверку с локальным экземпляром. Лабораторная token-ID parity пройдена на 343/343 случаях против активного Ollama 0.32.6 runner; production prompt counter всё ещё расходится на +2 для длинного System и +7 для многострочного User. Остаётся:
 - провести контролируемый smoke test tool calling через Ollama adapter Kapuna_Core и CLI approval path;
 - проверить чтение памяти/знаний и предложения добавления с подтверждением на реальном провайдере;
-- GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) прошёл 663/663 на Windows и Ubuntu для точного документационного HEAD; отдельный локальный запуск Windows PowerShell остаётся самостоятельной ожидающей проверкой;
+- GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) прошёл 664/664 на Windows и Ubuntu для точного документационного HEAD; отдельный локальный запуск Windows PowerShell остаётся самостоятельной ожидающей проверкой;
 - локализовать оставшиеся +2/+7 расхождения production prompt counter по точным rendered prompt bytes и token-ID arrays; лабораторные 343/343 не означают, что production counter полностью откалиброван;
 - оставить Thinking отложенной возможностью до разработки конфигурации с проверкой capabilities модели;
 - до расширения за пределы локального эксперимента проверить аутентификацию host, отмену, условия провайдера, конфиденциальность, лицензии моделей, расходы и хранение секретов.

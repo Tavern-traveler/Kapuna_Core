@@ -60,6 +60,10 @@ Test counts in older entries referred to their own checkpoints and are not curre
 - `memory/README.md` previously described `store.json.backup` as application-created. No automatic backup creator exists in the source; the documentation is being corrected to describe manual backups only.
 - Remaining Stage 2 work: target-volume Windows validation, backup/restore/migration procedure, and the explicit hash-chain-not-signature security note in user-facing memory documentation.
 
+## 2026-12-23 — latest full-suite verification
+
+The documentation checkpoint `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` passed GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886): **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic passed 343/343 on both platforms. This full-suite result does not replace the pending target-volume Windows durability check or establish power-loss durability.
+
 ## Русский
 
 Документ описывает направление реализации и инженерные проверки этапа хранилища памяти. Содержимое личной памяти пользователей и данные конкретных компьютеров намеренно не публикуются.
@@ -118,3 +122,8 @@ Test counts in older entries referred to their own checkpoints and are not curre
 - WorkingMemoryStore по-прежнему записывает временный файл данных через fs.writeFile() и переименовывает его без отдельного sync самого файла данных. Метаданные блокировки синхронизируются. Решение о распространении такого же контракта flush на временные данные нужно принимать после проверки жизненного цикла и требований к краткосрочным данным.
 - Ранее memory/README.md описывал store.json.backup как файл, создаваемый приложением. В исходном коде нет автоматического создателя резервной копии; документация исправляется так, чтобы описывать только ручное создание.
 - Оставшаяся работа Stage 2: Windows-проверка на целевом томе, процедура резервного копирования/восстановления/миграции и явное предупреждение в пользовательской документации, что hash-chain не является цифровой подписью.
+
+
+### Последняя полная проверка набора тестов — 23.12.2026
+
+Документационная контрольная точка `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` прошла GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886): **664/664 на Windows и 664/664 на Ubuntu**, ошибок и пропусков нет. Исходная диагностика Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих платформах. Этот результат полного набора тестов не заменяет ожидающую Windows-проверку целевого тома и не доказывает устойчивость при потере питания.
