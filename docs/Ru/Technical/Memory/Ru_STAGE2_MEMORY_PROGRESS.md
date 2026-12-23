@@ -81,7 +81,7 @@
 - В workflow добавлен отдельный шаг безопасной проверки замены файлов на Windows runner. Он использует только RUNNER_TEMP; это дополнительная CI-проверка скрипта, но не замена запуска на фактическом томе пользователя.
 ### Итоговая проверка Windows runner и CI — 23.12.2026
 
-- GitHub Actions [Tests #51283112047](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283112047) завершился успешно на HEAD c566a4c4fb94da3394e63011906cd0f9f32cbea0.
+- GitHub Actions [Tests #51283727535](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283727535) завершился успешно на HEAD 2fd5e31023c96593e7f9f109871526fc5f8949a3.
 - Windows / Node.js 22: **671/671**, 0 ошибок, 0 пропусков.
 - Ubuntu / Node.js 22: **671/671**, 0 ошибок, 0 пропусков.
 - Отдельный Windows-шаг Verify memory storage replacement on Windows runner прошёл: оба хранилища заменили существующие файлы, переоткрылись и прошли проверку целостности; .tmp и .lock не остались.
