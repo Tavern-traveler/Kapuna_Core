@@ -76,7 +76,7 @@ test('all *_RU_EN.md documents contain substantial Russian and English blocks at
 
     assert.ok(files.length > 0, 'At least one *_RU_EN.md document should exist.');
 
-    const languageHeading = /^##\s*(English(?: version| summary)?|🇬🇧\s*English|Русский|Русская версия|Полная русская версия|Дополнение:\s*русские версии поздних записей)\b/gim;
+    const languageHeading = /^##\s*(English(?: version| summary)?|🇬🇧\s*English|Русский|Русская версия|Полная русская версия|Дополнение:\s*русские версии поздних записей)(?=\s|$|\/)/gim;
     const failures = [];
 
     for (const file of files) {
