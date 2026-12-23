@@ -2,16 +2,14 @@
 
 ### 1. Current verification
 
-- Verified branch: GitHub `main`. No branch was created or switched for this documentation work.
-- Last CI-verified implementation/test HEAD before this documentation checkpoint: `eb2226bf847f9f81fa21c8987ea52e8047456f3c`.
-- GitHub Actions [Tests #51289159765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51289159765) completed successfully on 2026-12-23:
-  - Windows / Node.js 22: **672/672 passed, 0 failed, 0 skipped**.
-  - Ubuntu / Node.js 22: **672/672 passed, 0 failed, 0 skipped**.
-- The Windows CI job's memory-storage replacement check passed. The Ubuntu job skips this Windows-specific step.
-- The original Tekken 343-case token-ID parity diagnostic passed **343/343** on both CI platforms against the pinned Mistral Common reference.
-- The native compatibility-regex differential is informational and configured with `continue-on-error: true`; it does not determine the workflow conclusion.
-- This CI run verifies the implementation/test baseline at the stated HEAD. The Stage 2 local Windows checks below were run separately by the user.
-- The latest completed CI at the time of this checkpoint: [Tests #51289159765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51289159765).
+- Verified branch: GitHub `main`; no side branch or pull request was created.
+- Code/test HEAD covered by the latest completed CI: `aec72e06255acd460b851e917fa2c9a9480f0cce`.
+- GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092) completed successfully for that exact code/test HEAD:
+  - Windows / Node.js 22: **680/680 passed, 0 failed, 0 skipped**.
+  - Ubuntu / Node.js 22: **680/680 passed, 0 failed, 0 skipped**.
+- Tekken token-ID parity passed **343/343** on both CI platforms. The native compatibility-regex diagnostic remains informational (`continue-on-error: true`) and does not determine the workflow conclusion.
+- The user separately ran the full local Windows test suite on the same code/test snapshot: **680/680 passed, 0 failed, 0 skipped**. This is distinct from the GitHub-hosted Windows job.
+- The latest completed CI at this checkpoint is [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092).
 
 ### 2. Runtime and code boundaries
 
@@ -48,7 +46,9 @@
 
 - Provider-independent LLM boundary with Mock, Ollama, and OpenAI-compatible adapters.
 - Native tool-call transport and response validation. Model proposals are untrusted and must pass the declared-tool allowlist, schema validation, permission checks, and explicit CLI approval before execution.
-- ContextManager is connected to ordinary dialogue and the tool-request path. Runtime context exposes only bounded trusted configuration metadata.
+- ContextManager is connected to ordinary dialogue and the tool-request path.
+- Host-side reminder context is enabled for ordinary dialogue through the permission-checked `working-memory.list` action only. Active reminders/promises are selected in a ±5-minute due window, sorted by expiry, limited to 10 items and 500 characters each; completed/cancelled records are excluded. Read failures omit reminders without failing the dialogue.
+- Reminder text is separate from active working memory and remains within the 12,000-character ContextManager cap. Karina may announce a due reminder but must not execute or mutate it. Reminder creation, changes, and completion remain approval-gated proposals. Runtime context exposes only bounded trusted configuration metadata.
 - MemoryStore, WorkingMemoryStore, KnowledgeEngine, and KnowledgeContextBuilder remain separate components. The model does not receive unrestricted direct mutation access.
 - Independent VisionService, provider registry, Ollama image-analysis adapter, and one-shot Windows desktop capture.
 - Documentation includes the CLI command reference, provider guide, readiness report, roadmap, and Tokenizer Lab research records.

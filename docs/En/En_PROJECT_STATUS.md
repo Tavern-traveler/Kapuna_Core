@@ -2,7 +2,7 @@
 
 **Checkpoint:** 2026-12-23
 
-**Current main branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Last CI-verified documentation HEAD before this update:** `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. **Exact-head CI:** [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) — success; 664/664 on Windows and Ubuntu, 0 failures, 0 skipped. This is GitHub-hosted CI, not a local PowerShell run.
+**Current main branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Latest code/test HEAD:** `aec72e06255acd460b851e917fa2c9a9480f0cce`. **Exact-head CI:** [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092) — success; 680/680 on Windows and Ubuntu, 0 failures, 0 skipped. The user separately ran the complete local Windows suite: 680/680. These are distinct results.
 
 **Stage 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented.
 
@@ -23,7 +23,7 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 ## 2. Current verification
 
-- Current exact documentation HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`: [GitHub Actions Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) — **success**, 664/664 on Windows and Ubuntu, 0 failures, 0 skipped.
+- Code/test HEAD `aec72e06255acd460b851e917fa2c9a9480f0cce`: [GitHub Actions Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092) — **success**, 680/680 on Windows and Ubuntu, 0 failures, 0 skipped. The user's separate local Windows run also passed 680/680.
 - The 343-case original Tekken/Mistral Common token-ID diagnostic also passed 343/343 on both CI platforms. The separate user-run comparison against the active Ollama runner is a distinct local result.
 - Workflow uses the Node.js 22 matrix, installs dependencies with `npm ci`, compiles the pinned C++ regex harness on each OS, runs Python syntax checks, runs `npm test`, and runs the original Tekken 343-case Mistral Common parity diagnostic.
 - The CI 343-case diagnostic is against Mistral Common/original Tekken pattern. The separate user-run 343/343 comparison against the active Ollama llama.cpp runner was performed locally and is recorded in the Tokenizer Lab; it is not an Ollama-backed CI test.
@@ -64,6 +64,9 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 ### Context management
 
 - `ContextManager` is connected to ordinary dialogue and the tool-request path.
+- Due reminder context is assembled by host code through permission-checked `working-memory.list` with trusted `actor: user`; a denied/failed read omits reminders without failing the dialogue.
+- Only active reminders/promises in the ±5-minute window are selected, sorted by `expiresAt`, capped at 10 items and 500 characters each; completed/cancelled records are excluded. Reminders are separate from active working memory and share the 12,000-character context cap.
+- Karina may announce a due reminder only. Creating, changing, and completing reminders remain proposals requiring separate explicit approval; no automatic execution is added.
 
 - `runtime-context.js` supplies bounded trusted provider/model-tag metadata without exposing secrets.
 
@@ -176,4 +179,4 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 
 ## 2026-12-23 — current documentation and CI checkpoint
 
-The documentation HEAD `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` passed GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886): **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic passed 343/343 on both platforms. This hosted CI result does not replace a local Windows PowerShell run. The user's separate 343/343 comparison against the active Ollama runner remains distinct from the CI reference test. Production prompt-count differences (+2 and +7) remain unresolved; real LLM integration stays deferred.
+The code/test HEAD `aec72e06255acd460b851e917fa2c9a9480f0cce` passed GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092): **680/680 on Windows and 680/680 on Ubuntu**, with zero failures and skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic passed 343/343 on both platforms. The user separately ran the complete local Windows test suite and confirmed 680/680; this is not part of hosted CI. Production prompt-count differences (+2 and +7) remain unresolved, so real LLM integration stays deferred.

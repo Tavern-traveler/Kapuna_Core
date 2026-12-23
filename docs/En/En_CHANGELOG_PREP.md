@@ -295,3 +295,13 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Six targeted test files passed on Windows: **35/35**, with no failures or skips. Separate manual stale-lock checks for both stores confirmed their store-specific timeout, preservation of the lock file, and an unchanged memory file.
 - The last CI before this documentation checkpoint was [Tests #51289159765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51289159765), exact HEAD `eb2226bf847f9f81fa21c8987ea52e8047456f3c`: **672/672 on Windows and 672/672 on Ubuntu**, with **343/343** Tekken token-ID parity on both platforms.
 - Explicit limitations remain: unknown locks and backups are not automatically selected or deleted; the hash chain is not a digital signature; complete power-loss durability is not claimed because the parent directory is not separately synchronized after rename. Actual power loss and directory-metadata durability were not simulated.
+
+
+## 2026-12-23 — reminder dialogue context and approval-only actions
+
+- Added safe delivery of due reminders in ordinary dialogue. Host code reads WorkingMemoryStore only through the permission-checked `working-memory.list` action with `actor: user`; if the read is denied or fails, the reminders field is omitted and the dialogue continues.
+- Host code selects only active reminders/promises within a ±5-minute window around the current time, sorts by `expiresAt`, limits the result to 10 items, and caps each item’s text at 500 characters. Expiry is computed separately; completed and cancelled records are not spoken.
+- Reminders are supplied separately from `activeWorkingMemory`; ContextManager’s overall context limit remains 12,000 characters. The system instruction permits Karina only to announce a due reminder: she must not execute, modify, confirm, or invent anything about it.
+- Creating, changing, and completing reminders remain proposals that require separate explicit approval. Integration coverage was added for reminder context and approval-only behavior.
+- Implementation commits: `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0`. The complete local Windows test suite on the latest code HEAD passed **680/680**, with 0 failures and 0 skips.
+- The latest code HEAD `aec72e06255acd460b851e917fa2c9a9480f0cce` passed GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092): **680/680 on Windows and 680/680 on Ubuntu**, with no failures or skips; token-ID parity was **343/343** on both platforms.
