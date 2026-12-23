@@ -1,3 +1,8 @@
+## 2026-12-23 — cosmetic terminal-LF diagnostic display fix
+
+- Fixed only the template-framing description line in `Tokenizer_Lab/diagnose_production_prompt_delta.py`: the terminal LF is now explicitly labeled as the `0x0A` byte, without an ambiguous literal `\\n` display.
+- Display only was changed. Prompt rendering, prompt bytes, token-ID arrays, production/lab counts, and all comparison logic remain unchanged. The production prompt-counter +2/+7 issue remains open; `config/llm.json` remains `enabled: false`.
+
 ## 2026-12-23 — added production prompt-counter +2/+7 diagnostic
 
 - Added local `Tokenizer_Lab/diagnose_production_prompt_delta.py`: compares runner `/tokenize` and lab token-ID arrays for the two affected fixtures, prints exact prompt bytes, the first difference, and System/User/LF breakdown against production counts.

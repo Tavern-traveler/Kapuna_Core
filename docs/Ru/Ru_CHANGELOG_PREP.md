@@ -1,3 +1,8 @@
+## 2026-12-23 — косметическое исправление отображения terminal LF в диагностике
+
+- Исправлена только строка описания template framing в `Tokenizer_Lab/diagnose_production_prompt_delta.py`: конечный LF теперь явно обозначен как байт `0x0A`, без двусмысленного буквального `\\n`.
+- Изменено только отображение. Prompt rendering, prompt bytes, token-ID arrays, production/lab counts и вся логика сравнений не менялись. Production prompt counter +2/+7 остаётся открытым; `config/llm.json` остаётся `enabled: false`.
+
 ## 2026-12-23 — добавлена диагностика production prompt counter +2/+7
 
 - Добавлен локальный `Tokenizer_Lab/diagnose_production_prompt_delta.py`: сравнивает runner `/tokenize` и лабораторные token-ID arrays для двух проблемных fixtures, выводит точные prompt bytes, первый diff и разбивку System/User/LF против production counts.

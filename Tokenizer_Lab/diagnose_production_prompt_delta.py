@@ -349,9 +349,7 @@ def main() -> int:
         print("Prompt parts:")
         print("  System body: {}".format(json.dumps(messages[0]["content"], ensure_ascii=True)))
         print("  User body: {}".format(json.dumps(messages[1]["content"], ensure_ascii=True)))
-        print("  Literal template framing: {}".format(json.dumps(
-            "[SYSTEM_PROMPT][/SYSTEM_PROMPT][INST][/INST]\\n", ensure_ascii=True
-        )))
+        print("  Literal template framing: [SYSTEM_PROMPT][/SYSTEM_PROMPT][INST][/INST] + terminal LF (0x0A byte)")
         print("  BOS: added by runner via add_special=true; not literal prompt bytes")
         print("Ollama token IDs ({}): {}".format(len(ollama_ids), ollama_ids))
         print("Lab token IDs ({}): {}".format(len(lab_ids), lab_ids))
