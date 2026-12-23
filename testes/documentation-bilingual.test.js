@@ -69,3 +69,53 @@ test('no legacy *_info.txt documentation guides remain', () => {
         `Legacy .txt information guides must be migrated to Markdown:\n${files.map(file => path.relative(projectRoot, file)).join('\n')}`
     );
 });
+
+
+test('all *_RU_EN.md documents contain substantial Russian and English blocks at opposite ends', () => {
+    const files = collectFilesBySuffix(projectRoot, '_RU_EN.md');
+
+    assert.ok(files.length > 0, 'At least one *_RU_EN.md document should exist.');
+
+    const languageHeading = /^##\s*(English(?: version| summary)?|🇬🇧\s*English|Русский|Русская версия|Полная русская версия|Дополнение:\s*русские версии поздних записей)\b/gim;
+    const failures = [];
+
+    for (const file of files) {
+        const content = fs.readFileSync(file, 'utf8');
+        const relativePath = path.relative(projectRoot, file);
+        const markers = [...content.matchAll(languageHeading)];
+
+        if (markers.length < 2) {
+            failures.push(\`\${relativePath}: expected distinct Russian and English language blocks\`);
+            continue;
+        }
+
+        const languageOf = (marker) => /English|🇬🇧/i.test(marker[1]) ? 'English' : 'Russian';
+        const firstLanguage = languageOf(markers[0]);
+        const secondLanguage = languageOf(markers[1]);
+        const lastLanguage = languageOf(markers[markers.length - 1]);
+
+        if (firstLanguage === secondLanguage || firstLanguage === lastLanguage) {
+            failures.push(\`\${relativePath}: one language version must begin the document and the other must complete it\`);
+        }
+
+        const firstBlock = content.slice(markers[0].index, markers[1].index);
+        const lastBlock = content.slice(markers[markers.length - 1].index);
+        const firstLatin = (firstBlock.match(/[A-Za-z]/g) || []).length;
+        const firstCyrillic = (firstBlock.match(/[А-Яа-яЁё]/g) || []).length;
+        const lastLatin = (lastBlock.match(/[A-Za-z]/g) || []).length;
+        const lastCyrillic = (lastBlock.match(/[А-Яа-яЁё]/g) || []).length;
+
+        const firstCount = firstLanguage === 'English' ? firstLatin : firstCyrillic;
+        const lastCount = lastLanguage === 'English' ? lastLatin : lastCyrillic;
+
+        if (firstCount < 100 || lastCount < 100) {
+            failures.push(\`\${relativePath}: one language block appears to contain only a title or a short note\`);
+        }
+    }
+
+    assert.deepEqual(
+        failures,
+        [],
+        \`Bilingual Markdown document requirements were not met:\n\${failures.join('\n')}\`
+    );
+});

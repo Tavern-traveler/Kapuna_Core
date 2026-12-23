@@ -470,6 +470,10 @@ The unchanged runtime/source/test baseline on GitHub `main` is `ff718147f4c3ed90
 The lab's 343/343 exact token-ID result against the active Ollama 0.32.6 runner remains separate from the CI diagnostic against Mistral Common. The production prompt counter remains open: short explicit-System fixtures match (29 and 25), long-System differs by +2 (206 vs 204), multi-line-User differs by +7 (120 vs 113), and the user-only fallback remains intentionally fail-closed in production. No production tokenizer change or real LLM activation is implied by the lab parity result.
 
 
+## 2026-12-23 — documentation checkpoint CI
+
+The current documentation commit under review is `5509b97e97102598f605688c2e7d968fbe6977d2`. GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) passed **663/663 on Windows and 663/663 on Ubuntu**, with zero failures and skipped tests. The CI's 343-case original Tekken/Mistral Common token-ID diagnostic also passed 343/343 on both platforms. This is separate from the user's direct 343/343 comparison against the active Ollama runner. The production prompt counter remains unresolved at +2 for the long-System fixture and +7 for the multi-line-User fixture; the laboratory token-ID parity result does not close that production prompt-count gate.
+
 ## Дополнение: русские версии поздних записей от 22.12.2026
 
 ### Изолированная лабораторная реализация Tekken BPE
@@ -531,3 +535,8 @@ GitHub Actions Tests #366 успешно завершился для докум�
 Неизменённая база runtime/исходников/тестов в GitHub main — ff718147f4c3ed909dc1562c19133a7e0d12c94c. GitHub Actions Tests #421 успешно завершился для этого коммита: 657/657 на Windows и Ubuntu, ошибок и пропусков нет. Последующие коммиты в этой сверке меняли только документацию. Последним завершённым точным CI до последующего документационного обновления был Tests #424 на main commit 922b9caad7090689affc649bf0f3e1d0438c8ff3: 657/657 на обеих ОС. Ссылки #330, #366 и #390 в журнале относятся к историческим checkpoint.
 
 Результат лабораторного сравнения 343/343 с активным Ollama 0.32.6 runner нужно отделять от CI-диагностики против Mistral Common. Production prompt counter остаётся открытым: короткие явные System совпадают (29 и 25), длинный System отличается на +2 (206 против 204), многострочный User — на +7 (120 против 113), а fallback только с User намеренно отклоняется production counter. Лабораторный parity не разрешает менять production tokenizer и не означает включение реальной LLM.
+
+
+### Текущая контрольная точка документации и CI — 23.12.2026
+
+Документационный коммит `5509b97e97102598f605688c2e7d968fbe6977d2` прошёл GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 на Windows и 663/663 на Ubuntu**, ошибок и пропусков нет. CI-диагностика исходного Tekken/Mistral Common на 343 сценариях также прошла 343/343 на обеих платформах. Это отдельная проверка от пользовательского сравнения 343/343 с активным Ollama runner. Расхождения production prompt counter остаются открытыми: +2 для длинного System и +7 для многострочного User. Лабораторная token-ID parity не закрывает этот рубеж подсчёта production prompt.

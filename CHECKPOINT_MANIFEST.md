@@ -5,22 +5,22 @@
 **Checkpoint date / Дата контрольной точки:** 2026-12-23  
 **Repository / Репозиторий:** [Tavern-traveler/Kapuna_Core](https://github.com/Tavern-traveler/Kapuna_Core)  
 **Target branch / Целевая ветка:** `main`  
-**Exact verified HEAD / Точный проверенный HEAD:** `932fc01a77f3bff634189fbe62d835288350e4ff`  
-**Latest exact-HEAD CI / Последний CI точного HEAD:** [GitHub Actions Tests #486](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51253434939) — success.
+**Last CI-verified HEAD before this documentation update / Последний HEAD, проверенный CI до этого документационного обновления:** `5509b97e97102598f605688c2e7d968fbe6977d2`  
+**Latest completed CI before this documentation update / Последний завершённый CI до этого документационного обновления:** [GitHub Actions Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) — success.
 
 ## English
 
 ### 1. Current verification
 
 - Verified branch: GitHub `main`. No branch was created or switched for this documentation work.
-- Exact HEAD tested by GitHub Actions: `932fc01a77f3bff634189fbe62d835288350e4ff`.
-- Tests #486 completed successfully on 2026-12-23:
+- Last CI-verified HEAD before this documentation update: `5509b97e97102598f605688c2e7d968fbe6977d2`.
+- Tests #487 completed successfully on 2026-12-23:
   - Windows / Node.js 22: **663/663 passed, 0 failed, 0 skipped**.
   - Ubuntu / Node.js 22: **663/663 passed, 0 failed, 0 skipped**.
 - The original Tekken 343-case token-ID parity diagnostic passed **343/343** on both CI platforms against the pinned Mistral Common reference.
 - The native compatibility-regex differential is informational and configured with `continue-on-error: true`; it does not determine the workflow conclusion.
 - The CI result is a GitHub-hosted Windows/Linux result. It is not a claim that the user ran `npm test` locally in Windows PowerShell.
-- The latest CI workflow: [Tests #486](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51253434939).
+- The latest CI workflow: [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514).
 
 ### 2. Runtime and code boundaries
 
@@ -73,14 +73,14 @@
 ### 1. Текущая проверка
 
 - Проверенная ветка: GitHub `main`. Для этой документационной работы новые ветки не создавались и переключения веток не выполнялись.
-- Точный HEAD, проверенный GitHub Actions: `932fc01a77f3bff634189fbe62d835288350e4ff`.
-- Запуск Tests #486 завершился успешно 23 декабря 2026 года:
+- Последний HEAD, проверенный GitHub Actions до этого документационного обновления: `5509b97e97102598f605688c2e7d968fbe6977d2`.
+- Запуск Tests #487 завершился успешно 23 декабря 2026 года:
   - Windows / Node.js 22: **663/663 пройдено, 0 ошибок, 0 пропусков**.
   - Ubuntu / Node.js 22: **663/663 пройдено, 0 ошибок, 0 пропусков**.
 - Исходная проверка совпадения token ID Tekken на 343 сценариях прошла **343/343** на обеих CI-платформах относительно закреплённой версии Mistral Common.
 - Диагностика различий native compatibility-regex носит информационный характер и настроена через `continue-on-error: true`; она не определяет итоговый статус workflow.
 - Результат получен на Windows/Linux runner GitHub Actions. Он не означает, что пользователь запускал `npm test` локально в Windows PowerShell.
-- Последний CI: [GitHub Actions Tests #486](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51253434939).
+- Последний CI: [GitHub Actions Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514).
 
 ### 2. Границы runtime и кода
 

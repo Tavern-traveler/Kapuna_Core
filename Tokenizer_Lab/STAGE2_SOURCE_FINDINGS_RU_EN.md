@@ -316,6 +316,10 @@ The fallback case is deliberately rejected by production JS because there is no 
 
 
 
+## 2026-12-23 — documentation checkpoint CI
+
+The documentation checkpoint at `5509b97e97102598f605688c2e7d968fbe6977d2` passed GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 on Windows and 663/663 on Ubuntu**, with zero failures or skipped tests. The original Tekken/Mistral Common 343-case diagnostic passed 343/343 on both CI platforms. This CI reference comparison is distinct from the user's direct 343/343 test against the active Ollama runner. The source findings and lab token-ID parity remain valid for the pinned versions and tested corpus only; production prompt counting still has the separate +2/+7 differences described in section 24.
+
 ## Полная русская версия
 
 **Обновлено:** 22.12.2026. **Модель:** ministral-3:3b. **Среда:** Ollama 0.32.6; закреплённая ревизия llama.cpp b10242. **Область:** только диагностическое исследование; production tokenizer и активация LLM этим исследованием не менялись.
@@ -585,3 +589,8 @@ Production counter точен на двух коротких контрольн�
 **Разделение доказательств:** лабораторное совпадение 343/343 token ID с активным Ollama runner остаётся действительным для его корпуса. Оно не сертифицирует production prompt counter или все ветки chat-template.
 
 Следующий рубеж: получить точный rendered prompt каждого fixture через закреплённый Go template Ollama; сравнить байты и полные token-ID arrays с endpoint /tokenize активного runner. Production tokenizer/count code не менять, пока не найден первый отличающийся byte/token. Ветка с явным System заканчивается LF; fallback без System — нет. Нельзя распространять whitespace-поведение одной ветки на другую.
+
+
+### 25. Текущая контрольная точка документации и CI — 23.12.2026
+
+Документационная контрольная точка `5509b97e97102598f605688c2e7d968fbe6977d2` прошла GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 на Windows и 663/663 на Ubuntu**, ошибок и пропусков нет. Исходная диагностика Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих CI-платформах. Это сравнение с эталоном CI отличается от пользовательского прямого теста 343/343 против активного Ollama runner. Результаты анализа исходников и лабораторная token-ID parity подтверждены для закреплённых версий и проверенного корпуса; production prompt counter по-прежнему имеет отдельные расхождения +2/+7, описанные в разделе 24.

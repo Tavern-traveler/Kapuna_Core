@@ -258,3 +258,15 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Updated the local experimental Ollama profile to `ministral-3:3b`; the default `config/llm.json` remains disabled. Local profile and backup files are ignored by Git.
 - Added an end-to-end mocked Ollama approval-and-continuation test. Historical automated suite checkpoint: **605/605 passed** in a Node.js 22.16.0 Linux container.
 - The user performed direct Ministral/Ollama checks. Live application-adapter verification, Windows PowerShell testing, and fresh GitHub Actions were still pending at that historical checkpoint.
+
+## 2026-12-23 — full Markdown audit and RU/EN reconciliation
+
+- Audited all 75 tracked `.md` files, including root documentation, Tokenizer Lab records, and component guides.
+- Checked filename language contracts against actual content: `*_RU_EN.md` must contain full Russian and English versions; `*_RU.md` / `.ru.md` contain Russian prose; `.en.md` contains English prose. Paired files are checked for equivalent coverage.
+- Removed English-only prose from the Russian `LLM_READINESS_REPORT.md`; the English counterpart was completed with the missing sections. Both versions were updated to the 2026-12-23 checkpoint.
+- Corrected the Roadmap Stage 9 mismatch: the Russian version now records the implemented basic Vision analysis and keeps image generation as future work.
+- Updated current CI evidence in Project Status, Checkpoint Manifest, and Repository File Index.
+- Reworked `RELEASING.md` into two separate language versions, English first and Russian last.
+- Extended `documentation-bilingual.test.js`: it now checks not only `*_info.md` guides but also substantial language blocks in `*_RU_EN.md` documents; the legacy `*_info.txt` guard remains.
+- GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) passed for the preceding documentation checkpoint: **663/663 on Windows and 663/663 on Ubuntu**, with no failures or skipped tests. The expanded guard runs on the next commit.
+

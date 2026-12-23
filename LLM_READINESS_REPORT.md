@@ -1,12 +1,12 @@
 # Отчёт о готовности Kapuna_Core к подключению LLM
 
-**Текущая контрольная точка / 2026-12-22:** текущая ветка [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). Последний завершённый CI точного HEAD перед этим документационным обновлением — [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) для коммита main `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 на Windows и Ubuntu, 0 ошибок и 0 пропусков. База runtime/исходников/тестов остаётся `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. Проверенная база runtime/исходников/тестов — `ff718147f4c3ed909dc1562c19133a7e0d12c94c`, ранее проверенная Tests #421.
+**Текущая контрольная точка / 2026-12-23:** ветка [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), последний CI-проверенный HEAD до этого документационного обновления `5509b97e97102598f605688c2e7d968fbe6977d2`. GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) успешно прошёл на этом коммите: **663/663 на Windows и 663/663 на Ubuntu**, без ошибок и пропусков. CI также подтвердил 343/343 совпадения token ID в диагностике исходного Tekken/Mistral Common на обеих платформах. Это серверный CI GitHub, а не локальный запуск PowerShell.
 
 
 [🇷🇺 Русский](LLM_READINESS_REPORT.md) | [🇬🇧 English](LLM_READINESS_REPORT.en.md)
 
 
-Дата контрольной проверки: 2026-12-22
+Дата контрольной проверки: 2026-12-23
 Статус: **Нативная передача tool calls и цикл подтверждения с последующим ходом модели реализованы; live-проверка реальной модели через адаптер приложения и интерактивная Windows Vision-проверка остаются. Автоматизированный Windows CI пройден.**
 
 ## Проверенная среда
@@ -48,7 +48,7 @@
 1. Первичный аудит actor context и путей вызова действий выполнен: CLI выставляет `user`, модельные аргументы не могут подменить actor, `assistant`/`system` отклоняются. Окончательная аутентификация остаётся обязанностью доверенного host/composition root; строковая метка сама по себе не является криптографическим доказательством.
 2. CLI approval bridge и trusted tool request orchestration реализованы: `инструменты`, `предложения`, `подтвердить ID`, `отклонить ID`. Подтверждение выдаётся только одноразовым внутренним разрешением, создаваемым обработчиком явно введённой CLI-команды. Настоящий UI и интерактивные диалоги для GUI остаются будущим этапом.
 3. Предыдущий набор тестов прошёл локально на Windows и Linux (569/569 на каждой среде); тесты включают ошибки временной записи, rename, очистку lock после сбоя создания метаданных и конкуренцию процессов. Это не заменяет проверку на всех целевых файловых системах.
-4. Запустить свежий GitHub Actions на Ubuntu и Windows для опубликованного коммита; этот CI ещё не выполнялся.
+4. Проверка GitHub Actions для актуального документационного HEAD выполнена: Tests #487 прошёл 663/663 на Ubuntu и Windows. Локальный запуск полного набора в Windows PowerShell остаётся отдельной проверкой и не подменяется серверным CI.
 5. Завершить review аутентификации доверенного host и определить доступный интерфейс подтверждения до расширения CLI-моста.
 6. Определить резервное копирование, восстановление и миграцию пользовательских данных.
 7. Дополнительные реальные провайдеры подключать только отдельным решением; заранее определить источник секретов и политику сетевого доступа. Для текущего локального Ollama-профиля отдельно подтвердить tool calling выбранной моделью.
@@ -76,11 +76,11 @@ Gate подключён к CLI через `src/llm/cli-approval-bridge.js`. Ко
 
 ## Последний дополнительный security-аудит
 
-Историческая последовательность тестовых контрольных точек: проверка конфигурации провайдера — 9/9; затем межпроцессная защита памяти, tool proposal validation и approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration и WorkingMemoryStore — 519/519; далее документационный guard — 520/520; последующие изменения довели актуальный набор до **569/569**. Текущий результат подтверждён локально на Windows и Linux; GitHub Actions для этого нового состояния ещё не запускался. Provider adapters получают только неизменяемый нормализованный запрос и внутренний AbortSignal.
+Исторические контрольные точки набора тестов: проверка конфигурации провайдера — 9/9; межпроцессная защита памяти, проверка предложений инструментов и approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration и WorkingMemoryStore — 519/519; documentation guard — 520/520; затем 569/569, 649/649, 657/657 и **663/663**. Последний результат подтверждён GitHub Actions Tests #487 на Windows и Ubuntu для точного HEAD `5509b97e97102598f605688c2e7d968fbe6977d2`. Это не является заявлением о локальном запуске Windows PowerShell. Provider adapters получают только неизменяемый нормализованный запрос и внутренний AbortSignal.
 
 ## Вывод
 
-Kapuna_Core имеет provider-independent LLM boundary, native tool-call transport в адаптерах Ollama и OpenAI-compatible и доверенный многоходовый цикл предложений/подтверждений. Вызовы модели никогда не исполняются автоматически. Проверенная база runtime/исходников/тестов `ff718147f4c3ed909dc1562c19133a7e0d12c94c` прошла GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925): 657/657 на Ubuntu и 657/657 на Windows; последующие изменения main в этом проходе документальные. Прямые испытания Ministral 3:3B через Ollama не являются live-проверкой адаптера Kapuna_Core; реальная LLM-интеграция отложена. Штатный `config/llm.json` остаётся выключенным; реальный профиль выбирается явно.
+Kapuna_Core имеет независимую от провайдера границу LLM, нативную передачу вызовов инструментов в адаптерах Ollama и OpenAI-compatible и доверенный многоходовый цикл предложений/подтверждений. Вызовы модели никогда не исполняются автоматически. Последний CI-проверенный HEAD перед этим документационным обновлением `5509b97e97102598f605688c2e7d968fbe6977d2` прошёл GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): 663/663 на Ubuntu и 663/663 на Windows, без ошибок и пропусков. Прямые испытания Ministral 3:3B через Ollama не являются live-проверкой адаптера приложения Kapuna_Core; реальная LLM-интеграция отложена. Штатный `config/llm.json` остаётся выключенным; реальный профиль выбирается только явно.
 
 
 ## Очистка релизного дерева
@@ -88,41 +88,35 @@ Kapuna_Core имеет provider-independent LLM boundary, native tool-call trans
 Историческая очистка исходного дерева удалила диагностический `test-actual-text.js`, который Node.js обнаруживал как тестовый файл без утверждений. Это не удалило функциональную проверку. Последующие тесты и исправления расширили набор до 569 функциональных проверок.
 
 
-## English summary
+## Краткое резюме
 
-As of the documented checkpoint, the provider-independent LLM boundary v1 is implemented, but no real LLM provider is connected. The default configuration keeps LLM disabled and registers only the local Mock adapter. No API key, HTTP client, or live network integration is part of this preparation stage.
+Независимая от провайдера граница LLM v1 реализована, но реальный LLM-провайдер к приложению не подключён. Конфигурация по умолчанию оставляет LLM выключенной и регистрирует локальный Mock-адаптер. На этом подготовительном этапе не используются API-ключи, HTTP-клиент для реальной модели или live-сетевое подключение.
 
-The client validates bounded requests and responses, handles cancellation/timeouts, and normalizes provider errors. Model tool calls are treated as untrusted proposals, validated against the exact declared read-only tool set, and require explicit trusted approval before execution. ActionRegistry and PermissionManager revalidate inputs and permissions at execution time.
+Клиент проверяет ограниченные по размеру запросы и ответы, обрабатывает отмену и тайм-ауты и нормализует ошибки провайдеров. Вызовы инструментов от модели считаются недоверенными предложениями, проверяются по точному набору объявленных инструментов только для чтения и требуют явного подтверждения доверенным host-кодом. ActionRegistry и PermissionManager повторно проверяют входные данные и разрешения непосредственно перед выполнением.
 
-The text-only conversation session stores successful turns in process memory and has no access to core memory or actions. The tool-request orchestrator creates its own fixed request structure and binds the same immutable read-only declarations to the outbound request and proposal validation.
+Текстовая сессия диалога хранит успешные ходы только в памяти процесса и не имеет доступа к основной памяти или действиям. Оркестратор запросов инструментов самостоятельно формирует фиксированную структуру запроса и использует один и тот же неизменяемый список разрешённых объявлений при отправке запроса и проверке предложений.
 
-The project is at a preparation milestone, not a production-ready assistant release. Real provider integration, platform-specific verification, and further safety review remain future work. See the current checkpoint manifest for the latest test and CI status.
+Проект находится на подготовительном этапе, а не готов к выпуску как пользовательский помощник. Подключение реального провайдера, дополнительные платформенные проверки и дальнейший анализ безопасности остаются отдельными задачами. Актуальные сведения о тестах и CI приведены в `CHECKPOINT_MANIFEST.md`.
 
+## Свободное ПО, провайдеры и будущие медиа-модули
 
-## Free software, providers, and future media modules / Свободное ПО, провайдеры и будущие медиа-модули
-
-**English:** Kapuna_Core is intended to remain free to use, self-host, inspect, modify, and improve under Apache License 2.0. The core must not require a paid subscription, account, cloud service, or feature unlock. A real model provider is a separate adapter chosen by the user. Provider fees, model-weight licences, hardware requirements, and hosting costs are not controlled by Kapuna_Core and must be disclosed separately. Text, image, audio, and video generation are future optional modules, not current capabilities. Each module needs its own model/licence review, privacy controls, resource limits, safety tests, and explicit user consent before external processing.
-
-**Русский:** Kapuna_Core задуман как бесплатный проект, который можно использовать, самостоятельно развёртывать, изучать, изменять и улучшать на условиях Apache License 2.0. Для работы ядра не должны требоваться платная подписка, аккаунт, облачный сервис или разблокировка функций. Реальный провайдер модели — отдельный адаптер, который выбирает пользователь. Стоимость провайдера, лицензии весов моделей, требования к оборудованию и расходы на хостинг не контролируются Kapuna_Core и должны описываться отдельно. Генерация текста, изображений, аудио и видео — будущие необязательные модули, а не текущие возможности. Для каждого модуля потребуются отдельная проверка лицензий моделей, защита конфиденциальности, ограничения ресурсов, тесты безопасности и явное согласие пользователя перед внешней обработкой.
+Kapuna_Core задуман как бесплатный проект, который можно использовать, самостоятельно развёртывать, изучать, изменять и улучшать на условиях Apache License 2.0. Для работы ядра не должны требоваться платная подписка, аккаунт, облачный сервис или разблокировка функций. Реальный провайдер модели — отдельный адаптер, который выбирает пользователь. Стоимость провайдера, лицензии весов моделей, требования к оборудованию и расходы на хостинг не контролируются Kapuna_Core и должны описываться отдельно. Генерация текста, изображений, аудио и видео — будущие необязательные модули, а не текущие возможности. Для каждого модуля потребуются отдельная проверка лицензий моделей, защита конфиденциальности, ограничения ресурсов, тесты безопасности и явное согласие пользователя перед внешней обработкой.
 
 ## Проверка конфигурации разрешений после аудита документации
 
 При полной сверке обнаружено, что действия `memory.confirm` и `memory.reject` требуют разрешение `memory.confirm`, которого не было в начальном `config/permissions.json`. Оно добавлено в начальный набор. Регрессионный тест проверяет весь набор разрешений и подтверждает, что PermissionManager действительно загружает `memory.confirm`. GitHub Actions на коммите `5719a65` завершился успешно: **521/521 на Ubuntu и 521/521 на Windows**, без ошибок и пропусков. После этого в PR были внесены только изменения Markdown-документации.
 
-## Permission configuration audit after documentation review
+## Дополнение к аудиту конфигурации разрешений
 
-A full cross-check found that `memory.confirm` and `memory.reject` actions require the `memory.confirm` permission, which was missing from the initial `config/permissions.json`. The permission has been added to the initial set. A regression test checks the complete default permission set and verifies that PermissionManager loads `memory.confirm`. GitHub Actions at commit `5719a65` completed successfully: **521/521 on Ubuntu and 521/521 on Windows**, with no failures or skipped tests. Only Markdown documentation changes were made to the PR after that tested source/configuration state.
+Доверенный каталог разрешений теперь проверяется PermissionManager при первоначальной загрузке, выдаче, отзыве и проверке разрешений. Неизвестные и повторяющиеся разрешения в конфигурации отклоняются; набор разрешений, каталог и журнал аудита хранятся в приватных полях. Аудит выполняется синхронно и должен завершиться успешно до применения выдачи или отзыва разрешения. Аутентификация доверенного host и будущие точки входа пользовательского интерфейса требуют отдельной проверки.
 
-The trusted permission catalogue is now enforced by `PermissionManager` during initial loading, grant, revoke, and permission checks. Unknown and duplicate configured permissions are rejected; the permission set, catalogue, and audit logger are held in private fields. Audit logging is synchronous and must succeed before a grant or revocation is applied. Trusted-host authentication and future UI entry points still require separate review.
+## 2026-12-21 — контрольная точка интеграции нативного вызова инструментов
 
+Адаптеры Ollama `/api/chat` и OpenAI-compatible `/v1/chat/completions` передают нативные function tools, нормализуют возвращённые вызовы и сохраняют сообщения assistant tool-call/tool-result для последующих ходов. Аргументы вызова проверяются как JSON-объекты; для вызовов Ollama без ID создаются локальные идентификаторы корреляции. Явный отказ модели или сервера преобразуется в `LLM_CAPABILITY_UNSUPPORTED`.
 
-## 2026-12-21 — native tool-calling integration checkpoint
+`LLMToolRequestOrchestrator` завершает полный цикл подтверждения: вызовы модели проверяются по фиксированному allowlist, помещаются в приватный Gate и никогда не выполняются адаптерами или самой моделью. Каждое предложение требует одноразового подтверждения через CLI. После подтверждения или отклонения всех предложений в пакете ограниченные результаты возвращаются модели; затем она может сформировать итоговый ответ или новый пакет предложений с обязательным подтверждением. В качестве узких операций изменения доступны только `memory.add` и `working-memory.add`; остальные операции изменения, подтверждения и удаления модели не объявляются. Состояние оркестрации хранится только в процессе и имеет короткий срок жизни.
 
-The Ollama `/api/chat` and OpenAI-compatible `/v1/chat/completions` adapters now transport native function tools, normalize returned calls, and preserve assistant tool-call/tool-result messages for follow-up turns. Tool-call arguments are validated as JSON objects; missing Ollama IDs receive local correlation IDs. Explicit model/server rejection maps to `LLM_CAPABILITY_UNSUPPORTED`.
-
-`LLMToolRequestOrchestrator` now completes the approval round trip: model calls are validated against the fixed allowlist, staged in the private Gate, and never executed by adapters or the model. Each proposal requires a one-use CLI confirmation. After all proposals in a batch are approved or rejected, bounded results are returned to the model; the model can then produce a final answer or a new approval-gated batch. Only `memory.add` and `working-memory.add` are exposed as narrowly scoped mutations; other mutation/confirmation/deletion actions remain unavailable to the model. Pending orchestration state is in-process only and short-lived.
-
-The automated suite now passes **605/605** in the current Node.js 22.16.0 Linux container. These are deterministic adapter, client, orchestrator, and integration tests. The user directly tested Ministral 3:3B through Ollama, including structured tool calls and a complete manual round trip; the application adapter still needs a live test. Windows PowerShell verification and fresh GitHub Actions remain pending. Real-provider defaults remain disabled in `config/llm.json`.
+На этой промежуточной контрольной точке автоматический набор прошёл **605/605** в Linux-контейнере Node.js 22.16.0. Это детерминированные тесты адаптеров, клиента, оркестратора и интеграции. Пользователь отдельно проверил Ministral 3:3B через Ollama, включая структурированные вызовы инструментов и полный ручной цикл; адаптер приложения всё ещё требует live-проверки. Проверка Windows PowerShell и свежий GitHub Actions тогда оставались ожидающими. Стандартные настройки реальных провайдеров оставались выключенными в `config/llm.json`.
 
 ## Актуальное дополнение — проверка архива и исправления (2026-12-21)
 
@@ -153,9 +147,9 @@ The automated suite now passes **605/605** in the current Node.js 22.16.0 Linux 
 - Проверка актуального поведения Ollama 0.32.6 на всех границах payload/timeout/cancellation.
 - Оценка prompt-template: прямые короткие запросы пользователя давали необычно высокий расход входных токенов; требуется отдельная диагностика шаблона, без преждевременного вывода о дефекте модели.
 
-## 2026-12-21 — separate Vision subsystem (superseding the earlier text-only note)
+## 2026-12-21 — отдельная подсистема Vision (заменяет прежнее примечание только о текстовой модели)
 
-The chat LLM adapters remain text-only, but the application now has a separate provider-independent Vision service. `config/vision.json` configures a local Ollama image-analysis model independently from the active chat LLM. `DesktopCapture` performs one-shot Windows virtual-desktop capture only after explicit CLI permission. Vision returns a bounded textual description which is passed as ephemeral untrusted supplemental context to the active chat LLM; switching the conversational provider does not require changing the Vision provider. Screenshots are temporary and are not written to memory or logs. Background capture and mouse/keyboard control are not implemented. Current automated suite: **625/625** in Node.js 22.16.0 Linux. Live Windows capture and live Ollama Vision inference remain unverified.
+Чат-адаптеры LLM остаются текстовыми, однако в приложении появилась отдельная независимая от провайдера служба Vision. Файл `config/vision.json` настраивает локальную модель анализа изображений Ollama независимо от активной чат-модели. `DesktopCapture` выполняет однократный захват виртуального рабочего стола Windows только после явного разрешения через CLI. Vision возвращает ограниченное по размеру текстовое описание, которое передаётся активной чат-модели как временный недоверенный дополнительный контекст. Смена чат-провайдера не требует смены Vision-провайдера. Снимки временные и не записываются в память или журналы. Фоновый захват, управление мышью и клавиатурой не реализованы. На той исторической контрольной точке автоматический набор составлял **625/625** в Linux-контейнере Node.js 22.16.0. Реальный захват рабочего стола Windows и live-анализ изображений через Ollama оставались непроверенными.
 
 ## 2026-12-21 — Tekken v13 и ContextManager: текущее состояние калибровки
 
@@ -167,36 +161,37 @@ The chat LLM adapters remain text-only, but the application now has a separate p
 
 Проверенная база runtime/исходников/тестов `ff718147f4c3ed909dc1562c19133a7e0d12c94c` прошла GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925): **657/657 на Ubuntu и 657/657 на Windows**, без ошибок и пропусков; последующие изменения main документальные. Live `prompt_eval_count` теперь измерен для пяти сценариев: production JS совпадает с Ollama на коротких случаях (29 и 25), расходится на +2 для длинного System и +7 для многострочного User; при User-only Ollama добавляет fallback (563), а production counter безопасно отказывается считать без явного System. Лабораторная реализация отдельно подтвердила 343/343 exact token-ID parity против активного Ollama runner. Не менять production tokenizer до локализации расхождений.
 
-## 2026-12-22 — latest tokenizer calibration / Последняя калибровка токенизатора
+## 2026-12-22 — последняя калибровка токенизатора
 
-The terminal LF in the exact Ollama template is confirmed to account for the +1 prompt-count delta over Mistral Common in the four controlled explicit-System cases. Ollama v0.32.6 may change GGUF `default` to effective Tekken selection in its Mistral 3 compatibility handler. llama.cpp b10242 uses the original merge-table pair index as BPE priority, not the output token's vocabulary rank.
+Подтверждено, что завершающий LF точного шаблона Ollama объясняет разницу в один токен относительно Mistral Common во всех четырёх контролируемых сценариях с явным System. Обработчик совместимости Mistral 3 в Ollama v0.32.6 может заменить значение GGUF `default` на фактический выбор Tekken. В llama.cpp b10242 приоритетом BPE-пары является исходный индекс пары в merge-таблице, а не vocabulary rank выходного токена.
 
-The production JavaScript tokenizer remains unchanged and is not certified as equivalent to the lab implementation. The separate Tokenizer Lab implementation has corrected merge-table pair priorities, whole-fragment lookup, and the pinned compatibility path, then passed 343/343 exact token-ID comparison against the active Ollama runner. The remaining work is exact prompt rendering/token-ID localization for the production counter's +2 long-System and +7 multi-line-User deltas. Real LLM integration remains deferred. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` and `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
+Production JavaScript-токенизатор не изменялся и пока не признан эквивалентным лабораторной реализации на всех путях prompt. Отдельная реализация Tokenizer Lab исправила приоритеты merge-пар, поиск целого фрагмента и закреплённый compatibility path, после чего прошла 343/343 точных сравнения token ID с активным Ollama runner на диагностическом корпусе. Подсчёт production prompt остаётся незакрытым: live-сценарии с длинным System и многострочным User по-прежнему отличаются на +2 и +7. Реальная LLM-интеграция отложена. Подробности находятся в `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` и `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
 
+## GitHub Actions — проверка от 22.12.2026
 
-## GitHub Actions verification — 2026-12-22
+Последующий коммит `01fd5978af7dad838a0832c35684bba9ec1a5d60` прошёл полную матрицу GitHub Actions после добавления точечного правила `.gitattributes` для `Tokenizer_Lab/tekken.json`: **649/649 на Windows и 649/649 на Ubuntu**, без ошибок. Запуск: [Tests #257](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001202241). Это подтвердило, что прежнее расхождение SHA tokenizer asset на Windows было вызвано преобразованием окончаний строк.
 
-The follow-up commit `01fd5978af7dad838a0832c35684bba9ec1a5d60` passed the full GitHub Actions matrix after adding the path-specific `.gitattributes` rule for `Tokenizer_Lab/tekken.json`: **649/649 passed, 0 failed on Windows; 649/649 passed, 0 failed on Ubuntu**. Workflow run: [Tests #257](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001202241). This confirms the Windows line-ending conversion was the cause of the tokenizer asset SHA mismatch in the earlier run.
+## Итоговая проверка GitHub Actions — 22.12.2026
 
+Полный коммит исследовательских данных `02df573375b834d70cdc5c8e6fc21ef432fe2da3` прошёл матрицу GitHub Actions: **649/649 на Ubuntu и 649/649 на Windows**, без ошибок. Запуск: [Tests #258](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001803641). В проверенный коммит вошли побайтно точные части merge-таблицы, скрипт восстановления, provenance note и обновления документации.
 
-## Final GitHub Actions verification — 2026-12-22
+## 2026-12-22 — live-проверка token-ID parity Stage 2
 
-The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` passed the GitHub Actions matrix: **649/649 passed, 0 failed on Ubuntu; 649/649 passed, 0 failed on Windows**. Workflow run: [Tests #258](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51001803641). The byte-exact merge-table parts, restoration script, provenance note, and documentation updates are included in this tested commit.
+**РЕЗУЛЬТАТ: ПРОЙДЕНО — 343/343 точных совпадения token ID, 0 расхождений** против активного llama.cpp runner Ollama 0.32.6 для `ministral-3:3b`. Диагностика полного корпуса отправляла POST `/tokenize` с `add_special=false` и `parse_special=true`; нативный compatibility-код собран MSVC cl 19.52.37032. Во время запуска runner слушал динамический порт `127.0.0.1:62345`.
 
-## 2026-12-22 — Stage 2 live tokenizer parity / Runtime parity токенизатора
+Четыре отдельные prompt-fixture с явным System также совпали точно: 29, 25, 204 и 113 token ID при `add_special=true` и `parse_special=true`. SHA-256 Tekken asset: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`. SHA-256 merge-таблицы: `7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30`.
 
-**PASS: 343/343 exact token-ID matches, 0 mismatches** against the active Ollama 0.32.6 llama.cpp runner for ministral-3:3b. The full 343-case diagnostic used POST /tokenize with add_special=false and parse_special=true; native compatibility code compiled with MSVC cl 19.52.37032. The runner was at 127.0.0.1:62345 for this run (dynamic port).
+Этот результат закрывает рубеж tokenization parity Stage 2 только для проверенного корпуса и закреплённой конфигурации runtime. Он не доказывает универсальное совпадение для произвольных входов, fallback-system, вызовов инструментов, изображений, многоходовых историй или полного пути приложения Kapuna_Core. Production-токенизатор не изменён; реальная LLM-интеграция остаётся отложенной; контекст runtime оставался 4096, `num_ctx` не менялся. Подробности: `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md` и `Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md`.
 
-Four separate explicit-System prompt fixtures also matched exactly (29, 25, 204, 113 token IDs) using add_special=true and parse_special=true. Verified Tekken SHA-256: 600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843. Verified merge-table SHA-256: 7663c1c25db059ed473ab21d85ba53f3df50c48747296737990f0cfabe58ae30.
+## 2026-12-22 — обновление критериев готовности
 
-This closes the Stage 2 tokenization parity gate only for the tested corpus and pinned runtime configuration. It does not prove universal input parity, full fallback-system/tool/image/multi-turn chat-template parity, or live execution through the Kapuna_Core application. Production tokenizer remains unchanged; real LLM activation remains deferred; runtime context stayed 4096 and num_ctx was not changed. See Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md and Tokenizer_Lab/STAGE2_SOURCE_FINDINGS_RU_EN.md.
+Лабораторная реализация Tekken прошла точное сравнение token ID для всех 343 диагностических сценариев против активного llama.cpp runner Ollama 0.32.6. Это ограниченный результат для проверенного корпуса и конфигурации runtime, а не универсальная гарантия.
 
+Подсчёт production prompt остаётся открытым критерием готовности. В live-сравнении Ollama два коротких сценария с явным System совпали точно (29 и 25 токенов), однако production JS вернул 206 против 204 у Ollama для длинного System и 120 против 113 для многострочного User. Контрольный сценарий только с User дал 563 токена в Ollama; production JS намеренно отказывает в подсчёте без явного System.
 
-## 2026-12-22 — Readiness gate update
+**Решение по готовности:** не заявлять о полной parity production prompt и не начинать реальную LLM-интеграцию. Следующий шаг — сравнить точные байты отрендеренного шаблона и массивы token ID для расходящихся сценариев. Сохранять `num_ctx=4096`; не менять production tokenizer или логику подсчёта до локализации причины.
 
-The laboratory Tekken implementation has passed a 343-case exact token-ID comparison against the active Ollama 0.32.6 llama.cpp runner. This is a bounded corpus/runtime result, not a universal guarantee.
+## 2026-12-23 — текущая контрольная точка документации и CI
 
-The production prompt counter is **not yet fully calibrated**. A live five-case Ollama run matched two short explicit-System fixtures exactly (29 and 25 tokens), but differed by +2 on a long-System fixture (206 JS vs 204 Ollama) and +7 on a multi-line-User fixture (120 JS vs 113 Ollama). The user-only fallback control produced 563 tokens in Ollama; production JS intentionally fails closed without an explicit System message.
-
-**Readiness decision:** do not mark tokenizer/prompt handling fully ready and do not start real LLM integration yet. First compare exact Ollama-template rendered bytes and token-ID arrays for the divergent fixtures. Keep `num_ctx=4096`; no production tokenizer changes until the discrepancy is localized.
+Документационный коммит `5509b97e97102598f605688c2e7d968fbe6977d2` прошёл GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 на Windows и 663/663 на Ubuntu**, ошибок и пропусков нет. Проверка 343 сценариев исходного Tekken/Mistral Common также прошла 343/343 на обеих платформах. Отдельный пользовательский результат 343/343 против активного Ollama runner остаётся самостоятельным локальным подтверждением. Production prompt counter по-прежнему имеет расхождения +2/+7; реальная LLM-интеграция не включалась.
 

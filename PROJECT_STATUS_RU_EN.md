@@ -4,9 +4,9 @@
 
 
 
-**Checkpoint / Контрольная точка:** 2026-12-22
+**Checkpoint / Контрольная точка:** 2026-12-23
 
-**Current main branch / Текущая ветка main:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Verified code/test commit / Проверенный коммит кода и тестов:** `48cec0783b1769e3581d14b4b9b8a80135c44cd1`. **Exact-head CI / CI точного HEAD:** [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699) — success; 660/660 on Windows and Ubuntu, 0 failures, 0 skipped.
+**Current main branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Last CI-verified documentation HEAD before this update:** `5509b97e97102598f605688c2e7d968fbe6977d2`. **Exact-head CI:** [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) — success; 663/663 on Windows and Ubuntu, 0 failures, 0 skipped. This is GitHub-hosted CI, not a local PowerShell run.
 
 **Stage 1 / Этап 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented. / Завершён в рамках текущих CLI, approval-bridge, command surfaces, жизненного цикла logger и контролируемого прерывания/восстановления MemoryStore. Устаревшие/неизвестные блокировки по-прежнему обрабатываются fail-closed; crash-тест выполняет ручную очистку с проверкой владельца после подтверждения завершения дочернего процесса. API ротации/закрытия logger не реализованы.
 
@@ -27,8 +27,8 @@ The project is being prepared in JavaScript/Node.js. The current goal is to comp
 
 ## 2. Current verification / Текущая проверка
 
-- Verified code/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c`: [GitHub Actions Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) — **success**, 657/657 on Windows and Ubuntu, 0 failures, 0 skipped. The later main updates are documentation-only.
-- Workflow conclusion: **success**; Windows matrix job: **657/657 passed, 0 failed, 0 skipped**; Ubuntu matrix job: **657/657 passed, 0 failed, 0 skipped**. Earlier #330 and #366 runs are historical checkpoints.
+- Current exact documentation HEAD `5509b97e97102598f605688c2e7d968fbe6977d2`: [GitHub Actions Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) — **success**, 663/663 on Windows and Ubuntu, 0 failures, 0 skipped.
+- The 343-case original Tekken/Mistral Common token-ID diagnostic also passed 343/343 on both CI platforms. The separate user-run comparison against the active Ollama runner is a distinct local result.
 - Workflow uses the Node.js 22 matrix, installs dependencies with `npm ci`, compiles the pinned C++ regex harness on each OS, runs Python syntax checks, runs `npm test`, and runs the original Tekken 343-case Mistral Common parity diagnostic.
 - The CI 343-case diagnostic is against Mistral Common/original Tekken pattern. The separate user-run 343/343 comparison against the active Ollama llama.cpp runner was performed locally and is recorded in the Tokenizer Lab; it is not an Ollama-backed CI test.
 - `Tokenizer_Lab/tekken.json` SHA-256: `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`.
@@ -178,9 +178,13 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 
 
 
+## 2026-12-23 — current documentation and CI checkpoint
+
+The documentation HEAD `5509b97e97102598f605688c2e7d968fbe6977d2` passed GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 on Windows and 663/663 on Ubuntu**, with zero failures and skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic passed 343/343 on both platforms. This hosted CI result does not replace a local Windows PowerShell run. The user's separate 343/343 comparison against the active Ollama runner remains distinct from the CI reference test. Production prompt-count differences (+2 and +7) remain unresolved; real LLM integration stays deferred.
+
 ## Полная русская версия
 
-**Контрольная точка:** 22.12.2026. Основная ветка репозитория — main. Проверенная база кода и тестов: 48cec0783b1769e3581d14b4b9b8a80135c44cd1. GitHub Actions [Tests #438](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51130570699) завершился успешно: Windows — 660/660, Ubuntu — 660/660, ошибок и пропусков нет.
+**Контрольная точка:** 23.12.2026. Основная ветка репозитория — main. Последний документационный HEAD, проверенный CI до этого обновления: `5509b97e97102598f605688c2e7d968fbe6977d2`. GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) завершился успешно: Windows — 663/663, Ubuntu — 663/663, ошибок и пропусков нет. Это проверка на серверах GitHub, а не локальный запуск PowerShell.
 
 ### 1. Идентичность и назначение проекта
 
@@ -268,3 +272,11 @@ Production JavaScript tokenizer не изменялся. Успех лабора
 - Commit 02df573375b834d70cdc5c8e6fc21ef432fe2da3 прошёл Tests #258: 649/649 на обеих ОС. В проверенный commit вошли части merge-таблицы, скрипт восстановления, provenance note и обновления документации.
 - Для лабораторного tokenizer Stage 2 подтверждены 343/343 точных ID на активном runner. Production prompt counter при этом остаётся некалиброванным на длинном System (+2) и многострочном User (+7).
 - Рендеринг шаблона: ветка с явным System завершается LF; ветка fallback без System не имеет завершающего LF. Это различие нельзя превращать в универсальную поправку.
+
+### 9. Текущая контрольная точка документации и CI — 23.12.2026
+
+- Точный документационный HEAD \`5509b97e97102598f605688c2e7d968fbe6977d2\` прошёл GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 на Windows и 663/663 на Ubuntu**, ошибок и пропусков нет.
+- Исходная диагностика token ID Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих CI-платформах.
+- Это результат GitHub-hosted CI и не заменяет отдельный локальный запуск Windows PowerShell.
+- Пользовательский результат 343/343 против активного Ollama runner является отдельной локальной проверкой.
+- Расхождения production prompt counter (+2 для длинного System и +7 для многострочного User) остаются открытыми. Реальная LLM-интеграция отложена.

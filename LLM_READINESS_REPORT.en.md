@@ -1,11 +1,11 @@
 # Kapuna_Core LLM Readiness Report
 
-**Current checkpoint / 2026-12-22:** current branch is [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). The last completed exact-head CI before this documentation-only follow-up was [Tests #424](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51110069418) on main commit `922b9caad7090689affc649bf0f3e1d0438c8ff3`: 657/657 on Windows and Ubuntu, 0 failures and 0 skips. The runtime/source/test baseline remains `ff718147f4c3ed909dc1562c19133a7e0d12c94c`. The verified runtime/source/test baseline is `ff718147f4c3ed909dc1562c19133a7e0d12c94c`, previously verified by Tests #421.
+**Current checkpoint / 2026-12-23:** branch [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), last CI-verified HEAD before this documentation update `5509b97e97102598f605688c2e7d968fbe6977d2`. GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514) passed on this exact commit: **663/663 on Windows and 663/663 on Ubuntu**, with zero failures and skipped tests. The CI also passed the 343-case original Tekken/Mistral Common token-ID diagnostic on both platforms. This is GitHub-hosted CI, not a local PowerShell run.
 
 
 [🇬🇧 English](LLM_READINESS_REPORT.en.md) | [🇷🇺 Русский](LLM_READINESS_REPORT.md)
 
-Checkpoint date: 2026-12-22
+Checkpoint date: 2026-12-23
 Status: **Native tool-call transport and the approval-gated follow-up cycle are implemented; live model compatibility through the application adapter and interactive Windows Vision verification remain pending. Automated Windows CI has passed.**
 
 ## Verified environment
@@ -47,7 +47,7 @@ Status: **Native tool-call transport and the approval-gated follow-up cycle are 
 1. The initial actor-context review is complete: CLI assigns `user`, model arguments cannot replace the actor, and `assistant`/`system` are rejected. Final authentication remains the responsibility of the trusted host/composition root; a string label is not cryptographic proof.
 2. The CLI approval bridge and trusted tool-request orchestration are implemented. GUI confirmation and accessible interactive dialogs remain future work.
 3. The full suite passed locally on Windows and Linux (569/569 in each environment); tests include temporary-write failures, rename failures, cleanup after lock-metadata creation failure, and process concurrency. This does not replace verification on every target filesystem.
-4. Run and review GitHub Actions for every subsequent code or documentation commit. The verified runtime/source/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c` passed [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925) on Windows and Ubuntu. The later main commits in this reconciliation are documentation-only.
+4. GitHub Actions for the current documentation HEAD passed: [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514), 663/663 on Windows and Ubuntu. A local Windows PowerShell run remains a separate check and is not inferred from the hosted Windows runner.
 5. Complete the trusted-host authentication review and define an accessible approval interface before expanding beyond the CLI bridge.
 6. Define backup, recovery, and user-data migration procedures.
 7. Review additional real providers only through a separate decision, including secret storage and network-access policy.
@@ -75,18 +75,28 @@ Two processes with a stale snapshot can no longer silently overwrite each other'
 
 ## Additional security review
 
-Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; subsequent changes brought that historical snapshot to **569/569**. Later checkpoints reached 649/649 and then 657/657 in GitHub Actions #330 on both Windows and Ubuntu. Do not treat this historical paragraph as the current test status.
+Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; later checkpoints reached 569/569, 649/649, 657/657, and **663/663**. The latest exact-HEAD result is GitHub Actions Tests #487 on Windows and Ubuntu. Do not treat the earlier counts as the current test status.
 
 Provider adapters receive only a frozen normalized request and an internal AbortSignal.
 
 ## Conclusion
 
-Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. The verified runtime/source/test baseline `ff718147f4c3ed909dc1562c19133a7e0d12c94c` passed GitHub Actions [Tests #421](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51108178925): **657/657 tests on Ubuntu and 657/657 on Windows**, with no failures or skips; the later main commits in this reconciliation are documentation-only. Direct user tests of Ministral 3:3B through Ollama do not constitute a live test of the Kapuna_Core application adapter; real LLM integration remains deferred. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
+Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. The last CI-verified HEAD before this documentation update, `5509b97e97102598f605688c2e7d968fbe6977d2`, passed GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 tests on Ubuntu and 663/663 on Windows**, with no failures or skips. Direct user tests of Ministral 3:3B through Ollama do not constitute a live test of the Kapuna_Core application adapter; real LLM integration remains deferred. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
 
 ## Public source-tree cleanup
 
 The historical source-tree cleanup removed diagnostic `test-actual-text.js`, which Node.js auto-discovered as a test file despite containing no assertions. This did not remove a functional test. Subsequent tests and fixes expanded the suite to 569 functional tests.
 
+
+## Free software, providers, and future media modules
+
+Kapuna_Core is intended to remain free to use, self-host, inspect, modify, and improve under Apache License 2.0. The core must not require a paid subscription, account, cloud service, or feature unlock. A real model provider is a separate adapter chosen by the user. Provider fees, model-weight licences, hardware requirements, and hosting costs are not controlled by Kapuna_Core and must be disclosed separately. Text, image, audio, and video generation are future optional modules, not current capabilities. Each module needs its own model/licence review, privacy controls, resource limits, safety tests, and explicit user consent before external processing.
+
+## Permission configuration audit after documentation review
+
+A full cross-check found that the `memory.confirm` and `memory.reject` actions require the `memory.confirm` permission, which was missing from the initial `config/permissions.json`. It was added to the default set and covered by a regression test that checks the complete permission set and verifies that PermissionManager loads `memory.confirm`. GitHub Actions at commit `5719a65` passed **521/521 on Ubuntu and 521/521 on Windows**, with no failures or skipped tests. Only Markdown documentation changed in the pull request after that tested source/configuration state.
+
+The trusted permission catalogue is enforced by PermissionManager during initial loading, grant, revoke, and permission checks. Unknown and duplicate configured permissions are rejected; the permission set, catalogue, and audit logger are held in private fields. Audit logging is synchronous and must succeed before a grant or revocation is applied. Trusted-host authentication and future UI entry points require separate review.
 
 ## 2026-12-21 — native tool-calling integration checkpoint
 
@@ -173,3 +183,8 @@ Production prompt counting remains an open readiness gate. The live Ollama compa
 
 **Decision:** do not claim complete production prompt parity and do not begin real LLM integration. The next step is exact template rendering plus full token-ID differential comparison for the divergent cases. Keep `num_ctx=4096`; do not modify production tokenizer/count logic until the cause is isolated.
 
+
+
+## 2026-12-23 — current documentation and CI checkpoint
+
+Documentation commit `5509b97e97102598f605688c2e7d968fbe6977d2` passed GitHub Actions [Tests #487](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51254658514): **663/663 on Windows and 663/663 on Ubuntu**, with no failures or skipped tests. The original Tekken/Mistral Common 343-case token-ID diagnostic also passed 343/343 on both platforms. The user's separate 343/343 comparison against the active Ollama runner remains a distinct local result. Production prompt counting still has +2/+7 differences; real LLM integration remains disabled.
