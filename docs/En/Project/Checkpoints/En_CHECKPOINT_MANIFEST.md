@@ -94,3 +94,14 @@
 - Ubuntu: **700/700**, 0 failures, 0 skipped; token-ID parity **343/343**; Windows-only storage replacement step — skipped as platform-specific; C++ std::regex diagnostic — informational step completed.
 - COMMIT 1 changed documentation only. No code, tests, configuration, tokenizer, approval gate, permission manager, registries, or workflow files were changed. No local `npm test` was run as part of this remote operation.
 - The DCO `Signed-off-by` trailer was added to the commit message through a GitHub API web-operation; this was not a local `git commit -s`.
+
+
+### 2026-12-23 — PROJECT_STATUS reconciliation (COMMIT 1)
+
+- COMMIT 1: `bc534d99665219de6e396e2f90c5f9f06de2b665` (parent `77c4a435a442bebb17a4251770cb2edad907edd0`); committed directly to `main`. Exactly four documentation files changed: RU/EN Project Status and RU/EN Changelog Prep.
+- Exact CI: GitHub Actions **Tests #774**, real Run ID **`51360340686`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51360340686), HEAD `bc534d99665219de6e396e2f90c5f9f06de2b665` — **success**.
+- Windows: **700/700**, 0 failures, 0 skipped; token-ID parity **343/343**; Windows storage replacement — success.
+- Ubuntu: **700/700**, 0 failures, 0 skipped; token-ID parity **343/343**; the Windows-only storage replacement step — skipped as platform-specific.
+- The C++ std::regex differential is informational and configured with `continue-on-error`; its process returned exit code 1 on both platforms, while the step and both jobs completed successfully. This diagnostic is not represented as a passing parity gate.
+- COMMIT 1 changed documentation only. No `src/**`, `testes/**`, `config/**`, `.github/workflows/*`, runtime logic, or tokenizer files changed. No local `npm test` was run as part of the remote GitHub API operation.
+- The DCO `Signed-off-by` trailer was added to the commit message through a GitHub API web-operation; this was not a local `git commit -s`.
