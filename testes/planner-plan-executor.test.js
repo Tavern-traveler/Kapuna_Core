@@ -251,3 +251,22 @@ test('oversized action results are omitted from retained plan state with an expl
     assert.equal(status.results['large-result'].omitted, true);
     assert.equal(status.results['large-result'].reason, 'result_not_json_or_over_limit');
 });
+
+
+test('overall deadline is enforced after an action at the safe step boundary', async () => {
+    const executed = [];
+    const h = harness({
+        maxDurationMs: 1000,
+        handler: async ({ input }) => { executed.push(input.value); return { saved: input.value }; }
+    });
+    h.executor.start(h.makePlan(twoSteps()));
+    h.advance(1000);
+    const proposalId = h.gate.listPending()[0].proposalId;
+    assert.equal((await h.bridge.approveFromCli(proposalId)).success, true);
+    const status = h.executor.getStatus();
+    assert.equal(status.status, 'partially_completed');
+    assert.deepEqual(status.steps.map(step => step.status), ['succeeded', 'skipped']);
+    assert.deepEqual(executed, ['first']);
+    assert.equal(h.gate.listPending().length, 0);
+    assert.equal(status.failure.code, 'PLAN_DEADLINE_EXCEEDED');
+});
