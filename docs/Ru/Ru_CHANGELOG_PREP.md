@@ -1,3 +1,11 @@
+## 2026-12-24 — Stage 7: контролируемый локальный smoke test через application adapter пройден
+
+- Через CLI/application adapter выполнен локальный smoke test Ollama 0.32.6 с `ministral-3:3b`. Пройдены запуск CLI и обычный диалог (реальный ответ модели, без model tool calls и без наблюдавшихся записей в память); ровно одно read-only предложение `memory.recall`; явное подтверждение с однократным исполнением и возвратом результата модели; отклонение предложения по ID без исполнения с передачей отказа модели; неизменность SHA-256 всех трёх файлов памяти в интервале recall; timeout `timeoutMs=1` с `LLM_TIMEOUT` и восстановлением CLI; команда `выход`, остановка ядра и отсутствие процессов Node.
+- Baseline хешей был снят после обычного диалога, поэтому hash-проверка подтверждает неизменность памяти в интервале recall, но не отдельное сравнение до/после обычного диалога. Модель не создала write proposal, поэтому отклонение write-действия не тестировалось.
+- Оставшиеся пункты: production token-ID parity не доказана; Ctrl+C не отменяет активный запрос через AbortSignal; отмена HTTP на стороне provider не доказана; remote provider не тестировался; защищённое хранилище секретов для remote provider не реализовано; GUI confirmation не тестировалось; универсальная prompt parity не заявляется. Также остаётся непроверенным полный цикл write proposals с реальным провайдером.
+- Lab token-ID parity `343/343` — отдельный лабораторный результат, не production token-ID parity. Совпадение production prompt counts на четырёх fixtures `29/25/204/113` ограничено этими fixtures.
+- Изменения только документационные; production code, тесты, конфигурация и workflow не менялись. Закоммиченный `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` — `enabled: false`, `actions: []`. Production token-ID parity не заявляется; универсальная prompt parity не заявляется. Stage 7 остаётся открытым.
+
 ## 2026-12-24 — переведены шесть оставшихся англоязычных заголовков
 
 - Переведены ровно шесть оставшихся англоязычных прозаических заголовков в `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md`, `docs/Ru/Ru_CHANGELOG_PREP.md` и `docs/Ru/Tokenizer_Lab/Ru_CALIBRATION_LOG.md`.

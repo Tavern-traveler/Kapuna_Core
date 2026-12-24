@@ -1,3 +1,11 @@
+## 2026-12-24 — Stage 7: controlled local application-adapter smoke test passed
+
+- A local smoke test was run through the CLI/application adapter with Ollama 0.32.6 and `ministral-3:3b`. Passed: CLI startup and plain dialogue (real model reply, no model tool calls, and no memory writes observed); exactly one read-only `memory.recall` proposal; explicit approval, one execution, and return of the result to the model; rejection by proposal ID without execution and return of the rejection to the model; unchanged SHA-256 values for all three memory files across the recall interval; `timeoutMs=1` returning `LLM_TIMEOUT` with CLI recovery; and `выход`, kernel shutdown, and no remaining Node processes.
+- The memory-hash baseline was captured after plain dialogue. The hash check therefore establishes unchanged memory during the recall interval, not a separate before/after comparison for plain dialogue. The model did not create a write proposal, so write-action rejection was not tested.
+- Remaining items: production token-ID parity is not proven; Ctrl+C does not cancel an active request through AbortSignal; provider-side HTTP cancellation is unproven; a remote provider was not tested; secure secret storage for a remote provider is not implemented; GUI confirmation was not tested; universal prompt parity is not claimed. End-to-end write-proposal coverage with the real provider also remains unverified.
+- Lab token-ID parity `343/343` is a separate laboratory result, not production token-ID parity. Production prompt-count agreement on the four fixtures `29/25/204/113` is limited to those fixtures.
+- Documentation only; production code, tests, configuration, and workflows were not changed. The committed `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`. Production token-ID parity is not claimed; universal prompt parity is not claimed. Stage 7 remains open.
+
 ## 2026-12-24 — translated the six remaining English prose headings
 
 - Translated exactly six remaining English prose headings in `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md`, `docs/Ru/Ru_CHANGELOG_PREP.md`, and `docs/Ru/Tokenizer_Lab/Ru_CALIBRATION_LOG.md`.

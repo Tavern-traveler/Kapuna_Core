@@ -1,3 +1,11 @@
+### 2026-12-24 — Stage 7 controlled smoke test closure (local pass; COMMIT 1)
+
+- The controlled smoke test of local Ollama 0.32.6 / `ministral-3:3b` through the CLI/application adapter is recorded as passed within its tested scope: startup and plain dialogue; one read-only `memory.recall` proposal, explicit approval, and one execution; rejection by proposal ID without execution; unchanged SHA-256 values for all three memory files across the recall interval; a 1 ms timeout with CLI recovery; and clean shutdown with no Node processes.
+- Caveats: no separate before/after memory hash comparison was made for plain dialogue; the absence of writes there was observed in the transcript. The model did not produce a write proposal, so write-proposal rejection was not tested. Ctrl+C does not cancel an active request through AbortSignal; provider-side HTTP cancellation is unproven.
+- Production token-ID parity is not proven; Lab 343/343 is not production parity. Universal prompt parity is not claimed. A remote provider and GUI were not tested; secure secret storage for a remote provider is not implemented.
+- Stage 7 remains open. Deferred items are not claimed as implemented. An actor label is not authentication.
+- Documentation only; production code, tests, configuration, and workflows were not changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`.
+
 ### 2026-12-24 — final English heading fixed in the RU changelog (COMMIT 1 CI)
 
 - **COMMIT 1:** `c766f6e9f8506882344a9c838f69d87eac17383b`, published directly to `main`. Exactly one heading was replaced in `docs/Ru/Ru_CHANGELOG_PREP.md`: `Read-only production countText analysis` → `анализ production countText только для чтения`. Exactly one file and one line changed; production code, tests, configuration, and workflows were not changed.

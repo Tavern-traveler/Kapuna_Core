@@ -143,23 +143,21 @@ Verification checkpoint:
 - Code/test HEAD `aec72e06255acd460b851e917fa2c9a9480f0cce` passed GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092): **680/680 on Windows and 680/680 on Ubuntu**, with 0 failures and 0 skipped tests; the 343-case Tekken token-ID diagnostic passed 343/343 on both platforms. The user's separate local Windows suite also passed 680/680. Hosted CI and local PowerShell results are distinct.
 - The Tokenizer Lab's 343-case token-ID comparison against the active Ollama runner was separately performed by the user and passed 343/343; CI's 343-case diagnostic uses Mistral Common as its reference. These are distinct checks. Production prompt-count calibration remains open (+2 long-System, +7 multi-line-User).
 
-### Stage 7 — Real LLM provider integration (controlled local adapter smoke test passed; broader readiness remains open)
+### Stage 7 — Real LLM provider integration (controlled local application-adapter smoke test passed; Stage 7 remains open)
 
-On 2026-12-24, the user completed a controlled local smoke test through the Kapuna_Core CLI/application adapter with Ollama 0.32.6 and `ministral-3:3b`. CLI startup, plain dialogue, a read-only `memory.recall` proposal, explicit CLI approval, rejection of a read-only proposal, memory-file hash comparison after recall, a 1 ms timeout, and clean shutdown passed. See [measured Stage 7 results](docs/En/Technical/LLM/En_STAGE7_SMOKE_TEST_RESULTS.md) and the [LLM readiness report](docs/En/En_LLM_READINESS_REPORT.md).
+On 2026-12-24, the user ran a controlled local smoke test through the Kapuna_Core CLI/application adapter with Ollama 0.32.6 and `ministral-3:3b`. The tested scenarios passed: CLI startup; plain dialogue with a real model reply, no model tool calls, and no memory writes observed in the transcript; exactly one staged read-only `memory.recall` proposal; explicit CLI confirmation executing it once and returning its result to the model; rejection by proposal ID without execution and with the rejection returned to the model; unchanged SHA-256 values for all three memory files across the read-only recall interval; a 1 ms timeout returning `LLM_TIMEOUT` with CLI recovery; and clean shutdown with no Node processes remaining. The hash baseline was captured after plain dialogue, so it does not independently prove pre-/post-dialogue memory identity. A write proposal was not produced by the model, so write-action rejection was not tested. See [measured Stage 7 results](docs/En/Technical/LLM/En_STAGE7_SMOKE_TEST_RESULTS.md).
 
-This bounded result is not a declaration of full Stage 7 completion:
-- No exact before/after memory hash comparison was captured for plain dialogue; the attempted write request produced no proposal, so write-action rejection was not tested.
-- CLI Ctrl+C does not cancel an active request through AbortSignal; provider-side HTTP cancellation is unproven.
-- Remote provider and GUI confirmation were not tested. Stage 4 gaps remain: GUI confirmation, OS-level authentication, future plugin/service authentication, and a secret vault.
-- Production token-ID parity is not proven and universal prompt parity is not claimed. Production prompt counts match the four tested fixtures (29, 25, 204, 113); Lab token-ID parity 343/343 is a separate result and does not establish production token-ID parity.
-- The committed `config/llm.json` remains `enabled: false`; the live test used an external temporary profile.
+This is a bounded local smoke-test pass, not full Stage 7 completion or a benchmark:
+- Production token-ID parity is **not proven**. Production prompt counts match Ollama on the four tested fixtures only: **29, 25, 204, and 113**. Lab token-ID parity **343/343** is a separate Lab result and is not production token-ID parity.
+- Universal prompt parity is **not claimed**.
+- CLI Ctrl+C closes readline but does **not** cancel an active request through AbortSignal; CLI cancellation of an active request is not implemented.
+- Provider-side HTTP request cancellation has **not been proven**.
+- A remote provider was **not tested**; secure secret storage for remote-provider credentials is **not implemented**.
+- GUI confirmation was **not tested**. OS-level authentication and plugin/service authentication remain deferred to the corresponding future scenarios/entry points. An actor label is an audit/routing label, **not authentication**.
+- The smoke-test model did not generate a write proposal; approved write-proposal execution and write-proposal rejection remain unverified with the real provider.
+- The committed `config/llm.json` remains disabled: `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`. The live test used an external temporary profile.
 
-Remaining work:
-- test approved write proposals end-to-end; the smoke-test model did not produce a write proposal, so this path remains unverified with the real provider;
-- test remote providers only after a separate security/privacy/licence/cost review;
-- address or explicitly defer the remaining Stage 4 trust-boundary items before expanding execution or adding entry points;
-- complete request/plan cancellation review, including CLI Ctrl+C and provider-side AbortSignal behaviour;
-- keep Thinking deferred until a capability-aware configuration is designed.
+Stage 7 remains open. Remaining items are: establish production token-ID parity if it becomes a required criterion; implement and verify CLI Ctrl+C cancellation; verify provider-side HTTP cancellation; test a remote provider after separate security/privacy/licence/cost review; implement secure secret storage before remote-provider credentials are used; test GUI confirmation; and keep universal prompt parity explicitly unclaimed unless it is separately demonstrated. Also complete real-provider write-proposal coverage. None of these deferred items is represented as implemented.
 
 #### Tokenizer/context calibration track
 
@@ -348,23 +346,21 @@ GitHub Actions [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Кодовый HEAD `aec72e06255acd460b851e917fa2c9a9480f0cce` прошёл GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092): **680/680 на Windows и 680/680 на Ubuntu**, 0 ошибок и 0 пропусков; диагностика token ID Tekken прошла 343/343 на обеих платформах. Пользователь отдельно подтвердил локальный Windows-запуск 680/680. CI и локальная проверка — разные результаты.
 - Отдельное сравнение лабораторного токенизатора с активным Ollama runner выполнено пользователем: 343/343 exact token-ID matches. CI использует Mistral Common как reference для своего 343-case теста. Калибровка production prompt counter остаётся открытой (+2 для длинного System, +7 для многострочного User).
 
-### Этап 7 — Подключение реального LLM-провайдера (контролируемый локальный smoke test адаптера пройден; общая готовность остаётся открытой)
+### Этап 7 — Подключение реального LLM-провайдера (контролируемый локальный smoke test через application adapter пройден; этап остаётся открытым)
 
-24 декабря 2026 года пользователь выполнил контролируемый smoke test через CLI/application adapter Kapuna_Core с Ollama 0.32.6 и `ministral-3:3b`. Успешно прошли запуск CLI, обычный диалог, read-only предложение `memory.recall`, явное подтверждение через CLI, отклонение read-only предложения, сравнение хешей файлов памяти после recall, timeout 1 мс и штатное завершение. См. [измеренные результаты Stage 7](docs/Ru/Technical/LLM/Ru_STAGE7_SMOKE_TEST_RESULTS.md) и [отчёт готовности LLM](docs/Ru/Ru_LLM_READINESS_REPORT.md).
+24 декабря 2026 года пользователь выполнил контролируемый локальный smoke test через CLI/application adapter Kapuna_Core с Ollama 0.32.6 и моделью `ministral-3:3b`. Успешно прошли сценарии: запуск CLI; обычный диалог с реальным ответом модели, без вызовов инструментов со стороны модели и без наблюдавшихся записей в память; подготовка ровно одного staged read-only предложения `memory.recall`; явное подтверждение через CLI с однократным исполнением и возвратом результата модели; отклонение по ID без исполнения и передача отказа модели; неизменность SHA-256 всех трёх файлов памяти в интервале read-only recall; timeout 1 мс с результатом `LLM_TIMEOUT` и восстановлением CLI; штатное завершение без оставшихся процессов Node. Baseline хешей был снят после обычного диалога, поэтому он отдельно не доказывает неизменность памяти до и после диалога. Модель не сформировала write proposal, поэтому отклонение write-действия не тестировалось. См. [измеренные результаты Stage 7](docs/Ru/Technical/LLM/Ru_STAGE7_SMOKE_TEST_RESULTS.md).
 
-Результат ограничен проверенными сценариями и не означает полного завершения Stage 7:
-- Для обычного диалога не было точного сравнения хешей памяти до/после; запрос на запись не привёл к предложению, поэтому отклонение write-действия не тестировалось.
-- CLI Ctrl+C не отменяет активный запрос через AbortSignal; отмена HTTP-вызова на стороне провайдера не доказана.
-- Remote provider и GUI confirmation не тестировались. Остаются пробелы Stage 4: GUI confirmation, OS-level authentication, аутентификация будущих plugin/service entry points и secret vault.
-- Production token-ID parity не доказана, универсальная prompt parity не заявляется. Production prompt counts совпали на четырёх проверенных fixtures (29, 25, 204, 113); Lab token-ID parity 343/343 — отдельный результат, не подтверждающий production token-ID parity.
-- Закоммиченный `config/llm.json` остаётся `enabled: false`; live-тест использовал внешний временный профиль.
+Это ограниченный успешный локальный smoke test, а не полное завершение Stage 7 и не benchmark:
+- Production token-ID parity **не доказана**. Production prompt counts совпадают с Ollama только на четырёх проверенных fixtures: **29, 25, 204 и 113**. Lab token-ID parity **343/343** — отдельный результат Lab, а не production token-ID parity.
+- Универсальная prompt parity **не заявляется**.
+- CLI Ctrl+C закрывает readline, но **не отменяет активный запрос через AbortSignal**; отмена активного запроса через CLI не реализована.
+- Отмена активного HTTP-запроса на стороне provider **не доказана**.
+- Remote provider **не тестировался**; защищённое хранение секретов для credentials удалённого провайдера **не реализовано**.
+- GUI confirmation **не тестировалось**. OS-level authentication и plugin/service authentication остаются отложенными до появления соответствующих сценариев и точек входа. Метка actor — это метка аудита/маршрутизации, **а не аутентификация**.
+- Модель не сформировала write proposal; исполнение одобренных write proposals и отклонение write proposal остаются непроверенными с реальным провайдером.
+- Закоммиченный `config/llm.json` остаётся выключенным: `enabled: false`; `approvalPolicy.readOnlyAutoApprove` остаётся `enabled: false`, `actions: []`. В live-тесте использовался внешний временный профиль.
 
-Остаётся:
-- проверить с реальным провайдером одобренные write proposals end-to-end: модель в smoke test не создала write proposal, поэтому этот путь не проверен;
-- тестировать remote providers только после отдельного review безопасности, приватности, лицензий и стоимости;
-- закрыть или явно отложить оставшиеся вопросы Stage 4 до расширения исполнения или добавления новых точек входа;
-- завершить review request/plan cancellation, включая CLI Ctrl+C и поведение AbortSignal на стороне провайдера;
-- оставить Thinking отложенной возможностью до разработки конфигурации с проверкой capabilities модели.
+Stage 7 остаётся открытым. Оставшиеся задачи: доказать production token-ID parity, если она останется обязательным критерием; реализовать и проверить отмену активного запроса через CLI Ctrl+C; проверить отмену HTTP-запроса на стороне provider; протестировать remote provider после отдельного review безопасности, приватности, лицензий и стоимости; реализовать защищённое хранение секретов до использования credentials удалённого провайдера; протестировать GUI confirmation; продолжать явно не заявлять универсальную prompt parity без отдельного доказательства. Дополнительно требуется покрыть write proposals с реальным провайдером. Ни одна из этих отложенных возможностей не представляется как реализованная.
 
 #### Калибровка токенизатора и контекста
 

@@ -1,3 +1,11 @@
+### 2026-12-24 — закрытие контролируемого smoke test Stage 7 (локальный проход; COMMIT 1)
+
+- Контролируемый smoke test реального локального Ollama 0.32.6 / `ministral-3:3b` через CLI/application adapter записан как пройденный в проверенном scope: запуск и обычный диалог; одно read-only предложение `memory.recall`, явное подтверждение и однократное исполнение; отклонение предложения по ID без исполнения; неизменность SHA-256 трёх файлов памяти в интервале recall; timeout 1 мс с восстановлением CLI; штатное завершение без процессов Node.
+- Оговорки: для обычного диалога отсутствие записей наблюдалось в transcript, но отдельного hash-сравнения до/после диалога нет; write proposal не был создан моделью, поэтому write-rejection не тестировался. Ctrl+C не отменяет активный запрос через AbortSignal; отмена HTTP на стороне provider не доказана.
+- Production token-ID parity не доказана; Lab 343/343 не является production parity. Универсальная prompt parity не заявляется. Remote provider и GUI не тестировались; защищённое хранилище секретов для remote provider не реализовано.
+- Stage 7 остаётся открытым. Отложенные пункты не заявляются как реализованные. Метка actor не является аутентификацией.
+- Только документация; production code, tests, config и workflows не менялись. `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` остаётся `enabled: false`, `actions: []`.
+
 ### 2026-12-24 — исправление последнего англоязычного заголовка RU changelog (COMMIT 1 CI)
 
 - **COMMIT 1:** `c766f6e9f8506882344a9c838f69d87eac17383b`, опубликован напрямую в `main`. В `docs/Ru/Ru_CHANGELOG_PREP.md` заменён ровно один заголовок: `Read-only production countText analysis` → `анализ production countText только для чтения`. Изменён ровно один файл и одна строка; production code, тесты, конфигурация и workflow не менялись.
