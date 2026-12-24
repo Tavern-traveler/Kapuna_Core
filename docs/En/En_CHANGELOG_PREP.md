@@ -1,3 +1,11 @@
+## 2026-12-24 — added a Latin-dominance audit for Russian paragraphs
+
+- Added the read-only script `scripts/audit-ru-latin-paragraphs.js`. It walks `docs/Ru/**/*.md` and flags paragraphs where Latin letters outnumber Cyrillic letters.
+- Fenced code blocks and inline code spans delimited by backticks are excluded from counting; technical examples and identifiers are not treated as ordinary prose.
+- The script only reads files and prints the path, paragraph number, both letter counts, and a short excerpt. The audit has not yet been run locally; no findings are claimed.
+- Checked documentation for the maximum of 8 consecutive automatic policy rounds: the limit was not found in the reviewed RU/EN ADRs or dated RU/EN changelog entries. No documentation was corrected in this change.
+- No production behaviour changes; production code, tests, configuration, and workflows are untouched.
+
 ## 2026-12-24 — implemented read-only approval policy
 
 - Implemented trusted configuration key `approvalPolicy.readOnlyAutoApprove`; the committed `config/llm.json` keeps it disabled with `enabled: false` and `actions: []`.
