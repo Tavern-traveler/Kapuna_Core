@@ -219,3 +219,35 @@ test('failure after an earlier success is reported as partial completion with re
     assert.deepEqual(status.steps.map(step => step.status), ['succeeded', 'failed']);
     assert.deepEqual(status.results.first, { saved: 'first' });
 });
+
+
+test('oversized serialized arguments are rejected before any approval proposal is created', () => {
+    const h = harness();
+    const plan = h.makePlan([{
+        stepId: 'oversized',
+        description: 'Attempt an oversized action.',
+        proposal: { action: 'test.write', arguments: { value: 'x'.repeat(17000) } }
+    }]);
+    const started = h.executor.start(plan);
+    assert.equal(started.success, false);
+    assert.equal(h.gate.listPending().length, 0);
+    assert.equal(h.executor.getStatus().status, 'failed');
+});
+
+test('oversized action results are omitted from retained plan state with an explicit marker', async () => {
+    const h = harness({
+        handler: async () => ({ payload: 'x'.repeat(17000) })
+    });
+    const plan = h.makePlan([{
+        stepId: 'large-result',
+        description: 'Return a result above the retention limit.',
+        proposal: { action: 'test.write', arguments: { value: 'small' } }
+    }]);
+    h.executor.start(plan);
+    const proposalId = h.gate.listPending()[0].proposalId;
+    assert.equal((await h.bridge.approveFromCli(proposalId)).success, true);
+    const status = h.executor.getStatus();
+    assert.equal(status.status, 'completed');
+    assert.equal(status.results['large-result'].omitted, true);
+    assert.equal(status.results['large-result'].reason, 'result_not_json_or_over_limit');
+});
