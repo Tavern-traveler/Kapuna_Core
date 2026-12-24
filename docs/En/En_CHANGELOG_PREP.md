@@ -598,3 +598,11 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Documentation only: no production code, tests, configuration, or workflows changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`.
 - Stage 5 remains deferred; implementation requires a separate, explicitly agreed step. Stage 6/7 statuses were not changed.
 - Production prompt counts were checked on four fixtures: 29/25/204/113; this does not prove universal prompt parity. Lab token-ID parity 343/343 is a separate result; production token-ID parity is not proven.
+
+ 
+## 2026-12-24 — Stage 5: added data-only plan representation
+
+- Added `src/planner/plan-representation.js`: an immutable plan model with host-generated ID/time, goal, steps, dependencies, draft/pending statuses, and deterministic dependency order.
+- Added validation for unique IDs, dependency references, self-dependencies, cycles, JSON-compatible action proposals, and total serialized size; caller-supplied statuses are rejected.
+- Added unit tests for the model. An action proposal remains data: no ActionRegistry, approval-gate, action, or memory-write call occurs.
+- Updated the bilingual ADRs, roadmap, and file index. Dry-run, execution, cancellation, timeouts, resource limits, and persistence are not implemented. Stage 5 remains incomplete; Stage 6/7 are unchanged.

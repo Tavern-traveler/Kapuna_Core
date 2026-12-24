@@ -94,6 +94,22 @@ Before implementation is separately approved:
 5. Define transient/persistent state and audit/privacy policy.
 6. Agree on a test plan, threat review, and separate implementation task.
 
+
+
+## Stage 5 initial implementation — substep 1 boundary
+
+By separate explicit agreement, the initial Stage 5 implementation has started. The first substep is limited to **Plan representation**: an immutable, data-only plan model containing a goal, steps, dependencies, initial statuses, and a deterministic dependency order.
+
+The plan and its steps remain untrusted proposals. Statuses are assigned only by host code at creation (draft for the plan and pending for every step); caller-supplied statuses and approval metadata are rejected. Dependencies are checked for missing references, duplicates, self-references, and cycles. An optional action proposal is stored only as JSON-compatible data; it does not invoke ActionRegistry or approve an action.
+
+This substep adds no dry-run UI or preview, approval, execution, retries, cancellation, timeouts, plan budgets, persistence, commands, configuration, or environment variables. The model receives no access to ActionRegistry, the approval gate, PermissionManager, audit internals, or memory stores. Independent steps are not run in parallel; dependency order is only a validated topological ordering, not authorization to execute.
+
+### Accepted residual-risk boundary
+
+For data-only substep 1, the residual-risk boundary is explicitly narrow: the absent GUI confirmation, OS-level authentication, secret vault, and plugin/service authentication are not exercised because no new entry point, remote credentials, plugin, or action execution is introduced. The local structural-actor-label plus explicit CLI confirmation model remains unchanged. This decision does not accept risk for future execution, GUI, remote/multi-user, vault, or plugin/service scenarios; each such transition requires a separate review and the necessary compensating controls.
+
+Stage 5 remains incomplete. The next substeps (dry-run preview, sequential execution, cancellation/timeouts/resource limits) are not implemented and require separate testing and trust-boundary review.
+
 ## Decision
 
 **The Stage 5 design ADR is recorded; implementation remains deferred.** Any implementation requires separate explicit agreement and must not begin until the remaining Stage 4 items affecting trust and confirmation are addressed, or explicitly documented as deferred with accepted risk.

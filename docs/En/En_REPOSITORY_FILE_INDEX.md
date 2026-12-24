@@ -285,3 +285,9 @@ The latest user-run diagnostic `Tokenizer_Lab/diagnose_prompt_parity.py` compare
 The lab runner comparison remains 343/343 exact token-ID matches for its diagnostic corpus. These are separate verification gates. Production prompt counting is still under calibration; do not mark it complete.
 
 No new production code files were added or changed by this documentation update. The existing diagnostic scripts remain the source of reproducible checks. Next step: exact rendered-template bytes and token-ID comparison for the two divergent explicit-System cases.
+
+
+## Planner
+
+- `src/planner/plan-representation.js` — creates an immutable data-only plan representation, validates dependencies, and computes topological order; does not execute actions.
+- `testes/planner-plan-representation.test.js` — tests plan structure, statuses, dependencies, cycles, JSON compatibility, and the absence of execution.

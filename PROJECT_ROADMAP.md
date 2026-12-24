@@ -112,9 +112,9 @@ Deferred until the corresponding future components or scenarios exist:
 
 Continue bypass testing whenever a new entry point or trust boundary is introduced. Keep the committed real-LLM configuration disabled. Stage 4 hardening is completed in the agreed scope only; the future-component items above are not implemented and are not included in this closure.
 
-### Stage 5 — Multi-task planning and execution (design ADR recorded; implementation deferred)
+### Stage 5 — Multi-task planning and execution (initial implementation: plan representation)
 
-The design-only ADR is recorded in [English](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md) and [Russian](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md). It specifies task decomposition, dependency ordering, result composition, contradiction checks, dry-run preview, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. No planner or execution mechanism is implemented. Stage 5 remains deferred and is not complete. Stage 4 hardening is now recorded as completed in its agreed scope, with GUI window confirmation, OS-level authentication, the secret vault, and plugin/service authentication explicitly deferred until their corresponding future components or scenarios exist; Stage 5 implementation may therefore be considered only as a separate, explicitly agreed step.
+The bilingual design ADR remains the governing boundary. Substep 1 adds an immutable, data-only plan representation with a goal, bounded steps, validated dependencies, host-assigned initial statuses, optional JSON-only action proposals, and a deterministic topological dependency order. It does not execute actions, request approval, persist plans, expose commands, or add configuration. Dry-run preview, sequential approval-gated execution, cancellation, timeouts, and resource limits remain future substeps. Stage 5 is in progress and is not complete. The Stage 4 agreed-scope deferrals remain deferred; this data-only substep does not exercise GUI, remote/multi-user, vault, or plugin/service paths.
 
 ### Stage 6 — Provider-independent LLM boundary (native tool calling and context management implemented; current snapshot locally verified)
 
@@ -309,9 +309,9 @@ Kapuna_Core задуман как доброжелательный, модуль
 
 Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия. Закоммиченная конфигурация реальной LLM должна оставаться выключенной. Hardening Stage 4 завершён только в согласованном объёме; перечисленные выше вопросы будущих компонентов не реализованы и в это закрытие не входят.
 
-### Этап 5 — Планирование и выполнение нескольких задач (ADR дизайна записан; реализация отложена)
+### Этап 5 — Планирование и выполнение нескольких задач (начальная реализация: представление плана)
 
-ADR только для проектирования опубликован на [русском](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md) и [английском](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md). Он фиксирует декомпозицию задач, порядок зависимостей, объединение результатов, проверку противоречий, dry-run preview, отмену, тайм-ауты, лимиты ресурсов, аудит и явное подтверждение значимых операций. Планировщик и механизм исполнения не реализованы. Stage 5 остаётся отложенным и не завершён. Hardening Stage 4 теперь зафиксирован как завершённый в согласованном объёме; подтверждение в GUI-окне, OS-level authentication, secret vault и аутентификация plugin/service явно отложены до появления соответствующих будущих компонентов или сценариев. Поэтому реализацию Stage 5 можно рассматривать только как отдельный шаг после явного согласования.
+Парный ADR на русском и английском языках остаётся управляющей границей. Подэтап 1 добавляет неизменяемое data-only представление плана: цель, ограниченный список шагов, проверенные зависимости, исходные статусы, необязательные JSON-only action proposals и детерминированный топологический порядок зависимостей. Действия не выполняются, подтверждение не запрашивается, планы не сохраняются; команды и конфигурация не добавляются. Dry-run preview, последовательное исполнение через approval gate, отмена, тайм-ауты и лимиты ресурсов остаются следующими подэтапами. Stage 5 находится в работе и не завершён. Отложенные пункты Stage 4 остаются отложенными; этот data-only подэтап не задействует GUI, remote/multi-user, vault или plugin/service сценарии.
 
 ### Этап 6 — Независимая от провайдера граница LLM (native tool calling и управление контекстом реализованы; текущий снимок проверен локально)
 
