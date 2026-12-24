@@ -1,3 +1,13 @@
+## 2026-12-24 — systematic CLI approval test-regex correction (COMMIT 7)
+
+- **COMMIT 7:** `5cfb17f7c792485c35ddf0d0730ad1df3f235685`. A full scan of the numbered-proposal test section found and corrected the remaining over-escaped dots in two regular expressions: the exact `memory.read` permission and exact expiry timestamp. Earlier corrective commits in this sequence fixed the `memory.recall` action-name expression and the exact `{"query":"status"}` arguments JSON expression. The 1-based index and full-UUID checks were left unchanged.
+- GitHub Actions **Tests #823**, real Run ID **`51532872617`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51532872617), tested the exact COMMIT 7 HEAD `5cfb17f7c792485c35ddf0d0730ad1df3f235685` — **success**.
+- Windows / Node.js 22: **707/707 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; the Windows target-volume storage replacement check passed.
+- Ubuntu / Node.js 22: **707/707 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; the Windows-only storage replacement check was skipped as platform-specific.
+- Changes are limited to test regular expressions and paired changelog entries. Production CLI, output formatting, approval gate, CLI approval bridge, permission manager, and action registry were not changed. The approval path and exact-ID revalidation remain unchanged.
+- This is a test-only corrective for the CLI approval UX, not an application behavior change. **Stage 4 is not complete; Stage 5 remains deferred.** The committed `config/llm.json` remains `enabled: false`; the real LLM is not enabled. The Lab result does not establish production token-ID parity.
+- The DCO trailer is present on COMMIT 7 and was added through the GitHub API (a web operation), not by local `git commit -s`.
+
 ## 2026-12-24 — accessibility and confirmation in the UI-agnostic runtime
 
 - **COMMIT 1:** `7aac66a688d2cde90ad0b65eab8a0d76ae7d9950`. Added the accessibility and confirmation section to the paired RU/EN UI-agnostic runtime ADRs, a note to the accessibility guides, and a record of future voice and tactile entry points. Documentation only; no surface or approval policy was implemented.
