@@ -1,3 +1,14 @@
+### 2026-12-24 — local-loopback trust-boundary decision recorded
+
+- **COMMIT 1:** `c6dbf55d565d2692865cb5b82101f88623c006be`. Updated the paired trust-boundary ADRs and entry-point inventories, the roadmap, and the changelogs. Documentation only; no implementation was added.
+- GitHub Actions **Tests #811**, real Run ID **`51512556268`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51512556268), tested the exact COMMIT 1 HEAD `c6dbf55d565d2692865cb5b82101f88623c006be` — **success**.
+- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; the Windows-only target-volume storage replacement was skipped as platform-specific.
+- Informational native compatibility-regex diagnostic on both platforms: **308 exact cases, 35 mismatches**. The step uses `continue-on-error: true`; both jobs and the workflow succeeded. This result is not production token-ID parity.
+- Decision: for the local single-user Ollama loopback on `127.0.0.1` with CLI confirmation, a structural actor label, explicit confirmation, and approval-gate guarantees are sufficient. Actor remains a label, not authentication; OS-level authentication is deferred to remote/multi-user scenarios. A future GUI will use the same model as the CLI. GUI and plugin/service entry points remain future/gap and are not implemented.
+- No implementation was added. **Stage 4 is not complete; Stage 5 remains deferred and incomplete.** The committed `config/llm.json` remains `enabled: false`; production token-ID parity is not proven, and universal prompt parity is not claimed.
+- The DCO trailer is present on COMMIT 1 and was added through the GitHub API (a web operation), not by local `git commit -s`.
+
 ### 2026-12-24 — Stage 5 multi-task planner design ADR recorded
 
 - **COMMIT 1:** `8c17f15cbefa378c54ac5f3e3dfc1da47a641e90`. Added paired design-only planner ADRs, updated the bilingual roadmap, and reconciled the Stage 7 status with the controlled local Ollama adapter smoke test. Documentation only; Stage 5 implementation remains deferred and Stage 5 is not complete.
