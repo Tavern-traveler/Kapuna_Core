@@ -12,6 +12,38 @@ function isPlainObject(value) {
     return prototype === Object.prototype || prototype === null;
 }
 
+function cloneJson(value, label) {
+    const seen = new Set();
+
+    function validate(item, path) {
+        if (item === null || typeof item === 'string' || typeof item === 'boolean') return;
+        if (typeof item === 'number') {
+            if (!Number.isFinite(item)) throw new TypeError(path + ' содержит нечисловое значение.');
+            return;
+        }
+        if (Array.isArray(item)) {
+            if (seen.has(item)) throw new TypeError(path + ' содержит циклическую ссылку.');
+            seen.add(item);
+            for (let index = 0; index < item.length; index += 1) {
+                if (!Object.prototype.hasOwnProperty.call(item, index)) {
+                    throw new TypeError(path + ' содержит разреженный массив.');
+                }
+                validate(item[index], path + '[' + index + ']');
+            }
+            seen.delete(item);
+            return;
+        }
+        if (!isPlainObject(item)) throw new TypeError(path + ' должен содержать JSON-совместимые данные.');
+        if (seen.has(item)) throw new TypeError(path + ' содержит циклическую ссылку.');
+        seen.add(item);
+        for (const [key, nested] of Object.entries(item)) validate(nested, path + '.' + key);
+        seen.delete(item);
+    }
+
+    validate(value, label);
+    return JSON.parse(JSON.stringify(value));
+}
+
 function deepFreeze(value) {
     if (value && typeof value === 'object' && !Object.isFrozen(value)) {
         for (const nested of Object.values(value)) deepFreeze(nested);
@@ -42,10 +74,14 @@ function validatePlanForPreview(plan) {
     for (const step of plan.steps) {
         if (!isPlainObject(step) ||
             Object.keys(step).some(key => !['stepId', 'description', 'dependsOn', 'status', 'proposal'].includes(key)) ||
-            typeof step.stepId !== 'string' || !step.stepId ||
+            typeof step.stepId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(step.stepId) ||
             typeof step.description !== 'string' || !step.description.trim() ||
             !STEP_STATUSES.includes(step.status) ||
             !Array.isArray(step.dependsOn) ||
+            step.dependsOn.length > MAX_PLAN_STEPS ||
+            !step.dependsOn.every(id => typeof id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(id)) ||
+            new Set(step.dependsOn).size !== step.dependsOn.length ||
+            step.dependsOn.includes(step.stepId) ||
             byId.has(step.stepId)) {
             throw new TypeError('Один из шагов плана некорректен.');
         }
@@ -70,9 +106,11 @@ function validatePlanForPreview(plan) {
             if (!isPlainObject(step.proposal) ||
                 Object.keys(step.proposal).some(key => !['action', 'arguments'].includes(key)) ||
                 typeof step.proposal.action !== 'string' ||
+                !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(step.proposal.action) ||
                 !isPlainObject(step.proposal.arguments)) {
                 throw new TypeError('Action proposal шага "' + step.stepId + '" некорректен.');
             }
+            cloneJson(step.proposal.arguments, 'Аргументы proposal шага "' + step.stepId + '"');
         }
     }
 
@@ -97,7 +135,7 @@ function createPlanPreview(plan) {
                 dependsOn: [...step.dependsOn],
                 proposal: hasProposal ? {
                     action: step.proposal.action,
-                    arguments: JSON.parse(JSON.stringify(step.proposal.arguments))
+                    arguments: cloneJson(step.proposal.arguments, 'Аргументы proposal шага "' + step.stepId + '"')
                 } : null,
                 approval: hasProposal ? 'required_before_execution' : 'not_assessed',
                 sideEffects: NOT_DECLARED,
