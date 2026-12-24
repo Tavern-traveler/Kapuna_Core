@@ -1,3 +1,8 @@
+## 2026-12-24 — corrected regex over-escaping in the CLI approval test
+
+- Fixed the over-escaped dot in the new numbered-proposal output test for `memory.recall`. The assertion still checks the exact action name.
+- Only the test and this documentation entry changed; production CLI behavior was not changed.
+
 ## 2026-12-24 — improved CLI proposal-approval UX
 
 - The proposals command now displays pending proposals as a 1-based numbered list alongside each full ID; action, arguments, permission, and expiry remain visible.
