@@ -111,7 +111,7 @@
 - Реализация не добавлялась. **Stage 4 не завершён; Stage 5 остаётся deferred и не завершён.** Закоммиченный `config/llm.json` остаётся `enabled: false`; production token-ID parity не доказана, универсальная prompt parity не заявляется.
 - DCO trailer присутствует в COMMIT 1 и добавлен через GitHub API (web-operation), а не локальным `git commit -s`.
 
-### 2026-12-24 — Stage 5 multi-task planner design ADR recorded
+### 2026-12-24 — записан ADR по проектированию многозадачного планировщика Stage 5
 
 - **COMMIT 1:** `8c17f15cbefa378c54ac5f3e3dfc1da47a641e90`. Добавлены парные ADR с проектным решением по планировщику, обновлена двуязычная дорожная карта, а статус Stage 7 согласован с результатами контролируемой локальной проверки адаптера Ollama. Только документация; реализация Stage 5 по-прежнему отложена, Stage 5 не завершён.
 - Точный HEAD проверен GitHub Actions **Tests #809**, реальный Run ID **`51510139437`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51510139437): проверен HEAD COMMIT 1 `8c17f15cbefa378c54ac5f3e3dfc1da47a641e90` — **успешно**.
@@ -135,7 +135,7 @@
 - **COMMIT 2 (этот коммит):** изменены только парные RU/EN манифесты контрольных точек, чтобы записать COMMIT 1, CI #806 для точного HEAD и его результаты.
 - DCO trailers для COMMIT 1 и COMMIT 2 добавлены через веб-операции GitHub API, а не локальными командами `git commit -s`.
 
-### 2026-12-24 — Stage 7 Ollama adapter smoke test plan, COMMIT 1 CI
+### 2026-12-24 — план smoke test адаптера Ollama Stage 7, COMMIT 1 CI
 
 - **COMMIT 1:** `58d571eabc4286d5dfc05847dbd1a7646adce4b1`. Добавлены парные RU/EN план проверки пути приложения и инструкции запуска в PowerShell; обновлены парные RU/EN changelog. Только документация.
 - План охватывает обычный диалог, одно read-only предложение `memory.recall` с явным подтверждением, отклонение предложения, запрет исполнения без подтверждения и timeout. В нём определены предварительные условия, критерии успеха/неуспеха, сбор доказательств и шаги отката. Живая проверка ещё **не выполнялась**; этот коммит не фиксирует результатов реального запуска.
@@ -198,7 +198,7 @@
 - Расхождение production prompt-counter остаётся открытым: наблюдаемые +2 для длинного System и +7 для многострочного User не локализованы и этим коммитом не исправлены. Lab token ID — проверенный заместитель для тестовых фикстур runner, а не production token ID и не доказательство полного совпадения production. Production Tekken по-прежнему предоставляет только подсчёт.
 - `config/llm.json` по-прежнему содержит `enabled: false`. Production tokenizer, runtime-логика, workflow и настройки модели не менялись. DCO trailer добавлен через веб-операцию GitHub API, а не локальный `git commit -s`.
 
-#### 2026-12-23 — Stage 4 hardening, COMMIT 1
+#### 2026-12-23 — повышение устойчивости Stage 4, COMMIT 1
 
 - Точный HEAD: \`8c2456c13327a9a69c1d1cd2bcf0974a2ea800cc\`. GitHub Actions [Tests #770](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345099277), Run ID \`51345099277\`, завершился успешно на этом HEAD.
 - Windows / Node.js 22: **700/700 пройдено, 0 ошибок, 0 пропусков**. Ubuntu / Node.js 22: **700/700 пройдено, 0 ошибок, 0 пропусков**.
@@ -327,7 +327,7 @@
 - Production tokenizer, тесты, конфигурация и workflow не изменялись. `config/llm.json` проверен на родительском HEAD и остаётся `enabled: false`.
 - DCO trailer COMMIT 1 добавлен в сообщение коммита через GitHub API web-operation, а не локальный `git commit -s`.
 
-### 2026-12-23 — production spans analysis checkpoint (COMMIT 2)
+### 2026-12-23 — контрольная точка анализа production spans (COMMIT 2)
 
 - **COMMIT 2 (этот коммит):** изменены только RU/EN checkpoint manifests; он фиксирует COMMIT 1, точный CI run и то, что причина расхождения пока не установлена.
 - DCO trailer этого коммита добавлен через GitHub API web-operation, не локальный `git commit -s`.

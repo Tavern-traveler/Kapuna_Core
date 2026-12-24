@@ -1,3 +1,8 @@
+## 2026-12-24 — translated the six remaining English prose headings
+
+- Translated exactly six remaining English prose headings in `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md`, `docs/Ru/Ru_CHANGELOG_PREP.md`, and `docs/Ru/Tokenizer_Lab/Ru_CALIBRATION_LOG.md`.
+- Documentation only; no production behaviour changed. Source code, tests, configuration, and workflows were not modified. **Stage 4 is not complete; Stage 5 remains deferred.**
+
 ## 2026-12-24 — translated English prose in Russian docs and documented the round limit
 
 - Following the Latin-paragraph audit, translated all full English prose passages in `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md`, `docs/Ru/Ru_CHANGELOG_PREP.md`, and `docs/Ru/Tokenizer_Lab/Ru_CALIBRATION_LOG.md`. Technical identifiers, tables, links, and code fragments were preserved.

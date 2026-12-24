@@ -219,7 +219,7 @@ GitHub Actions Tests #366 успешно завершился для докум�
 
 Предыдущая laboratory parity **343/343** остаётся proxy-результатом для проверенного корпуса, а не доказательством правильности production prompt counter. Наблюдаемые production deltas **+2** для длинного System и **+7** для многострочного User остаются открытыми. Production tokenizer и prompt-count logic не изменялись. Следующий шаг — локальный запуск пользователем; фактические результаты будут записаны отдельной записью после получения вывода.
 
-### 2026-12-23 — Production countText read-only analysis
+### 2026-12-23 — анализ production countText только для чтения
 
 - Добавлены парные RU/EN документы с анализом production pre-tokenization, Unicode handling, vocabulary-rank BPE priority, отсутствия whole-fragment lookup и отличий lab.
 - Исправлен предыдущий breakdown: production prompt assembly считает BOS + четыре control special tokens (5 framing tokens), но не добавляет terminal LF. Прежнее «framing 4» было ошибочно выведено из отдельного count LF; −1 относится к отсутствующему terminal LF.
