@@ -514,3 +514,14 @@
 - Informational C++ `std::regex` diagnostic: **308 exact / 35 mismatches**; `continue-on-error: true`, does not affect workflow success, and is not production token-ID parity.
 - Substep 2 dry-run preview and formatter are CI-verified. Substep 3 design started with strict sequential execution, one approval per action through the existing gate, fail-closed stop on errors, transient state only, and no parallelism/retries/automatic memory writes. No executor code, runtime wiring, or CLI command has been added. Cancellation, timeouts, and aggregate plan budgets remain unimplemented.
 - Stage 5 remains incomplete. Stage 4/6/7 status is unchanged.
+
+
+### 2026-12-24 — Stage 5 substeps 3/4 threat-review refinement
+
+- Re-inspected the actual ActionRegistry, LLMToolApprovalGate, CLI approval bridge, and confirm/reject command contracts.
+- Fixed the rule: exactly one proposal and one explicit CLI confirmation per step; the next step is created only after the previous action succeeds; rejection/expiry/audit/permission/action failure stops the plan with an explicit partial result.
+- The executor must not call action handlers directly or bypass schema, permission, audit, or the approval gate. No parallelism, retries, consequential-action replay, or automatic memory writes.
+- The current ActionRegistry does not pass AbortSignal to handlers. A Promise.race/timer does not stop a handler or guarantee that side effects cease.
+- Cancellation in the current safe scope is limited to pending approval and step boundaries. In-flight cancellation requires explicit AbortSignal propagation and cooperative handler support/tests. Hard cancellation of arbitrary JavaScript handlers is not claimed.
+- Planned pre-execution limits: step/proposal count, serialized argument/result sizes, and an overall deadline; reaching a limit prevents creation of further steps. No hard CPU/memory budget is claimed for arbitrary handlers.
+- This is a documentation-only threat-review refinement. The executor, runtime wiring, CLI plan commands, and AbortSignal propagation are not implemented; CI for these substeps has not run. Stage 5 remains incomplete; Stage 4/6/7 are unchanged.
