@@ -1,3 +1,11 @@
+## 2026-12-24 — improved CLI proposal-approval UX
+
+- The proposals command now displays pending proposals as a 1-based numbered list alongside each full ID; action, arguments, permission, and expiry remain visible.
+- The approve and reject commands accept an index alias for the exact ID in the most recently displayed list. Before forwarding it to the CLI approval bridge, the ID is checked against the current pending list; an unknown, expired, or already-resolved index fails closed. Full UUID input remains supported.
+- An index is not an ID and does not change the approval path: the bridge still issues a one-use permit only for the exact proposal ID; the approval gate retains one-time approval, expiry, audit, permission recheck, actor: user, and replay protection. The approval gate, bridge, permission manager, and action registry were not modified.
+- Added tests for numbering, exact approval/rejection by index, fail-closed unknown/stale indices, and continued full-UUID support. Existing gate tests for replay, expiry, audit-failure blocking, and execution-time permission rechecks remain in the full suite.
+- The real LLM remains disabled in committed configuration (config/llm.json: enabled: false).
+
 ## 2026-12-24 — accessibility and confirmation in the UI-agnostic runtime
 
 - Added an accessibility and explicit-confirmation section to the UI-agnostic runtime ADR, covering exact-proposal binding, voice risks, future tactile surfaces, Braille, planned Android mobile surface, and child-safety limits.

@@ -171,22 +171,54 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
     }
 
     if (approvalControl) {
+        // Indices alias exact IDs from the most recently displayed pending list.
+        // They are not proposal IDs and are revalidated against the live pending set.
+        let displayedProposalIds = [];
+
+        const resolveProposalReference = reference => {
+            if (!/^\d+$/.test(reference)) return { proposalId: reference };
+
+            const index = Number(reference);
+            if (!Number.isSafeInteger(index) || index < 1) {
+                return { error: 'Индекс предложения должен быть положительным целым числом.' };
+            }
+
+            const proposalId = displayedProposalIds[index - 1];
+            if (!proposalId) {
+                return {
+                    error: 'Индекс ' + reference + ' отсутствует в последнем списке предложений. Выполни «предложения» и повтори команду.'
+                };
+            }
+
+            const stillPending = approvalControl.listPending().some(
+                proposal => proposal.proposalId === proposalId
+            );
+            if (!stillPending) {
+                return {
+                    error: 'Предложение с индексом ' + reference + ' больше не ожидает решения (истекло или уже обработано). Выполни «предложения» и повтори команду.'
+                };
+            }
+
+            return { proposalId };
+        };
+
         registry.register(
             'предложения',
-            'Показывает действия, предложенные моделью и ожидающие решения человека.',
+            'Показывает ожидающие решения предложения с короткими индексами и полными ID.',
             () => {
                 const pending = approvalControl.listPending();
+                displayedProposalIds = pending.map(proposal => proposal.proposalId);
                 if (pending.length === 0) return 'Нет предложений, ожидающих подтверждения.';
                 return [
                     'Предложения модели (ничего не выполняется без отдельного подтверждения):',
-                    ...pending.map(proposal => [
-                        `ID: ${proposal.proposalId}`,
-                        `Действие: ${proposal.name}`,
-                        `Разрешение: ${proposal.permission}`,
-                        `Аргументы: ${JSON.stringify(proposal.arguments)}`,
-                        `Истекает: ${proposal.expiresAt}`,
-                        `Для выполнения вручную введи: подтвердить ${proposal.proposalId}`,
-                        `Для отказа введи: отклонить ${proposal.proposalId}`
+                    ...pending.map((proposal, index) => [
+                        (index + 1) + '. ID: ' + proposal.proposalId,
+                        'Действие: ' + proposal.name,
+                        'Разрешение: ' + proposal.permission,
+                        'Аргументы: ' + JSON.stringify(proposal.arguments),
+                        'Истекает: ' + proposal.expiresAt,
+                        'Для выполнения: подтвердить ' + (index + 1) + ' (или полный ID)',
+                        'Для отказа: отклонить ' + (index + 1) + ' (или полный ID)'
                     ].join('\n'))
                 ].join('\n\n');
             }
@@ -194,10 +226,13 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
 
         registry.register(
             'подтвердить',
-            'Подтверждает ровно одно показанное предложение модели.',
-            async ({ arguments: proposalId = '' }) => {
-                const id = proposalId.trim();
-                if (!id || /\s/.test(id)) return 'Укажи один ID предложения. Сначала используй команду «предложения».';
+            'Подтверждает ровно одно показанное предложение модели по индексу или полному ID.',
+            async ({ arguments: proposalReference = '' }) => {
+                const reference = proposalReference.trim();
+                if (!reference || /\s/.test(reference)) return 'Укажи один индекс или полный ID предложения. Сначала используй команду «предложения».';
+                const resolved = resolveProposalReference(reference);
+                if (resolved.error) return resolved.error;
+                const id = resolved.proposalId;
                 const execution = await approvalControl.approveFromCli(id);
                 if (!execution.success) {
                     const retryableApprovalCodes = new Set([
@@ -252,10 +287,13 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
 
         registry.register(
             'отклонить',
-            'Отклоняет одно предложение модели без выполнения.',
-            async ({ arguments: proposalId = '' }) => {
-                const id = proposalId.trim();
-                if (!id || /\s/.test(id)) return 'Укажи один ID предложения.';
+            'Отклоняет одно предложение модели без выполнения по индексу или полному ID.',
+            async ({ arguments: proposalReference = '' }) => {
+                const reference = proposalReference.trim();
+                if (!reference || /\s/.test(reference)) return 'Укажи один индекс или полный ID предложения.';
+                const resolved = resolveProposalReference(reference);
+                if (resolved.error) return resolved.error;
+                const id = resolved.proposalId;
                 const result = approvalControl.rejectFromCli(id);
                 if (!result.success) {
                     return `Не удалось отклонить предложение (${result.code}): ${result.message}`;

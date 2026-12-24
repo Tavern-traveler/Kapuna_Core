@@ -281,3 +281,129 @@ test('экран требует явного разрешения, а визуа
     const revoked = await registry.execute('экран', { arguments: 'запретить' });
     assert.match(revoked.result, /отозвано/);
 });
+
+function createApprovalCommandEnvironment(initialProposals = []) {
+    const permissions = new PermissionManager();
+    const registry = new CommandRegistry(permissions);
+    let pending = initialProposals.map(proposal => ({ ...proposal }));
+    const approvedIds = [];
+    const rejectedIds = [];
+
+    const approvalControl = {
+        listPending() {
+            return pending.map(proposal => ({ ...proposal }));
+        },
+        async approveFromCli(proposalId) {
+            approvedIds.push(proposalId);
+            const proposal = pending.find(item => item.proposalId === proposalId);
+            if (!proposal) return { success: false, code: 'LLM_TOOL_PROPOSAL_NOT_FOUND', message: 'Предложение не найдено.' };
+            pending = pending.filter(item => item.proposalId !== proposalId);
+            return { success: true, result: { action: proposal.name, result: { executed: true } } };
+        },
+        rejectFromCli(proposalId) {
+            rejectedIds.push(proposalId);
+            const proposal = pending.find(item => item.proposalId === proposalId);
+            if (!proposal) return { success: false, code: 'LLM_TOOL_PROPOSAL_NOT_FOUND', message: 'Предложение не найдено.' };
+            pending = pending.filter(item => item.proposalId !== proposalId);
+            return { success: true, result: { proposalId, rejected: true } };
+        }
+    };
+
+    registerCoreCommands(registry, permissions, {}, approvalControl);
+    return {
+        registry,
+        approvedIds,
+        rejectedIds,
+        setPending(proposals) {
+            pending = proposals.map(proposal => ({ ...proposal }));
+        }
+    };
+}
+
+function makePendingProposal(proposalId, name = 'memory.recall') {
+    return {
+        proposalId,
+        name,
+        permission: 'memory.read',
+        arguments: { query: 'status' },
+        expiresAt: '2026-12-24T12:00:00.000Z'
+    };
+}
+
+test('предложения показывает 1-based индексы, полные ID, действие, аргументы, разрешение и срок', async () => {
+    const firstId = '11111111-1111-4111-8111-111111111111';
+    const secondId = '22222222-2222-4222-8222-222222222222';
+    const { registry } = createApprovalCommandEnvironment([
+        makePendingProposal(firstId),
+        makePendingProposal(secondId, 'memory.search')
+    ]);
+
+    const listed = await registry.execute('предложения');
+
+    assert.equal(listed.success, true);
+    assert.match(listed.result, new RegExp('1\\. ID: ' + firstId));
+    assert.match(listed.result, new RegExp('2\\. ID: ' + secondId));
+    assert.match(listed.result, /Действие: memory\\.recall/);
+    assert.match(listed.result, /Аргументы: \\{"query":"status"\\}/);
+    assert.match(listed.result, /Разрешение: memory\\.read/);
+    assert.match(listed.result, /Истекает: 2026-12-24T12:00:00\\.000Z/);
+});
+
+test('подтвердить 1 передаёт точный ID первого предложения', async () => {
+    const firstId = '11111111-1111-4111-8111-111111111111';
+    const secondId = '22222222-2222-4222-8222-222222222222';
+    const { registry, approvedIds } = createApprovalCommandEnvironment([
+        makePendingProposal(firstId),
+        makePendingProposal(secondId, 'memory.search')
+    ]);
+
+    await registry.execute('предложения');
+    const result = await registry.execute('подтвердить', { arguments: '1' });
+
+    assert.equal(result.success, true);
+    assert.deepEqual(approvedIds, [firstId]);
+    assert.match(result.result, /Подтверждённое действие/);
+});
+
+test('отклонить 1 отклоняет точное первое предложение', async () => {
+    const firstId = '11111111-1111-4111-8111-111111111111';
+    const secondId = '22222222-2222-4222-8222-222222222222';
+    const { registry, rejectedIds } = createApprovalCommandEnvironment([
+        makePendingProposal(firstId),
+        makePendingProposal(secondId, 'memory.search')
+    ]);
+
+    await registry.execute('предложения');
+    const result = await registry.execute('отклонить', { arguments: '1' });
+
+    assert.equal(result.success, true);
+    assert.deepEqual(rejectedIds, [firstId]);
+    assert.match(result.result, new RegExp(firstId));
+});
+
+test('неизвестный или устаревший индекс завершается отказом без approve/reject', async () => {
+    const firstId = '11111111-1111-4111-8111-111111111111';
+    const environment = createApprovalCommandEnvironment([makePendingProposal(firstId)]);
+
+    const unknown = await environment.registry.execute('подтвердить', { arguments: '1' });
+    assert.equal(unknown.success, true);
+    assert.match(unknown.result, /отсутствует в последнем списке/);
+    assert.deepEqual(environment.approvedIds, []);
+
+    await environment.registry.execute('предложения');
+    environment.setPending([]);
+    const expired = await environment.registry.execute('отклонить', { arguments: '1' });
+    assert.equal(expired.success, true);
+    assert.match(expired.result, /больше не ожидает решения/);
+    assert.deepEqual(environment.rejectedIds, []);
+});
+
+test('полный UUID по-прежнему принимается командой подтвердить', async () => {
+    const proposalId = '33333333-3333-4333-8333-333333333333';
+    const { registry, approvedIds } = createApprovalCommandEnvironment([makePendingProposal(proposalId)]);
+
+    const result = await registry.execute('подтвердить', { arguments: proposalId });
+
+    assert.equal(result.success, true);
+    assert.deepEqual(approvedIds, [proposalId]);
+});
