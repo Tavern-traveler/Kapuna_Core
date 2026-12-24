@@ -1,3 +1,13 @@
+### 2026-12-24 — Stage 5 multi-task planner design ADR recorded
+
+- **COMMIT 1:** `8c17f15cbefa378c54ac5f3e3dfc1da47a641e90`. Added paired design-only planner ADRs, updated the bilingual roadmap, and reconciled the Stage 7 status with the controlled local Ollama adapter smoke test. Documentation only; Stage 5 implementation remains deferred and Stage 5 is not complete.
+- Exact-head GitHub Actions **Tests #809**, real Run ID **`51510139437`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51510139437), tested COMMIT 1 HEAD `8c17f15cbefa378c54ac5f3e3dfc1da47a641e90` — **success**.
+- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows-only target-volume storage replacement was skipped as platform-specific.
+- Native compatibility-regex diagnostic reported **308 exact cases and 35 mismatches** on each platform. Its exit code was 1, but the step is informational and configured with `continue-on-error: true`; both jobs and the workflow succeeded.
+- ADR and roadmap explicitly retain the design-only boundary: no planner, parallel execution, multi-agent orchestration, auto-retry, or GUI plan preview was implemented. The committed `config/llm.json` remains `enabled: false`; production token-ID parity is not proven, and universal prompt parity is not claimed.
+- DCO trailer is present on COMMIT 1. It was added through the GitHub API (web operation), not by local `git commit -s`.
+
 ### 2026-12-24 — Stage 7 controlled Ollama adapter smoke test results recorded
 
 - **COMMIT 1:** `e20307871944fcf54a87e21977d243dde3562d64`. Added paired RU/EN measured smoke-test results and updated the paired LLM readiness reports and preparation changelogs. Documentation only.
