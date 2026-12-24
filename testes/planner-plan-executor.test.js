@@ -192,12 +192,11 @@ test('expired approval proposal fails the plan without executing the action', ()
     assert.equal(executions, 0);
 });
 
-test('overall deadline stops at a safe boundary and does not claim in-flight cancellation', () => {
+test('pending approval lifetime is governed by the approval gate TTL, not a false hard timeout', () => {
     const h = harness({ maxDurationMs: 1000 });
     h.executor.start(h.makePlan(twoSteps()));
     h.advance(1000);
     const status = h.executor.getStatus();
-    assert.equal(status.status, 'failed');
-    assert.equal(status.failure.code, 'PLAN_DEADLINE_EXCEEDED');
+    assert.equal(status.status, 'awaiting_approval');
     assert.equal(h.gate.listPending().length, 1);
 });
