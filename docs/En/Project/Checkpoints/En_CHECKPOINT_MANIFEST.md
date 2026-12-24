@@ -1,3 +1,17 @@
+### 2026-12-24 — read-only approval policy implemented (COMMIT 1)
+
+- **COMMIT 1:** `84198b092fa80ba03971b3b4a1b6d011152d996d`. Implemented trusted policy configuration, approval-gate/orchestrator enforcement, a distinct policy-approved audit event, regression tests, and RU/EN ADR, command-reference, Roadmap, and Changelog updates.
+- GitHub Actions **Tests #829**, real Run ID **`51544979408`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51544979408), tested the exact COMMIT 1 HEAD — **success**.
+- Windows / Node.js 22: **717/717 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**.
+- Ubuntu / Node.js 22: **717/717 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**.
+- Additional informational C++ `std::regex` diagnostic on both platforms: **308 exact cases, 35 mismatches**. This is not production token-ID parity.
+- Trusted configuration key: `approvalPolicy.readOnlyAutoApprove`. Closed allowlist: `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `knowledge.context`, and `working-memory.list`. The policy defaults to disabled; committed `config/llm.json` contains `enabled: false` and `actions: []`.
+- Only human-listed read-only actions may run without per-action confirmation. Write, delete, confirm/reject, state-changing, and external/side-effecting actions still require explicit confirmation. ActionRegistry's `memory.read` check remains in force.
+- Approval-gate guarantees for other proposals are unchanged: one-time authorization, expiry, synchronous audit before execution, permission recheck, trusted actor label, and replay protection. Actor remains a structural label, not authentication; the model cannot read, set, or change the policy.
+- GUI, OS-level authentication, secret vault, plugin/service authentication, policy UI, per-surface policy, and time-bounded policy are not implemented. **Stage 4 is not complete; Stage 5 remains deferred.**
+- Local `npm ci` / `npm test` were not run in this remote session because the project working copy was not mounted. The results above are GitHub Actions results for the exact COMMIT 1.
+- The DCO trailer was added through the GitHub API — a web operation, not local `git commit -s`.
+
 ### 2026-12-24 — read-only approval policy ADR recorded, COMMIT 1
 
 - **COMMIT 1:** `229f5add26048ff15df5131650ba27126349b41d`. Added the paired approval-policy ADRs and updated the roadmap, entry-point inventories, and bilingual changelogs. Exactly seven documentation files changed; source code, tests, configuration, and CI workflows were not changed.

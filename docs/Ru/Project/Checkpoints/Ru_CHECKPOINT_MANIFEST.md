@@ -1,3 +1,17 @@
+### 2026-12-24 — реализована политика автоматического допуска read-only действий (COMMIT 1)
+
+- **COMMIT 1:** `84198b092fa80ba03971b3b4a1b6d011152d996d`. Реализованы доверенная конфигурация политики, enforcement через approval gate и orchestrator, отдельный policy-approved audit event, регрессионные тесты и обновления RU/EN ADR, справочников команд, Roadmap и Changelog.
+- GitHub Actions **Tests #829**, реальный Run ID **`51544979408`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51544979408), проверил точный COMMIT 1 HEAD — **успешно**.
+- Windows / Node.js 22: **717/717 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**.
+- Ubuntu / Node.js 22: **717/717 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**.
+- Дополнительная информационная диагностика C++ `std::regex` на обеих платформах: **308 точных случаев, 35 несовпадений**. Это не production token-ID parity.
+- Ключ доверенной конфигурации: `approvalPolicy.readOnlyAutoApprove`. Закрытый allowlist: `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `knowledge.context`, `working-memory.list`. Политика по умолчанию выключена; закоммиченный `config/llm.json` содержит `enabled: false`, `actions: []`.
+- Только перечисленные человеком read-only действия могут исполняться без отдельного подтверждения. Запись, удаление, подтверждение/отклонение, изменение состояния и внешние/побочные действия по-прежнему требуют явного подтверждения. Проверка `memory.read` в ActionRegistry сохраняется.
+- Гарантии approval gate для остальных предложений не ослаблены: one-time, expiry, синхронный аудит до исполнения, повторная проверка разрешения, доверенный actor label и replay protection. Actor остаётся структурной меткой, не аутентификацией; модель не может читать, задавать или менять политику.
+- GUI, OS-level authentication, secret vault, plugin/service authentication, policy UI, per-surface policy и time-bounded policy не реализованы. **Stage 4 не завершён; Stage 5 отложен.**
+- Локальные `npm ci` / `npm test` в этой удалённой сессии не запускались: рабочая копия проекта не была смонтирована. Приведённые результаты относятся к GitHub Actions для точного COMMIT 1.
+- DCO trailer добавлен через GitHub API — веб-операция, не локальный `git commit -s`.
+
 ### 2026-12-24 — записан ADR политики подтверждения для действий только для чтения, COMMIT 1
 
 - **COMMIT 1:** `229f5add26048ff15df5131650ba27126349b41d`. Добавлены парные документы о политике подтверждения, обновлены план развития, перечни точек входа и русская/английская история изменений. Изменены только семь документационных файлов; исходный код, тесты, настройки и сценарии CI не менялись.
