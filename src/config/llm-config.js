@@ -1,5 +1,14 @@
 'use strict';
 
+const READ_ONLY_AUTO_APPROVE_ACTIONS = Object.freeze([
+    'memory.recall', 'memory.search', 'memory.list', 'memory.get',
+    'knowledge.context', 'working-memory.list'
+]);
+
+const DEFAULT_APPROVAL_POLICY = Object.freeze({
+    readOnlyAutoApprove: Object.freeze({ enabled: false, actions: Object.freeze([]) })
+});
+
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
@@ -10,6 +19,7 @@ const DEFAULT_LLM_CONFIG = Object.freeze({
     maxInputChars: 100000,
     maxOutputChars: 20000,
     maxOutputTokens: 512,
+    approvalPolicy: DEFAULT_APPROVAL_POLICY,
     providers: Object.freeze({
         mock: Object.freeze({ enabled: true }),
         ollama: Object.freeze({
@@ -66,6 +76,7 @@ function validateLLMConfig(config) {
             'maxInputChars',
             'maxOutputChars',
             'maxOutputTokens',
+            'approvalPolicy',
             'providers'
         ]),
         'конфигурации LLM'
@@ -86,6 +97,32 @@ function validateLLMConfig(config) {
     const maxInputChars = requireInteger(config.maxInputChars, 'maxInputChars', 1, 1000000);
     const maxOutputChars = requireInteger(config.maxOutputChars, 'maxOutputChars', 1, 1000000);
     const maxOutputTokens = requireInteger(config.maxOutputTokens, 'maxOutputTokens', 1, 200000);
+
+    const approvalPolicyInput = config.approvalPolicy ?? DEFAULT_APPROVAL_POLICY;
+    if (!isPlainObject(approvalPolicyInput)) {
+        throw new TypeError('approvalPolicy должен быть обычным объектом.');
+    }
+    rejectUnknownFields(approvalPolicyInput, new Set(['readOnlyAutoApprove']), 'approvalPolicy');
+    const readOnlyPolicyInput = approvalPolicyInput.readOnlyAutoApprove ?? DEFAULT_APPROVAL_POLICY.readOnlyAutoApprove;
+    if (!isPlainObject(readOnlyPolicyInput)) {
+        throw new TypeError('approvalPolicy.readOnlyAutoApprove должен быть обычным объектом.');
+    }
+    rejectUnknownFields(readOnlyPolicyInput, new Set(['enabled', 'actions']), 'approvalPolicy.readOnlyAutoApprove');
+    if (typeof readOnlyPolicyInput.enabled !== 'boolean') {
+        throw new TypeError('approvalPolicy.readOnlyAutoApprove.enabled должен быть логическим значением.');
+    }
+    const policyActions = readOnlyPolicyInput.actions ?? [];
+    if (!Array.isArray(policyActions) || policyActions.length > READ_ONLY_AUTO_APPROVE_ACTIONS.length ||
+        !policyActions.every((name, index) => typeof name === 'string' &&
+            READ_ONLY_AUTO_APPROVE_ACTIONS.includes(name) && policyActions.indexOf(name) === index)) {
+        throw new TypeError('approvalPolicy.readOnlyAutoApprove.actions должен содержать уникальные имена из закрытого read-only allowlist.');
+    }
+    const approvalPolicy = Object.freeze({
+        readOnlyAutoApprove: Object.freeze({
+            enabled: readOnlyPolicyInput.enabled,
+            actions: Object.freeze([...policyActions])
+        })
+    });
 
     if (!isPlainObject(config.providers)) {
         throw new TypeError('providers должен быть обычным объектом.');
@@ -245,6 +282,7 @@ function validateLLMConfig(config) {
         maxInputChars,
         maxOutputChars,
         maxOutputTokens,
+        approvalPolicy,
         providers: Object.freeze(providers)
     });
 }

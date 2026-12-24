@@ -5,6 +5,12 @@
   "maxInputChars": 100000,
   "maxOutputChars": 20000,
   "maxOutputTokens": 512,
+  "approvalPolicy": {
+    "readOnlyAutoApprove": {
+      "enabled": false,
+      "actions": []
+    }
+  },
   "providers": {
     "mock": {
       "enabled": true

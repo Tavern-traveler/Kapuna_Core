@@ -4,9 +4,9 @@
 
 ## Status and scope
 
-**Decision recorded; documentation only. Implementation deferred.** This ADR describes a future human-set policy that may allow selected low-risk read-only actions to run without per-action confirmation. It does not change the approval gate, CLI bridge, PermissionManager, ActionRegistry, configuration, or runtime behaviour.
+**Implemented for a bounded read-only action set; disabled by default.** The policy is set by a human only in trusted LLM configuration and evaluated by host code inside the approval gate. The model is not given access to the policy configuration.
 
-The approval policy, auto-approve, policy UI, and per-surface policy are **not implemented**. Stage 4 is not complete; Stage 5 remains deferred.
+Not implemented: policy UI, per-surface policy, notices for policy-approved actions, and a time-bounded policy. GUI/voice/tactile confirmation is not claimed. Stage 4 is not complete; Stage 5 remains deferred.
 
 ## Problem
 
@@ -16,7 +16,7 @@ The design needs to preserve a strict boundary for write, delete, and external a
 
 ## Decision
 
-In the future, trusted configuration may contain a human-set approval policy that permits specified low-risk read-only action classes to execute without a separate confirmation for each proposal.
+The trusted LLM configuration now supports `approvalPolicy.readOnlyAutoApprove` with `{ "enabled": false, "actions": [] }`. A human may explicitly enable it and list exact read-only actions that may execute without per-proposal confirmation.
 
 - A human sets the policy in trusted configuration.
 - The model cannot select, broaden, enable, disable, or modify the policy.
@@ -24,11 +24,11 @@ In the future, trusted configuration may contain a human-set approval policy tha
 - A policy change requires an explicit human action, is recorded in the changelog, and is reflected in audit.
 - The default is disabled: no action is auto-approved merely because this capability exists.
 
-This is a design decision, not a claim about an existing configuration schema or implementation.
+Configuration validation is strict: unknown, duplicate, or non-allowlisted actions are rejected. A missing key normalizes to a disabled policy with an empty list. The model is not given this configuration object and cannot modify it.
 
 ## Eligible scope
 
-The policy may apply only to explicitly permitted classes of actions verified to be read-only. Candidate examples:
+The implemented policy accepts only the following exact, closed read-only allowlist; every covered action must also declare `memory.read`:
 
 - `memory.recall`
 - `memory.search`
@@ -37,7 +37,7 @@ The policy may apply only to explicitly permitted classes of actions verified to
 - `knowledge.context`
 - `working-memory.list`
 
-This list is illustrative, not a final approved allowlist. Each action must be reviewed for its actual semantics and absence of side effects; its name or permission alone is insufficient.
+This is the exact allowlist accepted by configuration validation and the gate; no other action name can be covered.
 
 **Never covered by this policy:**
 
@@ -52,9 +52,9 @@ All write, delete, and external/side-effecting actions always require explicit h
 
 ## Decision authority and enforcement
 
-The approval gate remains the only place that decides whether confirmation is required before execution. A future policy check must run in trusted host code before a proposal is staged for confirmation or execution, not in a UI surface and not in the model.
+The approval gate remains the only place that decides whether confirmation is required before execution. During proposal preparation, the gate assigns a policy rule only when the enabled host policy, closed allowlist, and `memory.read` permission all match. The orchestrator calls the gate's internal policy execution path; neither a UI surface nor the model makes the decision.
 
-The exact integration point in the current gate lifecycle remains an implementation question requiring separate review. Mandatory constraints:
+Mandatory enforcement constraints:
 
 1. Host code checks trusted policy and the exact registered action name.
 2. Auto-approval is possible only for a read-only action in a closed, explicitly approved class.
@@ -78,11 +78,11 @@ When a read-only action executes under policy, the audit must unambiguously dist
 
 The mandatory audit write must complete synchronously before the handler starts. An audit failure or inability to determine the matched rule reliably blocks execution. Audit must record the actual authorization source and must not attribute a human confirmation that did not occur at that moment.
 
-These are future requirements. The current gate already requires a synchronous approval-event write before execution for the ordinary explicit-approval path; this ADR does not claim that the current audit event already contains all fields listed here for policy-approved actions.
+The implemented `llm.tool.proposal_policy_approved` event is written synchronously before the handler and contains proposal/call ID, policy ID, exact matched rule, action name, arguments, permission, authorization source, and timestamp. An audit failure blocks execution. Ordinary human approval remains a distinct `llm.tool.proposal_approved` event.
 
 ## What must not change
 
-For all actions outside a future policy, existing approval-gate guarantees remain:
+For all actions outside the policy, existing approval-gate guarantees remain:
 
 - explicit confirmation through the trusted `approvalAuthorizer`;
 - one-time authorization for the exact proposal;
@@ -92,7 +92,7 @@ For all actions outside a future policy, existing approval-gate guarantees remai
 - actor is assigned by trusted code and remains a structural label, not authentication;
 - unknown, expired, mismatched, or invalid proposals and rules fail closed.
 
-Read-only actions, even if they are eventually policy-approved, still require `memory.read`. The policy does not grant permissions or bypass PermissionManager.
+Policy-approved read-only actions still require `memory.read`. ActionRegistry rechecks permission at execution; the policy does not grant permissions or bypass PermissionManager.
 
 The model cannot approve its own proposal. User wording interpreted by the model as consent is not approval. “The model decides” is explicitly forbidden: the only valid sources of authorization are a human-set policy already present in trusted configuration or explicit human confirmation through the trusted approval path.
 
@@ -104,21 +104,21 @@ Future GUI, voice, and tactile surfaces follow the same policy, the same approva
 
 ## Open questions and deferred decisions
 
-- What exact closed list of read-only actions is eligible after reviewing each action's semantics?
+
 - Is a separate policy needed per surface, or should one trusted-host policy apply globally?
 - How should policy-approved actions be surfaced to the user, including summaries and notices?
 - Is a time-bounded policy, automatic expiry, or periodic human reconfirmation needed?
-- How should the policy interact with the future Stage 5 planner? Every planner action still passes through the gate unless covered by a human-set read-only policy established in advance. The planner and model cannot create or broaden that coverage.
+- How should the policy interact with the Stage 5 planner? Planner actions must pass through the gate; automatic authorization is possible only for an action in the same closed read-only list explicitly enabled by the human in configuration. The planner and model cannot create or broaden coverage.
 
-These questions do not authorize implementation and do not change current behaviour.
+The exact implemented allowlist is `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `knowledge.context`, and `working-memory.list`.
 
 ## Explicitly not implemented
 
-- approval policy;
-- auto-approve;
+
+
 - policy UI for viewing or changing the policy;
 - per-surface policy;
-- changes to the approval gate, CLI approval bridge, PermissionManager, or ActionRegistry;
-- new actions, commands, configuration keys, or environment variables.
+
+
 
 Stage 4 is not complete. Stage 5 remains deferred; this ADR does not implement the planner or change its boundaries. The committed `config/llm.json` must remain `enabled: false`. Production token-ID parity is not proven; universal prompt parity is not claimed.

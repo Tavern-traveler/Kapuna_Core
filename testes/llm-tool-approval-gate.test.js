@@ -15,7 +15,8 @@ function makeHarness({
     auditLogger = null,
     approvalAuthorizer = async () => true,
     idGenerator = null,
-    handler = async ({ input, context }) => ({ content: input.content, actor: context.actor })
+    handler = async ({ input, context }) => ({ content: input.content, actor: context.actor }),
+    approvalPolicy = { readOnlyAutoApprove: { enabled: false, actions: [] } }
 } = {}) {
     const events = [];
     const permissionManager = new PermissionManager(permissions);
@@ -46,7 +47,8 @@ function makeHarness({
         approvalAuthorizer,
         ttlMs,
         clock,
-        idGenerator: idGenerator || (() => `proposal-${++nextId}`)
+        idGenerator: idGenerator || (() => `proposal-${++nextId}`),
+        approvalPolicy
     });
     return { gate, actionRegistry, permissionManager, events };
 }
@@ -320,4 +322,114 @@ test('expired proposals cannot be rejected as if they were still pending', () =>
 
     assert.equal(gate.reject(proposalId).code, 'LLM_TOOL_PROPOSAL_EXPIRED');
     assert.equal(gate.listPending().length, 0);
+});
+
+
+const readTools = [
+    { name: 'memory.recall' }, { name: 'memory.search' }, { name: 'memory.list' },
+    { name: 'memory.get' }, { name: 'knowledge.context' }, { name: 'working-memory.list' }
+];
+
+test('read-only policy is disabled by default and leaves a read proposal pending for explicit confirmation', async () => {
+    let executions = 0;
+    const { gate } = makeHarness({ permissions: ['memory.read'], handler: async () => { executions += 1; return { read: true }; } });
+    const readRegistry = new ActionRegistry(new PermissionManager(['memory.read']), {});
+    readRegistry.register('memory.recall', 'Read memory.', async () => { executions += 1; return { read: true }; }, {
+        permission: 'memory.read', inputSchema: { type: 'object', required: ['query'], properties: { query: { type: 'string' } }, additionalProperties: false }
+    });
+    const readGate = new LLMToolApprovalGate({ validator: new LLMToolProposalValidator(readRegistry), actionRegistry: readRegistry, auditLogger: () => undefined, approvalAuthorizer: async () => true, idGenerator: () => 'read-disabled' });
+    const prepared = readGate.prepare([{ id: 'read-call', name: 'memory.recall', arguments: { query: 'hello' } }], readTools);
+    assert.equal(prepared.success, true);
+    assert.equal(prepared.result.proposals[0].policyRule, undefined);
+    assert.equal(executions, 0);
+    assert.equal((await readGate.approve(prepared.result.proposals[0].proposalId)).success, true);
+    assert.equal(executions, 1);
+});
+
+test('enabled read-only policy records exact policy audit and executes as trusted user without human authorizer', async () => {
+    const events = [];
+    let executions = 0;
+    const registry = new ActionRegistry(new PermissionManager(['memory.read']), {});
+    registry.register('memory.recall', 'Read memory.', async ({ input, context }) => { executions += 1; return { query: input.query, actor: context.actor }; }, {
+        permission: 'memory.read', inputSchema: { type: 'object', required: ['query'], properties: { query: { type: 'string' } }, additionalProperties: false }
+    });
+    const gate = new LLMToolApprovalGate({ validator: new LLMToolProposalValidator(registry), actionRegistry: registry, auditLogger: (event, details) => events.push({ event, details }), approvalAuthorizer: async () => { throw new Error('must not prompt'); }, approvalPolicy: { readOnlyAutoApprove: { enabled: true, actions: ['memory.recall'] } }, idGenerator: () => 'read-policy-1' });
+    const prepared = gate.prepare([{ id: 'call-policy', name: 'memory.recall', arguments: { query: 'exact arguments' } }], readTools);
+    const proposal = prepared.result.proposals[0];
+    assert.equal(proposal.policyRule, 'readOnlyAutoApprove:memory.recall');
+    const result = await gate.approvePolicy(proposal.proposalId);
+    assert.equal(result.success, true);
+    assert.deepEqual(result.result.result, { query: 'exact arguments', actor: 'user' });
+    const audit = events.find(item => item.event === 'llm.tool.proposal_policy_approved');
+    assert.equal(audit.details.name, 'memory.recall');
+    assert.deepEqual(audit.details.arguments, { query: 'exact arguments' });
+    assert.equal(audit.details.matchedRule, 'readOnlyAutoApprove:memory.recall');
+    assert.equal(audit.details.policyApproved, true);
+    assert.equal(typeof audit.details.timestamp, 'string');
+    assert.equal(executions, 1);
+});
+
+test('read-only policy cannot cover write, delete, confirm, reject, unlink, cancel or unknown actions', () => {
+    const policy = { readOnlyAutoApprove: { enabled: true, actions: ['memory.recall'] } };
+    const { gate } = makeHarness({ approvalPolicy: policy });
+    const prepared = gate.prepare(calls, declaredTools);
+    assert.equal(prepared.success, true);
+    assert.equal(prepared.result.proposals[0].policyRule, undefined);
+    assert.equal(typeof gate.approvePolicy, 'function');
+    for (const name of ['memory.add', 'working-memory.add', 'memory.delete', 'memory.confirm', 'memory.reject', 'memory.unlink', 'working-memory.cancel', 'unknown.action']) {
+        assert.equal(policy.readOnlyAutoApprove.actions.includes(name), false);
+    }
+});
+
+test('read-only policy still requires memory.read and audit failure blocks policy execution', async () => {
+    let executions = 0;
+    let failAudit = false;
+    const registry = new ActionRegistry(new PermissionManager([]), {});
+    registry.register('memory.recall', 'Read memory.', async () => { executions += 1; return true; }, {
+        permission: 'memory.read', inputSchema: { type: 'object', required: ['query'], properties: { query: { type: 'string' } }, additionalProperties: false }
+    });
+    const gate = new LLMToolApprovalGate({ validator: new LLMToolProposalValidator(registry), actionRegistry: registry, auditLogger: event => { if (failAudit && event === 'llm.tool.proposal_policy_approved') throw new Error('audit unavailable'); }, approvalAuthorizer: async () => true, approvalPolicy: { readOnlyAutoApprove: { enabled: true, actions: ['memory.recall'] } }, idGenerator: () => 'read-policy-fail' });
+    const prepared = gate.prepare([{ id: 'call-policy', name: 'memory.recall', arguments: { query: 'x' } }], readTools);
+    const id = prepared.result.proposals[0].proposalId;
+    failAudit = true;
+    const auditFailure = await gate.approvePolicy(id);
+    assert.equal(auditFailure.code, 'LLM_TOOL_AUDIT_FAILED');
+    assert.equal(executions, 0);
+    failAudit = false;
+    const permissionFailure = await gate.approvePolicy(id);
+    assert.equal(permissionFailure.code, 'PERMISSION_DENIED');
+    assert.equal(executions, 0);
+});
+
+
+test('closed policy allowlist excludes every write, delete, confirm, reject, unlink, cancel and unknown action', () => {
+    const names = [
+        'memory.recall', 'memory.add', 'working-memory.add', 'memory.update',
+        'memory.delete', 'memory.unlink', 'working-memory.cancel',
+        'memory.confirm', 'memory.reject', 'memory.lookup'
+    ];
+    const permissions = new PermissionManager(['memory.read', 'memory.write', 'memory.delete', 'memory.confirm']);
+    const registry = new ActionRegistry(permissions, {});
+    for (const name of names) {
+        const permission = ['memory.recall', 'memory.lookup'].includes(name) ? 'memory.read'
+            : name.includes('delete') || name.includes('cancel') || name.includes('unlink') ? 'memory.delete'
+                : name.includes('confirm') || name.includes('reject') ? 'memory.confirm' : 'memory.write';
+        registry.register(name, 'Policy boundary test action.', async () => true, {
+            permission, inputSchema: { type: 'object', additionalProperties: false }
+        });
+    }
+    const gate = new LLMToolApprovalGate({
+        validator: new LLMToolProposalValidator(registry),
+        actionRegistry: registry,
+        auditLogger: () => undefined,
+        approvalAuthorizer: async () => true,
+        approvalPolicy: { readOnlyAutoApprove: { enabled: true, actions: names } },
+        idGenerator: (() => { let index = 0; return () => `policy-boundary-${++index}`; })()
+    });
+    const calls = names.map((name, index) => ({ id: `call-${index}`, name, arguments: {} }));
+    const prepared = gate.prepare(calls, names.map(name => ({ name })));
+    assert.equal(prepared.success, true);
+    const rules = new Map(prepared.result.proposals.map(proposal => [proposal.name, proposal.policyRule]));
+    assert.equal(rules.get('memory.recall'), 'readOnlyAutoApprove:memory.recall');
+    for (const name of names.slice(1)) assert.equal(rules.get(name), undefined, name);
 });

@@ -387,7 +387,8 @@ async function initializeComponents(options = {}) {
         actionRegistry,
         auditLogger: (event, details) =>
             securityLogger.writeSecurityLog(event, details),
-        approvalAuthorizer: cliApprovalBridge.approvalAuthorizer
+        approvalAuthorizer: cliApprovalBridge.approvalAuthorizer,
+        approvalPolicy: llmConfig.approvalPolicy
     });
     cliApprovalBridge.attach(llmToolApprovalGate);
     llmToolRequestOrchestrator = new LLMToolRequestOrchestrator({

@@ -5,6 +5,12 @@
   "maxInputChars": 6000,
   "maxOutputChars": 6000,
   "maxOutputTokens": 512,
+  "approvalPolicy": {
+    "readOnlyAutoApprove": {
+      "enabled": false,
+      "actions": []
+    }
+  },
   "providers": {
     "ollama": {
       "enabled": false,

@@ -5,6 +5,10 @@ const { success, failure, ERROR_CODES } = require('../core/result');
 
 const MAX_PENDING_PROPOSALS = 128;
 const MAX_USED_PROPOSAL_IDS = 10000;
+const READ_ONLY_AUTO_APPROVE_ACTIONS = new Set([
+    'memory.recall', 'memory.search', 'memory.list', 'memory.get',
+    'knowledge.context', 'working-memory.list'
+]);
 
 function cloneJson(value, label) {
     try {
@@ -32,6 +36,7 @@ class LLMToolApprovalGate {
     #ttlMs;
     #clock;
     #idGenerator;
+    #readOnlyAutoApprove;
     #pending = new Map();
     #usedProposalIds = new Set();
 
@@ -42,7 +47,8 @@ class LLMToolApprovalGate {
         approvalAuthorizer,
         ttlMs = 60000,
         clock = () => new Date(),
-        idGenerator = () => crypto.randomUUID()
+        idGenerator = () => crypto.randomUUID(),
+        approvalPolicy = { readOnlyAutoApprove: { enabled: false, actions: [] } }
     } = {}) {
         if (!validator || typeof validator.validate !== 'function') {
             throw new TypeError('LLMToolApprovalGate требует LLMToolProposalValidator.');
@@ -74,6 +80,13 @@ class LLMToolApprovalGate {
         this.#ttlMs = ttlMs;
         this.#clock = clock;
         this.#idGenerator = idGenerator;
+        const policy = approvalPolicy?.readOnlyAutoApprove;
+        this.#readOnlyAutoApprove = Object.freeze({
+            enabled: policy?.enabled === true,
+            actions: new Set(Array.isArray(policy?.actions) ? policy.actions.filter(name =>
+                typeof name === 'string' && READ_ONLY_AUTO_APPROVE_ACTIONS.has(name)
+            ) : [])
+        });
     }
 
     #now() {
@@ -110,7 +123,8 @@ class LLMToolApprovalGate {
             permission: record.permission,
             status: record.status,
             requiresApproval: true,
-            expiresAt: record.expiresAt
+            expiresAt: record.expiresAt,
+            ...(record.policyRule ? { policyRule: record.policyRule } : {})
         });
     }
 
@@ -187,7 +201,13 @@ class LLMToolApprovalGate {
                     permission: actionValidation.result.permission,
                     status: 'pending',
                     expiresAtMs,
-                    expiresAt: new Date(expiresAtMs).toISOString()
+                    expiresAt: new Date(expiresAtMs).toISOString(),
+                    policyRule: this.#readOnlyAutoApprove.enabled &&
+                        this.#readOnlyAutoApprove.actions.has(proposal.name) &&
+                        READ_ONLY_AUTO_APPROVE_ACTIONS.has(proposal.name) &&
+                        actionValidation.result.permission === 'memory.read'
+                        ? `readOnlyAutoApprove:${proposal.name}`
+                        : null
                 });
             }
 
@@ -336,6 +356,76 @@ class LLMToolApprovalGate {
             action: record.name,
             result: execution.result
         });
+    }
+
+    async approvePolicy(proposalId) {
+        if (typeof proposalId !== 'string' || !proposalId.trim()) {
+            return failure(ERROR_CODES.INVALID_INPUT, 'Некорректный ID предложения.');
+        }
+        const record = this.#pending.get(proposalId);
+        if (!record) return failure(ERROR_CODES.LLM_TOOL_PROPOSAL_NOT_FOUND, 'Предложение не найдено или уже обработано.');
+        if (record.status !== 'pending') return failure(ERROR_CODES.LLM_TOOL_PROPOSAL_ALREADY_USED, 'Предложение уже обрабатывается или было использовано.');
+        const expectedRule = `readOnlyAutoApprove:${record.name}`;
+        if (!record.policyRule || record.policyRule !== expectedRule ||
+            !this.#readOnlyAutoApprove.enabled ||
+            !this.#readOnlyAutoApprove.actions.has(record.name) ||
+            !READ_ONLY_AUTO_APPROVE_ACTIONS.has(record.name) || record.permission !== 'memory.read') {
+            return failure(ERROR_CODES.LLM_TOOL_APPROVAL_REQUIRED, 'Предложение не покрывается доверенной read-only политикой.');
+        }
+        let now;
+        try { now = this.#now(); } catch (error) {
+            return failure(ERROR_CODES.INVALID_INPUT, error.message);
+        }
+        if (record.expiresAtMs <= now.getTime()) {
+            this.#pending.delete(proposalId);
+            return failure(ERROR_CODES.LLM_TOOL_PROPOSAL_EXPIRED, 'Срок действия предложения истёк. Запросите новое предложение.');
+        }
+        record.status = 'executing';
+        const timestamp = now.toISOString();
+        try {
+            this.#writeAudit('llm.tool.proposal_policy_approved', {
+                proposalId,
+                callId: record.callId,
+                policyId: 'readOnlyAutoApprove/v1',
+                matchedRule: record.policyRule,
+                authorizationSource: 'human-set-policy',
+                policyApproved: true,
+                name: record.name,
+                arguments: cloneJson(record.arguments, 'Аргументы предложения'),
+                permission: record.permission,
+                timestamp
+            });
+        } catch (error) {
+            record.status = 'pending';
+            return failure(ERROR_CODES.LLM_TOOL_AUDIT_FAILED, error.message);
+        }
+        try { now = this.#now(); } catch (error) {
+            this.#pending.delete(proposalId);
+            return failure(ERROR_CODES.INVALID_INPUT, error.message);
+        }
+        if (record.expiresAtMs <= now.getTime()) {
+            this.#pending.delete(proposalId);
+            return failure(ERROR_CODES.LLM_TOOL_PROPOSAL_EXPIRED, 'Срок действия предложения истёк до исполнения.');
+        }
+        let execution;
+        try {
+            execution = await this.#actionRegistry.execute(
+                record.name,
+                cloneJson(record.arguments, 'Аргументы предложения'),
+                { actor: 'user' }
+            );
+        } catch (error) {
+            execution = failure(ERROR_CODES.ACTION_FAILED, error.message || 'Ошибка выполнения действия.');
+        }
+        this.#pending.delete(proposalId);
+        try {
+            this.#writeAudit('llm.tool.proposal_execution_finished', {
+                proposalId, name: record.name, success: execution.success, code: execution.code,
+                authorizationSource: 'human-set-policy'
+            });
+        } catch { /* The policy approval audit was written synchronously before execution. */ }
+        if (!execution.success) return failure(execution.code, execution.message);
+        return success({ proposalId, action: record.name, authorizationSource: 'human-set-policy', result: execution.result });
     }
 
     reject(proposalId) {

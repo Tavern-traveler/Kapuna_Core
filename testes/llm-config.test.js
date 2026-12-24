@@ -296,3 +296,32 @@ test('Ollama contextWindowTokens is optional, bounded and never inferred from mo
         providers: { ...base.providers, ollama: { ...base.providers.ollama, contextWindowTokens: 262145 } }
     }), /contextWindowTokens/);
 });
+
+
+test('read-only auto-approval policy defaults to disabled and an empty action set', () => {
+    const config = validateLLMConfig({ ...DEFAULT_LLM_CONFIG });
+    assert.deepEqual(config.approvalPolicy.readOnlyAutoApprove, { enabled: false, actions: [] });
+    assert.equal(Object.isFrozen(config.approvalPolicy), true);
+    assert.equal(Object.isFrozen(config.approvalPolicy.readOnlyAutoApprove.actions), true);
+});
+
+test('read-only auto-approval policy accepts only unique actions from the closed read-only allowlist', () => {
+    const config = validateLLMConfig({
+        ...DEFAULT_LLM_CONFIG,
+        approvalPolicy: { readOnlyAutoApprove: { enabled: true, actions: ['memory.recall', 'knowledge.context'] } }
+    });
+    assert.deepEqual(config.approvalPolicy.readOnlyAutoApprove.actions, ['memory.recall', 'knowledge.context']);
+    for (const actions of [['memory.add'], ['memory.lookup'], ['memory.recall', 'memory.recall']]) {
+        assert.throws(() => validateLLMConfig({
+            ...DEFAULT_LLM_CONFIG,
+            approvalPolicy: { readOnlyAutoApprove: { enabled: true, actions } }
+        }), /закрытого read-only allowlist/);
+    }
+});
+
+test('model-facing config cannot add unknown policy fields or policy mutation controls', () => {
+    assert.throws(() => validateLLMConfig({
+        ...DEFAULT_LLM_CONFIG,
+        approvalPolicy: { readOnlyAutoApprove: { enabled: true, actions: ['memory.recall'], setByModel: true } }
+    }), /Неизвестное поле/);
+});

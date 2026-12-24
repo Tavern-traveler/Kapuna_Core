@@ -1,3 +1,14 @@
+## 2026-12-24 — implemented read-only approval policy
+
+- Implemented trusted configuration key `approvalPolicy.readOnlyAutoApprove`; the committed `config/llm.json` keeps it disabled with `enabled: false` and `actions: []`.
+- Closed allowlist: `memory.recall`, `memory.search`, `memory.list`, `memory.get`, `knowledge.context`, and `working-memory.list`. Only a read-only action explicitly listed by the human may execute without per-action confirmation.
+- Write, delete, confirm/reject, state-changing, unknown, and all external/side-effecting actions are not covered and still require explicit human confirmation.
+- The gate writes a distinct synchronous `llm.tool.proposal_policy_approved` event with the matched rule, action, arguments, and timestamp before execution. Audit failure blocks execution.
+- Existing approval-gate guarantees for other proposals, actor as a structural label, and ActionRegistry permission checks remain unchanged. The model cannot read, set, or change the policy.
+- GUI, OS-level authentication, secret vault, plugin/service authentication, policy UI, per-surface policy, and time-bounded policy remain outstanding. Stage 4 is not complete; Stage 5 remains deferred.
+- `config/llm.json` remains `enabled: false`; production token-ID parity is not proven; universal prompt parity is not claimed.
+- Local `npm ci` / `npm test` were not run as part of this remote operation; results will be recorded from GitHub Actions for the exact commit.
+
 ## 2026-12-24 — recorded the read-only approval-policy ADR
 
 - Added paired RU/EN ADRs for a future human-set policy in trusted configuration; it is disabled by default and may cover only explicitly approved read-only actions.

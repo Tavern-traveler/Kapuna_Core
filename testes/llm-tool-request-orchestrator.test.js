@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const ActionRegistry = require('../src/actions/action-registry');
 const LLMToolRequestOrchestrator = require('../src/llm/tool-request-orchestrator');
 const { ContextManager } = require('../src/llm/context-manager');
+const PermissionManager = require('../src/security/permission-manager');
 
 function createRegistry() {
     const registry = new ActionRegistry(null, {});
@@ -109,6 +110,7 @@ test('caller cannot provide messages, tools, system prompt or arbitrary allowlis
     assert.equal((await orchestrator.requestUserMessage({ messages: [], tools: [{ name: 'memory.write' }] })).success, false);
     assert.equal((await orchestrator.requestUserMessage('hello', { tools: [] })).success, false);
     assert.equal((await orchestrator.requestUserMessage('hello', { provider: 'mock', systemPrompt: 'attacker override' })).success, false);
+    assert.equal((await orchestrator.requestUserMessage('hello', { approvalPolicy: { readOnlyAutoApprove: { enabled: true, actions: ['memory.recall'] } } })).success, false);
     assert.equal((await orchestrator.requestUserMessage('   ')).success, false);
 });
 
@@ -467,4 +469,86 @@ test('orchestrator applies ContextManager limits before sending tool-enabled req
     assert.equal(result.success, false);
     assert.equal(result.code, 'LLM_INPUT_TOO_LARGE');
     assert.equal(clientCalls, 0);
+});
+
+
+test('orchestrator executes a host-policy-covered read-only proposal through the gate and continues the model turn', async () => {
+    const LLMToolProposalValidator = require('../src/llm/tool-proposal-validator');
+    const LLMToolApprovalGate = require('../src/llm/tool-approval-gate');
+    let executions = 0;
+    let clientCalls = 0;
+    const events = [];
+    const registry = new ActionRegistry(new PermissionManager(['memory.read']), {});
+    registry.register('memory.recall', 'Read-only memory recall.', async ({ input, context }) => {
+        executions += 1;
+        return { query: input.query, actor: context.actor };
+    }, {
+        permission: 'memory.read',
+        inputSchema: { type: 'object', required: ['query'], properties: { query: { type: 'string', minLength: 1 } }, additionalProperties: false }
+    });
+    const gate = new LLMToolApprovalGate({
+        validator: new LLMToolProposalValidator(registry),
+        actionRegistry: registry,
+        auditLogger: (event, details) => events.push({ event, details }),
+        approvalAuthorizer: async () => { throw new Error('policy path must not ask for human confirmation'); },
+        approvalPolicy: { readOnlyAutoApprove: { enabled: true, actions: ['memory.recall'] } },
+        idGenerator: () => 'policy-proposal-1'
+    });
+    const orchestrator = new LLMToolRequestOrchestrator({
+        client: { complete: async () => {
+            clientCalls += 1;
+            return clientCalls === 1
+                ? successResponse([{ id: 'policy-call-1', name: 'memory.recall', arguments: { query: 'exact query' } }])
+                : successResponse([]);
+        } },
+        actionRegistry: registry,
+        approvalGate: gate,
+        allowedActions: ['memory.recall']
+    });
+    const result = await orchestrator.requestUserMessage('Найди сведения.');
+    assert.equal(result.success, true);
+    assert.equal(result.result.content, 'Карина подготовила ответ.');
+    assert.equal(result.result.awaitingApproval, false);
+    assert.equal(executions, 1);
+    assert.equal(clientCalls, 2);
+    assert.equal(events.filter(item => item.event === 'llm.tool.proposal_policy_approved').length, 1);
+    assert.deepEqual(events.find(item => item.event === 'llm.tool.proposal_policy_approved').details.arguments, { query: 'exact query' });
+});
+
+
+test('orchestrator bounds consecutive automatic policy rounds and returns later proposals for explicit confirmation', async () => {
+    const LLMToolProposalValidator = require('../src/llm/tool-proposal-validator');
+    const LLMToolApprovalGate = require('../src/llm/tool-approval-gate');
+    const registry = new ActionRegistry(new PermissionManager(['memory.read']), {});
+    let executions = 0;
+    let calls = 0;
+    let proposalIds = 0;
+    registry.register('memory.recall', 'Read-only memory recall.', async () => { executions += 1; return { read: true }; }, {
+        permission: 'memory.read',
+        inputSchema: { type: 'object', required: ['query'], properties: { query: { type: 'string' } }, additionalProperties: false }
+    });
+    const gate = new LLMToolApprovalGate({
+        validator: new LLMToolProposalValidator(registry),
+        actionRegistry: registry,
+        auditLogger: () => undefined,
+        approvalAuthorizer: async () => true,
+        approvalPolicy: { readOnlyAutoApprove: { enabled: true, actions: ['memory.recall'] } },
+        idGenerator: () => `policy-round-${++proposalIds}`
+    });
+    const orchestrator = new LLMToolRequestOrchestrator({
+        client: { complete: async () => {
+            calls += 1;
+            return successResponse([{ id: `round-call-${calls}`, name: 'memory.recall', arguments: { query: 'again' } }]);
+        } },
+        actionRegistry: registry,
+        approvalGate: gate,
+        allowedActions: ['memory.recall']
+    });
+    const result = await orchestrator.requestUserMessage('Read repeatedly.');
+    assert.equal(result.success, true);
+    assert.equal(executions, 8);
+    assert.equal(calls, 9);
+    assert.equal(result.result.awaitingApproval, true);
+    assert.equal(result.result.proposals.length, 1);
+    assert.equal(gate.listPending().length, 1);
 });
