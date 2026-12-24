@@ -6,7 +6,7 @@
 
 **Design ADR; initial implementation covers substeps 1 and 2.** Substep 1 is data-only Plan representation; substep 2 is a data-only dry-run preview and display formatter. Stage 5 is not complete. This ADR continues to govern the boundaries of every later substep.
 
-Implementation may begin only as a separate, explicitly agreed step, after the remaining Stage 4 questions affecting trust and confirmation have been addressed or explicitly deferred with documented compensating controls and risk acceptance.
+Expansion into execution, new entry points, GUI, remote/multi-user, vault, or plugin/service scenarios may proceed only after the remaining Stage 4 questions are addressed or separately deferred with documented compensating controls and risk acceptance. A data-only preview with no new entry point and no execution remains within the narrow, already agreed local scenario.
 
 ## Purpose and scope
 
@@ -119,7 +119,7 @@ Tests cover dependency ordering, exact proposal visibility, source-plan immutabi
 
 ### Accepted residual-risk boundary
 
-For data-only substep 1, the residual-risk boundary is explicitly narrow: the absent GUI confirmation, OS-level authentication, secret vault, and plugin/service authentication are not exercised because no new entry point, remote credentials, plugin, or action execution is introduced. The local structural-actor-label plus explicit CLI confirmation model remains unchanged. This decision does not accept risk for future execution, GUI, remote/multi-user, vault, or plugin/service scenarios; each such transition requires a separate review and the necessary compensating controls.
+For data-only substeps 1 and 2, the residual-risk boundary is explicitly narrow: the absent GUI confirmation, OS-level authentication, secret vault, and plugin/service authentication are not exercised because no new entry point, remote credentials, plugin, or action execution is introduced. The local structural-actor-label plus explicit CLI confirmation model remains unchanged. This decision does not accept risk for future execution, GUI, remote/multi-user, vault, or plugin/service scenarios; each such transition requires a separate review and the necessary compensating controls.
 
 Stage 5 remains incomplete. The remaining substeps (sequential execution, cancellation/timeouts/resource limits) are not implemented and require separate testing and trust-boundary review. Dry-run preview currently exists only as a data-only API and text formatter; interactive CLI/GUI integration is absent.
 
