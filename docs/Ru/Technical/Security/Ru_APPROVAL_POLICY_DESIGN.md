@@ -6,7 +6,7 @@
 
 **Реализовано для ограниченного набора read-only действий; по умолчанию выключено.** Политика задаётся человеком только в доверенной конфигурации LLM и проверяется host-кодом внутри approval gate. Она не предоставляет модели доступа к настройке политики.
 
-Не реализованы: policy UI, per-surface policy, уведомления о policy-approved действиях и политика с ограниченным сроком действия. GUI/voice/tactile confirmation не заявляются. Stage 4 не завершён; Stage 5 остаётся отложенным.
+Не реализованы: policy UI, per-surface policy, уведомления о policy-approved действиях и политика с ограниченным сроком действия. GUI/voice/tactile confirmation не заявляются. Согласованный объём hardening Stage 4 закрыт; Stage 5 завершён в согласованном начальном объёме. Кооперативная AbortSignal cancellation для уже выполняющегося handler остаётся отдельным отложенным улучшением.
 
 ## Проблема
 
@@ -120,4 +120,4 @@ Policy-approved read-only действия по-прежнему требуют 
 - отдельная planner-интеграция и дополнительные planner-права;
 - GUI, voice и tactile confirmation.
 
-Stage 4 не завершён. Stage 5 остаётся отложенным; этот ADR не реализует planner и не меняет его границы. Закоммиченный `config/llm.json` должен оставаться `enabled: false`. Production token-ID parity не доказана; universal prompt parity не заявляется.
+Согласованный объём hardening Stage 4 закрыт; Stage 5 завершён в согласованном начальном объёме. Кооперативная AbortSignal cancellation для уже выполняющегося handler остаётся отдельным отложенным улучшением. Закоммиченный `config/llm.json` должен оставаться `enabled: false`. Production token-ID parity не доказана; universal prompt parity не заявляется.

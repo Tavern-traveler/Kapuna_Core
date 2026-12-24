@@ -1,3 +1,12 @@
+## 2026-12-24 — полный документационный аудит Stage 4 после закрытия согласованного объёма Stage 5 и проверки Stage 7
+
+- Проведена полная сверка Stage 4: Roadmap, trust-boundary ADR, entry-point inventory, approval-policy ADR, UI-agnostic runtime ADR, команды, статусы проекта, LLM readiness и результаты Stage 7.
+- Найдены и исправлены устаревшие статусы: approval policy ошибочно называлась нереализованной; Stage 5 оставался обозначен как deferred; Stage 4 описывался как продолжающийся hardening; локальный live smoke test application adapter не отражался в inventory/readiness; текущие CI checkpoint и LLM readiness summary были устаревшими.
+- Подтверждено, что CLI/TUI UX (нумерованный список, индексный псевдоним, полный UUID и fail-closed), закрытый read-only allowlist, аудит policy-approved действий и лимит 8 раундов отражены как реализованные. Write/delete/external действия по-прежнему требуют явного подтверждения.
+- GUI confirmation, OS-level authentication, secret vault и plugin/service authentication остаются отложенными; actor остаётся структурной меткой, не аутентификацией. Stage 5 закрыт только в согласованном начальном объёме; in-flight handler cancellation остаётся отложенной. Stage 7 остаётся открытым с записанными оговорками; production token-ID parity и universal prompt parity не заявляются.
+- Добавлено уточнение DCO: author email и email в `Signed-off-by` trailer для документационных коммитов аудита — `gkkwws@mail.ru`; trailer добавляется через GitHub API web-operation, а не локальный `git commit -s`.
+- Только документация; production code, tests, configuration, workflows и поведение приложения не менялись. `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` остаётся `enabled: false`, `actions: []`.
+
 ## 2026-12-24 — Stage 7: контролируемый локальный smoke test через application adapter пройден
 
 - Через CLI/application adapter выполнен локальный smoke test Ollama 0.32.6 с `ministral-3:3b`. Пройдены запуск CLI и обычный диалог (реальный ответ модели, без model tool calls и без наблюдавшихся записей в память); ровно одно read-only предложение `memory.recall`; явное подтверждение с однократным исполнением и возвратом результата модели; отклонение предложения по ID без исполнения с передачей отказа модели; неизменность SHA-256 всех трёх файлов памяти в интервале recall; timeout `timeoutMs=1` с `LLM_TIMEOUT` и восстановлением CLI; команда `выход`, остановка ядра и отсутствие процессов Node.

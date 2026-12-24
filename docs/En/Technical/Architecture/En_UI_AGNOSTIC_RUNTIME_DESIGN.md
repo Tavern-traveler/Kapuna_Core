@@ -67,7 +67,7 @@ Android is the first planned mobile surface. iOS is not in scope for the project
 
 All surfaces should aim to support adjustable text size, contrast, speech output, simple navigation, and repeatable instructions. Age-appropriateness and assistive use must be reviewed against the existing accessibility guides for each surface and scenario. No child-facing mode is claimed to be safe for unsupervised use without a dedicated review.
 
-**Explicitly not implemented or decided:** voice confirmation; tactile surfaces; Braille support; an Android mobile surface; iOS support; approval policy; GUI. This section records design requirements and limitations; it adds no implementation and does not change the trust model: actor/context remains a structural label, not authentication.
+**Explicitly not implemented or decided:** voice confirmation; tactile surfaces; Braille support; an Android mobile surface; iOS support; policy UI, per-surface policy, and time-bounded policy; GUI confirmation. This section records design requirements and limitations; it adds no implementation and does not change the trust model: actor/context remains a structural label, not authentication.
 
 ## Accessibility and safe use
 
@@ -89,5 +89,5 @@ Separating runtime from surfaces before building new clients prevents duplicated
 - Plugin/service authentication and authorization implementation.
 - New commands, actions, configuration, or environment variables for the listed surfaces.
 
-Stage 4 remains incomplete; Stage 5 planner implementation remains deferred. This ADR does not prove universal prompt parity or production token-ID parity and does not enable a real LLM provider.
+The agreed Stage 4 hardening scope is closed; the Stage 5 planner is implemented within its agreed initial scope. Cooperative AbortSignal cancellation for an already-running handler remains a deferred enhancement. This ADR does not prove universal prompt parity or production token-ID parity and does not enable a real LLM provider.
 

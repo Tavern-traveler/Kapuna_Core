@@ -6,7 +6,7 @@
 
 **Implemented for a bounded read-only action set; disabled by default.** The policy is set by a human only in trusted LLM configuration and evaluated by host code inside the approval gate. The model is not given access to the policy configuration.
 
-Not implemented: policy UI, per-surface policy, notices for policy-approved actions, and a time-bounded policy. GUI/voice/tactile confirmation is not claimed. Stage 4 is not complete; Stage 5 remains deferred.
+Not implemented: policy UI, per-surface policy, notices for policy-approved actions, and a time-bounded policy. GUI/voice/tactile confirmation is not claimed. The agreed Stage 4 hardening scope is closed; Stage 5 is complete within its agreed initial scope. Cooperative AbortSignal cancellation for an already-running handler remains a separate deferred enhancement.
 
 ## Problem
 
@@ -123,4 +123,4 @@ The exact implemented allowlist is `memory.recall`, `memory.search`, `memory.lis
 
 
 
-Stage 4 is not complete. Stage 5 remains deferred; this ADR does not implement the planner or change its boundaries. The committed `config/llm.json` must remain `enabled: false`. Production token-ID parity is not proven; universal prompt parity is not claimed.
+The agreed Stage 4 hardening scope is closed; Stage 5 is complete within its agreed initial scope. Cooperative AbortSignal cancellation for an already-running handler remains a separate deferred enhancement. The committed `config/llm.json` must remain `enabled: false`. Production token-ID parity is not proven; universal prompt parity is not claimed.

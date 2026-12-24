@@ -1,3 +1,12 @@
+## 2026-12-24 — full Stage 4 documentation audit after the agreed Stage 5 scope and Stage 7 smoke-test closure
+
+- Audited the Stage 4 documentation set: Roadmap, trust-boundary ADR, entry-point inventory, approval-policy ADR, UI-agnostic runtime ADR, command references, project status, LLM readiness, and Stage 7 results.
+- Found and corrected stale status statements: the approval policy was still described as unimplemented; Stage 5 was still marked deferred; Stage 4 was described as ongoing hardening; the local live application-adapter smoke test was missing from inventory/readiness; current CI checkpoint and LLM readiness summaries were stale.
+- Confirmed that CLI/TUI UX (numbered list, index alias, full UUID, and fail-closed handling), the closed read-only allowlist, policy-approved audit records, and the eight-round limit are documented as implemented. Write/delete/external actions still require explicit confirmation.
+- GUI confirmation, OS-level authentication, a secret vault, and plugin/service authentication remain deferred; actor remains a structural label, not authentication. Stage 5 is closed only within its agreed initial scope; in-flight handler cancellation remains deferred. Stage 7 remains open with its recorded caveats; production token-ID parity and universal prompt parity are not claimed.
+- Added DCO clarification: the author email and `Signed-off-by` trailer email for the documentation audit commits are `gkkwws@mail.ru`; the trailer is added through a GitHub API web operation, not local `git commit -s`.
+- Documentation only; no production code, tests, configuration, workflows, or application behaviour changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`.
+
 ## 2026-12-24 — Stage 7: controlled local application-adapter smoke test passed
 
 - A local smoke test was run through the CLI/application adapter with Ollama 0.32.6 and `ministral-3:3b`. Passed: CLI startup and plain dialogue (real model reply, no model tool calls, and no memory writes observed); exactly one read-only `memory.recall` proposal; explicit approval, one execution, and return of the result to the model; rejection by proposal ID without execution and return of the rejection to the model; unchanged SHA-256 values for all three memory files across the recall interval; `timeoutMs=1` returning `LLM_TIMEOUT` with CLI recovery; and `выход`, kernel shutdown, and no remaining Node processes.

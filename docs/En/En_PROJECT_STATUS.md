@@ -2,7 +2,7 @@
 
 **Checkpoint:** 2026-12-24
 
-**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Verified Stage 5 code/test checkpoint:** `23f0efd6ad98a23fe22d4696c088014224a34fdc`. **Exact-head CI:** [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301` — success; Windows **757/757**, Ubuntu **757/757**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. A subsequent documentation-only sync is committed directly to `main`. This is GitHub-hosted CI, distinct from a local PowerShell run.
+**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Latest main documentation HEAD at audit start:** `db37627b062355166789b98175a858a3f5ad3f38`. **Exact-head CI:** [Tests #897](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51633826107), Run ID `51633826107` — success; Windows **757/757**, Ubuntu **757/757**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, distinct from a local PowerShell run. The Stage 5 code/test checkpoint remains `23f0efd6ad98a23fe22d4696c088014224a34fdc`, verified by Tests #894.
 
 **Stage 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented.
 
@@ -11,7 +11,7 @@
 
 ## Stage 4 — agreed hardening scope
 
-The agreed continued-hardening scope is closed: paired trust-boundary ADRs, the entry-point inventory, and eight bypass regression tests are in place. CI #770 and #771 passed on their exact commit heads. Code review and the eight new tests found no actual permission/approval-gate bypass. This does **not** mean Stage 4 is fully complete.
+The agreed Stage 4 hardening scope is closed: paired trust-boundary and approval-policy ADRs, the entry-point inventory, and eight bypass regression tests are in place. CI #770 and #771 passed on their exact commit heads; the latest documentation checkpoint at audit start was verified by CI #897. Code review and the eight new tests found no actual permission/approval-gate bypass. The deferred components below remain unimplemented and are outside the closed scope.
 
 Future work remains: GUI confirmation for consequential actions; OS-level authentication and a trusted principal; authentication/authorization for future plugin/service entry points; and a secret vault. `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`, and production prompt-counter deltas (+2/+7) remain open. The 343/343 Tokenizer Lab result does not resolve these production prompt-counter deltas.
 

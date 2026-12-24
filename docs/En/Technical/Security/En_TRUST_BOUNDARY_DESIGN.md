@@ -71,7 +71,7 @@ OS-level authentication is deferred to remote/multi-user scenarios: a remote pro
 
 A future GUI for consequential-action confirmation, when implemented, will use the same trust model as the CLI: a structural actor label + explicit user confirmation through the approval gate. The GUI will not claim stronger identity verification and must not be described as an authenticated user identity unless OS-level authentication is separately added later.
 
-This decision unblocks GUI-confirmation and planner design under this trust model, but does not mean that a GUI or planner has been implemented. The limitations remain: actor is not authentication; a secret vault and OS-level-authentication review are still required before real use of a remote provider.
+This decision establishes the trust model for a future GUI confirmation surface. GUI confirmation is not implemented; the Stage 5 planner is implemented within its agreed initial scope. The limitations remain: actor is not authentication; a secret vault and OS-level-authentication review are still required before real use of a remote provider.
 
 **Explicitly not decided or implemented:** OS-level-authentication implementation; GUI implementation; a secret vault; plugin/service authentication; enabling a remote provider.
 
@@ -108,4 +108,4 @@ A GUI approval interface, plugin entry points, and external service/API entry po
 
 Cryptographic operator authentication; OS identity binding; signed actor context; a process sandbox for host APIs; GUI approval; plugin/service authentication; a secret vault; real LLM provider authentication; automatic trust based on an actor name.
 
-This ADR records the current boundary; it does not claim complete authentication. Stage 4 remains in continued hardening.
+This ADR records the current boundary; it does not claim complete authentication. Stage 4 hardening is closed within the agreed scope. GUI confirmation, OS-level authentication, a secret vault, and plugin/service authentication remain deferred and are not implemented.

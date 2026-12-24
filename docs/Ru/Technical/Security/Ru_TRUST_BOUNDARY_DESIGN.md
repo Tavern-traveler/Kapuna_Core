@@ -71,7 +71,7 @@ OS-level authentication отложена до сценариев remote/multi-us
 
 Будущий GUI для подтверждения значимых действий, когда он будет реализован, использует ту же модель доверия, что и CLI: структурная метка actor + явное подтверждение пользователя через approval gate. GUI не будет заявлять более сильную проверку личности и не будет описываться как аутентифицированная личность пользователя, если позднее отдельно не будет добавлена OS-level authentication.
 
-Это решение снимает неопределённость модели доверия для проектирования GUI-подтверждения и планировщика, но не означает, что GUI или планировщик реализованы. Ограничения сохраняются: actor не является аутентификацией; перед реальным использованием remote provider по-прежнему требуются secret vault и проверка OS-level authentication.
+Это решение снимает неопределённость модели доверия для будущего GUI-подтверждения. GUI не реализован; планировщик Stage 5 реализован в согласованном начальном объёме. Ограничения сохраняются: actor не является аутентификацией; перед реальным использованием remote provider по-прежнему требуются secret vault и проверка OS-level authentication.
 
 **Явно не решено и не реализовано:** реализация OS-level authentication; реализация GUI; secret vault; аутентификация plugin/service; включение remote provider.
 
@@ -108,4 +108,4 @@ GUI подтверждения, plugin entry points и внешние service/AP
 
 Криптографическая аутентификация оператора; OS identity binding; signed actor context; process sandbox для host API; GUI approval; plugin/service authentication; secret vault; реальная LLM provider authentication; автоматическое доверие по имени actor.
 
-Этот ADR фиксирует текущую границу, но не объявляет её полной аутентификацией. Stage 4 остаётся в продолжающемся hardening.
+Этот ADR фиксирует текущую границу, но не объявляет её полной аутентификацией. Согласованный объём hardening Stage 4 закрыт; GUI confirmation, OS-level authentication, secret vault и plugin/service authentication остаются отложенными и не реализованы.

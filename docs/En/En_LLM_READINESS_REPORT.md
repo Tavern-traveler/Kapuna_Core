@@ -17,13 +17,13 @@ Detailed transcript summaries, proposal IDs, SHA-256 values, and caveats are rec
 Limitations remain: CLI Ctrl+C closes readline but does not cancel an active request through AbortSignal; provider-side HTTP cancellation is unproven. Production token-ID parity is not established; universal prompt parity is not claimed. Lab token-ID parity remains 343/343 and is not production parity. A remote provider and GUI confirmation were not tested. This was a controlled application-adapter smoke test, not a benchmark. The committed `config/llm.json` continues to keep the real LLM disabled.
 
 
-**Current checkpoint / 2026-12-24:** branch [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), current CI-verified HEAD `c981bf0985f24cae917552bf0843f79af5a3a877`. GitHub Actions [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271), Run ID `51533314271`, passed on the exact HEAD: **707/707 on Windows and 707/707 on Ubuntu**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, not a local PowerShell run. The earlier Tests #491 result (664/664) is retained below as a historical checkpoint.
+**Current checkpoint / 2026-12-24:** branch [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), latest CI-verified documentation HEAD at audit start `db37627b062355166789b98175a858a3f5ad3f38`. GitHub Actions [Tests #897](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51633826107), Run ID `51633826107`, passed on the exact HEAD: **757/757 on Windows and 757/757 on Ubuntu**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, not a local PowerShell run. The Stage 5 code/test checkpoint `23f0efd6ad98a23fe22d4696c088014224a34fdc` was separately verified by Tests #894.
 
 
 [🇬🇧 English](En_LLM_READINESS_REPORT.md) | [🇷🇺 Русский](../Ru/Ru_LLM_READINESS_REPORT.md)
 
 Checkpoint date: 2026-12-23
-Status: **Native tool-call transport and the approval-gated follow-up cycle are implemented; live model compatibility through the application adapter and interactive Windows Vision verification remain pending. Automated Windows CI has passed.**
+Status: **The provider-independent LLM boundary and native tool-call transport are implemented. A controlled local smoke test of real Ollama through the CLI/application adapter passed only within its recorded scope; Stage 7 remains open.** The committed configuration still keeps the real LLM disabled; remote-provider use, GUI confirmation, and full production parity are not established. Automated Windows CI has passed.**
 
 ## Verified environment
 
@@ -88,7 +88,7 @@ Two processes with a stale snapshot can no longer silently overwrite each other'
 - Automatic request retries.
 - Streaming and embeddings. Vision is implemented as a separate subsystem; the chat LLM adapters remain text-only.
 - Automatic LLM consolidation of long-term memory; a future implementation must use a proposal/diff with owner approval and rollback.
-- Multi-task planner and multi-agent orchestration.
+- Multi-agent orchestration.
 
 ## Additional security review
 
@@ -98,7 +98,7 @@ Provider adapters receive only a frozen normalized request and an internal Abort
 
 ## Conclusion
 
-Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. The current CI-verified HEAD, `c981bf0985f24cae917552bf0843f79af5a3a877`, passed GitHub Actions [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271): **707/707 tests on Ubuntu and 707/707 on Windows**, with no failures or skips; Lab token-ID parity was 343/343. These Lab results do not establish universal prompt parity or production token-ID parity. Direct user tests of Ministral 3:3B through Ollama do not constitute a live test of the Kapuna_Core application adapter; real LLM integration remains deferred. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
+Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. A controlled local Ollama smoke test through the CLI/application adapter passed within the limited scope recorded above; Stage 7 remains open. The committed `config/llm.json` keeps the real LLM disabled. Lab token-ID parity 343/343 does not establish universal prompt parity or production token-ID parity; a remote provider and GUI confirmation were not tested. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
 
 ## Public source-tree cleanup
 
