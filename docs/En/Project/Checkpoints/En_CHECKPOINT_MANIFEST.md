@@ -503,3 +503,14 @@
 - Preview displays dependency order, statuses, proposal action/arguments, and explicitly undeclared side-effect/data/limit/cost metadata.
 - Preview does not request approval, execute actions, mutate the plan, persist data, or write memory. No CLI/GUI command or execution path was added.
 - Added dedicated unit tests. CI verification is pending; Stage 5 remains incomplete.
+
+
+### 2026-12-24 — Stage 5 substep 2 CI verification and substep 3 design checkpoint
+
+- Exact verified HEAD: `23df649fbcb57e08968f4938ec69f11d392303a7`.
+- GitHub Actions Tests #857, Run ID `51575321386`, [workflow](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51575321386) — success; both Windows and Ubuntu jobs completed successfully.
+- Windows / Node.js 22: **741/741 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; Windows storage replacement passed.
+- Ubuntu / Node.js 22: **741/741 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; Windows-specific storage replacement skipped.
+- Informational C++ `std::regex` diagnostic: **308 exact / 35 mismatches**; `continue-on-error: true`, does not affect workflow success, and is not production token-ID parity.
+- Substep 2 dry-run preview and formatter are CI-verified. Substep 3 design started with strict sequential execution, one approval per action through the existing gate, fail-closed stop on errors, transient state only, and no parallelism/retries/automatic memory writes. No executor code, runtime wiring, or CLI command has been added. Cancellation, timeouts, and aggregate plan budgets remain unimplemented.
+- Stage 5 remains incomplete. Stage 4/6/7 status is unchanged.
