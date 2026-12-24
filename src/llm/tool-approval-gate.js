@@ -439,7 +439,6 @@ class LLMToolApprovalGate {
         if (record.status !== 'pending') {
             return failure(ERROR_CODES.LLM_TOOL_PROPOSAL_ALREADY_USED, 'Предложение уже обрабатывается или было использовано.');
         }
-        this.#pending.delete(proposalId);
         try {
             this.#writeAudit('llm.tool.proposal_cancelled', {
                 proposalId,
@@ -451,6 +450,7 @@ class LLMToolApprovalGate {
         } catch (error) {
             return failure(ERROR_CODES.LLM_TOOL_AUDIT_FAILED, error.message);
         }
+        this.#pending.delete(proposalId);
         return success({ proposalId, cancelled: true });
     }
 
