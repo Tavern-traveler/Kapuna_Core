@@ -63,6 +63,8 @@ Mandatory enforcement constraints:
 5. Actions not covered by policy retain the normal explicit-confirmation path through the trusted `approvalAuthorizer`.
 6. Schema validation and the ActionRegistry execution-time permission recheck still apply.
 
+The orchestrator limits automatic policy execution to no more than 8 consecutive rounds (`MAX_AUTOMATIC_POLICY_ROUNDS = 8`). Once the limit is reached, subsequent proposals return to explicit human confirmation (`awaitingApproval: true`); policy auto-execution does not continue into another round.
+
 The policy check does not create a second approval gate or let a surface independently authorize actions.
 
 ## Audit

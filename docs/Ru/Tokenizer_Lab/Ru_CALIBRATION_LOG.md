@@ -64,11 +64,9 @@ GitHub Actions Tests #366 успешно завершился для докум�
 
 Результат лабораторного сравнения 343/343 с активным Ollama 0.32.6 runner нужно отделять от CI-диагностики против Mistral Common. Production prompt counter остаётся открытым: короткие явные System совпадают (29 и 25), длинный System отличается на +2 (206 против 204), многострочный User — на +7 (120 против 113), а fallback только с User намеренно отклоняется production counter. Лабораторный parity не разрешает менять production tokenizer и не означает включение реальной LLM.
 
-
 ### Текущая контрольная точка документации и CI — 23.12.2026
 
 Документационный коммит `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5` прошёл GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886): **664/664 на Windows и 664/664 на Ubuntu**, ошибок и пропусков нет. CI-диагностика исходного Tekken/Mistral Common на 343 сценариях также прошла 343/343 на обеих платформах. Это отдельная проверка от пользовательского сравнения 343/343 с активным Ollama runner. Расхождения production prompt counter остаются открытыми: +2 для длинного System и +7 для многострочного User. Лабораторная token-ID parity не закрывает этот рубеж подсчёта production prompt.
-
 
 ## Русская версия недостающих записей
 
@@ -209,7 +207,6 @@ GitHub Actions Tests #366 успешно завершился для докум�
 
 Расхождения production prompt counter оставались открытыми: +2 для fixture с длинным System и +7 для fixture с многострочным User. Лабораторный результат token-ID parity не закрывает контрольную точку production prompt counting.
 
-
 ### 2026-12-23 — Диагностика расхождений production prompt counter +2/+7
 
 Добавлен локальный скрипт `Tokenizer_Lab/diagnose_production_prompt_delta.py`. Он использует точные fixtures `long_system_plus_user` и `system_plus_multiline_user` из `diagnose_prompt_parity.py`, а также тот же pinned explicit-System renderer, что и `diagnose_ollama_token_id_parity.py`. До сравнения скрипт fail-closed проверяет Ollama `0.32.6` и SHA-256 Go template `24c6226aca35b16350187fb9125e7cb4e746795c78edd3cb1de45654c7e77181`.
@@ -222,7 +219,6 @@ GitHub Actions Tests #366 успешно завершился для докум�
 
 Предыдущая laboratory parity **343/343** остаётся proxy-результатом для проверенного корпуса, а не доказательством правильности production prompt counter. Наблюдаемые production deltas **+2** для длинного System и **+7** для многострочного User остаются открытыми. Production tokenizer и prompt-count logic не изменялись. Следующий шаг — локальный запуск пользователем; фактические результаты будут записаны отдельной записью после получения вывода.
 
-
 ### 2026-12-23 — Production countText read-only analysis
 
 - Добавлены парные RU/EN документы с анализом production pre-tokenization, Unicode handling, vocabulary-rank BPE priority, отсутствия whole-fragment lookup и отличий lab.
@@ -231,8 +227,7 @@ GitHub Actions Tests #366 успешно завершился для докум�
 - Добавлен offline chunk diagnostic \`Tokenizer_Lab/analyze_production_count_delta.py\`: line/lexical chunks, lab/production counts, first positive delta and context. Суммы chunk counts не равны обязательно whole-body count: chunk boundaries reset tokenization.
 - Причинный вклад priority source, whole-fragment lookup и pre-tokenizer segmentation пока гипотетический. Production tokenizer unchanged; prompt counter open; \`config/llm.json\` остаётся \`enabled: false\`.
 
-
-### 2026-12-23 — chunk localization complete; production spans unavailable
+### 2026-12-23 — локализация фрагментов завершена; production spans недоступны
 
 - Пользовательский локальный запуск `analyze_production_count_delta.py` завершился успешно. Для длинного System первая строка дала +3, вторая 0; лексические фрагменты — 0. Для многострочного User строки дали +1, +1, +1, +1, +2, 0, 0; сумма независимых строк +5, целое тело +7; лексические фрагменты — 0.
 - Проверен публичный интерфейс production tokenizer. `splitPreservingMatches` и `splitGpt2Custom` экспортируются как вспомогательные функции, но полного публичного метода, возвращающего результат всей последовательности pre-tokenization, нет. `#preTokenizerPatterns` и `#countPiece` приватны; `countText()` возвращает только количество.
@@ -240,13 +235,11 @@ GitHub Actions Tests #366 успешно завершился для докум�
 - Chunk boundaries влияют на измерение, но причина +2/+7 не доказана. Нельзя выбрать между различием segmentation и BPE merge priority без настоящих production spans.
 - Следующий шаг требует отдельного решения о диагностическом публичном интерфейсе spans (и, при необходимости, BPE для одной готовой части). Production tokenizer и `config/llm.json` не изменялись; `enabled: false`.
 
-
 ### 2026-12-23 — Lab-only BPE priority experiment опубликован; локальный запуск ожидается
 
 Добавлен `Tokenizer_Lab/experiment_bpe_priority.cjs`. Скрипт сравнивает два режима приоритета BPE на одинаковых Lab pre-tokenization-фрагментах: `merge-index` (обычный порядок Lab) и `vocab-rank` (ранг объединённого токена в словаре). В обоих режимах сохранены одна и та же проверка целого фрагмента и один набор допустимых merge-пар; меняется только числовой ключ приоритета. Проверка обычного режима против `TekkenBpeLab.countText()` встроена как контроль.
 
 Скрипт подготовлен, но ещё не запускался локально. Экспериментальные числа не записываются; выводы о вкладе источника приоритета не сделаны. Результаты остаются ожидающими локального запуска пользователем. Это лабораторное сравнение, не production spans и не production token IDs. Production tokenizer и его стандартное поведение не изменялись; `config/llm.json` остаётся `enabled: false`; расхождение prompt counter +2/+7 остаётся открытым.
-
 
 ### 2026-12-23 — измерен эксперимент BPE merge-priority; добавлен следующий lookup-тест
 
@@ -257,7 +250,6 @@ GitHub Actions Tests #366 успешно завершился для докум�
 Следующим изолированным фактором выбран whole-fragment vocabulary lookup. Добавлен отдельный скрипт `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs`: режимы `with-lookup` (обычное поведение Lab) и `without-lookup` (пропуск lookup перед byte-level BPE). Оба режима сохраняют один Lab pre-tokenizer, один набор merge candidates и приоритет `merge-index`; baseline `with-lookup` сравнивается с `TekkenBpeLab.countText()`. Скрипт опубликован, но локально ещё не запускался. Его численные результаты не записываются до пользовательского запуска.
 
 Эксперимент остаётся Lab-only: его количества не являются production spans или production token IDs. Pre-tokenization path остаётся отдельным кандидатом; причинность +2/+7 не считается установленной. Production tokenizer и стандартное поведение Lab не менялись; `config/llm.json` остаётся `enabled: false`.
-
 
 ### 2026-12-23 — измерен whole-fragment lookup; добавлен pre-tokenization comparison
 
@@ -307,7 +299,6 @@ GitHub Actions Tests #366 успешно завершился для докум�
 
 Production tokenizer и production prompt counter не изменялись. Исправление не выполнялось и не предлагается в рамках этой записи; оно требует отдельного явно согласованного шага. Production prompt counter остаётся открытой задачей до отдельного согласованного исправления. `config/llm.json` остаётся с `enabled: false`; настройки Ollama и `num_ctx` не менялись.
 
-
 ### 2026-12-23 — локальный span-by-span diff pre-tokenization
 
 Пользователь локально запустил `Tokenizer_Lab/experiment_span_diff.cjs`. Скрипт сравнил последовательности spans по индексам для пяти фрагментов. Зафиксированы следующие результаты:
@@ -340,13 +331,12 @@ Production tokenizer и production prompt counter не изменялись. И�
 
 Production tokenizer и production prompt counter не изменялись. Исправление не применялось; его реализация требует отдельного явно согласованного шага. Production prompt counter остаётся открытой задачей до отдельного согласованного исправления. `config/llm.json` остаётся с `enabled: false`; настройки Ollama и `num_ctx` не менялись.
 
+### 2026-12-24 — исправление production pre-tokenization и terminal-LF
 
-### 2026-12-24 — production pre-tokenization and terminal-LF fix
+Production \`countText()\` теперь использует закреплённый compatibility pattern Tekken из llama.cpp b10242 поверх представления с category collapse, повторяя алгоритм Lab: ASCII code points остаются без изменений; не-ASCII буквы, числа, combining marks и пробельные символы отображаются в односимвольные маркеры/классы перед применением compatibility regex. Исходные экспортированные helpers \`splitPreservingMatches()\` и \`splitGpt2Custom()\` остаются доступными, но больше не используются в production pipeline подсчёта.
 
-Production \`countText()\` now uses the pinned llama.cpp b10242 Tekken compatibility pattern over a category-collapsed representation, matching the Lab algorithm: ASCII code points remain unchanged; non-ASCII letters, numbers, combining marks, and whitespace are mapped to one-code-unit markers/classes before applying the compatibility regex. The original exported \`splitPreservingMatches()\` and \`splitGpt2Custom()\` helpers remain available, but are no longer the production counting pipeline.
+Процедура production BPE merge и приоритет vocabulary-rank не менялись. Результат Lab token-ID parity 343/343 по-прежнему характеризует кодировщик Lab, использующий закреплённые приоритеты индексов merge table; это изменение не утверждает, что production предоставляет или совпадает с token IDs Lab. Ранее измеренный эксперимент с источником приоритета показал одинаковые количества для обоих вариантов на пяти исследованных фрагментах, поэтому изменение BPE priority или whole-fragment lookup не вводилось.
 
-The production BPE merge procedure and vocabulary-rank priority are unchanged. Lab's 343/343 token-ID parity continues to describe the Lab encoder, which uses the pinned merge-table index priorities; this change does not claim that production exposes or matches Lab token IDs. The previously measured priority-source experiment showed equal counts for both variants on the five investigated fragments, so no BPE-priority change or whole-fragment lookup was introduced.
+Сборка prompt с явным System теперь добавляет единственный конечный LF, который выводит закреплённый шаблон Ollama. Путь fallback модели без System по-прежнему fail-closed.
 
-Explicit-System prompt assembly now adds the single terminal LF rendered by the pinned Ollama template. The no-System model-fallback path remains fail-closed.
-
-Regression coverage checks the localized fragments \`" —"\` and \`".\\n"\` against Lab \`countText()\`, plus all four controlled prompt fixtures: **29, 25, 204, and 113**. The production prompt counter is closed for the two previously failing fixtures (204/113) and the two short controls (29/25), subject to the pinned assets/runtime and these exact fixtures. Lab parity remains **343/343**; universal prompt or token-ID parity is not claimed. The real LLM remains disabled in \`config/llm.json\`; no Ollama settings or \`num_ctx\` values were changed.
+Регрессионное покрытие проверяет локализованные фрагменты \`" —"\` и \`".\\n"\` относительно Lab \`countText()\`, а также все четыре контролируемых prompt fixture: **29, 25, 204 и 113**. Production prompt counter закрывает два ранее не проходивших fixture (204/113) и два коротких контрольных fixture (29/25) в рамках закреплённых assets/runtime и именно этих входных данных. Lab parity остаётся **343/343**; универсальная prompt parity или token-ID parity не заявляется. Реальная LLM остаётся выключенной в \`config/llm.json\`; настройки Ollama и значения \`num_ctx\` не менялись.

@@ -1,3 +1,9 @@
+## 2026-12-24 — translated English prose in Russian docs and documented the round limit
+
+- Following the Latin-paragraph audit, translated all full English prose passages in `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md`, `docs/Ru/Ru_CHANGELOG_PREP.md`, and `docs/Ru/Tokenizer_Lab/Ru_CALIBRATION_LOG.md`. Technical identifiers, tables, links, and code fragments were preserved.
+- Added the implemented orchestrator limit to the paired RU/EN approval-policy ADRs: no more than 8 consecutive automatic policy rounds (`MAX_AUTOMATIC_POLICY_ROUNDS = 8`); after the limit is reached, proposals return to explicit human confirmation.
+- Documentation only; production code, tests, configuration, and workflows were not changed. **Stage 4 is not complete; Stage 5 remains deferred.**
+
 ## 2026-12-24 — added a Latin-dominance audit for Russian paragraphs
 
 - Added the read-only script `scripts/audit-ru-latin-paragraphs.js`. It walks `docs/Ru/**/*.md` and flags paragraphs where Latin letters outnumber Cyrillic letters.

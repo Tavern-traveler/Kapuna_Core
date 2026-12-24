@@ -1,3 +1,9 @@
+## 2026-12-24 — переведены англоязычные абзацы в русских документах и задокументирован лимит раундов
+
+- По результатам аудита латинских абзацев переведены все полноценные англоязычные прозаические фрагменты в `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md`, `docs/Ru/Ru_CHANGELOG_PREP.md` и `docs/Ru/Tokenizer_Lab/Ru_CALIBRATION_LOG.md`. Технические идентификаторы, таблицы, ссылки и кодовые фрагменты сохранены.
+- В парные RU/EN ADR о политике подтверждения добавлено реализованное ограничение orchestrator: не более 8 последовательных автоматических раундов политики (`MAX_AUTOMATIC_POLICY_ROUNDS = 8`); после достижения лимита предложения возвращаются на явное подтверждение человека.
+- Изменения только документационные; production code, тесты, конфигурация и workflow не менялись. **Stage 4 не завершён; Stage 5 остаётся отложенным.**
+
 ## 2026-12-24 — добавлен скрипт аудита латиницы в русских абзацах
 
 - Добавлен read-only скрипт `scripts/audit-ru-latin-paragraphs.js`: он обходит `docs/Ru/**/*.md` и отмечает абзацы, где латинских букв больше, чем кириллических.
@@ -95,12 +101,12 @@
 - Закоммиченный `config/llm.json` остаётся `enabled: false` (default provider `mock`, Ollama disabled). Production token-ID parity не доказана; Lab token-ID parity 343/343 не является production parity; универсальная prompt parity не заявляется.
 - Только документация: `src/**`, `testes/**`, `config/**` и `.github/workflows/**` не изменялись. Реализация требует отдельного согласования и решения оставшихся вопросов Stage 4 либо их явного документированного deferred/accepted-risk решения.
 
-## 2026-12-24 — Stage 7 controlled smoke test run locally; results recorded
+## 2026-12-24 — локально выполнена контролируемая проверка Stage 7; результаты записаны
 
-- Added paired RU/EN Stage 7 smoke-test results for the controlled local application-adapter path using Ollama 0.32.6 and `ministral-3:3b`, with `num_ctx=4096` unchanged.
-- Recorded PASS results for CLI startup, plain model dialogue, staged read-only `memory.recall`, explicit approval, read-only proposal rejection, memory-file hash verification, timeout (`timeoutMs=1`), and clean shutdown. The document records that the write-proposal attempt produced no proposal, that plain dialogue had no exact before/after memory hash comparison, and that timeout JSON initially needed a UTF-8 BOM removal.
-- Explicitly retained the limitations: no CLI request-scoped Ctrl+C cancellation, no proof of provider-side HTTP cancellation, no production token-ID parity, no universal prompt parity, no remote-provider test, and no GUI confirmation test. Lab token-ID parity 343/343 is not production parity.
-- Documentation only. No production code, tests, configuration, tokenizer assets, permissions, memory schema, or workflow changes. Enabled profiles remained outside the repository; committed `config/llm.json` remains `enabled: false`.
+- Добавлены парные RU/EN результаты проверки Stage 7 для контролируемого пути локального адаптера приложения с Ollama **0.32.6** и моделью `ministral-3:3b`; значение `num_ctx=4096` не менялось.
+- Зафиксированы результаты **PASS** для запуска CLI, обычного диалога с моделью, подготовленного read-only `memory.recall`, явного подтверждения, отклонения read-only предложения, проверки хешей файлов памяти, timeout (`timeoutMs=1`) и корректного завершения. В документе также отмечено, что попытка запроса на запись не создала предложения, для обычного диалога не было точного сравнения хешей памяти до и после, а JSON профиля timeout первоначально потребовал удаления UTF-8 BOM.
+- Явно сохранены ограничения: нет отмены активного запроса через Ctrl+C с привязкой к запросу CLI, нет доказательства отмены HTTP-запроса на стороне провайдера, нет production token-ID parity, нет универсальной prompt parity, не проверялись удалённый провайдер и GUI-подтверждение. Lab token-ID parity **343/343** не является production parity.
+- Только документация. Производственный код, тесты, конфигурация, tokenizer assets, разрешения, схема памяти и workflow не менялись. Включённые профили оставались вне репозитория; закоммиченный `config/llm.json` остаётся `enabled: false`.
 
 ## 2026-12-24 — подготовлен план Stage 7 smoke test для Ollama adapter
 
@@ -463,7 +469,6 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Проверка исходного Tekken/Mistral Common на 343 сценариях прошла 343/343 на обеих платформах.
 - Новая проверка документации прошла на обеих ОС: языковые блоки всех 21 файлов `*_RU_EN.md`, 23 справки `*_info.md`, а также одноязычные суффиксы `.ru.md` и `.en.md`.
 
-
 ## 2026-12-23 — миграция языковых деревьев документации и аудит ссылок
 
 - Завершена парная структура документации: русские файлы находятся в `docs/Ru/` и имеют префикс `Ru_`; английские пары — в `docs/En/` с префиксом `En_`. Относительная структура каталогов и имена файлов совпадают после удаления языкового префикса. Каждый документ содержит только свой язык.
@@ -480,7 +485,6 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Последний CI перед этой документационной фиксацией — [Tests #51289159765](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51289159765), точный HEAD `eb2226bf847f9f81fa21c8987ea52e8047456f3c`: **672/672 на Windows и 672/672 на Ubuntu**, Tekken token-ID parity **343/343** на обеих платформах.
 - Остаются явные ограничения: неизвестные блокировки и резервные копии не выбираются/не удаляются автоматически; hash-chain не является цифровой подписью; полная устойчивость к потере питания не заявляется, поскольку родительский каталог после rename отдельно не синхронизируется. Реальная потеря питания и сохранность метаданных каталога не моделировались.
 
-
 ## 2026-12-23 — озвучивание просроченных напоминаний
 
 - Добавлено безопасное включение просроченных напоминаний в обычный диалог: host-код читает WorkingMemoryStore только через permission-checked action `working-memory.list` с `actor: user`; при отказе или ошибке чтения поле напоминаний опускается, диалог продолжается.
@@ -488,7 +492,6 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Напоминания передаются отдельно от `activeWorkingMemory`; общий лимит ContextManager остаётся 12 000 символов. Системная инструкция разрешает Карине только сообщить о просроченном напоминании: не выполнять, не менять, не подтверждать его и не выдумывать содержание.
 - Создание, изменение и завершение напоминаний по-прежнему проходят через существующий механизм предложений и отдельного явного подтверждения. В этом изменении добавлены регрессионные проверки уже существующего approval-only поведения; сам approval gate не переписывался.
 - Изменения реализации и проверок предыдущего прохода: `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0`. Коррекция фильтра выполнена в `516e549`; GitHub Actions [Tests #761](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51318486111), Run ID `51318486111`, прошёл 680/680 на Windows и Ubuntu, token-ID parity 343/343. Документационный коммит манифестов `84c37ed` прошёл [Tests #762](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51319208529), Run ID `51319208529`, также 680/680 на обеих платформах.
-
 
 ## 2026-12-23 — Stage 3: сверка provenance и пилота vetted knowledge
 
@@ -498,19 +501,16 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Stage 3 закрыт в пределах инфраструктуры provenance и документированного пилотного каркаса. Схема MemoryStore v4 не менялась; embeddings, интернет, автоматические обновления и runtime-интеграция отложены.
 - DCO-оговорка: в пяти более ранних коммитах `87e8b97`, `0f1b96c`, `3f2ddb7`, `aec72e0` и `c3fd468` отсутствует trailer `Signed-off-by`. История не переписывалась. Начиная с `516e549`, DCO trailer добавляется через GitHub API с noreply-адресом; это не локальный `git commit -s` и не криптографическая подпись коммита.
 
-
 ## 2026-12-23 — CI документационной сверки Stage 3
 
 - Документационный коммит `9f1ab72883ef0690bebb04c832305f397aef9be4` прошёл GitHub Actions [Tests #768](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51338553158), Run ID `51338553158`: **692/692 на Windows и 692/692 на Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity **343/343** на обеих платформах.
 - Windows target-volume storage check прошёл. Изменения затрагивали только документацию; исходный код, тесты, конфигурация и workflow не менялись.
-
 
 ### 2026-12-23 — Read-only production countText analysis
 
 - Добавлены парный RU/EN анализ и локальный offline chunk diagnostic для двух проблемных prompt fixtures.
 - Уточнён breakdown: production prompt assembly считает пять framing tokens, но не добавляет terminal LF; прежняя оценка framing 4 была ошибочной. Конкретные причины +2/+7 ещё не доказаны.
 - Production tokenizer/runtime не менялись; prompt-counter issue остаётся открытым; LLM configuration остаётся disabled.
-
 
 ### 2026-12-23 — языковая корректировка анализа production countText()
 
@@ -519,26 +519,22 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - В ходе анализа также была выявлена и исправлена прежняя ошибка толкования: разница −1 относится к отсутствующему завершающему LF в production prompt assembly; число токенов обрамления одинаково — 5/5. Это уточнение сохранено без изменений.
 - Поскольку первый коммит анализа не прошёл языковую проверку, серия продолжена отдельным корректирующим коммитом перед обновлением манифеста. Production prompt counter остаётся открытым.
 
-
-## 2026-12-23 — Lab-only merge-priority result and whole-fragment lookup experiment
+## 2026-12-23 — результат эксперимента Lab-only по merge-priority и whole-fragment lookup
 
 - Зафиксирован пользовательский локальный результат: два запуска BPE priority experiment дали delta 0 на всех пяти фрагментах (188, 10, 13, 94, 162 в обоих режимах). Merge-priority source не объясняет расхождение на этих фрагментах при одинаковом whole-fragment lookup и Lab pre-tokenization.
 - Добавлен отдельный `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs` для сравнения Lab `with-lookup` / `without-lookup` с неизменными pre-tokenization, merge candidates и `merge-index` priority; baseline сверяется с `TekkenBpeLab.countText()`.
 - Новый lookup-эксперимент ожидает локального запуска пользователя; его числа не записывались. Изменений production-кода нет; `config/llm.json` остаётся `enabled: false`.
 
-
-## 2026-12-23 — corrective fix: whole-fragment lookup experiment fixtures
+## 2026-12-23 — корректирующее исправление fixture эксперимента whole-fragment lookup
 
 - Исправлены только строковые литералы переводов строк в `Tokenizer_Lab/experiment_whole_fragment_lookup.cjs`: long System, multiline User и извлечение первой строки теперь используют реальные символы LF при выполнении. Текст фикстур сверен с `diagnose_prompt_parity.py`; логика эксперимента, режимы, алгоритм подсчёта и результаты прежнего эксперимента не менялись.
 - План публикации расширен с двух до трёх коммитов: первоначальная публикация `f541826`, отдельный corrective commit с исправлением литералов и последующий manifest-only commit. История не переписывалась; force-push не выполнялся. Это процедурное отклонение зафиксировано отдельно, по аналогии с предыдущими корректирующими последовательностями.
 - Новый whole-fragment lookup эксперимент по-прежнему ожидает локального запуска пользователя; численные результаты не добавлялись. Production-код и конфигурация не изменялись.
 
-
 ## 2026-12-23 — исправление языкового доминирования манифеста контрольной точки
 
 - Исправлено преобладание кириллицы в `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md`, выявленное проверкой `documentation-bilingual.test.js` (проверка № 105).
 - Изменено только языковое оформление русского текста; техническое содержание, числовые значения, хеши, перечни коммитов, результаты CI и выводы сохранены без изменений. Производственный код не менялся.
-
 
 ## 2026-12-23 — измерен whole-fragment lookup; добавлен pre-tokenization experiment
 
@@ -557,14 +553,12 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Отсутствующий terminal LF в production prompt assembly — отдельный, уже известный фактор **−1 на полном prompt**, не относящийся к body fragments. Более раннее значение **165** для первой строки long System и текущее **164** отмечены как наблюдение возможной разницы границы chunk (LF включён/исключён); для текущего запуска записано 164.
 - Production tokenizer и counter не менялись; исправление не применялось и требует отдельного согласования. Production prompt counter остаётся открытым до такого исправления. `config/llm.json` остаётся `enabled: false`; настройки Ollama и `num_ctx` не менялись.
 
-
 ## 2026-12-23 — записан локальный результат span-by-span pre-tokenization diff
 
 - Зафиксированы пять результатов span-diff: полный long System — 109/106 spans, первый diff index 1; полный multiline System — 9/8, index 1; первая строка long System — 92/90, index 1; полный multiline User — 61/58, index 9; полный long User — 6/6, последовательности идентичны.
 - Локализованы конкретные границы: production-side composition разделяет `" —"` на `" "` + `"—"`, а `".\\n"` на `"."` + `"\\n"`; Lab compatibility + category collapse сохраняет эти пары вместе. На измеренных fixtures это объясняет body delta +3 для long System и +7 для multiline User.
 - Production-side spans — композиция экспортированных helpers и source-verified private regex stages, не публичный production spans API; Lab spans не являются production spans или production token IDs. Предыдущее наблюдение 165 против 164 для первой строки long System сохранено как различие chunk-подсчёта, не меняющее вывод.
 - Production tokenizer не изменён; исправление не применялось и требует отдельного согласования. Production prompt counter остаётся открытым. `config/llm.json` остаётся `enabled: false`; настройки Ollama и `num_ctx` не менялись.
-
 
 ## 2026-12-24 — исправлен production tokenizer и terminal LF
 

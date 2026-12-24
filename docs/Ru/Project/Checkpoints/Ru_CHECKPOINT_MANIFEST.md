@@ -102,56 +102,56 @@
 
 ### 2026-12-24 — Stage 5 multi-task planner design ADR recorded
 
-- **COMMIT 1:** `8c17f15cbefa378c54ac5f3e3dfc1da47a641e90`. Added paired design-only planner ADRs, updated the bilingual roadmap, and reconciled the Stage 7 status with the controlled local Ollama adapter smoke test. Documentation only; Stage 5 implementation remains deferred and Stage 5 is not complete.
-- Exact-head GitHub Actions **Tests #809**, real Run ID **`51510139437`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51510139437), tested COMMIT 1 HEAD `8c17f15cbefa378c54ac5f3e3dfc1da47a641e90` — **success**.
-- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage replacement passed.
-- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows-only target-volume storage replacement was skipped as platform-specific.
-- Native compatibility-regex diagnostic reported **308 exact cases and 35 mismatches** on each platform. Its exit code was 1, but the step is informational and configured with `continue-on-error: true`; both jobs and the workflow succeeded.
-- ADR and roadmap explicitly retain the design-only boundary: no planner, parallel execution, multi-agent orchestration, auto-retry, or GUI plan preview was implemented. The committed `config/llm.json` remains `enabled: false`; production token-ID parity is not proven, and universal prompt parity is not claimed.
-- DCO trailer is present on COMMIT 1. It was added through the GitHub API (web operation), not by local `git commit -s`.
+- **COMMIT 1:** `8c17f15cbefa378c54ac5f3e3dfc1da47a641e90`. Добавлены парные ADR с проектным решением по планировщику, обновлена двуязычная дорожная карта, а статус Stage 7 согласован с результатами контролируемой локальной проверки адаптера Ollama. Только документация; реализация Stage 5 по-прежнему отложена, Stage 5 не завершён.
+- Точный HEAD проверен GitHub Actions **Tests #809**, реальный Run ID **`51510139437`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51510139437): проверен HEAD COMMIT 1 `8c17f15cbefa378c54ac5f3e3dfc1da47a641e90` — **успешно**.
+- Windows / Node.js 22: **702/702 теста, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows пройдена.
+- Ubuntu / Node.js 22: **702/702 теста, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows пропущена как специфичная для этой платформы.
+- Нативная диагностика compatibility-regex сообщила **308 точных случаев и 35 несовпадений** на каждой платформе. Её код завершения был 1, но шаг носит информационный характер и настроен с `continue-on-error: true`; обе задачи и workflow завершились успешно.
+- ADR и дорожная карта явно сохраняют границу проектного решения: планировщик, параллельное исполнение, multi-agent orchestration, auto-retry и предварительный просмотр плана в GUI не реализованы. Закоммиченный `config/llm.json` остаётся `enabled: false`; production token-ID parity не доказана, универсальная prompt parity не заявляется.
+- DCO trailer присутствует в COMMIT 1. Он добавлен через GitHub API (веб-операция), а не локальной командой `git commit -s`.
 
-### 2026-12-24 — Stage 7 controlled Ollama adapter smoke test results recorded
+### 2026-12-24 — записаны результаты контролируемой проверки адаптера Ollama на Stage 7
 
-- **COMMIT 1:** `e20307871944fcf54a87e21977d243dde3562d64`. Added paired RU/EN measured smoke-test results and updated the paired LLM readiness reports and preparation changelogs. Documentation only.
-- The user ran the controlled local application-adapter smoke test on Windows at prior HEAD `2986ec4ced73786f234501dc51914806162cc182`, using Ollama **0.32.6**, model `ministral-3:3b`, and unchanged `num_ctx=4096`. Enabled profiles were outside the repository. The test covered CLI launch, real plain dialogue, staged read-only `memory.recall`, explicit approval, read-only proposal rejection, memory-file hashes, timeout (`timeoutMs=1`), and clean shutdown.
-- The results document records the limitations: no exact before/after memory hash comparison for plain dialogue; the attempted write request produced no write proposal, so write-action rejection was not tested; CLI Ctrl+C does not cancel an active request via AbortSignal; provider-side HTTP cancellation is unproven; no remote provider or GUI confirmation was tested. Production token-ID parity and universal prompt parity are not claimed. Lab token-ID parity is a separate **343/343** result.
-- The initial timeout-profile launch failed because PowerShell wrote a UTF-8 BOM. Rewriting the temporary JSON as UTF-8 without BOM allowed the profile to load and the timeout test to pass. The committed `config/llm.json` remains `enabled: false`, `defaultProvider: "mock"`, and `providers.ollama.enabled: false`.
-- Exact-head GitHub Actions **Tests #806**, real Run ID **`51506061956`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51506061956), tested COMMIT 1 HEAD `e20307871944fcf54a87e21977d243dde3562d64` — **success**.
-- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage replacement passed.
-- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows-only target-volume storage replacement was skipped as platform-specific.
-- Native compatibility-regex diagnostic reported **35 mismatches** on each platform (308 exact cases). Its step is informational and configured with `continue-on-error: true`; both jobs and the workflow succeeded.
-- No production code, tests, configuration, tokenizer assets, permissions, memory schema, Ollama settings, `num_ctx`, or workflow was changed. The live model was enabled only through temporary profiles outside the repository; the committed real-LLM configuration remains disabled.
-- **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1, exact-head CI #806, and its results.
-- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web-operations, not local `git commit -s` commands.
+- **COMMIT 1:** `e20307871944fcf54a87e21977d243dde3562d64`. Добавлены парные RU/EN результаты измеренной проверки и обновлены парные отчёты готовности LLM и подготовительные changelog. Только документация.
+- Пользователь выполнил контролируемую локальную проверку адаптера приложения в Windows на предыдущем HEAD `2986ec4ced73786f234501dc51914806162cc182`, используя Ollama **0.32.6**, модель `ministral-3:3b` и неизменённый `num_ctx=4096`. Включённые профили находились вне репозитория. Проверка охватывала запуск CLI, обычный диалог с моделью, подготовленное read-only предложение `memory.recall`, явное подтверждение, отклонение read-only предложения, хеши файлов памяти, timeout (`timeoutMs=1`) и корректное завершение.
+- В записи о результатах сохранены ограничения: для обычного диалога нет точного сравнения хешей памяти до и после; попытка запроса на запись не создала предложения, поэтому отклонение write-действия не проверялось; Ctrl+C в CLI не отменяет активный запрос через AbortSignal; отмена HTTP-запроса на стороне провайдера не доказана; удалённый провайдер и GUI-подтверждение не проверялись. Production token-ID parity и универсальная prompt parity не заявляются. Lab token-ID parity — отдельный результат **343/343**.
+- Первоначальный запуск профиля timeout завершился ошибкой из-за UTF-8 BOM, добавленного PowerShell. Повторная запись временного JSON в UTF-8 без BOM позволила загрузить профиль и успешно выполнить проверку timeout. Закоммиченный `config/llm.json` остаётся `enabled: false`, `defaultProvider: "mock"` и `providers.ollama.enabled: false`.
+- Точный HEAD проверен GitHub Actions **Tests #806**, реальный Run ID **`51506061956`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51506061956): проверен HEAD COMMIT 1 `e20307871944fcf54a87e21977d243dde3562d64` — **успешно**.
+- Windows / Node.js 22: **702/702 теста, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows пройдена.
+- Ubuntu / Node.js 22: **702/702 теста, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows пропущена как специфичная для этой платформы.
+- Нативная диагностика compatibility-regex сообщила **35 несовпадений** на каждой платформе (**308 точных случаев**). Её шаг информационный и настроен с `continue-on-error: true`; обе задачи и workflow завершились успешно.
+- Производственный код, тесты, конфигурация, tokenizer assets, разрешения, схема памяти, настройки Ollama, `num_ctx` и workflow не менялись. Рабочая модель была включена только через временные профили вне репозитория; закоммиченная конфигурация реальной LLM остаётся выключенной.
+- **COMMIT 2 (этот коммит):** изменены только парные RU/EN манифесты контрольных точек, чтобы записать COMMIT 1, CI #806 для точного HEAD и его результаты.
+- DCO trailers для COMMIT 1 и COMMIT 2 добавлены через веб-операции GitHub API, а не локальными командами `git commit -s`.
 
 ### 2026-12-24 — Stage 7 Ollama adapter smoke test plan, COMMIT 1 CI
 
-- **COMMIT 1:** `58d571eabc4286d5dfc05847dbd1a7646adce4b1`. Added paired RU/EN application-path smoke test plan and PowerShell run instructions; updated paired RU/EN changelogs. Documentation only.
-- The plan covers plain dialogue, one read-only `memory.recall` proposal with explicit approval, rejection, no execution without approval, and timeout. It defines preconditions, pass/fail criteria, evidence capture, and revert steps. The live smoke test has **not** been run; this commit records no live result.
-- The temporary Ollama profile is to be created outside the repository and passed through `--llm-config`. The committed `config/llm.json` was verified on this HEAD to remain `enabled: false`, `defaultProvider: "mock"`, and `providers.ollama.enabled: false`.
-- The plan records that CLI Ctrl+C closes readline but does not abort an active request via AbortSignal. Timeout is included in the smoke plan; request-scoped CLI cancellation is not claimed as supported. `num_ctx=4096` and Ollama settings are not to be changed.
-- Exact-head GitHub Actions **Tests #804**, real Run ID **`51491596923`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51491596923), tested COMMIT 1 HEAD `58d571eabc4286d5dfc05847dbd1a7646adce4b1` — **success**.
-- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage replacement passed.
-- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows-only target-volume storage replacement was skipped as platform-specific.
-- Native compatibility-regex diagnostic reported **35 mismatches** on each platform (308 exact cases). Its step is informational and configured with `continue-on-error: true`; both jobs and the workflow succeeded.
-- The 343/343 result is the Lab token-ID diagnostic, not production token-ID parity. The four known production prompt-count fixtures remain bounded evidence only; no universal prompt parity is claimed.
-- No production code, tokenizer, permissions, memory schema, `config/llm.json`, Ollama settings, `num_ctx`, or workflow was changed. The enabled temporary profile was not committed.
-- **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1, exact-head CI #804, and its results.
-- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web-operations, not local `git commit -s` commands.
+- **COMMIT 1:** `58d571eabc4286d5dfc05847dbd1a7646adce4b1`. Добавлены парные RU/EN план проверки пути приложения и инструкции запуска в PowerShell; обновлены парные RU/EN changelog. Только документация.
+- План охватывает обычный диалог, одно read-only предложение `memory.recall` с явным подтверждением, отклонение предложения, запрет исполнения без подтверждения и timeout. В нём определены предварительные условия, критерии успеха/неуспеха, сбор доказательств и шаги отката. Живая проверка ещё **не выполнялась**; этот коммит не фиксирует результатов реального запуска.
+- Временный профиль Ollama должен создаваться вне репозитория и передаваться через `--llm-config`. На этом HEAD проверено, что закоммиченный `config/llm.json` остаётся `enabled: false`, `defaultProvider: "mock"` и `providers.ollama.enabled: false`.
+- В плане отмечено ограничение CLI: Ctrl+C закрывает readline, но не прерывает активный запрос через AbortSignal. Timeout включён в план проверки; поддержка отмены запроса со стороны CLI не заявляется. `num_ctx=4096` и настройки Ollama не должны изменяться.
+- Точный HEAD проверен GitHub Actions **Tests #804**, реальный Run ID **`51491596923`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51491596923): проверен HEAD COMMIT 1 `58d571eabc4286d5dfc05847dbd1a7646adce4b1` — **успешно**.
+- Windows / Node.js 22: **702/702 теста, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows пройдена.
+- Ubuntu / Node.js 22: **702/702 теста, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows пропущена как специфичная для этой платформы.
+- Нативная диагностика compatibility-regex сообщила **35 несовпадений** на каждой платформе (**308 точных случаев**). Её шаг информационный и настроен с `continue-on-error: true`; обе задачи и workflow завершились успешно.
+- Результат **343/343** относится к Lab-диагностике token-ID, а не к production token-ID parity. Четыре известных fixture для production prompt count — ограниченные свидетельства; универсальная prompt parity не заявляется.
+- Производственный код, tokenizer, разрешения, схема памяти, `config/llm.json`, настройки Ollama, `num_ctx` и workflow не менялись. Включённый временный профиль не добавлялся в Git.
+- **COMMIT 2 (этот коммит):** изменены только парные RU/EN манифесты контрольных точек, чтобы записать COMMIT 1, CI #804 для точного HEAD и его результаты.
+- DCO trailers для COMMIT 1 и COMMIT 2 добавлены через веб-операции GitHub API, а не локальными командами `git commit -s`.
 
-### 2026-12-23 — Lab-only span-by-span pre-tokenization diff, COMMIT 1 CI
+### 2026-12-23 — лабораторное сравнение pre-tokenization spans поэлементно, CI для COMMIT 1
 
-- **COMMIT 1:** `46654e6fb4b374695fb1c8b054c924ff2420468f`. Changed only `Tokenizer_Lab/experiment_span_diff.cjs` and the paired RU/EN changelogs. The script compares, by index, the five fixture span lists from the exported-production-helper composition and from the Lab compatibility-pattern + category-collapse path. It prints list lengths, the first differing index, and the previous/current/next span text; identical lists are reported explicitly.
-- Production-side diagnostic spans are composed from exported `splitPreservingMatches()` and `splitGpt2Custom()` plus source-verified private regex stages. There is no public full-pipeline production spans API; these must not be described as direct production spans. Lab spans are diagnostic output, not production spans or token IDs.
-- The span-diff script has **not** been run locally by the user. No new span-diff numbers and no specific differing rule are recorded. The cause of the body count delta is confirmed at the pre-tokenization level for the previously measured fragments, but the particular rule/segment causing it is not yet localized. Local span-diff output is pending.
-- Exact-head GitHub Actions **Tests #798**, real Run ID **`51407557601`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51407557601), tested COMMIT 1 HEAD `46654e6fb4b374695fb1c8b054c924ff2420468f` — **success**.
-- Windows / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; token-ID parity **343/343**; Windows target-volume storage replacement passed.
-- Ubuntu / Node.js 22: **700/700 tests, 0 failures, 0 skipped**; token-ID parity **343/343**; the Windows-only storage replacement check was skipped as platform-specific.
-- Native compatibility-regex diagnostic reported **35 mismatches** on each platform. This is informational and configured with `continue-on-error: true`; both jobs and the workflow succeeded. The span-diff script itself is a user-run local diagnostic and was not executed by this CI run.
-- Pre-tokenization remains the confirmed cause of the body delta in the tested fragments; merge priority and whole-fragment lookup were excluded as standalone explanations by the earlier measured experiments. The specific differing pre-tokenization rule is still unknown.
-- No production tokenizer, prompt counter, prompt assembly, workflow, or runtime behavior was changed. No fix was applied; a fix requires separate explicit agreement. The production prompt counter remains open. The missing terminal LF remains a separate known full-prompt factor. `config/llm.json` was verified to remain `enabled: false`; Ollama settings and `num_ctx` were not changed.
-- **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1, exact-head CI #798, and its results.
-- The DCO trailer for COMMIT 1 and this COMMIT 2 was added through GitHub API web-operations, not local `git commit -s` commands.
+- **COMMIT 1:** `46654e6fb4b374695fb1c8b054c924ff2420468f`. Изменены только `Tokenizer_Lab/experiment_span_diff.cjs` и парные RU/EN changelog. Скрипт сравнивает по индексам пять списков fixture spans, полученных композицией экспортированных production helpers и путём Lab compatibility-pattern + category-collapse. Он выводит длины списков, первый различающийся индекс и текст предыдущего, текущего и следующего spans; идентичные списки явно отмечаются.
+- Диагностические spans со стороны production составляются из экспортированных `splitPreservingMatches()` и `splitGpt2Custom()`, а также regex-стадий, сверенных с исходным кодом. Публичного production API для spans всего pipeline нет; эти результаты нельзя описывать как прямые production spans. Spans Lab — диагностический вывод, а не production spans или token IDs.
+- Пользователь **ещё не запускал** скрипт span-diff локально. Новые значения span-diff и конкретное различающееся правило не записываются. Причина body count delta подтверждена на уровне pre-tokenization для ранее измеренных фрагментов, но конкретное правило/сегмент пока не локализованы. Ожидается локальный вывод пользователя.
+- Точный HEAD проверен GitHub Actions **Tests #798**, реальный Run ID **`51407557601`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51407557601): проверен HEAD COMMIT 1 `46654e6fb4b374695fb1c8b054c924ff2420468f` — **успешно**.
+- Windows / Node.js 22: **700/700 тестов, 0 ошибок, 0 пропусков**; token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows пройдена.
+- Ubuntu / Node.js 22: **700/700 тестов, 0 ошибок, 0 пропусков**; token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows пропущена как специфичная для этой платформы.
+- Нативная диагностика compatibility-regex сообщила **35 несовпадений** на каждой платформе. Она информационная и настроена с `continue-on-error: true`; обе задачи и workflow завершились успешно. Сам скрипт span-diff — локальная диагностика пользователя, он не запускался в этом CI.
+- Pre-tokenization остаётся подтверждённой причиной body delta в проверенных фрагментах; merge priority и whole-fragment lookup были исключены как самостоятельные объяснения предыдущими измеренными экспериментами. Конкретное различающееся правило pre-tokenization пока неизвестно.
+- Производственный tokenizer, prompt counter, prompt assembly, workflow и поведение runtime не менялись. Исправление не применялось; для него требуется отдельное явное согласование. Задача production prompt counter остаётся открытой. Отсутствующий terminal LF остаётся отдельным известным фактором полного prompt. Проверено, что `config/llm.json` остаётся `enabled: false`; настройки Ollama и `num_ctx` не менялись.
+- **COMMIT 2 (этот коммит):** изменены только парные RU/EN манифесты контрольных точек, чтобы записать COMMIT 1, CI #798 для точного HEAD и его результаты.
+- DCO trailer для COMMIT 1 и этого COMMIT 2 добавлен через веб-операции GitHub API, а не локальной командой `git commit -s`.
 
 # Манифест контрольной точки
 
@@ -280,7 +280,6 @@
 - COMMIT 1 затронул только документацию. Исходный код, тесты, конфигурация, tokenizer, approval gate, permission manager, registries и файлы workflow не менялись. Локальный `npm test` в рамках удалённой операции не запускался.
 - DCO `Signed-off-by` добавлен в сообщение коммита через веб-операцию GitHub API; это не локальная команда `git commit -s`.
 
-
 ### 2026-12-23 — сверка PROJECT_STATUS (COMMIT 1)
 
 - COMMIT 1: `bc534d99665219de6e396e2f90c5f9f06de2b665` (родитель `77c4a435a442bebb17a4251770cb2edad907edd0`); коммит опубликован непосредственно в `main`. Изменены ровно четыре документа: RU/EN Project Status и RU/EN Changelog Prep.
@@ -290,7 +289,6 @@
 - Сравнение C++ std::regex носит информационный характер и настроено с `continue-on-error`; процесс вернул код завершения 1 на обеих платформах, при этом шаг и обе задачи завершились успешно. Эта диагностика не представлена как пройденная проверка совпадения.
 - COMMIT 1 изменил только документацию. Файлы `src/**`, `testes/**`, `config/**`, `.github/workflows/*`, runtime-логика и tokenizer не менялись. Локальный `npm test` в ходе удалённой операции GitHub API не запускался.
 - DCO trailer `Signed-off-by` добавлен в сообщение коммита через веб-операцию GitHub API; это не локальная команда `git commit -s`.
-
 
 ### 2026-12-23 — анализ расхождения production countText(), три коммита
 
@@ -305,8 +303,6 @@
 - Конкретные причины превышения на отдельных фрагментах ещё не доказаны. Идентификаторы Lab — проверенный proxy для Ollama, не production token IDs. \`config/llm.json\` остаётся \`enabled: false\`.
 - Последовательность из трёх коммитов (первый анализ → языковая корректировка → манифест) отличается от исходного двухкоммитного плана из-за обязательного исправления, выявленного CI.
 - DCO trailer в COMMIT 1 и корректирующем COMMIT 3 добавлен через GitHub API web-operation, а не локальный \`git commit -s\`. Trailer этого манифестного коммита также будет добавлен тем же способом.
-
-
 
 ### 2026-12-23 — аудит доступа к production pre-tokenization spans (COMMIT 1)
 
@@ -325,7 +321,6 @@
 - **COMMIT 2 (этот коммит):** изменены только RU/EN checkpoint manifests; он фиксирует COMMIT 1, точный CI run и то, что причина расхождения пока не установлена.
 - DCO trailer этого коммита добавлен через GitHub API web-operation, не локальный `git commit -s`.
 
-
 ### 2026-12-23 — публикация лабораторного эксперимента приоритета BPE (COMMIT 1)
 
 - **COMMIT 1:** `811c85e78b9e8d5c65155f3268e19aeb110a5ee1`, родитель `9c9a330a6304faed587c6f3fd860e1094482ced6`; опубликован непосредственно в `main`. Изменено ровно пять файлов: новый `Tokenizer_Lab/experiment_bpe_priority.cjs`, парные RU/EN журналы калибровки и парные RU/EN журналы изменений.
@@ -337,7 +332,6 @@
 - Production tokenizer, runtime, конфигурация, workflow и настройки Ollama не менялись. На этом HEAD проверено, что `config/llm.json` остаётся с `enabled: false`. Расхождение prompt-counter +2/+7 остаётся открытым до локального эксперимента пользователя.
 - DCO trailer для COMMIT 1 добавлен через веб-операцию GitHub API, а не локальную команду `git commit -s`.
 
-
 ### 2026-12-23 — контрольная точка публикации корректирующего эксперимента whole-fragment lookup (COMMIT 1 → исправление → манифест)
 
 - **Первоначальный COMMIT 1:** `f541826191addfa20c7fe653a42c4b34b1058ed5`; опубликован непосредственно в `main`. Он добавил лабораторный эксперимент whole-fragment lookup и зафиксировал ранее полученный пользователем отрицательный результат эксперимента приоритета слияния. GitHub Actions **Tests #789**, Run ID **`51394142898`**, точный HEAD `f541826191addfa20c7fe653a42c4b34b1058ed5` — **успешно**: Windows **700/700**, 0 ошибок, 0 пропусков; Ubuntu **700/700**, 0 ошибок, 0 пропусков; исходное совпадение Tekken token-ID **343/343** на обеих платформах. Проверка замены файлов в Windows прошла; проверка только для Windows в Ubuntu пропущена.
@@ -347,7 +341,6 @@
 - Ранее выполненный пользователем эксперимент приоритета BPE остаётся зафиксированным как ограниченный отрицательный результат: delta 0 на всех пяти проверенных фрагментах Lab; один только источник приоритета слияния не объяснил расхождение на этих фрагментах. Скрипт эксперимента whole-fragment lookup теперь исправлен, но всё ещё **ожидает локального запуска пользователем**. Численные результаты этого эксперимента не записывались; CI его не запускает. Доказанная причина пока не установлена.
 - Production tokenizer, runtime, тесты, workflow, конфигурация и настройки Ollama не менялись. `config/llm.json` по-прежнему содержит `enabled: false`.
 - DCO trailers для первоначальной публикации, корректирующего COMMIT 3 и этого коммита манифеста добавлены через веб-операции GitHub API, а не локальные операции `git commit -s` и не криптографические подписи коммитов.
-
 
 ### 2026-12-23 — исправление языкового доминирования в манифесте контрольных точек (COMMIT 5 → COMMIT 6)
 
@@ -362,8 +355,7 @@
 - Производственный tokenizer, runtime, тесты, workflow и конфигурация не менялись. `config/llm.json` остаётся с `enabled: false`.
 - DCO trailer для COMMIT 5 и COMMIT 6 добавлен через веб-операцию GitHub API, а не локальную команду `git commit -s`.
 
-
-### 2026-12-23 — pre-tokenization comparison Lab checkpoint (COMMIT 1)
+### 2026-12-23 — контрольная точка лабораторного сравнения pre-tokenization (COMMIT 1)
 
 - **COMMIT 1:** `2dd86e0cccdf4fb96ff0e9db18f3406cdff43e3f`, опубликован непосредственно в `main`. Изменены ровно пять файлов: новый Lab-скрипт `Tokenizer_Lab/experiment_pretokenization_compare.cjs`, парные RU/EN calibration logs и парные RU/EN changelogs.
 - Зафиксирован пользовательский отрицательный результат whole-fragment lookup: delta 0 на пяти фрагментах (188/188, 10/10, 13/13, 94/94, 162/162). Ранее измеренный merge-priority experiment также дал delta 0 на тех же пяти фрагментах. Эти два фактора не объясняют наблюдения как самостоятельные причины в условиях проведённых экспериментов; универсального вывода для всех входов нет.
@@ -390,7 +382,6 @@
 - **COMMIT 2 (этот коммит):** изменены только парные RU/EN checkpoint manifests, чтобы зафиксировать COMMIT 1 и его точный CI #796 / Run ID / результаты.
 - DCO trailer добавлен через веб-операцию GitHub API, а не локальную команду `git commit -s`.
 
-
 ## 2026-12-23 — измеренный span-diff: локализовано различие pre-tokenization (COMMIT 1 checkpoint)
 
 - **COMMIT 1:** `6918f3c6381814f9461336fed6aef9950491999f`, опубликован непосредственно в `main`. Обновлены только парные журналы калибровки и changelog RU/EN.
@@ -405,17 +396,16 @@
 - Production tokenizer, prompt counter, runtime, тесты, workflow и конфигурация не изменялись. `config/llm.json` остаётся `enabled: false`; настройки Ollama и `num_ctx` не менялись.
 - DCO trailer для COMMIT 1 и COMMIT 2 добавлен через GitHub API web-operation, а не локальными командами `git commit -s`.
 
+## 2026-12-24 — исправление production tokenizer: pre-tokenization и terminal LF (COMMIT 1)
 
-## 2026-12-24 — production tokenizer pre-tokenization and terminal-LF fix (COMMIT 1)
-
-- **COMMIT 1:** \`94a2168fa1d8af79a1caf66b7539b80769804725\`, published directly to \`main\`. Changed exactly six files: production tokenizer, its production tests, paired RU/EN calibration logs, and paired RU/EN changelogs.
-- Production \`countText()\` now uses the pinned llama.cpp b10242 Tekken compatibility pattern with category collapse. The exported \`splitPreservingMatches()\` and \`splitGpt2Custom()\` helpers remain exported; they are no longer the production counting pipeline. Explicit-System prompt assembly adds the single terminal LF emitted by the Ollama template. The no-System fallback remains fail-closed.
-- Regression tests assert equality with Lab \`countText()\` for \`" —"\` and \`".\\n"\`, and exact production prompt counts **29**, **25**, **204**, and **113** for the four pinned fixtures. Both new regression tests passed.
-- Exact-head GitHub Actions **Tests #802**, real Run ID **\`51488412521\`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51488412521), tested exact COMMIT 1 HEAD \`94a2168fa1d8af79a1caf66b7539b80769804725\` — **success**.
-- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage replacement passed.
-- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows-only target-volume storage replacement was skipped as platform-specific.
-- The native compatibility-regex diagnostic reported **35 mismatches** on each platform and exited with code 1. Its workflow step is configured with \`continue-on-error: true\`; this is informational and did not fail either job or the workflow.
-- Local \`npm ci\` / \`npm test\` were not run from the GitHub API web-operation. GitHub Actions installed dependencies and executed the full suite on both platforms. This is CI evidence, not a local workstation run.
-- Lab's 343/343 result remains the Lab encoder's token-ID parity, not a claim that production exposes matching token IDs. Production BPE vocabulary-rank priority and whole-fragment lookup were unchanged; the bounded prompt-count result does not establish universal parity.
-- \`config/llm.json\` remains \`enabled: false\`. No \`Tokenizer_Lab/*\`, workflow, Ollama settings, or \`num_ctx\` values were changed.
-- DCO trailer for COMMIT 1 was added through a GitHub API web-operation, not a local \`git commit -s\` command.
+- **COMMIT 1:** \`94a2168fa1d8af79a1caf66b7539b80769804725\`, опубликован напрямую в \`main\`. Изменены ровно шесть файлов: production tokenizer, его production-тесты, парные RU/EN журналы калибровки и парные RU/EN changelog.
+- Production \`countText()\` теперь использует закреплённый compatibility pattern Tekken из llama.cpp b10242 с category collapse. Экспортированные helpers \`splitPreservingMatches()\` и \`splitGpt2Custom()\` остаются доступными, но больше не являются production-путём подсчёта. Сборка prompt с явным System добавляет единственный конечный LF, который выдаёт шаблон Ollama. Путь fallback без System по-прежнему fail-closed.
+- Регрессионные тесты проверяют равенство с Lab \`countText()\` для фрагментов \`" —"\` и \`".\\n"\`, а также точные production prompt counts **29**, **25**, **204** и **113** для четырёх закреплённых fixture. Оба новых регрессионных теста прошли.
+- Точный HEAD проверен GitHub Actions **Tests #802**, реальный Run ID **\`51488412521\`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51488412521): точный HEAD COMMIT 1 \`94a2168fa1d8af79a1caf66b7539b80769804725\` — **успешно**.
+- Windows / Node.js 22: **702/702 теста, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows пройдена.
+- Ubuntu / Node.js 22: **702/702 теста, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**; проверка замены хранилища на целевом томе Windows пропущена как специфичная для этой платформы.
+- Нативная диагностика compatibility-regex сообщила **35 несовпадений** на каждой платформе и завершилась с кодом 1. Шаг workflow настроен с \`continue-on-error: true\`; это информационный результат, он не привёл к провалу ни одной задачи или workflow.
+- Локальные \`npm ci\` / \`npm test\` не запускались в рамках веб-операции GitHub API. GitHub Actions установил зависимости и выполнил полный набор тестов на обеих платформах. Это свидетельство CI, а не локального запуска на рабочей станции.
+- Результат Lab **343/343** по-прежнему относится к token-ID parity кодировщика Lab и не означает, что production предоставляет совпадающие token IDs. Production BPE vocabulary-rank priority и whole-fragment lookup не менялись; ограниченный результат prompt count не устанавливает универсальную parity.
+- \`config/llm.json\` остаётся \`enabled: false\`. Файлы \`Tokenizer_Lab/*\`, workflow, настройки Ollama и значения \`num_ctx\` не менялись.
+- DCO trailer для COMMIT 1 добавлен через веб-операцию GitHub API, а не локальной командой \`git commit -s\`.
