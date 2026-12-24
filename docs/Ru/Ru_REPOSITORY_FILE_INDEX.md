@@ -296,3 +296,6 @@ GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - `testes/planner-plan-representation.test.js` — проверяет структуру плана, статусы, зависимости, циклы, JSON-совместимость и отсутствие исполнения.
 - `src/planner/plan-preview.js` — проверяет план и создаёт неизменяемый dry-run preview с детерминированным текстовым formatter; не запрашивает approval и не выполняет действия.
 - `testes/planner-plan-preview.test.js` — проверяет порядок и отображение preview, неизменность плана, отсутствие исполнения и обработку некорректного ввода.
+
+- `src/planner/plan-executor.js` — выполняет план строго последовательно через существующие ActionRegistry и approval gate; готовит одно предложение за раз, сохраняет bounded in-memory results и fail-closed останавливается при ошибках. Не поддерживает hard cancellation уже выполняющегося handler.
+- `testes/planner-plan-executor.test.js` — проверяет отдельные CLI-подтверждения, последовательность, отказ, отмену, audit/permission/action failure, expiry, deadline и лимиты аргументов/результатов.

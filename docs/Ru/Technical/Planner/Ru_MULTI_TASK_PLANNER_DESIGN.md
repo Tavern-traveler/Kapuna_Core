@@ -157,3 +157,18 @@ Stage 5 остаётся незавершённым. Следующие подэ
 - CLI остаётся единственной поверхностью подтверждения. GUI, remote/multi-user, plugin/service entry points, remote credentials и новые разрешения не добавляются.
 
 **Статус:** это уточнённое проектное решение и threat boundary, а не отчёт о реализации. Executor, runtime wiring, команды управления планом и AbortSignal propagation пока не реализованы и не прошли тесты. Следующий шаг реализации — отдельный host-owned executor с явной машиной состояний и интеграцией только через существующий CLI approval lifecycle; после этого — отдельные тесты лимитов и отмены на безопасных границах. Stage 5 остаётся незавершённым.
+
+
+## Implementation checkpoint — Stage 5 substeps 3 and 4 (2026-12-24)
+
+### Этап 5 — Планирование и последовательное исполнение (согласованный начальный объём завершён; hard in-flight cancellation отложен)
+
+Подэтапы 1–2 предоставляют CI-проверенные неизменяемые представление плана и dry-run preview. Подэтапы 3–4 реализованы: host-owned `src/planner/plan-executor.js` исполняет шаги строго последовательно, создаёт только одно предложение на текущий шаг и ждёт отдельного явного подтверждения через CLI. CLI approval bridge уведомляет executor только после фактического `approveFromCli` или `rejectFromCli`; executor не вызывает handlers напрямую, не вызывает approve/approvePolicy самостоятельно и не обходит ActionRegistry, schema validation, permissions или audit. Следующий шаг подготавливается только после успешного результата предыдущего.
+
+Отказ, expiry, audit failure, permission denial или action failure останавливают план. Успешные предыдущие шаги сохраняются в bounded in-memory results, а итог получает статус `partially_completed`, если часть плана уже завершилась. Параллелизм, автоматические retries, replay consequential actions, persistence и автоматические записи в MemoryStore/WorkingMemoryStore отсутствуют. CLI предоставляет `план просмотр <JSON>`, `план выполнить <JSON>`, `план статус`, `план отменить`; подтверждение каждого действия по-прежнему выполняется отдельно командами `предложения` и `подтвердить <ID>`.
+
+Ограничения подэтапа 4: максимум 32 шага и 50 000 символов сериализованного плана; аргументы одного action и сохраняемый результат одного шага ограничены 16 000 символами. Общий deadline по умолчанию — 5 минут и проверяется на безопасных границах шагов; срок ожидающего approval по-прежнему контролирует существующий TTL approval gate. Отмена поддерживается для ожидающего предложения и на границах шагов. ActionRegistry не передаёт AbortSignal handlers, поэтому отмена уже выполняющегося handler и гарантированное прекращение его побочных эффектов не заявляются. Жёсткие CPU/memory budgets произвольных JS handlers также не заявляются.
+
+GitHub Actions [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301`, проверил точный code/test HEAD `23f0efd6ad98a23fe22d4696c088014224a34fdc`: Windows и Ubuntu — по **757/757 тестов**, 0 ошибок, 0 пропусков; Lab token-ID parity — **343/343** на обеих платформах. Windows storage replacement прошёл; Ubuntu пропустил только Windows-specific проверку. Информационная C++ `std::regex` диагностика остаётся 308 exact / 35 mismatches с `continue-on-error` и не является production token-ID parity.
+
+**Статус:** Stage 5 завершён в согласованном начальном объёме. Кооперативная AbortSignal cancellation для in-flight handlers остаётся отдельным будущим улучшением и не входит в этот scope. Stage 4, Stage 6 и Stage 7 не изменялись.

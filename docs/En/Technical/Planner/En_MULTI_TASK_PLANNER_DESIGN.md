@@ -157,3 +157,18 @@ Inspection of the actual ActionRegistry, LLMToolApprovalGate, createCliApprovalB
 - CLI remains the only confirmation surface. No GUI, remote/multi-user, plugin/service entry points, remote credentials, or new permissions are introduced.
 
 **Status:** this is a refined design decision and threat boundary, not an implementation report. The executor, runtime wiring, plan-control commands, and AbortSignal propagation are not implemented or tested yet. The next implementation step is a host-owned executor with an explicit state machine, integrated only through the existing CLI approval lifecycle, followed by dedicated limit and safe-boundary cancellation tests. Stage 5 remains incomplete.
+
+
+## Implementation checkpoint — Stage 5 substeps 3 and 4 (2026-12-24)
+
+### Stage 5 — Multi-task planning and sequential execution (agreed initial scope complete; hard in-flight cancellation deferred)
+
+Substeps 1–2 provide CI-verified immutable plan representation and dry-run preview. Substeps 3–4 are implemented: the host-owned `src/planner/plan-executor.js` runs steps strictly sequentially, creates only one proposal for the current step, and waits for a separate explicit CLI confirmation. The CLI approval bridge notifies the executor only after an actual `approveFromCli` or `rejectFromCli` decision; the executor never calls handlers directly, never invokes approve/approvePolicy itself, and does not bypass ActionRegistry, schema validation, permissions, or audit. The next step is prepared only after the previous action succeeds.
+
+Rejection, expiry, audit failure, permission denial, or action failure stops the plan. Earlier successful steps remain in bounded in-memory results, and the final status becomes `partially_completed` when part of the plan has succeeded. There is no parallelism, automatic retry, consequential-action replay, persistence, or automatic MemoryStore/WorkingMemoryStore write. CLI commands are `план просмотр <JSON>`, `план выполнить <JSON>`, `план статус`, and `план отменить`; each action still requires its own `предложения` / `подтвердить <ID>` interaction.
+
+Substep 4 limits: maximum 32 steps and 50,000 serialized plan characters; arguments for one action and the retained result for one step are each limited to 16,000 characters. The default overall deadline is 5 minutes and is checked at safe step boundaries; the existing approval-gate TTL continues to govern a pending approval. Cancellation is supported for a pending proposal and at step boundaries. ActionRegistry does not pass AbortSignal to handlers, so cancellation of an already-running handler and guaranteed termination of its side effects are not claimed. No hard CPU/memory budget is claimed for arbitrary JavaScript handlers.
+
+GitHub Actions [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301`, verified exact code/test HEAD `23f0efd6ad98a23fe22d4696c088014224a34fdc`: Windows and Ubuntu each passed **757/757 tests**, with 0 failures and 0 skipped; Lab token-ID parity was **343/343** on both platforms. Windows storage replacement passed; Ubuntu skipped only the Windows-specific check. The informational C++ `std::regex` diagnostic remains 308 exact / 35 mismatches with `continue-on-error` and is not production token-ID parity.
+
+**Status:** Stage 5 is complete within the agreed initial scope. Cooperative AbortSignal cancellation for in-flight handlers remains a separate future enhancement and is outside this scope. Stage 4, Stage 6, and Stage 7 are unchanged.

@@ -642,3 +642,17 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Recorded the current limitation: ActionRegistry does not yet pass AbortSignal to handlers. A Promise.race timeout stops waiting but does not guarantee operation/side-effect termination. Until handlers cooperatively support cancellation, cancellation is limited to pending approval and step boundaries.
 - Refined future preflight limits: step/proposal count, argument/result sizes, and an overall deadline. Hard cancellation and strict CPU/memory budgets for arbitrary JavaScript handlers are not claimed.
 - Documentation-only refinement; no executor, runtime/CLI wiring, or AbortSignal propagation was added, and CI was not run. Stage 5 remains incomplete.
+
+
+## 2026-12-24 — Stage 5 implementation and CI closure
+
+### Stage 5 — substeps 3/4 implementation and CI checkpoint (2026-12-24)
+
+- Added host-owned `src/planner/plan-executor.js`: strictly sequential execution, one proposal per step, and separate confirmation through the existing CLI approval bridge; the next step is created only after a successful result.
+- The CLI approval bridge publishes explicit approve/reject outcomes and supports audited cancellation of a pending proposal. The gate retains normal schema, permission, audit, and actor checks; the executor never calls handlers directly or uses policy approval to bypass the CLI.
+- Added CLI commands `план просмотр`, `план выполнить`, `план статус`, and `план отменить`. The full dry-run preview is shown before the user can confirm the first step.
+- Fail-closed stop on rejection, expiry, audit failure, permission denial, or action failure; partial outcomes use `partially_completed`. No parallelism, retries, consequential-action replay, or automatic memory writes.
+- Limits: maximum 32 steps, 50,000 serialized plan characters, 16,000 characters for one action's arguments and one retained step result; the default 5-minute deadline is checked at step boundaries, while pending approval uses the gate TTL. In-flight handler cancellation is not claimed: ActionRegistry has no AbortSignal support; no hard CPU/memory budget is claimed.
+- Added tests for bridge notifications, audited cancellation, sequencing, rejection, expiry, audit/permission/action failure, partial completion, deadline, argument/result limits, and CLI preview/execute.
+- GitHub Actions [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301`, exact code/test HEAD `23f0efd6ad98a23fe22d4696c088014224a34fdc`: Windows **757/757**, Ubuntu **757/757**, 0 failures, 0 skipped; token-ID parity 343/343 on both OSes.
+- Stage 5 is complete within the agreed initial scope. Stage 4, Stage 6, and Stage 7 are unchanged.

@@ -293,3 +293,6 @@ No new production code files were added or changed by this documentation update.
 - `testes/planner-plan-representation.test.js` — tests plan structure, statuses, dependencies, cycles, JSON compatibility, and the absence of execution.
 - `src/planner/plan-preview.js` — validates a plan and creates an immutable dry-run preview with a deterministic text formatter; it does not request approval or execute actions.
 - `testes/planner-plan-preview.test.js` — tests preview ordering/display, source-plan immutability, non-execution, and malformed-input handling.
+
+- `src/planner/plan-executor.js` — runs plans strictly sequentially through the existing ActionRegistry and approval gate; prepares one proposal at a time, retains bounded in-memory results, and fails closed on errors. It does not support hard cancellation of an already-running handler.
+- `testes/planner-plan-executor.test.js` — tests per-step CLI confirmation, sequencing, rejection, cancellation, audit/permission/action failure, expiry, deadline, and argument/result limits.

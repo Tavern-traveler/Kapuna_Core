@@ -625,3 +625,17 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Зафиксировано ограничение: ActionRegistry пока не передаёт AbortSignal handler-ам. Тайм-аут через Promise.race прекращает ожидание, но не гарантирует остановку операции/побочных эффектов. До кооперативной поддержки handlers отмена ограничена pending approval и границами шагов.
 - Уточнены будущие preflight limits: число шагов/предложений, размер аргументов/результатов, общий deadline. Hard cancellation и жёсткие CPU/memory budgets произвольных JS handlers не заявляются.
 - Только документационное уточнение; executor, runtime/CLI wiring и AbortSignal propagation не добавлены, CI не запускался. Stage 5 остаётся незавершённым.
+
+
+## 2026-12-24 — Stage 5 implementation and CI closure
+
+### Stage 5 — реализация подэтапов 3/4 и CI checkpoint (2026-12-24)
+
+- Добавлен host-owned `src/planner/plan-executor.js`: строго последовательное исполнение, одно предложение на шаг, отдельное подтверждение через существующий CLI approval bridge; следующий шаг создаётся только после успешного результата.
+- CLI approval bridge публикует результат явных approve/reject и поддерживает audited cancellation ожидающего предложения. Gate сохраняет обычные schema, permission, audit и actor checks; executor не вызывает handlers напрямую и не использует policy approval для обхода CLI.
+- Добавлены CLI-команды `план просмотр`, `план выполнить`, `план статус`, `план отменить`. Полный dry-run preview показывается до того, как пользователь может подтвердить первый шаг.
+- Fail-closed остановка при rejection, expiry, audit failure, permission denial и action failure; частичный результат получает `partially_completed`. Нет parallelism, retries, replay consequential actions или автоматической записи в память.
+- Ограничения: максимум 32 шага, 50 000 символов сериализованного плана, 16 000 символов аргументов одного action и сохраняемого результата шага; default deadline 5 минут проверяется на границах шагов, pending approval использует TTL gate. Отмена in-flight handler не заявляется: AbortSignal в ActionRegistry отсутствует; hard CPU/memory budget не заявляется.
+- Добавлены тесты bridge notifications, audited cancellation, последовательности, отказа, expiry, audit/permission/action failure, partial completion, deadline и лимитов аргументов/результатов; CLI preview/execute покрыты отдельно.
+- GitHub Actions [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301`, exact code/test HEAD `23f0efd6ad98a23fe22d4696c088014224a34fdc`: Windows **757/757**, Ubuntu **757/757**, 0 ошибок, 0 пропусков; token-ID parity 343/343 на обеих ОС.
+- Stage 5 завершён в согласованном начальном объёме. Stage 4, Stage 6 и Stage 7 не изменялись.

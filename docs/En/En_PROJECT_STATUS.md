@@ -2,7 +2,7 @@
 
 **Checkpoint:** 2026-12-24
 
-**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Current HEAD:** `c981bf0985f24cae917552bf0843f79af5a3a877`. **Exact-head CI:** [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271), Run ID `51533314271` — success; Windows **707/707**, Ubuntu **707/707**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, distinct from a local PowerShell run.
+**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Verified Stage 5 code/test checkpoint:** `23f0efd6ad98a23fe22d4696c088014224a34fdc`. **Exact-head CI:** [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301` — success; Windows **757/757**, Ubuntu **757/757**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. A subsequent documentation-only sync is committed directly to `main`. This is GitHub-hosted CI, distinct from a local PowerShell run.
 
 **Stage 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented.
 
@@ -121,7 +121,7 @@ The production JavaScript tokenizer has **not** been modified. The successful la
 
 - Real LLM activation and live testing of the Kapuna_Core provider adapter.
 
-- Multi-task planner and multi-agent orchestration.
+- Multi-agent orchestration (separate future scope; the Stage 5 planner is implemented within its agreed initial scope).
 
 - Native Anthropic/Gemini adapters, streaming, embeddings, automatic retries.
 
@@ -149,7 +149,7 @@ Do not publish `node_modules`, Python `.venv`, `__pycache__`, runtime logs, memo
 
 ## 7. Next gates
 
-1. Stage 5 multi-task planning and execution remains deferred in `PROJECT_ROADMAP.md`; before starting it, design dry-run previews, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations.
+1. Stage 5 multi-task planning and sequential execution is complete within the agreed initial scope. Cooperative AbortSignal cancellation for an already-running handler remains a future enhancement; see the Planner ADR and `PROJECT_ROADMAP.md`.
 2. Preserve the remaining Stage 4 work: GUI confirmation, OS-level authentication, authentication/authorization review for future plugin/service entry points, and a secret vault.
 3. Localize the production prompt-counter +2/+7 deltas; the 343/343 laboratory result does not close this work.
 4. Keep `config/llm.json` at `enabled: false` until prompt calibration and the remaining preparation/security/provider gates are explicitly closed.
@@ -182,10 +182,10 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 
 
 
-## 2026-12-24 — current verified checkpoint after CLI approval UX documentation sync
+## 2026-12-24 — verified Stage 5 code/test checkpoint
 
-- Current GitHub `main` HEAD: `c981bf0985f24cae917552bf0843f79af5a3a877`.
-- GitHub Actions [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271), Run ID `51533314271`, exact HEAD: **707/707 on Windows and 707/707 on Ubuntu**, 0 failures and 0 skipped; Lab token-ID parity **343/343** on both platforms.
-- Stage 4 hardening is closed within the agreed scope: ADR, inventory, and eight bypass tests; no actual bypass was found. Stage 4 is not declared fully complete. GUI confirmation, OS-level authentication, plugin/service authentication, and a secret vault remain future work.
+- Verified Stage 5 code/test HEAD: `23f0efd6ad98a23fe22d4696c088014224a34fdc`; the documentation-only closure sync follows directly on `main`.
+- GitHub Actions [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301`, exact code/test HEAD: **757/757 on Windows and 757/757 on Ubuntu**, 0 failures and 0 skipped; Lab token-ID parity **343/343** on both platforms.
+- Stage 5 is complete within its agreed initial scope: sequential executor, per-step CLI approval, fail-closed lifecycle, pending-step cancellation, and bounded arguments/results. Stage 4 hardening remains closed only within its agreed scope; GUI confirmation, OS-level authentication, plugin/service authentication, and a secret vault remain future work.
 - `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`; production prompt-counter differences (+2 on long System and +7 on multi-line User) remain open. The laboratory 343/343 result does not close production prompt-counter calibration.
 - Stage 3 remains closed as a provenance-infrastructure design milestone. The separate read-only vetted pilot contains only PLACEHOLDER data and is not wired into runtime; no real medical content or approved sources are present.

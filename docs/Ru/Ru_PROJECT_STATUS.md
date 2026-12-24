@@ -75,7 +75,7 @@ Production JavaScript tokenizer не изменялся. Успех лабора
 ### 5. Отложенные задачи
 
 - Включение реальной LLM и live-проверка адаптера провайдера через приложение Kapuna_Core.
-- Планировщик многозадачных запросов и мультиагентная оркестрация.
+- Мультиагентная оркестрация (отдельная будущая задача; Stage 5 planner уже реализован в согласованном объёме).
 - Нативные адаптеры Anthropic/Gemini, streaming, embeddings и автоматические повторы.
 - Более широкая проверка Vision-моделей и интерактивного рабочего стола.
 - Проверка остальных форм prompt: fallback system prompt, payloads инструментов и изображений, многоходовые истории; фактическое выделение runtime context нужно проверять отдельно.
@@ -90,7 +90,7 @@ Production JavaScript tokenizer не изменялся. Успех лабора
 
 ### 7. Следующие рубежи
 
-1. Stage 5 — многозадачное планирование и исполнение — остаётся отложенным по `PROJECT_ROADMAP.md`; перед началом потребуется отдельное проектирование dry-run, отмены, тайм-аутов, лимитов ресурсов, аудита и подтверждения значимых операций.
+1. Stage 5 — многозадачное планирование и последовательное исполнение — завершён в согласованном начальном объёме. Кооперативная AbortSignal cancellation для уже выполняющегося handler остаётся будущим улучшением; подробности и CI checkpoint указаны в `PROJECT_ROADMAP.md` и Planner ADR.
 2. Сохранять оставшиеся задачи Stage 4: GUI confirmation, OS-level authentication, проверку аутентификации/авторизации будущих plugin/service entry points и secret vault.
 3. Локализовать production prompt counter deltas +2/+7; лабораторные 343/343 не закрывают эту задачу.
 4. Сохранять `config/llm.json` с `enabled: false` до закрытия prompt calibration и остальных подготовительных security/provider gates.
@@ -105,8 +105,8 @@ Production JavaScript tokenizer не изменялся. Успех лабора
 
 ### 9. Текущая проверенная база кода и тестов — 24.12.2026
 
-- Текущий GitHub `main` HEAD после CLI approval UX и документационной сверки: `c981bf0985f24cae917552bf0843f79af5a3a877`.
-- GitHub Actions [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271), Run ID `51533314271`, exact HEAD: **707/707 на Windows и 707/707 на Ubuntu**, 0 ошибок и 0 пропусков; Lab token-ID parity **343/343** на обеих платформах.
-- Stage 4 hardening закрыт в согласованном объёме: ADR, inventory и восемь bypass-тестов; реального обхода не обнаружено. Stage 4 не объявляется полностью завершённым: GUI confirmation, OS-level auth, plugin/service auth и secret vault остаются будущими задачами.
+- Проверенный code/test checkpoint для завершения Stage 5: `23f0efd6ad98a23fe22d4696c088014224a34fdc`; последующая синхронизация документации выполняется отдельным docs-only commit непосредственно в `main`.
+- GitHub Actions [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301`, exact code/test HEAD: **757/757 на Windows и 757/757 на Ubuntu**, 0 ошибок и 0 пропусков; Lab token-ID parity **343/343** на обеих платформах.
+- Stage 5 завершён в согласованном начальном объёме: sequential executor, per-step CLI approval, fail-closed lifecycle, pending-step cancellation и bounded arguments/results. Stage 4 hardening закрыт только в согласованном объёме: GUI confirmation, OS-level auth, plugin/service auth и secret vault остаются будущими задачами.
 - `actor`/`context` — структурная метка, не аутентификация. `config/llm.json` остаётся с `enabled: false`; production prompt counter сохраняет открытые расхождения +2/+7. Лабораторные 343/343 не закрывают расхождения production counter.
 - Stage 3 остаётся закрытым как инфраструктурный этап provenance. Read-only пилот `vetted` содержит только PLACEHOLDER и не подключён к runtime; реального медицинского контента и одобренных источников нет.
