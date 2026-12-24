@@ -176,6 +176,9 @@ class PlanExecutor {
         stateStep.status = 'awaiting_approval';
         stateStep.proposalId = proposal.proposalId;
         this.#proposalIds.add(proposal.proposalId);
+        while (this.#proposalIds.size > 1024) {
+            this.#proposalIds.delete(this.#proposalIds.values().next().value);
+        }
     }
 
     async #onApprovalEvent(event) {
@@ -185,7 +188,7 @@ class PlanExecutor {
         if (!step) return;
         if (event.kind === 'approval_failed' && event.result?.code === 'LLM_TOOL_AUDIT_FAILED' &&
             this.#approvalGate.listPending().some(item => item.proposalId === event.proposalId)) {
-            this.#lastOutcomes.set(event.proposalId, this.#snapshot());
+            this.#rememberOutcome(event.proposalId);
             return;
         }
         run.pendingProposalId = null;
@@ -229,7 +232,14 @@ class PlanExecutor {
                 this.#prepareNext();
             }
         }
-        this.#lastOutcomes.set(event.proposalId, this.#snapshot());
+        this.#rememberOutcome(event.proposalId);
+    }
+
+    #rememberOutcome(proposalId) {
+        this.#lastOutcomes.set(proposalId, this.#snapshot());
+        while (this.#lastOutcomes.size > 1024) {
+            this.#lastOutcomes.delete(this.#lastOutcomes.keys().next().value);
+        }
     }
 
     start(plan) {
