@@ -1,3 +1,14 @@
+### 2026-12-24 — Russian documentation translation and automatic-round limit (COMMIT 1 CI)
+
+- **COMMIT 1:** `7fe12ce5b45e5afacb62c4e2e534c2f36853c71b`, published directly to `main`. Exactly six documentation files changed: full English prose passages were translated in three RU files, the 8-consecutive-round limit was added to the paired RU/EN ADRs, and paired changelogs were updated. Production code, tests, configuration, and workflows were not changed.
+- GitHub Actions **Tests #833**, real Run ID **`51561883486`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51561883486), tested the exact COMMIT 1 HEAD — **success**.
+- Windows / Node.js 22: **717/717 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, mismatches **0**; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **717/717 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, mismatches **0**; Windows-only target-volume storage replacement was skipped as platform-specific.
+- Additional informational C++ `std::regex` diagnostic on both platforms: **308 exact cases, 35 mismatches**. This is a separate pre-tokenizer diagnostic, not production token-ID parity; its informational step did not affect the successful CI result.
+- The RU/EN ADRs now record the implemented orchestrator limit: at most 8 consecutive automatic policy rounds (`MAX_AUTOMATIC_POLICY_ROUNDS = 8`); after the limit is reached, proposals return to explicit human confirmation (`awaitingApproval: true`).
+- The changelogs record the translation following the Latin-paragraph audit. Existing technical identifiers, numeric values, SHAs, Run IDs, URLs, and inline-code fragments in translated paragraphs were preserved. **Stage 4 is not complete; Stage 5 remains deferred.**
+- The `scripts/audit-ru-latin-paragraphs.js` script, EN docs (except paired ADR/changelog), production code, tests, config, and workflows were not changed. The COMMIT 1 DCO trailer was added through the GitHub API — a web operation, not local `git commit -s`.
+
 ### 2026-12-24 — Russian paragraph audit checkpoint (COMMIT 2)
 
 - **COMMIT 1:** `85921d41c7b5b11263a85c298f13efcce737352b`, published directly to `main`. Exactly three files changed: added the read-only script `scripts/audit-ru-latin-paragraphs.js` and updated the paired RU/EN changelogs.
