@@ -615,3 +615,13 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Информационная C++ `std::regex` диагностика: 308 точных случаев / 35 несовпадений; `continue-on-error: true`, workflow не блокирует. Это не production token-ID parity.
 - Подэтап 2 принят по CI. Начато проектирование подэтапа 3 — ограниченное последовательное исполнение через существующий approval gate, отдельное подтверждение каждого действия, fail-closed при ошибках, без параллелизма/retries и без автоматической записи в память. Реализация executor/runtime/CLI, отмена, тайм-ауты и плановые бюджеты ещё не добавлены.
 - Stage 5 остаётся незавершённым; Stage 4, Stage 6 и Stage 7 не изменялись.
+
+
+## 2026-12-24 — Stage 5 substeps 3/4: уточнение trust и cancellation boundaries
+
+- Проверены реальные контракты ActionRegistry, LLMToolApprovalGate и CLI approval bridge. Один шаг плана требует отдельного proposal ID и отдельного явного CLI-подтверждения; следующий шаг нельзя подготавливать до успешного результата предыдущего.
+- Отказ, истечение срока, audit failure, permission denial или action failure останавливают дальнейшее исполнение; результат остаётся частичным и не называется полным успехом.
+- Executor не вызывает handlers напрямую, не обходит approval/schema/permission/audit и не использует read-only policy вместо подтверждения. Параллелизм, retries, replay consequential actions и автоматические записи в память исключены.
+- Зафиксировано ограничение: ActionRegistry пока не передаёт AbortSignal handler-ам. Тайм-аут через Promise.race прекращает ожидание, но не гарантирует остановку операции/побочных эффектов. До кооперативной поддержки handlers отмена ограничена pending approval и границами шагов.
+- Уточнены будущие preflight limits: число шагов/предложений, размер аргументов/результатов, общий deadline. Hard cancellation и жёсткие CPU/memory budgets произвольных JS handlers не заявляются.
+- Только документационное уточнение; executor, runtime/CLI wiring и AbortSignal propagation не добавлены, CI не запускался. Stage 5 остаётся незавершённым.
