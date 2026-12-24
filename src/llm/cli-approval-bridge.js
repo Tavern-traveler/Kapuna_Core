@@ -8,6 +8,13 @@ function createCliApprovalBridge() {
     let gate = null;
     let permittedProposalId = null;
     let busy = false;
+    const listeners = new Set();
+
+    async function notify(event) {
+        for (const listener of [...listeners]) {
+            try { await listener(Object.freeze({ ...event })); } catch { /* Observers cannot change gate outcomes. */ }
+        }
+    }
 
     return Object.freeze({
         approvalAuthorizer: async proposal => {
@@ -30,6 +37,12 @@ function createCliApprovalBridge() {
             gate = approvalGate;
         },
 
+        subscribe(listener) {
+            if (typeof listener !== 'function') throw new TypeError('Подписчик CLI approval bridge должен быть функцией.');
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+        },
+
         listPending() {
             if (!gate) throw new Error('LLMToolApprovalGate не подключён.');
             return gate.listPending();
@@ -42,16 +55,28 @@ function createCliApprovalBridge() {
             busy = true;
             permittedProposalId = proposalId;
             try {
-                return await gate.approve(proposalId);
+                const result = await gate.approve(proposalId);
+                await notify({ proposalId, kind: result?.success === true ? 'approved' : 'approval_failed', result });
+                return result;
             } finally {
                 permittedProposalId = null;
                 busy = false;
             }
         },
 
-        rejectFromCli(proposalId) {
+        async rejectFromCli(proposalId) {
             if (!gate) throw new Error('LLMToolApprovalGate не подключён.');
-            return gate.reject(proposalId);
+            const result = gate.reject(proposalId);
+            if (result?.success === true) await notify({ proposalId, kind: 'rejected', result });
+            return result;
+        },
+
+        async cancelFromCli(proposalId) {
+            if (!gate) throw new Error('LLMToolApprovalGate не подключён.');
+            if (busy) throw new Error('Нельзя отменить предложение во время подтверждения или выполнения действия.');
+            const result = gate.cancelPending(proposalId);
+            if (result?.success === true) await notify({ proposalId, kind: 'cancelled', result });
+            return result;
         }
     });
 }
