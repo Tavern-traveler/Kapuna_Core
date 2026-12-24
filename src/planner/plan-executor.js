@@ -183,11 +183,6 @@ class PlanExecutor {
         const run = this.#active;
         const step = run.steps.find(item => item.stepId === run.currentStepId);
         if (!step) return;
-        if (!this.#checkDeadline()) {
-            this.#lastOutcomes.set(event.proposalId, this.#snapshot());
-            return;
-        }
-
         run.pendingProposalId = null;
         if (event.kind === 'cancelled') {
             step.status = 'cancelled';
@@ -219,8 +214,15 @@ class PlanExecutor {
                     ...(typeof serialized === 'string' ? { serializedChars: serialized.length } : {})
                 };
             }
-            run.status = 'running';
-            this.#prepareNext();
+            if (this.#now() >= run.deadlineAt) {
+                this.#finish('failed', {
+                    code: 'PLAN_DEADLINE_EXCEEDED',
+                    message: 'Общий срок плана истёк после завершения действия; следующий шаг не запускался.'
+                });
+            } else {
+                run.status = 'running';
+                this.#prepareNext();
+            }
         }
         this.#lastOutcomes.set(event.proposalId, this.#snapshot());
     }
