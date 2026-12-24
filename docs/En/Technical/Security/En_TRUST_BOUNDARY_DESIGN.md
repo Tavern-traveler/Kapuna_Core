@@ -61,6 +61,20 @@ The final execution-result event is written after the action. Failure of that la
 - Commands and actions without an explicitly assigned permission do not receive an automatic permission denial.
 - An allowlist does not replace execution-time permission checks or prove user identity.
 
+## Decision — local loopback and future entry points
+
+For the local single-user scenario with Ollama on `127.0.0.1` and CLI confirmation, the current trust model is sufficient: a structural actor label + explicit CLI confirmation + the existing approval-gate guarantees documented above. These include one-time approval for the exact proposal ID, expiry checks, synchronous mandatory audit before execution, assignment of `actor: 'user'` by trusted code, and replay protection.
+
+Separate OS-level authentication is not required for this bounded local loopback scenario. This decision does not turn the actor into authentication: actor/context remains a structural label, and CLI confirmation expresses explicit user intent but does not verify the operator's OS identity.
+
+OS-level authentication is deferred to remote/multi-user scenarios: a remote provider, multiple human principals, and future plugin/service entry points. Before using such boundaries, the corresponding authentication and trusted-principal requirements must be separately reviewed and established.
+
+A future GUI for consequential-action confirmation, when implemented, will use the same trust model as the CLI: a structural actor label + explicit user confirmation through the approval gate. The GUI will not claim stronger identity verification and must not be described as an authenticated user identity unless OS-level authentication is separately added later.
+
+This decision unblocks GUI-confirmation and planner design under this trust model, but does not mean that a GUI or planner has been implemented. The limitations remain: actor is not authentication; a secret vault and OS-level-authentication review are still required before real use of a remote provider.
+
+**Explicitly not decided or implemented:** OS-level-authentication implementation; GUI implementation; a secret vault; plugin/service authentication; enabling a remote provider.
+
 ## Existing entry points
 
 - **CLI:** \`src/core/command-line.js\` parses a line and dispatches the command to CommandRegistry.
@@ -83,11 +97,11 @@ A GUI approval interface, plugin entry points, and external service/API entry po
 
 ## Deferred
 
-- OS-level authentication and establishing a trusted principal at the process boundary.
-- A separate accessible GUI for confirming consequential actions.
-- Authentication/authorization for future plugin, service, and HTTP/API entry points.
-- Real LLM provider authentication review before enabling a real provider.
-- Dedicated secret and credential storage.
+- Implementation of GUI confirmation for consequential actions. The trust model for a future GUI is already decided in the Decision section: it matches the CLI and does not by itself verify OS identity.
+- OS-level authentication and establishment of a trusted principal are deferred to remote/multi-user scenarios: a remote provider, multiple human principals, and future plugin/service entry points.
+- A separate authentication/authorization review for every future plugin/service entry point before adding it or expanding its access.
+- The secret vault is deferred until a remote-provider scenario and the storage of corresponding credentials/secrets; it is required before real use of a remote provider.
+- Authentication review of a real remote LLM provider before enabling it.
 - A renewed threat review and bypass tests whenever new entry points are added.
 
 ## Explicitly not implemented

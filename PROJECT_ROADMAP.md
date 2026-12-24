@@ -103,15 +103,16 @@ Implemented:
 - Eight bypass regression tests cover actor labels, permission denial, undeclared model tools, missing approval authorization, replay, unknown permission IDs, and audit failure. The review/tests found no actual permission/approval-gate bypass; runtime enforcement was not changed.
 
 Remaining:
-- GUI confirmation for consequential actions remains future work; the current confirmation path is CLI-only.
-- Establish OS-level host authentication and a trusted principal at the outer process boundary before enabling a real provider. The current actor/context is a structural label, not authentication.
+- GUI confirmation for consequential actions remains unimplemented. Its trust model is decided: the same structural actor label + explicit confirmation through the approval gate as the CLI; it will not claim stronger identity verification.
+- OS-level authentication is deferred to remote/multi-user scenarios: remote providers, multiple human principals, and future plugin/service entry points. The local single-user loopback scenario (Ollama on `127.0.0.1` with CLI confirmation) does not require OS-level authentication under this decision; actor remains a label, not authentication.
 - Review authentication and authorization for every future plugin/service entry point before adding or expanding access. No GUI, plugin, or external service entry point is implemented today.
-- Implement a secret vault before storing provider credentials or other application secrets.
+- Defer the secret vault until remote-provider credentials/secrets are in scope; it is required before real use of a remote provider.
 - Continue bypass testing whenever a new entry point or trust boundary is introduced.
-- Keep real LLM disabled until the separate prompt-counter calibration (+2/+7) and provider-authentication review are complete.
+- Keep the committed real-LLM configuration disabled. This decision does not enable a provider; remote-provider use still requires a secret vault and OS-level-authentication review.
+
 ### Stage 5 — Multi-task planning and execution (design ADR recorded; implementation deferred)
 
-The design-only ADR is recorded in [English](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md) and [Russian](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md). It specifies task decomposition, dependency ordering, result composition, contradiction checks, dry-run preview, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. No planner or execution mechanism is implemented. Stage 5 is not complete; implementation requires separate explicit agreement and resolution or documented deferral with accepted risk of the relevant remaining Stage 4 trust-boundary items.
+The design-only ADR is recorded in [English](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md) and [Russian](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md). It specifies task decomposition, dependency ordering, result composition, contradiction checks, dry-run preview, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. No planner or execution mechanism is implemented. Stage 5 is not complete; the local-loopback trust decision removes the trust-model ambiguity for GUI/planner design, but planner implementation remains deferred and requires separate explicit agreement plus resolution or documented deferral with accepted risk of the remaining Stage 4 items.
 
 ### Stage 6 — Provider-independent LLM boundary (native tool calling and context management implemented; current snapshot locally verified)
 
@@ -297,15 +298,16 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Восемь bypass regression-тестов проверяют actor-метки, отказ по разрешению, необъявленные model tools, отсутствующий approval authorizer, replay, неизвестные permission ID и ошибку аудита. Проверка не выявила реального обхода permission/approval gate; runtime enforcement не менялся.
 
 Осталось:
-- GUI-подтверждение значимых действий остаётся будущей задачей; текущий путь подтверждения работает только через CLI.
-- До включения реального провайдера установить OS-level аутентификацию host и доверенный principal на внешней границе процесса. Текущий actor/context — структурная метка, а не аутентификация.
+- GUI-подтверждение значимых действий не реализовано. Его модель доверия определена: та же структурная метка actor + явное подтверждение через approval gate, что и у CLI; более сильная проверка личности заявляться не будет.
+- OS-level authentication отложена до remote/multi-user сценариев: удалённых провайдеров, нескольких человеческих principals и будущих plugin/service entry points. Для локального однопользовательского loopback-сценария (Ollama на `127.0.0.1` с подтверждением через CLI) согласно этому решению OS-level authentication не требуется; actor остаётся меткой, а не аутентификацией.
 - Проверять аутентификацию и авторизацию каждой будущей точки входа plugin/service до добавления или расширения доступа. На сегодня GUI, plugin и внешние service entry points не реализованы.
-- Реализовать secret vault до хранения учётных данных провайдеров или других секретов приложения.
+- Secret vault отложен до появления remote-provider credentials/secrets; он обязателен до реального использования удалённого провайдера.
 - Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия.
-- Не включать реальную LLM до отдельной калибровки prompt counter (+2/+7) и проверки аутентификации провайдера.
+- Закоммиченная конфигурация реальной LLM должна оставаться выключенной. Это решение не включает провайдера; для использования remote provider по-прежнему требуются secret vault и проверка OS-level authentication.
+
 ### Этап 5 — Планирование и выполнение нескольких задач (ADR дизайна записан; реализация отложена)
 
-ADR только для проектирования опубликован на [русском](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md) и [английском](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md). Он фиксирует декомпозицию задач, порядок зависимостей, объединение результатов, проверку противоречий, dry-run preview, отмену, тайм-ауты, лимиты ресурсов, аудит и явное подтверждение значимых операций. Планировщик и механизм исполнения не реализованы. Этап 5 не завершён; реализация требует отдельного явного согласования и решения оставшихся вопросов Stage 4, влияющих на границы доверия, либо их явного документированного deferred-решения с принятием риска.
+ADR только для проектирования опубликован на [русском](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md) и [английском](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md). Он фиксирует декомпозицию задач, порядок зависимостей, объединение результатов, проверку противоречий, dry-run preview, отмену, тайм-ауты, лимиты ресурсов, аудит и явное подтверждение значимых операций. Планировщик и механизм исполнения не реализованы. Этап 5 не завершён; решение для local loopback снимает неопределённость модели доверия при проектировании GUI и планировщика, но реализация планировщика остаётся отложенной и требует отдельного явного согласования, а также решения оставшихся пунктов Stage 4 либо их документированного deferred/accepted-risk оформления.
 
 ### Этап 6 — Независимая от провайдера граница LLM (native tool calling и управление контекстом реализованы; текущий снимок проверен локально)
 

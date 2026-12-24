@@ -1,3 +1,11 @@
+## 2026-12-24 — зафиксировано решение о границе доверия для local loopback
+
+- В парном trust-boundary ADR принято явное решение: для локального однопользовательского сценария Ollama на `127.0.0.1` с CLI-подтверждением достаточно структурной actor-метки, явного подтверждения и существующих гарантий approval gate. Actor остаётся меткой, не аутентификацией; CLI не проверяет OS-личность.
+- OS-level authentication отложена до remote/multi-user сценариев: remote provider, несколько человеческих principals и будущие plugin/service entry points. Будущий GUI будет использовать ту же модель, что CLI (структурная метка + явное подтверждение через approval gate), без заявления более сильной проверки личности.
+- Решение фиксирует модель доверия для проектирования GUI и планировщика, но ничего не реализует. GUI, OS-level authentication, secret vault, plugin/service authentication и включение remote provider не реализованы. Перед реальным использованием remote provider по-прежнему требуются secret vault и OS-level-authentication review.
+- Stage 4 не завершён; Stage 5 остаётся deferred и не завершён. Закоммиченный `config/llm.json` остаётся `enabled: false`. Production token-ID parity не доказана; Lab token-ID parity 343/343 не является доказательством production parity; универсальная prompt parity не заявляется.
+- Только документация: production code, тесты, конфигурация и workflow не изменялись.
+
 ## 2026-12-24 — добавлен design-only ADR для планировщика нескольких задач
 
 - Добавлен парный ADR `docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md` / `docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md`: назначение, требования Stage 5, dry-run preview, зависимости, объединение результатов, проверка противоречий, отмена, тайм-ауты, лимиты ресурсов, аудит и явное подтверждение значимых операций.

@@ -16,14 +16,15 @@ This document records current entry points, permission-check locations, and actu
 | ActionRegistry — \`src/actions/action-registry.js\` | Validates the actor label, input schema, and PermissionManager.require() for actions with a declared permission. | \`testes/action-registry.test.js\`; \`testes/llm-tool-proposal-validator.test.js\`; new bypass test. | partial — actor is a structural label, not authentication; permission is not mandatory for every registration. |
 | Tool request orchestrator — \`src/llm/tool-request-orchestrator.js\` | Host supplies a fixed allowlist; ProposalValidator checks declared tools and schemas; the gate requires approval, audit, and an execution-time permission check. | \`testes/llm-tool-request-orchestrator.test.js\`; \`testes/llm-tool-proposal-validator.test.js\`; \`testes/llm-tool-approval-gate.test.js\`; new bypass test. | covered for the mock/model-proposal path; real LLM is disabled, so the live provider path is not verified. |
 | PermissionManager — \`src/security/permission-manager.js\` | The trusted catalogue is checked during grant, revoke, isAllowed, and require; unknown IDs are rejected. | \`testes/permission-manager.test.js\`; new bypass test. | covered for catalogue and permission operations; it does not establish caller identity. |
-| Future GUI / plugins / external services | No entry point or corresponding authentication boundary exists yet. | None — these components are not implemented. | gap — requires a separate review before adding an entry point or expanding access. |
+| Future GUI confirmation | Not implemented. Per the decision, it will use the same model as the CLI: a structural actor label + explicit confirmation through the approval gate; no stronger identity verification is claimed. | None — the GUI is not implemented. | future / gap — the trust model is decided, but implementation and tests are absent; actor is not authentication. |
+| Future plugin/service entry points | Not implemented. The baseline model is a structural actor label + explicit confirmation through the approval gate; OS-level authentication is deferred to remote/multi-user scenarios and must be separately reviewed before those boundaries are used. | None — the entry points are not implemented. | future / gap — no implementation or test coverage; a separate review is required before adding an entry point or expanding access. |
 
 ## Coverage summary
 
 - Current CLI and in-process registries have tests for denial when a declared permission is missing.
 - The model-proposal path is tested for its fixed allowlist, schema, approval, replay, concurrency, and mandatory audit.
 - Actor \`user\` is not proof of identity; direct access to internal objects remains a trusted host API.
-- The CLI approval bridge is not a GUI and does not perform OS-level authentication.
+- The CLI approval bridge is not a GUI and does not perform OS-level authentication. The future GUI confirmation model is decided to match the CLI; implementation and test coverage do not yet exist.
 - Existing tests do not prove the security of future UI, plugin, or service entry points; none of those entry points currently exist.
 
 This inventory does not declare Stage 4 fully complete.

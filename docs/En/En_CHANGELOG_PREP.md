@@ -1,3 +1,11 @@
+## 2026-12-24 — recorded the local-loopback trust-boundary decision
+
+- The paired trust-boundary ADR records an explicit decision: for the local single-user scenario with Ollama on `127.0.0.1` and CLI confirmation, a structural actor label, explicit confirmation, and the existing approval-gate guarantees are sufficient. Actor remains a label, not authentication; the CLI does not verify OS identity.
+- OS-level authentication is deferred to remote/multi-user scenarios: a remote provider, multiple human principals, and future plugin/service entry points. A future GUI will use the same model as the CLI (structural label + explicit confirmation through the approval gate), without claiming stronger identity verification.
+- The decision establishes the trust model for GUI and planner design but implements nothing. GUI, OS-level authentication, secret vault, plugin/service authentication, and remote-provider enablement are not implemented. A secret vault and OS-level-authentication review remain required before real use of a remote provider.
+- Stage 4 is not complete; Stage 5 remains deferred and incomplete. The committed `config/llm.json` remains `enabled: false`. Production token-ID parity is not proven; Lab token-ID parity 343/343 is not production parity; universal prompt parity is not claimed.
+- Documentation only: production code, tests, configuration, and workflows were not changed.
+
 ## 2026-12-24 — added a design-only ADR for the multi-task planner
 
 - Added the paired ADRs `docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md` / `docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md`: purpose, Stage 5 requirements, dry-run preview, dependencies, result composition, contradiction checks, cancellation, timeouts, resource limits, audit, and explicit confirmation for consequential operations.
