@@ -1,6 +1,8 @@
 
 'use strict';
 
+const { createPlan } = require('../planner/plan-representation');
+
 function formatActionResult(execution) {
     if (!execution.success) {
         return `Ошибка действия (${execution.code}): ${execution.message}`;
@@ -53,7 +55,21 @@ function parseJsonArguments(rawArguments) {
     return parsed;
 }
 
-function registerCoreCommands(registry, permissions, actionRegistry, approvalControl = null, llmConversationSession = null, llmToolRequestOrchestrator = null, llmClient = null, desktopCapture = null, visionService = null) {
+function formatPlanStatus(status) {
+    if (!status) return 'Активного плана нет.';
+    const lines = [
+        `План: ${status.planId}`,
+        `Цель: ${status.goal}`,
+        `Состояние: ${status.status}`,
+        `Срок: ${status.deadlineAt}`,
+        ...status.steps.map((step, index) => `${index + 1}. ${step.stepId}: ${step.status}`)
+    ];
+    if (status.pendingProposalId) lines.push(`Ожидает подтверждения: ${status.pendingProposalId}`);
+    if (status.failure) lines.push(`Причина остановки (${status.failure.code}): ${status.failure.message}`);
+    return lines.join('\n');
+}
+
+function registerCoreCommands(registry, permissions, actionRegistry, approvalControl = null, llmConversationSession = null, llmToolRequestOrchestrator = null, llmClient = null, desktopCapture = null, visionService = null, planExecutor = null) {
     if (desktopCapture && visionService) {
         registry.register(
             'экран',
@@ -235,6 +251,9 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
                 const id = resolved.proposalId;
                 const execution = await approvalControl.approveFromCli(id);
                 if (!execution.success) {
+                    if (planExecutor && planExecutor.isPlanProposal(id)) {
+                        return `Шаг плана не выполнен (${execution.code}): ${execution.message}\n\n${formatPlanStatus(planExecutor.getStatus())}`;
+                    }
                     const retryableApprovalCodes = new Set([
                         'LLM_TOOL_APPROVAL_REQUIRED',
                         'LLM_TOOL_PROPOSAL_NOT_FOUND',
@@ -261,6 +280,9 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
                 }
 
                 const completedText = `Подтверждённое действие «${execution.result.action}» выполнено.`;
+                if (planExecutor && planExecutor.isPlanProposal(id)) {
+                    return `${completedText}\n\n${formatPlanStatus(planExecutor.getStatus())}`;
+                }
                 if (!llmToolRequestOrchestrator) {
                     return `${completedText}\n${JSON.stringify(execution.result.result, null, 2)}`;
                 }
@@ -294,9 +316,12 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
                 const resolved = resolveProposalReference(reference);
                 if (resolved.error) return resolved.error;
                 const id = resolved.proposalId;
-                const result = approvalControl.rejectFromCli(id);
+                const result = await approvalControl.rejectFromCli(id);
                 if (!result.success) {
                     return `Не удалось отклонить предложение (${result.code}): ${result.message}`;
+                }
+                if (planExecutor && planExecutor.isPlanProposal(id)) {
+                    return `Шаг плана отклонён.\n\n${formatPlanStatus(planExecutor.getStatus())}`;
                 }
                 if (llmToolRequestOrchestrator) {
                     const continuation = await llmToolRequestOrchestrator.resolveProposal(id, {
@@ -318,6 +343,43 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
                     }
                 }
                 return `Предложение ${id} отклонено. Действие не выполнялось.`;
+            }
+        );
+    }
+
+    if (planExecutor) {
+        registry.register(
+            'план',
+            'Создаёт и управляет последовательным планом с отдельным CLI-подтверждением каждого действия.',
+            async ({ arguments: rawArguments = '' }) => {
+                const input = typeof rawArguments === 'string' ? rawArguments.trim() : '';
+                const separator = input.search(/\s/);
+                const operation = separator < 0 ? input.toLowerCase() : input.slice(0, separator).toLowerCase();
+                const argument = separator < 0 ? '' : input.slice(separator).trim();
+
+                if (operation === 'выполнить') {
+                    if (!argument) return 'Использование: план выполнить {"goal":"...","steps":[...]}';
+                    let planInput;
+                    try { planInput = JSON.parse(argument); } catch {
+                        return 'Некорректный JSON плана.';
+                    }
+                    const created = createPlan(planInput);
+                    if (!created.success) return 'План не создан: ' + created.message;
+                    const started = planExecutor.start(created.result.plan);
+                    if (!started.success) return 'План не запущен: ' + started.message;
+                    return 'План принят. Ни одно действие не выполняется без отдельного подтверждения.\n\n' +
+                        formatPlanStatus(started.result.plan) +
+                        '\n\nИспользуй «предложения» для просмотра текущего действия, затем «подтвердить <ID>».';
+                }
+                if (operation === 'статус' || !operation) {
+                    return formatPlanStatus(planExecutor.getStatus());
+                }
+                if (operation === 'отменить') {
+                    const cancelled = await planExecutor.cancel();
+                    if (!cancelled.success) return 'План не отменён: ' + cancelled.message;
+                    return 'План остановлен на безопасной границе.\n\n' + formatPlanStatus(cancelled.result.plan);
+                }
+                return 'Команды плана: план выполнить <JSON>, план статус, план отменить.';
             }
         );
     }
