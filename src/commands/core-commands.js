@@ -2,6 +2,7 @@
 'use strict';
 
 const { createPlan } = require('../planner/plan-representation');
+const { createPlanPreview, formatPlanPreview } = require('../planner/plan-preview');
 
 function formatActionResult(execution) {
     if (!execution.success) {
@@ -65,6 +66,7 @@ function formatPlanStatus(status) {
         ...status.steps.map((step, index) => `${index + 1}. ${step.stepId}: ${step.status}`)
     ];
     if (status.pendingProposalId) lines.push(`Ожидает подтверждения: ${status.pendingProposalId}`);
+    if (Object.keys(status.results || {}).length > 0) lines.push('Результаты завершённых шагов: ' + JSON.stringify(status.results));
     if (status.failure) lines.push(`Причина остановки (${status.failure.code}): ${status.failure.message}`);
     return lines.join('\n');
 }
@@ -357,17 +359,22 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
                 const operation = separator < 0 ? input.toLowerCase() : input.slice(0, separator).toLowerCase();
                 const argument = separator < 0 ? '' : input.slice(separator).trim();
 
-                if (operation === 'выполнить') {
-                    if (!argument) return 'Использование: план выполнить {"goal":"...","steps":[...]}';
+                if (operation === 'просмотр' || operation === 'выполнить') {
+                    if (!argument) return 'Использование: план просмотр <JSON> или план выполнить <JSON>';
                     let planInput;
                     try { planInput = JSON.parse(argument); } catch {
                         return 'Некорректный JSON плана.';
                     }
                     const created = createPlan(planInput);
                     if (!created.success) return 'План не создан: ' + created.message;
+                    const preview = createPlanPreview(created.result.plan);
+                    if (!preview.success) return 'Предварительный просмотр не создан: ' + preview.message;
+                    const previewText = formatPlanPreview(preview.result.preview);
+                    if (operation === 'просмотр') return previewText;
                     const started = planExecutor.start(created.result.plan);
                     if (!started.success) return 'План не запущен: ' + started.message;
-                    return 'План принят. Ни одно действие не выполняется без отдельного подтверждения.\n\n' +
+                    return previewText +
+                        '\n\nПлан принят. Ни одно действие не выполняется без отдельного подтверждения.\n' +
                         formatPlanStatus(started.result.plan) +
                         '\n\nИспользуй «предложения» для просмотра текущего действия, затем «подтвердить <ID>».';
                 }
@@ -379,7 +386,7 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
                     if (!cancelled.success) return 'План не отменён: ' + cancelled.message;
                     return 'План остановлен на безопасной границе.\n\n' + formatPlanStatus(cancelled.result.plan);
                 }
-                return 'Команды плана: план выполнить <JSON>, план статус, план отменить.';
+                return 'Команды плана: план просмотр <JSON>, план выполнить <JSON>, план статус, план отменить.';
             }
         );
     }
