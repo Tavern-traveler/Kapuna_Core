@@ -614,3 +614,11 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Windows and Ubuntu: 731/731 tests passed, 0 failures, 0 skipped on each platform. Lab token-ID parity remained 343/343. Windows storage replacement passed on Windows; it was skipped on Ubuntu.
 - The informational C++ std::regex diagnostic remained 308 exact / 35 mismatches with continue-on-error; this is not a production token-ID parity claim.
 - Stage 5 substep 1 is CI-verified. Stage 5 remains incomplete; Stage 6/7 are unchanged.
+
+
+## 2026-12-24 — Stage 5 substep 2: dry-run preview
+
+- Added `src/planner/plan-preview.js`: plan/dependency-order validation, an immutable dry-run object, and a deterministic text formatter for explicit host/UI display.
+- The preview shows the plan and exact action arguments; it creates no approval and implies no permission. Side effects, affected data, limits, and cost are explicitly marked as undeclared rather than guessed.
+- Added tests for dependency order, action proposals, source-plan immutability, non-execution, formatting, and malformed input.
+- No CLI/GUI command, approval integration, execution, persistence, cancellation, timeouts, or plan-wide limits were added. Stage 5 remains incomplete.
