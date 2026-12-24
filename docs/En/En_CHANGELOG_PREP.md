@@ -622,3 +622,13 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - The preview shows the plan and exact action arguments; it creates no approval and implies no permission. Side effects, affected data, limits, and cost are explicitly marked as undeclared rather than guessed.
 - Added tests for dependency order, action proposals, source-plan immutability, non-execution, formatting, and malformed input.
 - No CLI/GUI command, approval integration, execution, persistence, cancellation, timeouts, or plan-wide limits were added. Stage 5 remains incomplete.
+
+
+## 2026-12-24 — Stage 5 substep 2 CI checkpoint and substep 3 design start
+
+- GitHub Actions Tests #857, Run ID `51575321386`, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51575321386), verified exact HEAD `23df649fbcb57e08968f4938ec69f11d392303a7` — success.
+- Windows / Node.js 22: **741/741 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; Windows storage replacement passed.
+- Ubuntu / Node.js 22: **741/741 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; Windows-specific storage replacement was skipped.
+- Informational C++ `std::regex` diagnostic: 308 exact / 35 mismatches; `continue-on-error: true`, so it does not block the workflow. This is not production token-ID parity.
+- Substep 2 is CI-accepted. Substep 3 design has started: bounded sequential execution through the existing approval gate, separate approval per action, fail-closed errors, no parallelism/retries, and no automatic memory writes. Executor/runtime/CLI implementation, cancellation, timeouts, and plan budgets have not been added.
+- Stage 5 remains incomplete; Stage 4, Stage 6, and Stage 7 are unchanged.
