@@ -1,3 +1,14 @@
+## 2026-12-24 — CLI approval UX documentation sync (COMMIT 1)
+
+- **COMMIT 1:** `81ef14550eded956f3d33692100b7224a80a1621` — documentation sync after the CLI approval UX change. Updated command references, project status, LLM readiness reports, PROJECT_ROADMAP, the entry-point inventory, the UI-agnostic ADR, and changelogs. No production code, tests, configuration, or approval-gate changes.
+- GitHub Actions **Tests #825**, real Run ID **`51536858699`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51536858699), tested the exact COMMIT 1 HEAD `81ef14550eded956f3d33692100b7224a80a1621` — **success**.
+- Windows / Node.js 22: **707/707 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; the Windows target-volume storage replacement check passed.
+- Ubuntu / Node.js 22: **707/707 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**. The Windows-only storage replacement step was skipped as platform-specific.
+- The documentation records the minimal CLI/TUI confirmation interface: numbered pending list with index and full UUID, index aliases, and fail-closed handling for invalid/unknown/expired indices; full UUID remains supported. GUI/window confirmation remains future work.
+- Approval-gate guarantees are unchanged: one-time approval, expiry, synchronous audit, execution-time permission recheck, trusted-code assignment of actor `user`, and replay protection. Actor remains a structural label, not authentication.
+- **Stage 4 is not complete; Stage 5 remains deferred.** The committed `config/llm.json` remains `enabled: false`. Lab parity does not prove universal prompt parity or production token-ID parity.
+- The DCO trailer is present on COMMIT 1 and was added through the GitHub API (a web operation), not by local `git commit -s`.
+
 ## 2026-12-24 — systematic CLI approval test-regex correction (COMMIT 7)
 
 - **COMMIT 7:** `5cfb17f7c792485c35ddf0d0730ad1df3f235685`. A full scan of the numbered-proposal test section found and corrected the remaining over-escaped dots in two regular expressions: the exact `memory.read` permission and exact expiry timestamp. Earlier corrective commits in this sequence fixed the `memory.recall` action-name expression and the exact `{"query":"status"}` arguments JSON expression. The 1-based index and full-UUID checks were left unchanged.
