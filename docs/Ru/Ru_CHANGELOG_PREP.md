@@ -1,3 +1,10 @@
+## 2026-12-24 — подготовлен план Stage 7 smoke test для Ollama adapter
+
+- Добавлены парные документы `docs/Ru/Technical/LLM/Ru_STAGE7_SMOKE_TEST_PLAN.md` и `docs/En/Technical/LLM/En_STAGE7_SMOKE_TEST_PLAN.md`: границы application-path теста, preconditions, временный профиль, PowerShell-инструкция, dialogue/tool proposal/approval/rejection/no-approval/timeout сценарии, pass/fail, откат и evidence.
+- Временный профиль создаётся вне репозитория из `config/llm.ollama.template.json` и запускается через поддерживаемый `--llm-config`. Закоммиченный `config/llm.json` не изменялся и остаётся `enabled: false`; включённый профиль нельзя добавлять в Git.
+- Зафиксировано ограничение CLI: Ctrl+C закрывает readline, но не отменяет активный запрос через AbortSignal. План проверяет timeout; request-scoped cancellation через CLI не заявляется как поддерживаемая функция.
+- Smoke test не запускался; live-результаты и успешное прохождение не заявляются. Production code, tokenizer, permissions, memory schema, Ollama settings, `num_ctx` и workflow не менялись.
+
 ## 2026-12-23 — добавлена Lab-only диагностика span-by-span diff
 
 - Добавлен `Tokenizer_Lab/experiment_span_diff.cjs`: для пяти прежних фрагментов сопоставляет по индексам spans композиции экспортированных production helpers с Lab spans из compatibility pattern + category collapse; показывает размеры списков и первый отличающийся индекс с предыдущим, текущим и следующим элементами.

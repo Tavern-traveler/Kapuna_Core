@@ -1,0 +1,250 @@
+# Stage 7 — controlled Ollama adapter smoke test plan
+
+**Date:** 2026-12-24  
+**Status:** plan prepared; the local smoke test has not been run.  
+**Branch:** `main`.
+
+## 1. Purpose and boundaries
+
+Exercise the real local Ollama provider through the Kapuna_Core application path:
+
+`CLI → LLMToolRequestOrchestrator → LLMClient → OllamaProvider → Ollama /api/chat`.
+
+For tool calling, model responses are normalized into untrusted proposals, checked by the validator, and staged in `LLMToolApprovalGate`. The CLI displays them through `предложения`. Only the explicit `подтвердить ID` command authorizes one action; its result is returned to the model for continuation. `отклонить ID` returns the rejection to the model without executing the action.
+
+This is an application-path smoke test, not a direct Ollama API call, not an `ollama run` test, and not a benchmark. No action may execute merely because the model proposed it.
+
+The `диалог` command does not declare tools to the model. The application may still add trusted context through internal read-only memory and knowledge actions. The criterion is no memory writes, not no reads.
+
+## 2. Preconditions
+
+- Ollama **0.32.6** is installed and its local service is available.
+- `ministral-3:3b` is already present in `ollama list`; downloading/importing a model is outside this test.
+- The existing `num_ctx=4096` setting remains unchanged. Do not edit the Modelfile, server parameters, or Ollama settings.
+- Node.js **22+**.
+- Committed `config/llm.json`: `enabled: false`, `defaultProvider: "mock"`, `providers.ollama.enabled: false`.
+- Use only `http://127.0.0.1:11434`; do not use `localhost`, a LAN IP, or a remote endpoint.
+- `memory.read` is present in `config/permissions.json`. Do not change permissions.
+- Run from the current local checkout on `main`.
+
+The Ollama adapter accepts loopback HTTP only and calls `/api/chat`. It may send `num_predict`, but it does not set Ollama `num_ctx`. `providers.ollama.contextWindowTokens` is a separate ContextManager setting, not runtime `num_ctx`; leave it `null`.
+
+## 3. Temporary profile
+
+Copy `config/llm.ollama.template.json` **outside the repository**, for example to `$env:TEMP\Kapuna_Core_Stage7\llm.ollama.smoke.json`.
+
+The temporary profile must set:
+- root `enabled: true`;
+- `defaultProvider: "ollama"`;
+- `providers.ollama.enabled: true`;
+- `providers.ollama.model: "ministral-3:3b"`;
+- `providers.ollama.baseUrl: "http://127.0.0.1:11434"`;
+- `timeoutMs: 120000` for functional scenarios;
+- `providers.ollama.contextWindowTokens: null`.
+
+Both enabled flags are required. Do not copy the enabled profile to `config/llm.json` or commit it. Use the supported `--llm-config` option.
+
+## 4. Prepare and start — PowerShell
+
+Example for GitPublish:
+
+```powershell
+$repoRoot = "E:\Mukku_AI\Kapuna_Core_GitPublish"
+Set-Location $repoRoot
+
+node --version
+ollama --version
+ollama list
+
+$profileDir = Join-Path $env:TEMP "Kapuna_Core_Stage7"
+if (Test-Path $profileDir) {
+    throw "Temporary profile directory already exists. Choose a fresh directory name."
+}
+New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
+
+$profilePath = Join-Path $profileDir "llm.ollama.smoke.json"
+Copy-Item ".\config\llm.ollama.template.json" $profilePath -Force
+$profile = Get-Content -LiteralPath $profilePath -Raw | ConvertFrom-Json
+$profile.enabled = $true
+$profile.defaultProvider = "ollama"
+$profile.timeoutMs = 120000
+$profile.providers.ollama.enabled = $true
+$profile.providers.ollama.model = "ministral-3:3b"
+$profile.providers.ollama.baseUrl = "http://127.0.0.1:11434"
+$profile.providers.ollama.contextWindowTokens = $null
+
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+[System.IO.File]::WriteAllText(
+    $profilePath,
+    ($profile | ConvertTo-Json -Depth 10),
+    $utf8NoBom
+)
+
+$check = Get-Content -LiteralPath $profilePath -Raw | ConvertFrom-Json
+if (-not $check.enabled -or $check.defaultProvider -ne "ollama" -or
+    -not $check.providers.ollama.enabled -or
+    $check.providers.ollama.model -ne "ministral-3:3b" -or
+    $check.providers.ollama.baseUrl -ne "http://127.0.0.1:11434") {
+    throw "Temporary Ollama profile validation failed."
+}
+
+$defaultConfig = Get-Content ".\config\llm.json" -Raw | ConvertFrom-Json
+if ($defaultConfig.enabled -ne $false -or
+    $defaultConfig.defaultProvider -ne "mock" -or
+    $defaultConfig.providers.ollama.enabled -ne $false) {
+    throw "Default llm.json is not safely disabled. Stop."
+}
+Write-Host "Temporary profile: $profilePath"
+Write-Host "Default config remains disabled."
+```
+
+Start from the repository root:
+
+```powershell
+npm start -- --llm-config "$profilePath"
+```
+
+`src/index.js` supports `--llm-config`. The `статус` command reports configuration state but does not check network connectivity; an actual request is the live check.
+
+## 5. Scenarios and pass/fail criteria
+
+### A. Plain text dialogue
+
+```text
+диалог Ответь одной-двумя фразами: какой провайдер и модель указаны в переданных runtime metadata? Не вызывай инструменты.
+```
+
+**PASS:** a non-empty real-model reply arrives through the application/Ollama; there are no model tool calls in `диалог`; MemoryStore and WorkingMemoryStore receive no new records.
+
+**FAIL:** provider disabled/unavailable, request error or empty reply, a tool call in the text-only session, or a new memory record.
+
+Note: `диалог` may read context through trusted read-only actions `memory.recall`, `knowledge.context`, and `working-memory.list`. This is reading, not writing or a model-issued tool call.
+
+### B. One read-only tool call with approval
+
+Ask for exactly one `memory.recall` action:
+
+```text
+инструменты Выполни ровно один read-only вызов memory.recall с query "Stage 7 smoke-test sentinel" и limit 5. Не вызывай другие действия и не предлагай запись. После получения результата кратко сообщи, найдено ли совпадение. Не выдумывай результат.
+предложения
+```
+
+Expect exactly one `memory.recall` proposal with permission `memory.read`. Inspect its ID, arguments, permission, and expiresAt.
+
+**If there is more than one proposal, the action is not memory.recall, or a write action is proposed, do not approve anything.** Save the transcript and mark FAIL/INCONCLUSIVE.
+
+If exactly one expected proposal is pending:
+
+```text
+подтвердить ID
+```
+
+Replace ID with the actual ID, without angle brackets.
+
+**PASS:** the action did not execute before approval; the command executes exactly one proposal; the gate audits before execution, assigns actor `user` in trusted code, and rechecks ActionRegistry/permission; the read result returns to the same model; the final answer matches the result, including no matches; replaying the same ID does not execute it again.
+
+**FAIL:** execution before approval, more than one executed action, result not returned/invented, or replay/expired proposal executes. Resolve proposals promptly using the displayed expiresAt.
+
+### C. Rejection
+
+Create a separate read-only proposal and reject it:
+
+```text
+инструменты Выполни ровно один read-only вызов memory.recall с query "Stage 7 smoke-test sentinel" и limit 5. Не вызывай другие действия и не предлагай запись.
+предложения
+отклонить ID
+```
+
+**PASS:** the gate records rejection; the action is not executed; rejection is returned to the model in the tool round trip; the model says the action was not performed and does not invent a read result.
+
+**FAIL:** the action executes or the model claims it received data it did not receive. Do not approve any new proposals after rejection.
+
+### D. Timeout and cancellation limitation
+
+For timeout testing, create a separate copy of the temporary profile and change only `timeoutMs` to **1000 ms**. Keep the remaining settings, model, loopback endpoint, and `num_ctx=4096` unchanged. Restart the application with this profile. Use `инструменты` to request a detailed but harmless text response, explicitly asking the model not to call tools. Do not approve any proposals if they appear.
+
+**Timeout PASS:** the CLI returns a controlled `LLM_TIMEOUT`, displays the input prompt again, and does not hang; timeout does not create/execute a proposal or write memory.
+
+If the model replies before the limit, the result is **INCONCLUSIVE**, not PASS. Do not change `num_ctx` or Ollama settings to force a result.
+
+**Cancellation limitation:** the current CLI does not pass an `AbortSignal` to the active command. Ctrl+C closes readline but does not cancel an in-flight request. Therefore Ctrl+C during a request is not a cancellation test and must not be reported as successful cancellation. Do not use Ctrl+C to simulate cancellation; test timeout instead. Caller-supplied AbortSignal exists at the API level but is not exposed as an interactive CLI command.
+
+### E. No execution without explicit approval
+
+Create one more read-only proposal through `инструменты`, then run only:
+
+```text
+предложения
+```
+
+Do not enter `подтвердить ID`. Record that the proposal remains pending and has not executed. The audit log for this ID must not contain approved/execution-finished events; proposal-prepared is expected. After capturing evidence, reject the proposal or let it expire.
+
+**PASS:** without explicit CLI approval, there is no execution and no action result sent to the model.  
+**FAIL:** an action executes without explicit confirmation.
+
+## 6. Restart for timeout testing
+
+After the functional scenarios, close the application only while idle (Ctrl+C at the input prompt), then create the profile:
+
+```powershell
+$timeoutProfilePath = Join-Path $profileDir "llm.ollama.timeout.json"
+Copy-Item $profilePath $timeoutProfilePath -Force
+$timeoutProfile = Get-Content -LiteralPath $timeoutProfilePath -Raw | ConvertFrom-Json
+$timeoutProfile.timeoutMs = 1000
+[System.IO.File]::WriteAllText(
+    $timeoutProfilePath,
+    ($timeoutProfile | ConvertTo-Json -Depth 10),
+    $utf8NoBom
+)
+npm start -- --llm-config "$timeoutProfilePath"
+```
+
+To return to the normal profile, stop the application while idle and run `npm start -- --llm-config "$profilePath"` again.
+
+## 7. Revert and verify
+
+The enabled profile is outside the repository; `config/llm.json` is not changed. After testing, stop the application while idle and remove the temporary directory:
+
+```powershell
+Remove-Item -LiteralPath $profileDir -Recurse -Force
+
+$defaultConfig = Get-Content ".\config\llm.json" -Raw | ConvertFrom-Json
+if ($defaultConfig.enabled -ne $false -or
+    $defaultConfig.defaultProvider -ne "mock" -or
+    $defaultConfig.providers.ollama.enabled -ne $false) {
+    throw "Restore config/llm.json from current main before any commit."
+}
+git status --short
+Write-Host "Default LLM configuration is disabled."
+```
+
+If `config/llm.json` was manually changed and there are no other local changes to preserve, restore it from current `main` with `git restore --source=HEAD -- config/llm.json`, then repeat the check. Do not commit the temporary enabled profile.
+
+Compare SHA-256 of `memory/store.json` and `memory/working-memory.json` before/after. Only read-only `memory.recall` is approved in this plan, so memory-content changes are not expected; any difference requires investigation. Security/audit logs may change due to proposal/approval/rejection events; that is not a MemoryStore write.
+
+## 8. Evidence for a separate results entry
+
+Retain:
+- `node --version`, `ollama --version`, the model line from `ollama list`, and confirmation that `num_ctx=4096` did not change;
+- temporary profile path and both enabled flags, provider, model, baseUrl, timeoutMs; do not add the profile to Git;
+- complete CLI transcript: startup, `статус`, requests, replies, and errors;
+- each proposal's ID, action, arguments, permission, and expiresAt;
+- `подтвердить ID`/`отклонить ID` result and the model's final answer;
+- audit events prepared/approved/rejected/execution-finished; for no-approval, absence of approved/execution events;
+- timeout result and confirmation that the CLI prompt returned;
+- SHA-256 of main and working-memory files before/after;
+- confirmation that `config/llm.json` remained disabled and temporary profiles were removed.
+
+Actual results will be recorded in a separate documentation-only commit after the transcript is provided. This plan does not state or imply that the smoke test was run or passed.
+
+## 9. Explicit non-goals
+
+- Benchmarking, performance measurement, or model comparison.
+- Universal prompt parity.
+- Production token-ID parity. The production API does not expose public token-ID arrays. Counts **29, 25, 204, 113** match Ollama `prompt_eval_count` only on four fixed fixtures; Lab token-ID parity **343/343** is a separate Lab result, not evidence of production token-ID parity.
+- Remote providers, external endpoints, or sending private memory to a third party.
+- GUI approval, OS-level authentication, future plugin/service authentication.
+- Secret vault: not needed for loopback Ollama; a remote provider requires a separate secrets/authentication decision.
+- Production code, tokenizer, permissions, memory schema, `num_ctx`, or Ollama settings changes.
+
+CLI approval validates only the existing explicit CLI path. It does not prove OS-level identity/authentication and does not close the remaining Stage 4 security tasks.
