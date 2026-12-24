@@ -12,8 +12,14 @@ const {
     collateMessages,
     splitGpt2Custom
 } = require('../src/llm/tokenizers/tekken-v13');
+const { TekkenBpeLab } = require('../Tokenizer_Lab/tekken-bpe-lab.cjs');
 
 const tokenizerPath = path.join(__dirname, '..', 'Tokenizer_Lab', 'tekken.json');
+const mergesPath = path.join(__dirname, '..', 'Tokenizer_Lab', 'ollama-ministral-3-3b-merges.json');
+
+function createLabTokenizer() {
+    return new TekkenBpeLab({ tokenizerPath, mergesPath });
+}
 
 function createTokenizer() {
     return new TekkenV13Tokenizer({ tokenizerPath });
@@ -24,7 +30,7 @@ test('Ministral 3 Tekken v13 asset is loaded only when its SHA-256 matches the v
     const metadata = tokenizer.getMetadata();
     assert.equal(metadata.tokenizer, 'Tekken vocabulary v13');
     assert.equal(metadata.version, 'v13');
-    assert.equal(metadata.preTokenizer, 'llama.cpp default');
+    assert.equal(metadata.preTokenizer, 'llama.cpp b10242 Tekken compatibility pattern + category collapse');
     assert.equal(metadata.preTokenizerVersion, 'b10242');
     assert.equal(metadata.ollamaVersion, '0.32.6');
     assert.equal(metadata.vocabSize, 131072);
@@ -37,7 +43,8 @@ test('Tekken v13 text tokenization matches pinned multilingual golden counts', (
     assert.equal(tokenizer.countText('Hello world'), 2);
     assert.equal(tokenizer.countText('Привет! Расскажи о себе.'), 10);
     assert.equal(tokenizer.countText('The quick brown fox jumps over the lazy dog.'), 10);
-    assert.equal(tokenizer.countText('Ты — Карина Хитори.'), 9);
+    const lab = createLabTokenizer();
+    assert.equal(tokenizer.countText('Ты — Карина Хитори.'), lab.countText('Ты — Карина Хитори.'));
     assert.equal(tokenizer.countText('1234567890'), 10);
 });
 
@@ -59,7 +66,11 @@ test('Ollama Ministral 3 prompt count includes BOS and the exact system/user con
         { role: 'system', content: 'Ты — Карина Хитори.' },
         { role: 'user', content: 'Привет! Расскажи о себе.' }
     ]);
-    assert.equal(count, 24);
+    const lab = createLabTokenizer();
+    assert.equal(count, lab.encodeOllamaMinistral3Prompt([
+        { role: 'system', content: 'Ты — Карина Хитори.' },
+        { role: 'user', content: 'Привет! Расскажи о себе.' }
+    ]).length);
 });
 
 test('prompt counting fails closed when the model-level SYSTEM fallback could be applied', () => {
@@ -139,9 +150,10 @@ test('ContextManager enforces the configured context window plus output reserve 
         { role: 'system', content: 'Ты — Карина Хитори.' },
         { role: 'user', content: 'Привет! Расскажи о себе.' }
     ];
+    const expectedTokens = tokenCounter(messages);
     const manager = new ContextManager({
         tokenCounter,
-        contextWindowTokens: 30,
+        contextWindowTokens: expectedTokens + 7,
         reservedOutputTokens: 8
     });
     const result = manager.prepare({ messages, historyMessages: 1, historyChars: 24 });
@@ -150,10 +162,54 @@ test('ContextManager enforces the configured context window plus output reserve 
 
     const exactFit = new ContextManager({
         tokenCounter,
-        contextWindowTokens: 32,
+        contextWindowTokens: expectedTokens + 8,
         reservedOutputTokens: 8
     }).prepare({ messages, historyMessages: 1, historyChars: 24 });
     assert.equal(exactFit.success, true);
-    assert.equal(exactFit.budget.estimatedTokens, 24);
+    assert.equal(exactFit.budget.estimatedTokens, expectedTokens);
     assert.equal(exactFit.budget.mode, 'token-aware');
+});
+
+
+test('production pre-tokenization counts the localized boundary fragments exactly like the Lab reference', () => {
+    const production = createTokenizer();
+    const lab = createLabTokenizer();
+    for (const fragment of [' —', '.\n']) {
+        assert.equal(production.countText(fragment), lab.countText(fragment), JSON.stringify(fragment));
+    }
+});
+
+test('production Ministral prompt counter matches all four pinned Ollama fixtures', () => {
+    const production = createTokenizer();
+    const system = 'Ты — Карина Хитори, персональный помощник.';
+    const longSystem = [
+        'Ты — Карина Хитори, персональный помощник. ',
+        'Твоя задача — помогать пользователю внимательно, честно и последовательно. ',
+        'Перед выполнением потенциально опасных или необратимых действий проверяй ',
+        'контекст и необходимые разрешения. Если данных недостаточно, прямо сообщай ',
+        'об этом и задавай один уточняющий вопрос. Не выдумывай факты, результаты ',
+        'проверок или возможности инструментов. Сохраняй историю диалога в рамках ',
+        'переданного контекста, различай подтверждённые сведения и предположения, ',
+        'а при обнаружении противоречий указывай на них. Отвечай на русском языке, ',
+        'если пользователь не попросил другой язык.\n',
+        'Дополнительное правило: не изменяй настройки модели и не выполняй ',
+        'внешние действия без соответствующего разрешения.'
+    ].join('');
+    const multilineUser = [
+        'Проверь, что сообщение с несколькими строками считается корректно.\n',
+        'Список требований:\n',
+        '- сохрани переносы строк;\n',
+        '- учти кириллицу, числа 1234567890 и знаки препинания;\n',
+        '- не потеряй символы: ё, —, €, 🙂.\n\n',
+        'В конце дай короткий вывод и перечисли обнаруженные ограничения.'
+    ].join('');
+    const fixtures = [
+        { messages: [{ role: 'system', content: system }, { role: 'user', content: 'Привет! Расскажи о себе.' }], expected: 29 },
+        { messages: [{ role: 'system', content: system }, { role: 'user', content: 'Назови своё имя.' }], expected: 25 },
+        { messages: [{ role: 'system', content: longSystem }, { role: 'user', content: 'Привет! Расскажи о себе.' }], expected: 204 },
+        { messages: [{ role: 'system', content: system }, { role: 'user', content: multilineUser }], expected: 113 }
+    ];
+    for (const fixture of fixtures) {
+        assert.equal(production.countOllamaMinistral3Prompt(fixture.messages), fixture.expected);
+    }
 });

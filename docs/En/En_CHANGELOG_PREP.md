@@ -458,3 +458,12 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Localized the concrete boundaries: production-side composition splits `" —"` into `" "` + `"—"`, and `".\\n"` into `"."` + `"\\n"`; Lab compatibility + category collapse keeps each pair together. On the measured fixtures, this explains the +3 body delta for long System and +7 for multiline User.
 - Production-side spans are a composition of exported helpers and source-verified private regex stages, not a public production spans API; Lab spans are not production spans or production token IDs. The earlier 165 vs 164 observation for the first line of long System remains documented as a chunk-count difference that does not change the conclusion.
 - The production tokenizer was not changed; no fix was applied, and a fix requires separate agreement. The production prompt counter remains open. `config/llm.json` remains `enabled: false`; Ollama settings and `num_ctx` were not changed.
+
+
+## 2026-12-24 — fixed production tokenizer and terminal LF
+
+- Production \`countText()\` now uses the pinned llama.cpp b10242 Tekken compatibility pattern with category collapse: ASCII remains unchanged, while non-ASCII letters, numbers, combining marks, and whitespace are mapped to one-code-unit markers/classes before applying the regex. The exported \`splitPreservingMatches()\` and \`splitGpt2Custom()\` helpers remain available.
+- Added the single terminal LF emitted by the Ollama template to explicit-System prompt assembly. The no-explicit-System path remains fail-closed.
+- Added regressions for \`" —"\` and \`".\\n"\` against Lab \`countText()\`, and for the four prompt fixtures: **29, 25, 204, and 113**.
+- The production prompt counter is closed for the two previously divergent fixtures (204/113) and the two short controls (29/25); universal parity is not claimed. Lab token-ID parity remains **343/343**.
+- Production BPE priority and whole-fragment lookup were not changed. The real LLM remains disabled: \`config/llm.json\` is \`enabled: false\`; Ollama settings and \`num_ctx\` were not changed.

@@ -213,6 +213,97 @@ function splitGpt2Custom(text) {
     return parts.filter(part => part.length > 0);
 }
 
+
+const TEKKEN_LLAMA_CPP_PATTERN = "[^\\r\\n\\p{L}\\p{N}]?((?=[\\p{L}])([^a-z]))*((?=[\\p{L}])([^A-Z]))+|[^\\r\\n\\p{L}\\p{N}]?((?=[\\p{L}])([^a-z]))+((?=[\\p{L}])([^A-Z]))*|\\p{N}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n/]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+";
+
+const CATEGORY_MARKERS = Object.freeze({
+    number: { marker: '\u00D1', ascii: '0-9' },
+    letter: { marker: '\u00D2', ascii: 'A-Za-z' },
+    mark: { marker: '\u00D4', ascii: '' }
+});
+
+const UNICODE_CATEGORY_TESTS = Object.freeze({
+    number: /^\p{N}$/u,
+    letter: /^\p{L}$/u,
+    mark: /^\p{M}$/u,
+    whitespace: /^\p{White_Space}$/u
+});
+
+function collapseCodePoint(character) {
+    if (character.codePointAt(0) < 128) return character;
+    if (UNICODE_CATEGORY_TESTS.whitespace.test(character)) return '\u000B';
+    if (UNICODE_CATEGORY_TESTS.number.test(character)) return CATEGORY_MARKERS.number.marker;
+    if (UNICODE_CATEGORY_TESTS.letter.test(character)) return CATEGORY_MARKERS.letter.marker;
+    if (UNICODE_CATEGORY_TESTS.mark.test(character)) return CATEGORY_MARKERS.mark.marker;
+    return '\u00D0';
+}
+
+function collapsePattern(pattern) {
+    let output = '';
+    let insideClass = false;
+    for (let index = 0; index < pattern.length; index += 1) {
+        const character = pattern[index];
+        if (character === '[' && (index === 0 || pattern[index - 1] !== '\\')) {
+            output += '[';
+            insideClass = true;
+            continue;
+        }
+        if (insideClass && character === ']' && pattern[index - 1] !== '\\') {
+            output += ']';
+            insideClass = false;
+            continue;
+        }
+        if (character === '\\' && pattern[index + 1] === 'p' && pattern[index + 2] === '{') {
+            const closing = pattern.indexOf('}', index + 3);
+            if (closing !== -1 && closing <= index + 10) {
+                const property = pattern.slice(index, closing + 1);
+                const info = CATEGORY_MARKERS[property === '\\p{N}' ? 'number'
+                    : property === '\\p{L}' || property === '\\p{Lu}' ||
+                        property === '\\p{Ll}' || property === '\\p{Lt}' ||
+                        property === '\\p{Lm}' || property === '\\p{Lo}' ? 'letter'
+                    : property === '\\p{M}' ? 'mark'
+                    : ''];
+                if (info) {
+                    if (!insideClass) output += '[';
+                    output += info.marker + info.ascii;
+                    if (!insideClass) output += ']';
+                    index = closing;
+                    continue;
+                }
+            }
+        }
+        output += character;
+    }
+    if (insideClass) throw new Error('Unclosed character class in collapsed pre-tokenizer pattern.');
+    return output;
+}
+
+const COLLAPSED_TEKKEN_PATTERN = collapsePattern(TEKKEN_LLAMA_CPP_PATTERN);
+
+function splitCompatibilityCollapsed(text) {
+    if (text.length === 0) return [];
+    const codePoints = Array.from(text);
+    const collapsed = codePoints.map(collapseCodePoint).join('');
+    if (collapsed.length !== codePoints.length) {
+        throw new Error('Collapsed pre-tokenizer representation must contain one UTF-16 code unit per code point.');
+    }
+    const regex = new RegExp(COLLAPSED_TEKKEN_PATTERN, 'g');
+    const pieces = [];
+    let offset = 0;
+    for (const match of collapsed.matchAll(regex)) {
+        if (match.index > offset) pieces.push(codePoints.slice(offset, match.index).join(''));
+        if (match[0].length > 0) {
+            pieces.push(codePoints.slice(match.index, match.index + match[0].length).join(''));
+        }
+        offset = match.index + match[0].length;
+    }
+    if (offset < codePoints.length) pieces.push(codePoints.slice(offset).join(''));
+    if (pieces.join('') !== text) {
+        throw new Error('Category-collapsed Tekken compatibility pattern changed or lost source text.');
+    }
+    return pieces.filter(piece => piece.length > 0);
+}
+
 function collateMessages(messages) {
     if (!Array.isArray(messages) || messages.length === 0) {
         throw new TypeError('Для подсчёта prompt tokens нужен непустой массив messages.');
@@ -238,7 +329,6 @@ function collateMessages(messages) {
 }
 
 class TekkenV13Tokenizer {
-    #preTokenizerPatterns;
     #ranks;
     #specialTokens;
     #specialPattern;
@@ -269,18 +359,6 @@ class TekkenV13Tokenizer {
         if (typeof data.config.pattern !== 'string' || data.config.pattern.length === 0) {
             throw new Error('В Tekken v13 отсутствует исходный pre-tokenization pattern.');
         }
-        try {
-            // Ollama v0.32.6 pins llama.cpp b10242. Its GGUF declares
-            // tokenizer.ggml.pre=default, so use the default pipeline from
-            // llama-vocab.cpp/unicode.cpp rather than the Tekken JSON pattern.
-            this.#preTokenizerPatterns = [
-                /[\p{P}$+<=>^~|]+/gu,
-                /\p{N}+/gu,
-                /[0-9]{3}/gu
-            ];
-        } catch (error) {
-            throw new Error('Не удалось скомпилировать default pre-tokenizer llama.cpp.', { cause: error });
-        }
         this.#ranks = new Map();
         for (let index = 0; index < data.vocab.length; index += 1) {
             const item = data.vocab[index];
@@ -310,9 +388,9 @@ class TekkenV13Tokenizer {
         return Object.freeze({
             tokenizer: 'Tekken vocabulary v13',
             version: 'v13',
-            preTokenizer: 'llama.cpp default',
+            preTokenizer: 'llama.cpp b10242 Tekken compatibility pattern + category collapse',
             preTokenizerVersion: LLAMA_CPP_PRETOKENIZER_VERSION,
-            preTokenizerImplementation: 'llama.cpp default + custom GPT-2 splitter port',
+            preTokenizerImplementation: 'Tekken compatibility regex over one-code-unit Unicode-category-collapsed text',
             ollamaVersion: OLLAMA_VERSION,
             vocabSize: this.#ranks.size + this.#specialTokens.size,
             sha256: EXPECTED_TEKKEN_SHA256,
@@ -407,12 +485,8 @@ class TekkenV13Tokenizer {
     countText(text) {
         if (typeof text !== 'string') throw new TypeError('Tekken tokenizer принимает только строки.');
         const normalizedText = Buffer.from(text, 'utf8').toString('utf8');
-        let pieces = normalizedText.length === 0 ? [] : [normalizedText];
-        pieces = pieces.flatMap(piece => splitPreservingMatches(piece, this.#preTokenizerPatterns[0]));
-        pieces = pieces.flatMap(splitGpt2Custom);
-        pieces = pieces.flatMap(piece => splitPreservingMatches(piece, this.#preTokenizerPatterns[1]));
-        pieces = pieces.flatMap(piece => splitPreservingMatches(piece, this.#preTokenizerPatterns[2]));
-        if (pieces.join('') !== normalizedText) throw new Error('Default pre-tokenizer llama.cpp потерял часть исходного текста.');
+        const pieces = splitCompatibilityCollapsed(normalizedText);
+        if (pieces.join('') !== normalizedText) throw new Error('Tekken compatibility pre-tokenizer потерял часть исходного текста.');
         return pieces.reduce((total, piece) => total + this.#countPiece(piece), 0);
     }
 
@@ -484,6 +558,9 @@ class TekkenV13Tokenizer {
                 count += this.#special('[/TOOL_RESULTS]');
             }
         }
+        // The pinned Ollama Ministral 3 template emits one terminal LF after the rendered prompt.
+        // This path requires an explicit System message above; the model-level fallback remains fail-closed.
+        count += this.countText('\n');
         if (!Number.isSafeInteger(count) || count < 1) throw new Error('Tekken вернул некорректное число prompt tokens.');
         return count;
     }

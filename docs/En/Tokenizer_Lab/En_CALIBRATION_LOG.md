@@ -602,3 +602,14 @@ Methodological boundary: production-side spans are a diagnostic composition of e
 The earlier chunk diagnostic reported 165 for the first line of long System, while the subsequent countText comparison reported 164. The current span-diff reports 92 production-helper composition spans and 90 Lab spans for that first line. The 165/164 difference belongs to the earlier chunk count and does not change the localized segmentation pattern.
 
 Neither the production tokenizer nor the production prompt counter was changed. No fix was applied; implementing one requires a separate, explicitly agreed step. The production prompt counter remains open until a separately agreed fix is made. `config/llm.json` remains `enabled: false`; Ollama settings and `num_ctx` were not changed.
+
+
+## 2026-12-24 — production pre-tokenization and terminal-LF fix
+
+Production \`countText()\` now uses the pinned llama.cpp b10242 Tekken compatibility pattern over a category-collapsed representation, matching the Lab algorithm: ASCII code points remain unchanged; non-ASCII letters, numbers, combining marks, and whitespace are mapped to one-code-unit markers/classes before applying the compatibility regex. The exported \`splitPreservingMatches()\` and \`splitGpt2Custom()\` helpers remain available, but are no longer used by the production counting pipeline.
+
+The production BPE merge procedure and vocabulary-rank priority are unchanged. Lab's 343/343 token-ID parity continues to describe the Lab encoder, which uses pinned merge-table index priorities; this change does not claim that production exposes or matches Lab token IDs. The earlier priority-source experiment measured equal counts for both variants on the five investigated fragments, so no BPE-priority change or whole-fragment lookup was introduced.
+
+Explicit-System prompt assembly now adds the single terminal LF rendered by the pinned Ollama template. The no-System model-fallback path remains fail-closed.
+
+Regression tests cover the localized fragments \`" —"\` and \`".\\n"\` against Lab \`countText()\`, plus all four controlled prompt fixtures: **29, 25, 204, and 113**. The production prompt counter is closed for the two previously failing fixtures (204/113) and the two short controls (29/25), within these exact fixtures and pinned assets/runtime. Lab parity remains **343/343**; universal prompt or token-ID parity is not claimed. The real LLM remains disabled in \`config/llm.json\`; no Ollama settings or \`num_ctx\` values were changed.

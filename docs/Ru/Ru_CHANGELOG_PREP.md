@@ -453,3 +453,12 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Локализованы конкретные границы: production-side composition разделяет `" —"` на `" "` + `"—"`, а `".\\n"` на `"."` + `"\\n"`; Lab compatibility + category collapse сохраняет эти пары вместе. На измеренных fixtures это объясняет body delta +3 для long System и +7 для multiline User.
 - Production-side spans — композиция экспортированных helpers и source-verified private regex stages, не публичный production spans API; Lab spans не являются production spans или production token IDs. Предыдущее наблюдение 165 против 164 для первой строки long System сохранено как различие chunk-подсчёта, не меняющее вывод.
 - Production tokenizer не изменён; исправление не применялось и требует отдельного согласования. Production prompt counter остаётся открытым. `config/llm.json` остаётся `enabled: false`; настройки Ollama и `num_ctx` не менялись.
+
+
+## 2026-12-24 — исправлен production tokenizer и terminal LF
+
+- Production \`countText()\` переведён на закреплённый compatibility pattern Tekken llama.cpp b10242 с category collapse: ASCII сохраняется, не-ASCII буквы, числа, combining marks и пробелы преобразуются в однобайтовые маркеры/классы перед применением regex. Экспортированные \`splitPreservingMatches()\` и \`splitGpt2Custom()\` сохранены для тестов и вызывающего кода.
+- В явной ветке System prompt assembly добавлен один конечный LF, который выводит шаблон Ollama после prompt. Ветка без явного System по-прежнему fail-closed.
+- Добавлены регрессии для фрагментов \`" —"\` и \`".\\n"\` относительно Lab \`countText()\`, а также для четырёх prompt fixtures: **29, 25, 204 и 113**.
+- Production prompt counter закрыт для двух ранее расходившихся fixtures (204/113) и двух коротких контрольных fixtures (29/25); универсальная parity не заявляется. Lab token-ID parity остаётся **343/343**.
+- Production BPE priority и whole-fragment lookup не менялись. Реальная LLM остаётся выключенной: \`config/llm.json\` — \`enabled: false\`; настройки Ollama и \`num_ctx\` не менялись.
