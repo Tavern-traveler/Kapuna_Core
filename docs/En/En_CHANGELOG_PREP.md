@@ -1,3 +1,11 @@
+## 2026-12-24 — Stage 10: initial STT/TTS skeleton added
+
+- Added isolated STT and TTS placeholder services with independent enable flags, both disabled by default; real audio input and synthesis are not implemented.
+- STT accepts placeholder descriptors only and fails closed on real audio bytes with an explicit skeleton-only error. TTS returns a placeholder descriptor with `audio: null`.
+- Added a separate `config/audio.template.json` with STT/TTS disabled by default; the template is not loaded automatically. Added tests for placeholder contracts, capabilities, module independence, and absence of network imports.
+- No microphone access, real audio capture/processing, network calls, remote services, sound generation, voice confirmation, or production integration. The skeleton does not mean STT/TTS are implemented or working.
+- No production behaviour changed: the modules are not connected to the runtime; `config/llm.json` remains `enabled: false`, and `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`. Stage 10 is not complete; local integration is deferred until model/service selection and licence review.
+
 ## 2026-12-24 — full Stage 4 documentation audit after the agreed Stage 5 scope and Stage 7 smoke-test closure
 
 - Audited the Stage 4 documentation set: Roadmap, trust-boundary ADR, entry-point inventory, approval-policy ADR, UI-agnostic runtime ADR, command references, project status, LLM readiness, and Stage 7 results.

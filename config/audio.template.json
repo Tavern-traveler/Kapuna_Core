@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "stt": {
+    "enabled": false,
+    "provider": null
+  },
+  "tts": {
+    "enabled": false,
+    "provider": null
+  }
+}

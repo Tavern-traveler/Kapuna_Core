@@ -1,3 +1,11 @@
+## 2026-12-24 — Stage 10: добавлен начальный STT/TTS skeleton
+
+- Добавлены изолированные placeholder-сервисы STT и TTS с независимыми флагами включения, по умолчанию выключенными; реальный аудиоввод и синтез не реализованы.
+- STT принимает только placeholder-дескрипторы и fail-closed отклоняет реальные аудиобайты с явным сообщением о состоянии skeleton. TTS возвращает placeholder-дескриптор с `audio: null`.
+- Добавлен отдельный `config/audio.template.json` с выключенными по умолчанию STT/TTS; шаблон не загружается автоматически. Добавлены тесты контрактов заглушек, capabilities, независимости модулей и отсутствия сетевых импортов.
+- Нет доступа к микрофону, захвата/обработки реального аудио, сетевых вызовов, удалённых сервисов, генерации звука, voice confirmation или production integration. Skeleton не означает, что STT/TTS реализованы или работают.
+- Production behavior не менялся: модули не подключены к runtime; `config/llm.json` остаётся `enabled: false`, `approvalPolicy.readOnlyAutoApprove` — `enabled: false`, `actions: []`. Stage 10 не завершён; локальная интеграция отложена до выбора моделей/сервисов и проверки лицензий.
+
 ## 2026-12-24 — полный документационный аудит Stage 4 после закрытия согласованного объёма Stage 5 и проверки Stage 7
 
 - Проведена полная сверка Stage 4: Roadmap, trust-boundary ADR, entry-point inventory, approval-policy ADR, UI-agnostic runtime ADR, команды, статусы проекта, LLM readiness и результаты Stage 7.

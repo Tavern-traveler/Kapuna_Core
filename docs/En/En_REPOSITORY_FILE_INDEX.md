@@ -287,6 +287,16 @@ The lab runner comparison remains 343/343 exact token-ID matches for its diagnos
 No new production code files were added or changed by this documentation update. The existing diagnostic scripts remain the source of reproducible checks. Next step: exact rendered-template bytes and token-ID comparison for the two divergent explicit-System cases.
 
 
+## Audio skeleton
+
+- `src/audio/stt-service.js` — isolated STT placeholder service; does not process real audio or access a microphone or network.
+- `src/audio/tts-service.js` — isolated TTS placeholder service; returns a descriptor without audio and does not synthesize sound.
+- `src/audio/index.js` — exports the two independent services.
+- `config/audio.template.json` — separate template with audio modules disabled by default; it is not loaded by the runtime.
+- `testes/audio-skeleton.test.js` — tests placeholder contracts, fail-closed handling of real audio bytes, capabilities, independent flags, and absence of network imports.
+
+The skeleton is not connected to the runtime and is not an STT/TTS implementation.
+
 ## Planner
 
 - `src/planner/plan-representation.js` — creates an immutable data-only plan representation, validates dependencies, and computes topological order; does not execute actions.

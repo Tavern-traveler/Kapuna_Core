@@ -4,7 +4,7 @@
 
 ## Status and scope
 
-**Status:** Stage 10 design decision recorded; implementation deferred. This ADR defines architectural requirements for future STT (speech-to-text) and TTS (text-to-speech) modules for Karina_Core / Kapuna_Core. It does not describe an existing feature and does not authorize implementation.
+**Status:** Stage 10 design decision recorded; an isolated placeholder skeleton has been added. Real audio integration remains deferred. This ADR defines architectural requirements for future STT (speech-to-text) and TTS (text-to-speech) modules for Karina_Core / Kapuna_Core. It does not describe an existing feature and does not authorize implementation.
 
 STT and TTS are two separate optional modules. Each must have its own enable/disable state, lifecycle, and independent configuration. Disabling one must not require disabling the other. Both remain optional relative to the core runtime.
 
@@ -12,7 +12,7 @@ This ADR covers speech recognition and synthesis only. Music generation, sound e
 
 ## Default state and explicit control
 
-At this stage, STT and TTS are not integrated or enabled. The committed configuration must not activate an audio service. If a future implementation adds separate settings, the STT and TTS defaults must independently be false.
+Only placeholder skeleton modules have been added; real speech recognition and synthesis are not integrated. The separate `config/audio.template.json` sets `enabled: false`, with independent `stt.enabled: false` and `tts.enabled: false` and `provider: null`. This template is not loaded by the runtime, does not modify `config/llm.json`, and cannot enable services automatically.
 
 - The microphone does not start automatically when the application launches.
 - The system does not record in the background, listen continuously, or capture audio through a wake word.
@@ -20,7 +20,7 @@ At this stage, STT and TTS are not integrated or enabled. The committed configur
 - The user must explicitly enable the required module and then invoke its action: start capture or request speech output. A voice-replies mode is allowed only after a separate explicit opt-in.
 - The user can disable STT or TTS at any time; disabling one module does not change the state of the other.
 
-This documentation change does not modify configuration or add new keys or commands.
+The audio configuration is a separate opt-in template, not an active configuration. No loader, commands, actions, or environment variables are added.
 
 ## STT — speech-to-text
 
@@ -100,11 +100,17 @@ Voice input and output may make interaction easier for people with different nee
 
 Voice confirmation does not weaken approval-gate guarantees and is less reliable than a typed ID. Deafblind users may need tactile surfaces. Braille consists of tactile dots, not vibration; a tactile interface requires separate design and evaluation and is not implemented by this ADR.
 
+## Current repository state: skeleton only
+
+`src/audio/stt-service.js` and `src/audio/tts-service.js` provide isolated placeholder methods with independent `enabled` flags, both defaulting to `false`. STT accepts only a text or audio placeholder descriptor; a `Buffer`, typed array, `ArrayBuffer`, or another field carrying audio data is rejected with an explicit `skeleton only` error. TTS accepts text and returns `{ audio: null, placeholder: true }`. Capabilities explicitly declare `realAudio: false`.
+
+These classes are not connected to the runtime, `src/index.js`, user-facing surfaces, or a configuration loader. There is no audio capture, microphone access, network request, real audio processing, or sound generation. A placeholder API does not mean STT/TTS work. The added tests cover only the placeholder contract and independent flags.
+
 ## What is NOT implemented
 
-At the time of this ADR, the following are not implemented:
+At the time of this update, the following are not implemented:
 
-- STT and TTS modules or integrations;
+- real STT/TTS engines, speech recognition, or speech synthesis; the skeleton is not a working audio integration;
 - a voice surface and voice confirmation;
 - wake word and continuous listening;
 - automatic speech output for responses;
@@ -113,7 +119,7 @@ At the time of this ADR, the following are not implemented:
 - GUI controls for audio and microphone management;
 - user-interface settings to enable/disable STT and TTS.
 
-This ADR does not claim implementation, test coverage, or readiness for any of these capabilities.
+The skeleton tests are not test coverage for a real audio path, microphone, network integration, or speech synthesis, and do not establish STT/TTS readiness.
 
 ## Open questions and deferred decisions
 
@@ -131,4 +137,4 @@ Before implementation is separately agreed, the project must decide:
 
 ## Decision on further work
 
-**This ADR is design-only. Implementing STT, TTS, voice surfaces, or audio code requires a separate, explicitly agreed step.** Until that decision, no audio modules are to be implemented or represented as available.
+**This ADR and the added skeleton do not implement working STT/TTS. The next step is local integration after selecting models/services and reviewing the exact licences, weights, and dependencies. That work requires a separate, explicitly agreed step. Until then, real audio modules must not be represented as available.**
