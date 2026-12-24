@@ -1,3 +1,16 @@
+### 2026-12-24 — Stage 10: ADR по аудио и речи (COMMIT 2)
+
+- **COMMIT 1:** `2aced148e7b6df6af888cb7852f6ca0c591c8538`, опубликован напрямую в `main`; добавлен парный ADR по STT/TTS, обновлены Roadmap, RU/EN Entry Point Inventory и RU/EN Changelog.
+- GitHub Actions **Tests #900**, реальный Run ID **`51639355612`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51639355612), проверил точный COMMIT 1 HEAD — **успешно**.
+- Windows / Node.js 22: **757/757 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, 0 несовпадений; проверка замены хранилища на целевом томе Windows пройдена.
+- Ubuntu / Node.js 22: **757/757 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, 0 несовпадений; Windows-specific проверка замены хранилища пропущена как неприменимая к Ubuntu.
+- Информационная диагностика C++ `std::regex`: **308 точных случаев / 35 несовпадений** на обеих платформах. Шаг имеет `continue-on-error: true`; это не production token-ID parity и не повлияло на успешный статус CI.
+- Stage 10 ADR определяет STT и TTS как отдельные необязательные локальные сервисы с независимым включением/отключением; оба по умолчанию выключены. Захват микрофона и озвучивание требуют явного действия пользователя. Stage 10 не завершён; реализация отложена.
+- Голосовая поверхность, STT/TTS и голосовое подтверждение не реализованы. Голосовые решения должны проходить через общий runtime и approval path; deferred voice/tactile entry points не получают тестового покрытия.
+- Только документация: production code, тесты, конфигурация и workflow не менялись. `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` — `enabled: false`, `actions: []`. Production token-ID parity не доказана; Lab 343/343 не является production parity.
+- **COMMIT 2 (эта запись):** изменены только парные RU/EN checkpoint manifests.
+- DCO trailer COMMIT 1 и COMMIT 2 добавлены через GitHub API — веб-операции, не локальные команды `git commit -s`.
+
 ### 2026-12-24 — CI-проверка полного аудита документации Stage 4 (COMMIT 2)
 
 - **COMMIT 1:** `303be2ceb328058263e56e9ed6ca351809a13dd2`, опубликован напрямую в `main`; исправлены парные документы по границе доверия, точкам входа, approval policy, UI-agnostic runtime, статусу проекта, готовности LLM, DCO и changelog.

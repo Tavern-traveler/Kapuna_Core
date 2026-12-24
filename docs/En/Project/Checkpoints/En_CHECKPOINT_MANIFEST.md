@@ -1,3 +1,16 @@
+### 2026-12-24 — Stage 10: audio and speech ADR (COMMIT 2)
+
+- **COMMIT 1:** `2aced148e7b6df6af888cb7852f6ca0c591c8538`, published directly to `main`; added the paired STT/TTS ADR and updated the Roadmap, RU/EN Entry Point Inventory, and RU/EN changelogs.
+- GitHub Actions **Tests #900**, real Run ID **`51639355612`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51639355612), verified the exact COMMIT 1 HEAD — **success**.
+- Windows / Node.js 22: **757/757 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **757/757 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; the Windows-specific storage replacement check was skipped as not applicable to Ubuntu.
+- Informational C++ `std::regex` diagnostic: **308 exact cases / 35 mismatches** on both platforms. The step uses `continue-on-error: true`; this is not production token-ID parity and did not affect the successful CI result.
+- The Stage 10 ADR defines STT and TTS as separate optional local services with independent enable/disable states; both default to disabled. Microphone capture and speech output require explicit user action. Stage 10 is not complete; implementation is deferred.
+- Voice surfaces, STT/TTS, and voice confirmation are not implemented. Voice decisions must use the shared runtime and approval path; deferred voice/tactile entry points have no test coverage.
+- Documentation only: production code, tests, configuration, and workflows were not changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`. Production token-ID parity is not proven; Lab 343/343 is not production parity.
+- **COMMIT 2 (this entry):** only the paired RU/EN checkpoint manifests changed.
+- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web operations, not local `git commit -s` commands.
+
 ### 2026-12-24 — Stage 4 full documentation audit CI verification (COMMIT 2)
 
 - **COMMIT 1:** `303be2ceb328058263e56e9ed6ca351809a13dd2`, published directly to `main`; paired trust-boundary, entry-point, approval-policy, UI-agnostic runtime, project-status, LLM-readiness, DCO, and changelog documents were reconciled.
