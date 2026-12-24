@@ -46,7 +46,7 @@ Actor/context remains a structural label, not cryptographic authentication or pr
 
 ## Accessibility and safe use
 
-Each surface must account for different user needs: adjustable text size, contrast, speech support, simple and predictable navigation, accessible pending/error states, and clear confirmation of consequential actions. Age-appropriateness and assistive-use requirements must be reviewed against the existing [accessibility documentation](../../../Guides/En_ACCESSIBILITY_AND_ASSISTIVE_USE.md) for each surface and scenario.
+Each surface must account for different user needs: adjustable text size, contrast, speech support, simple and predictable navigation, accessible pending/error states, and clear confirmation of consequential actions. Age-appropriateness and assistive-use requirements must be reviewed against the existing [accessibility documentation](../../Guides/En_ACCESSIBILITY_AND_ASSISTIVE_USE.md) for each surface and scenario.
 
 No child-facing mode is claimed to be safe for unsupervised use without a dedicated safety, privacy, and age-appropriateness review; adding voice, Discord, or another interface does not change this requirement.
 

@@ -1,3 +1,7 @@
+## 2026-12-24 — corrected relative links in the UI-agnostic runtime ADR
+
+- Corrected the relative links to the accessibility documents in the RU/EN ADRs after verifying the actual `docs/Ru/Guides/` and `docs/En/Guides/` directory contents. ADR content is otherwise unchanged; no production code was changed.
+
 ## 2026-12-24 — recorded the UI-agnostic runtime and pluggable-surfaces decision
 
 - Added the paired ADR: the Kapuna_Core runtime is separated from user-facing surfaces; the CLI remains the first implemented terminal surface, while Electron, web, Discord, and voice are defined as future clients of one runtime.
