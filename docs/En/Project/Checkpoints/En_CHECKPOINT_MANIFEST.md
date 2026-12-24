@@ -1,3 +1,15 @@
+### 2026-12-24 — Russian paragraph audit checkpoint (COMMIT 2)
+
+- **COMMIT 1:** `85921d41c7b5b11263a85c298f13efcce737352b`, published directly to `main`. Exactly three files changed: added the read-only script `scripts/audit-ru-latin-paragraphs.js` and updated the paired RU/EN changelogs.
+- GitHub Actions **Tests #831**, real Run ID **`51548067475`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51548067475), tested the exact COMMIT 1 HEAD — **success**.
+- Windows / Node.js 22: **717/717 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**.
+- Ubuntu / Node.js 22: **717/717 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**.
+- Additional informational C++ `std::regex` diagnostic on both platforms: **308 exact cases, 35 mismatches**. This is not production token-ID parity.
+- The script reads Markdown under `docs/Ru/`, excludes fenced and inline code, and reports paragraphs where Latin letters outnumber Cyrillic letters. **The audit has not yet been run locally**; no findings are claimed.
+- The check for the maximum of 8 consecutive automatic policy rounds is recorded in the changelog: the limit was absent from the reviewed RU/EN ADRs and the original dated RU/EN changelog entries. The ADRs and other documentation were not changed in this task.
+- No production behaviour changed. `src/**`, `testes/**`, `config/**`, and `.github/workflows/**` were not changed; `config/llm.json` remains `enabled: false`, and `readOnlyAutoApprove` remains disabled with an empty action list.
+- The DCO trailer was added through the GitHub API — a web operation, not local `git commit -s`.
+
 ### 2026-12-24 — read-only approval policy implemented (COMMIT 1)
 
 - **COMMIT 1:** `84198b092fa80ba03971b3b4a1b6d011152d996d`. Implemented trusted policy configuration, approval-gate/orchestrator enforcement, a distinct policy-approved audit event, regression tests, and RU/EN ADR, command-reference, Roadmap, and Changelog updates.
