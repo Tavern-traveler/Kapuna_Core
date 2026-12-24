@@ -12,7 +12,7 @@ const { createPlan } = require('../src/planner/plan-representation');
 const PlanExecutor = require('../src/planner/plan-executor');
 
 function harness({
-    permissions = ['test.write'],
+    permissions = ['memory.write'],
     handler = async ({ input }) => ({ saved: input.value }),
     auditLogger = null,
     maxDurationMs = 300000
