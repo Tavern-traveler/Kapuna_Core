@@ -1,3 +1,15 @@
+### 2026-12-24 — Stage 7 smoke-test closure CI verification (COMMIT 2)
+
+- **COMMIT 1:** `52c6f9cf20403c18fe0ba3cf1a83506daa291ab9`, published directly to `main`; only `PROJECT_ROADMAP.md`, the paired RU/EN checkpoint manifests, and the paired RU/EN changelogs changed.
+- GitHub Actions **Tests #896**, real Run ID **`51633335637`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51633335637), verified the exact COMMIT 1 HEAD — **success**.
+- Windows / Node.js 22: **757/757 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **757/757 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; the Windows-specific storage replacement check was skipped as not applicable to Ubuntu.
+- Informational C++ `std::regex` diagnostic: **308 exact cases / 35 mismatches** on both platforms. The step uses `continue-on-error: true`, so its non-zero exit code does not make CI red; this diagnostic is not production token-ID parity.
+- The Stage 7 smoke test is recorded as passed locally only within its tested scope and with caveats; Stage 7 remains open. Production token-ID parity is not proven; Ctrl+C cancellation is not implemented; provider-side HTTP cancellation is unproven; a remote provider was not tested; remote-provider secret storage is not implemented; GUI confirmation was not tested; universal prompt parity is not claimed. Real-provider write-proposal coverage remains unverified.
+- Documentation only; production code, tests, configuration, and workflows were not changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`. Stage 4/5/6 were not changed; deferred capabilities are not claimed as implemented. An actor label is not authentication.
+- **COMMIT 2 (this entry):** only the paired RU/EN checkpoint manifests changed.
+- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web operations, not local `git commit -s` commands.
+
 ### 2026-12-24 — Stage 7 controlled smoke test closure (local pass; COMMIT 1)
 
 - The controlled smoke test of local Ollama 0.32.6 / `ministral-3:3b` through the CLI/application adapter is recorded as passed within its tested scope: startup and plain dialogue; one read-only `memory.recall` proposal, explicit approval, and one execution; rejection by proposal ID without execution; unchanged SHA-256 values for all three memory files across the recall interval; a 1 ms timeout with CLI recovery; and clean shutdown with no Node processes.

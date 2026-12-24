@@ -1,3 +1,15 @@
+### 2026-12-24 — CI-проверка закрытия smoke test Stage 7 (COMMIT 2)
+
+- **COMMIT 1:** `52c6f9cf20403c18fe0ba3cf1a83506daa291ab9`, опубликован напрямую в `main`; изменены только `PROJECT_ROADMAP.md`, парные RU/EN checkpoint manifests и парные RU/EN changelog.
+- GitHub Actions **Tests #896**, реальный Run ID **`51633335637`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51633335637), проверил точный COMMIT 1 HEAD — **успешно**.
+- Windows / Node.js 22: **757/757 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, 0 несовпадений; проверка замены хранилища на целевом томе Windows пройдена.
+- Ubuntu / Node.js 22: **757/757 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, 0 несовпадений; Windows-specific проверка замены хранилища пропущена как неприменимая к Ubuntu.
+- Информационная диагностика C++ `std::regex`: **308 точных случаев / 35 несовпадений** на обеих платформах. Шаг имеет `continue-on-error: true`, поэтому его ненулевой код завершения не делает CI красным; эта диагностика не является production token-ID parity.
+- Smoke test Stage 7 записан как пройденный локально только в проверенном scope и с оговорками; Stage 7 остаётся открытым. Production token-ID parity не доказана; Ctrl+C cancellation не реализована; provider-side HTTP cancellation не доказана; remote provider не тестировался; secret storage для remote provider не реализовано; GUI confirmation не тестировалось; универсальная prompt parity не заявляется. Write-proposal coverage с реальным провайдером остаётся непроверенным.
+- Изменения только документационные; production code, тесты, конфигурация и workflow не менялись. `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` — `enabled: false`, `actions: []`. Stage 4/5/6 не менялись; отложенные возможности не заявляются как реализованные. Метка actor не является аутентификацией.
+- **COMMIT 2 (эта запись):** изменены только парные RU/EN checkpoint manifests.
+- DCO trailer COMMIT 1 и COMMIT 2 добавлены через GitHub API — веб-операции, не локальные команды `git commit -s`.
+
 ### 2026-12-24 — закрытие контролируемого smoke test Stage 7 (локальный проход; COMMIT 1)
 
 - Контролируемый smoke test реального локального Ollama 0.32.6 / `ministral-3:3b` через CLI/application adapter записан как пройденный в проверенном scope: запуск и обычный диалог; одно read-only предложение `memory.recall`, явное подтверждение и однократное исполнение; отклонение предложения по ID без исполнения; неизменность SHA-256 трёх файлов памяти в интервале recall; timeout 1 мс с восстановлением CLI; штатное завершение без процессов Node.
