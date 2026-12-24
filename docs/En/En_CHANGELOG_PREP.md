@@ -1,3 +1,10 @@
+## 2026-12-24 — accessibility and confirmation in the UI-agnostic runtime
+
+- Added an accessibility and explicit-confirmation section to the UI-agnostic runtime ADR, covering exact-proposal binding, voice risks, future tactile surfaces, Braille, planned Android mobile surface, and child-safety limits.
+- Added a note to the accessibility guide about future voice and tactile surfaces, confirmation without a mandatory CLI ID, Android, and the current iOS scope boundary.
+- Added future voice and tactile entry points to the entry-point inventory; no implementation or test coverage is claimed.
+- Documentation only. No surface, approval policy, voice confirmation, or tactile confirmation was implemented. Stage 4 is not complete; Stage 5 remains deferred. The real LLM remains disabled in committed configuration (`config/llm.json`: `enabled: false`). Production token-ID parity is not proven.
+
 ## 2026-12-24 — corrected Russian-language dominance in the checkpoint manifest
 
 - Reworded Russian prose in `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md` so Cyrillic letters outnumber Latin letters under the `documentation-bilingual.test.js` rule. Technical identifiers, numbers, commit lists, CI results, and conclusions were preserved. The English manifest was not changed. No production code was changed.

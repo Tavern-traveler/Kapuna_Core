@@ -44,6 +44,31 @@ Future surfaces use the same baseline trust model as the CLI: a structural actor
 
 Actor/context remains a structural label, not cryptographic authentication or proof of identity. CLI confirmation expresses explicit intent but does not verify OS identity. OS-level authentication is deferred to remote/multi-user scenarios. Therefore web and Discord, as well as plugin/service boundaries, must not be considered ready for real use solely because of this ADR: separate authentication/authorization review and accepted controls are required before connecting those boundaries. The approval gate does not establish the identity of a remote principal.
 
+## Accessibility and confirmation
+
+The approval gate requires explicit confirmation through a trusted `approvalAuthorizer`, but it does not require the user to type a CLI ID. The proposal ID is how the current CLI surface presents and addresses a pending proposal; this is a CLI bridge detail, not a mandatory confirmation format for the gate. Other surfaces may present the same proposal differently and obtain explicit confirmation in their own way, for example through a button, a spoken phrase, or a tactile signal. Regardless of the input method, the decision must pass through the same runtime approval path and approval gate.
+
+Confirmation must be explicit, auditable, and unambiguously tied to one exact proposal: the specific action and its arguments. Before confirmation, a surface must display or otherwise communicate the action and its material arguments in an accessible form. The confirmation and its audit evidence must be bound to the exact proposal ID and make it possible to establish the action name and arguments that were confirmed (or an immutable, verifiable representation of them). Silence, no response, ambiguous speech, or a generic “yes” that could refer to a different proposal must never count as consent. The current approval audit event records the proposal ID and action name, but does not store the arguments; the requirement to audit the exact proposal contents is recorded here as a requirement for a future flow, not as a description of an existing guarantee.
+
+Voice confirmation is weaker than entering the exact ID in the CLI: STT may misrecognize words; a voice may be recorded or synthesized; there may be ambient noise, multiple speakers, or someone other than the user speaking. For consequential actions — writes, deletions, and external actions — a future voice flow must at minimum:
+- read back the exact action and arguments before confirmation;
+- ask the user to speak a short, separate confirmation phrase unambiguously tied to that proposal;
+- enforce a timeout and reject confirmation received after it;
+- record in the audit that confirmation was voice-based and the actual STT confidence value;
+- consider a second independent confirmation channel for writes and deletions.
+
+Ambiguous recognition, lack of a usable confidence value, or expiry must not be converted into consent: the action remains unapproved. The voice channel must not weaken proposal validation, permission checks, or execution checks.
+
+Tactile surfaces are future options, not implemented features. They use the same runtime and the same approval gate and do not bypass confirmation. Braille consists of tactile dots (a 6-dot or 8-dot system), not vibration; it requires a braille display or a person who can read Braille. Vibration using Morse code is a separate channel and requires a person trained in Morse. These methods are distinct, neither is implemented, and neither is claimed to be universal for all deafblind users.
+
+Deafblind users may require tactile surfaces; this is a separate design problem that is not automatically solved by a GUI or voice. It is recorded here as a requirement to consider in future work, not as an existing capability.
+
+Android is the first planned mobile surface. iOS is not in scope for the project at this time; possible cross-platform mobile support remains future work and is not promised.
+
+All surfaces should aim to support adjustable text size, contrast, speech output, simple navigation, and repeatable instructions. Age-appropriateness and assistive use must be reviewed against the existing accessibility guides for each surface and scenario. No child-facing mode is claimed to be safe for unsupervised use without a dedicated review.
+
+**Explicitly not implemented or decided:** voice confirmation; tactile surfaces; Braille support; an Android mobile surface; iOS support; approval policy; GUI. This section records design requirements and limitations; it adds no implementation and does not change the trust model: actor/context remains a structural label, not authentication.
+
 ## Accessibility and safe use
 
 Each surface must account for different user needs: adjustable text size, contrast, speech support, simple and predictable navigation, accessible pending/error states, and clear confirmation of consequential actions. Age-appropriateness and assistive-use requirements must be reviewed against the existing [accessibility documentation](../../Guides/En_ACCESSIBILITY_AND_ASSISTIVE_USE.md) for each surface and scenario.

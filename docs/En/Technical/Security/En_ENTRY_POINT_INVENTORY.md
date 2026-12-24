@@ -21,6 +21,10 @@ This document records current entry points, permission-check locations, and actu
 
 | Future surfaces: Electron, web, Discord, and voice | Not implemented. Per the architecture decision, they are clients of the same runtime; input, output, and explicit approve/reject decisions are forwarded through the shared runtime path and approval gate. A surface does not own stores/registries or assign an actor. Remote/multi-user boundaries require a separate authentication/authorization review. | None — clients are not implemented. | future / gap — no implementation or test coverage; no universal client-facing API is claimed. |
 
+## Future voice and tactile entry points
+
+Voice and tactile surfaces are considered future entry points. They must forward user decisions through the same runtime and the same approval path; no separate gate bypass is allowed. Voice confirmation, vibration/Morse, and Braille support are not implemented. Braille and vibration/Morse are distinct interaction methods; this inventory entry does not imply test coverage, readiness, or universal accessibility. These future entry points have no implementation or test coverage.
+
 ## Future surfaces
 
 The CLI remains the first implemented terminal surface. Electron, web, Discord, and voice are future entry points, not existing coverage. Each client must use one runtime and the same approval path; it must not directly access MemoryStore, ActionRegistry, PermissionManager, or approval-gate internals. Model proposals do not become execution permissions. Web/Discord and other remote/multi-user boundaries require a separate review before real use.

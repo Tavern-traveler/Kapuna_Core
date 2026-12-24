@@ -6,6 +6,10 @@ See [Assistant Behaviour Guidelines](../Policies/En_ASSISTANT_BEHAVIOUR_GUIDELIN
 
 Kapuna_Core aims to become a friendly, adaptable assistant that can support different ages, abilities, and levels of technical experience. The following are design goals for future stages; they are not claims that the current experimental core already provides these capabilities.
 
+### Voice and tactile confirmation — future directions
+
+Voice and tactile confirmation are future surfaces only; neither is implemented. The approval gate requires explicit confirmation, but does not specifically require a CLI ID: other surfaces may present the exact proposal and obtain a separate explicit decision through the same approval path. Android is the first planned mobile surface; iOS is currently out of scope. Cross-platform mobile support is not promised. No child-facing mode is claimed to be safe for unsupervised use without a dedicated safety, privacy, and age-appropriateness review.
+
 ### Learning support
 
 A future learning mode should:
