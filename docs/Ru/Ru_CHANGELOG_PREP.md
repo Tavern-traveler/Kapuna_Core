@@ -605,3 +605,13 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Preview показывает план и точные action arguments; approval не создаётся и не подразумевается. Побочные эффекты, затрагиваемые данные, лимиты и стоимость явно помечаются как неуказанные, а не выводятся догадками.
 - Добавлены тесты на dependency order, предложения действий, неизменность исходного плана, non-execution, форматирование и некорректный ввод.
 - Нет CLI/GUI-команды, approval integration, исполнения, persistence, отмены, тайм-аутов или плановых лимитов. Stage 5 остаётся незавершённым.
+
+
+## 2026-12-24 — Stage 5 substep 2 CI checkpoint and substep 3 design start
+
+- GitHub Actions Tests #857, Run ID `51575321386`, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51575321386), проверил точный HEAD `23df649fbcb57e08968f4938ec69f11d392303a7` — success.
+- Windows / Node.js 22: **741/741 тест, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**, 0 несовпадений; Windows storage replacement прошёл.
+- Ubuntu / Node.js 22: **741/741 тест, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**, 0 несовпадений; Windows-specific storage replacement пропущен.
+- Информационная C++ `std::regex` диагностика: 308 точных случаев / 35 несовпадений; `continue-on-error: true`, workflow не блокирует. Это не production token-ID parity.
+- Подэтап 2 принят по CI. Начато проектирование подэтапа 3 — ограниченное последовательное исполнение через существующий approval gate, отдельное подтверждение каждого действия, fail-closed при ошибках, без параллелизма/retries и без автоматической записи в память. Реализация executor/runtime/CLI, отмена, тайм-ауты и плановые бюджеты ещё не добавлены.
+- Stage 5 остаётся незавершённым; Stage 4, Stage 6 и Stage 7 не изменялись.
