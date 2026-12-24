@@ -428,6 +428,32 @@ class LLMToolApprovalGate {
         return success({ proposalId, action: record.name, authorizationSource: 'human-set-policy', result: execution.result });
     }
 
+    cancelPending(proposalId) {
+        if (typeof proposalId !== 'string' || !proposalId.trim()) {
+            return failure(ERROR_CODES.INVALID_INPUT, 'Некорректный ID предложения.');
+        }
+        const record = this.#pending.get(proposalId);
+        if (!record) {
+            return failure(ERROR_CODES.LLM_TOOL_PROPOSAL_NOT_FOUND, 'Предложение не найдено или уже обработано.');
+        }
+        if (record.status !== 'pending') {
+            return failure(ERROR_CODES.LLM_TOOL_PROPOSAL_ALREADY_USED, 'Предложение уже обрабатывается или было использовано.');
+        }
+        this.#pending.delete(proposalId);
+        try {
+            this.#writeAudit('llm.tool.proposal_cancelled', {
+                proposalId,
+                callId: record.callId,
+                name: record.name,
+                cancelledBy: 'user',
+                reason: 'plan_cancelled'
+            });
+        } catch (error) {
+            return failure(ERROR_CODES.LLM_TOOL_AUDIT_FAILED, error.message);
+        }
+        return success({ proposalId, cancelled: true });
+    }
+
     reject(proposalId) {
         if (typeof proposalId !== 'string' || !proposalId.trim()) {
             return failure(ERROR_CODES.INVALID_INPUT, 'Некорректный ID предложения.');
