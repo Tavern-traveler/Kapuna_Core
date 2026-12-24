@@ -109,6 +109,7 @@ Remaining:
 - Defer the secret vault until remote-provider credentials/secrets are in scope; it is required before real use of a remote provider.
 - Continue bypass testing whenever a new entry point or trust boundary is introduced.
 - Keep the committed real-LLM configuration disabled. This decision does not enable a provider; remote-provider use still requires a secret vault and OS-level-authentication review.
+- The UI-agnostic runtime / pluggable-surface decision is recorded in [English](docs/En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) and [Russian](docs/Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md). The existing CLI is the first surface; Electron, web, Discord, and voice remain future clients of the same runtime and approval path. No universal surface API or additional client is implemented. This does not change Stage 4 or Stage 5 status.
 
 ### Stage 5 — Multi-task planning and execution (design ADR recorded; implementation deferred)
 
@@ -304,6 +305,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Secret vault отложен до появления remote-provider credentials/secrets; он обязателен до реального использования удалённого провайдера.
 - Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия.
 - Закоммиченная конфигурация реальной LLM должна оставаться выключенной. Это решение не включает провайдера; для использования remote provider по-прежнему требуются secret vault и проверка OS-level authentication.
+- Решение о UI-agnostic runtime и подключаемых поверхностях записано в [английском ADR](docs/En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) и [русском ADR](docs/Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md). Существующий CLI — первая поверхность; Electron, web, Discord и voice остаются будущими клиентами того же runtime и approval path. Универсальный surface API и дополнительные клиенты не реализованы. Статусы Stage 4 и Stage 5 не меняются.
 
 ### Этап 5 — Планирование и выполнение нескольких задач (ADR дизайна записан; реализация отложена)
 

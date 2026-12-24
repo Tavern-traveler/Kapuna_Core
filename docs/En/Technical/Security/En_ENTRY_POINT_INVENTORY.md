@@ -19,6 +19,12 @@ This document records current entry points, permission-check locations, and actu
 | Future GUI confirmation | Not implemented. Per the decision, it will use the same model as the CLI: a structural actor label + explicit confirmation through the approval gate; no stronger identity verification is claimed. | None — the GUI is not implemented. | future / gap — the trust model is decided, but implementation and tests are absent; actor is not authentication. |
 | Future plugin/service entry points | Not implemented. The baseline model is a structural actor label + explicit confirmation through the approval gate; OS-level authentication is deferred to remote/multi-user scenarios and must be separately reviewed before those boundaries are used. | None — the entry points are not implemented. | future / gap — no implementation or test coverage; a separate review is required before adding an entry point or expanding access. |
 
+| Future surfaces: Electron, web, Discord, and voice | Not implemented. Per the architecture decision, they are clients of the same runtime; input, output, and explicit approve/reject decisions are forwarded through the shared runtime path and approval gate. A surface does not own stores/registries or assign an actor. Remote/multi-user boundaries require a separate authentication/authorization review. | None — clients are not implemented. | future / gap — no implementation or test coverage; no universal client-facing API is claimed. |
+
+## Future surfaces
+
+The CLI remains the first implemented terminal surface. Electron, web, Discord, and voice are future entry points, not existing coverage. Each client must use one runtime and the same approval path; it must not directly access MemoryStore, ActionRegistry, PermissionManager, or approval-gate internals. Model proposals do not become execution permissions. Web/Discord and other remote/multi-user boundaries require a separate review before real use.
+
 ## Coverage summary
 
 - Current CLI and in-process registries have tests for denial when a declared permission is missing.

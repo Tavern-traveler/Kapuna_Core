@@ -1,3 +1,10 @@
+## 2026-12-24 — записано архитектурное решение об UI-agnostic runtime и подключаемых поверхностях
+
+- Добавлен парный ADR: runtime Kapuna_Core отделён от пользовательских поверхностей; CLI остаётся первой реализованной terminal surface, а Electron, web, Discord и voice определены как будущие клиенты одного runtime.
+- Зафиксирована граница: поверхности передают ввод, отображают ответы/предложения и пересылают явные approve/reject через общий runtime approval path; они не дублируют core logic, не принимают решения о permissions, не назначают actor и не обходят approval gate. Внутренние stores/registries/gate не должны передаваться клиентам.
+- Описаны ограничения текущей композиции, будущий ограниченный client-facing adapter/API, локальные STT/TTS как отдельные сервисы, accessibility и требования безопасного age-appropriate/assistive use. Electron, web, Discord, voice services и универсальный surface API не реализованы.
+- Только документация: код, тесты, конфигурация и workflow не изменялись. Закоммиченный `config/llm.json` остаётся `enabled: false`; production token-ID parity не доказана; universal prompt parity не заявляется. Stage 4 не завершён, Stage 5 остаётся deferred.
+
 ## 2026-12-24 — зафиксировано решение о границе доверия для local loopback
 
 - В парном trust-boundary ADR принято явное решение: для локального однопользовательского сценария Ollama на `127.0.0.1` с CLI-подтверждением достаточно структурной actor-метки, явного подтверждения и существующих гарантий approval gate. Actor остаётся меткой, не аутентификацией; CLI не проверяет OS-личность.

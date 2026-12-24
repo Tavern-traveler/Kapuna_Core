@@ -1,3 +1,10 @@
+## 2026-12-24 — recorded the UI-agnostic runtime and pluggable-surfaces decision
+
+- Added the paired ADR: the Kapuna_Core runtime is separated from user-facing surfaces; the CLI remains the first implemented terminal surface, while Electron, web, Discord, and voice are defined as future clients of one runtime.
+- Recorded the boundary: surfaces submit input, display responses/proposals, and forward explicit approve/reject decisions through the shared runtime approval path; they do not duplicate core logic, decide permissions, assign actors, or bypass the approval gate. Internal stores/registries/gate objects must not be passed to clients.
+- Documented current composition limits, the need for a constrained future client-facing adapter/API, local STT/TTS as separate services, accessibility, and safe age-appropriate/assistive-use requirements. Electron, web, Discord, voice services, and a universal surface API are not implemented.
+- Documentation only: code, tests, configuration, and workflows were not changed. The committed `config/llm.json` remains `enabled: false`; production token-ID parity is not proven; universal prompt parity is not claimed. Stage 4 is not complete; Stage 5 remains deferred.
+
 ## 2026-12-24 — recorded the local-loopback trust-boundary decision
 
 - The paired trust-boundary ADR records an explicit decision: for the local single-user scenario with Ollama on `127.0.0.1` and CLI confirmation, a structural actor label, explicit confirmation, and the existing approval-gate guarantees are sufficient. Actor remains a label, not authentication; the CLI does not verify OS identity.
