@@ -13,6 +13,7 @@ function makeGate() {
                 return { success: allowed, code: allowed ? 'OK' : 'LLM_TOOL_APPROVAL_REQUIRED' };
             },
             reject: id => ({ success: true, result: { proposalId: id, rejected: true } }),
+            cancelPending: id => ({ success: true, result: { proposalId: id, cancelled: true } }),
             listPending: () => []
         },
         setAuthorizer(value) { authorizer = value; }
@@ -54,6 +55,7 @@ test('CLI approval bridge rejects concurrent confirmation requests', async () =>
             return { success: await bridge.approvalAuthorizer({ proposalId: id }) };
         },
         reject: () => ({ success: true }),
+        cancelPending: () => ({ success: true }),
         listPending: () => []
     };
     bridge.attach(gate);
@@ -63,4 +65,25 @@ test('CLI approval bridge rejects concurrent confirmation requests', async () =>
     await assert.rejects(() => bridge.approveFromCli('proposal-2'), /Уже выполняется/);
     release();
     assert.equal((await first).success, true);
+});
+
+
+test('CLI approval bridge notifies trusted observers only after an explicit CLI decision', async () => {
+    const bridge = createCliApprovalBridge();
+    const { gate, setAuthorizer } = makeGate();
+    setAuthorizer(bridge.approvalAuthorizer);
+    bridge.attach(gate);
+    const events = [];
+    const unsubscribe = bridge.subscribe(event => events.push(event));
+
+    await bridge.approveFromCli('proposal-approved');
+    await bridge.rejectFromCli('proposal-rejected');
+    await bridge.cancelFromCli('proposal-cancelled');
+
+    assert.deepEqual(events.map(event => [event.proposalId, event.kind]), [
+        ['proposal-approved', 'approved'],
+        ['proposal-rejected', 'rejected'],
+        ['proposal-cancelled', 'cancelled']
+    ]);
+    unsubscribe();
 });
