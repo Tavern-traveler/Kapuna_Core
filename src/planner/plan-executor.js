@@ -261,7 +261,7 @@ class PlanExecutor {
     }
 
     getStatus() {
-        if (this.#active?.status === 'awaiting_approval' && this.#checkDeadline()) {
+        if (this.#active?.status === 'awaiting_approval') {
             const stillPending = this.#approvalGate.listPending().some(item =>
                 item.proposalId === this.#active.pendingProposalId
             );
