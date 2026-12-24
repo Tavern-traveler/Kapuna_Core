@@ -673,3 +673,10 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Added tests for bridge notifications, audited cancellation, sequencing, rejection, expiry, audit/permission/action failure, partial completion, deadline, argument/result limits, and CLI preview/execute.
 - GitHub Actions [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301`, exact code/test HEAD `23f0efd6ad98a23fe22d4696c088014224a34fdc`: Windows **757/757**, Ubuntu **757/757**, 0 failures, 0 skipped; token-ID parity 343/343 on both OSes.
 - Stage 5 is complete within the agreed initial scope. Stage 4, Stage 6, and Stage 7 are unchanged.
+
+### 2026-12-24 — Stage 10: STT/TTS design ADR
+
+- Added the paired RU/EN ADR: speech-to-text (STT) and text-to-speech (TTS) are defined as separate optional local modules, independently enableable and disableable; both default to disabled and require explicit user action.
+- Recorded audio-service/runtime separation, the shared approval path, the lower reliability of voice confirmation, consent and privacy requirements, licence review, synthetic-speech provenance, and accessibility requirements.
+- No STT/TTS implementation, voice surface, or voice confirmation was added; Stage 10 is not complete and implementation is deferred to a separate, explicitly agreed step.
+- Documentation only: production code, tests, configuration, and workflows were not changed. The real LLM remains disabled in committed configuration (enabled: false); STT/TTS are not enabled. Production token-ID parity is not proven; Lab 343/343 is not production parity.

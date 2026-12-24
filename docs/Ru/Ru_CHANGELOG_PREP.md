@@ -656,3 +656,10 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Добавлены тесты bridge notifications, audited cancellation, последовательности, отказа, expiry, audit/permission/action failure, partial completion, deadline и лимитов аргументов/результатов; CLI preview/execute покрыты отдельно.
 - GitHub Actions [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301`, exact code/test HEAD `23f0efd6ad98a23fe22d4696c088014224a34fdc`: Windows **757/757**, Ubuntu **757/757**, 0 ошибок, 0 пропусков; token-ID parity 343/343 на обеих ОС.
 - Stage 5 завершён в согласованном начальном объёме. Stage 4, Stage 6 и Stage 7 не изменялись.
+
+### 2026-12-24 — Stage 10: проектный ADR по STT/TTS
+
+- Добавлен парный RU/EN ADR: распознавание речи (STT) и синтез речи (TTS) определены как отдельные необязательные локальные модули с независимым включением и отключением; по умолчанию оба выключены и требуют явного действия пользователя.
+- Зафиксированы разделение аудиосервисов и runtime, единый approval path, более слабая надёжность голосового подтверждения, требования к согласию и приватности, проверке лицензий, происхождению синтетической речи и доступности.
+- Реализация STT/TTS, голосовая поверхность и голосовое подтверждение не добавлены; Stage 10 не завершён, реализация отложена до отдельного явно согласованного этапа.
+- Только документация: production code, тесты, конфигурация и workflow не менялись. Реальная LLM в закоммиченной конфигурации остаётся выключенной (enabled: false); STT/TTS не включены. Production token-ID parity не доказана; Lab 343/343 не является production parity.

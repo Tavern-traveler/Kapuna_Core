@@ -177,7 +177,7 @@ Remaining: evaluate broader image uploads and local/external image models separa
 
 ### Stage 10 — Audio and speech (future optional module)
 
-Explore speech recognition, text-to-speech, and audio generation as separate capabilities. Include clear recording indicators, user-controlled microphone access, consent before recording other people, local deletion controls, and safeguards against impersonation or deceptive voice cloning.
+The Stage 10 STT/TTS design ADR is recorded in [the paired audio design documents](docs/En/Technical/Audio/En_AUDIO_STT_TTS_DESIGN.md). The ADR defines speech-to-text and text-to-speech as separate local-service modules, independently opt-in and independently disableable; both default to disabled. Microphone capture and speech output require explicit user action. The ADR is design-only: no STT/TTS service, voice surface, or audio code is implemented. Stage 10 is **not complete**; implementation is deferred to a separate, explicitly agreed step. Broader audio generation remains outside this ADR.
 
 ### Stage 11 — Video (future optional module)
 
@@ -380,7 +380,7 @@ Stage 7 остаётся открытым. Оставшиеся задачи: д
 
 ### Этап 10 — Аудио и речь (будущий необязательный модуль)
 
-Изучить распознавание речи, синтез речи и генерацию аудио как отдельные возможности. Нужны видимые индикаторы записи, управляемый пользователем доступ к микрофону, согласие перед записью других людей, возможность локального удаления и защита от выдачи себя за другого человека и обманного клонирования голоса.
+Проектный ADR Stage 10 по STT/TTS зафиксирован в [парных документах по аудио](docs/Ru/Technical/Audio/Ru_AUDIO_STT_TTS_DESIGN.md). В нём преобразование речи в текст и текста в речь определены как отдельные локальные модули с независимым opt-in и независимым отключением; оба по умолчанию выключены. Захват микрофона и озвучивание требуют явного действия пользователя. ADR является только проектным документом: STT/TTS-сервисы, голосовая поверхность и аудиокод не реализованы. Stage 10 **не завершён**; реализация отложена до отдельного явно согласованного этапа. Более широкая генерация аудио в этот ADR не входит.
 
 ### Этап 11 — Видео (будущий необязательный модуль)
 
