@@ -96,7 +96,9 @@ class PlanExecutor {
     #finish(status, failureInfo = null) {
         const run = this.#active;
         if (!run) return;
-        run.status = status;
+        run.status = status === 'failed' && run.steps.some(step => step.status === 'succeeded')
+            ? 'partially_completed'
+            : status;
         run.failure = failureInfo;
         run.pendingProposalId = null;
         for (const step of run.steps) {
