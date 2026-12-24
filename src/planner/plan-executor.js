@@ -269,6 +269,10 @@ class PlanExecutor {
             failure: null
         };
         this.#prepareNext();
+        if (this.#active.status === 'failed') {
+            return failure(ERROR_CODES.INVALID_INPUT,
+                this.#active.failure?.message || 'Не удалось подготовить первый шаг плана.');
+        }
         return success({ status: this.#active.status, plan: this.#snapshot() });
     }
 
