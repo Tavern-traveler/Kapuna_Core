@@ -115,7 +115,7 @@ Substep 2 adds `src/planner/plan-preview.js`:
 - `formatPlanPreview(preview)` creates a deterministic text report for explicit display by a host/UI. It is a library formatter, not a CLI command or GUI.
 - Preview and formatting do not call ActionRegistry, the approval gate, PermissionManager, audit, or memory stores; they do not mutate the source plan, persist data, or execute actions.
 
-Tests cover dependency ordering, exact proposal visibility, source-plan immutability, explicit non-execution/non-approval, formatting, and malformed input rejection. Sequential execution, CLI/GUI integration, cancellation, timeouts, plan budgets, and persistence are not added. Stage 5 remains incomplete pending later substeps and CI verification.
+Tests cover dependency ordering, exact proposal visibility, source-plan immutability, explicit non-execution/non-approval, formatting, and malformed input rejection. GitHub Actions Tests #857 (Run ID `51575321386`) verified exact HEAD `23df649fbcb57e08968f4938ec69f11d392303a7`: Windows and Ubuntu both succeeded, each with **741/741 tests, 0 failures, 0 skipped**; Lab token-ID parity was **343/343**, 0 mismatches; Windows storage replacement passed on Windows and was skipped on Ubuntu as platform-specific. The informational C++ `std::regex` diagnostic remained 308 exact / 35 mismatches with `continue-on-error: true`; it does not affect success and is not production token-ID parity. Stage 5 remains incomplete.
 
 ### Accepted residual-risk boundary
 
@@ -123,6 +123,21 @@ For data-only substeps 1 and 2, the residual-risk boundary is explicitly narrow:
 
 Stage 5 remains incomplete. The remaining substeps (sequential execution, cancellation/timeouts/resource limits) are not implemented and require separate testing and trust-boundary review. Dry-run preview currently exists only as a data-only API and text formatter; interactive CLI/GUI integration is absent.
 
+
+## Stage 5 substep 3 design started: bounded sequential execution
+
+At the user's explicit request, the next substep has entered design. The following invariants must be fixed before implementation:
+
+- Execution may use only the existing host-owned ActionRegistry and LLMToolApprovalGate; the planner must not invoke actions directly or replace the approval authorizer.
+- Each action attached to a plan step becomes a separate proposal and passes the normal schema validation, permission check, explicit trusted-CLI confirmation, and pre-execution audit. Approval of one step does not approve later steps.
+- Execution is strictly sequential in validated dependency order. Parallelism, automatic retries, and replay of consequential actions are outside this substep.
+- On user rejection, approval expiry, audit failure, permission denial, or action failure, execution fails closed: dependent later steps do not run. Partial results must remain explicit and must not be reported as full success.
+- Plan and intermediate statuses remain transient/in-memory; no automatic writes to MemoryStore or WorkingMemoryStore. A changed plan requires a new preview and new approvals.
+- Plan-wide cancellation, timeouts, and aggregate resource budgets must not be claimed until separately implemented and verified. A potentially hanging action is a risk that must be addressed before the executor is wired into runtime.
+- CLI remains the only confirmation surface in the current scope. No GUI, remote/multi-user, plugin/service entry points, or remote credentials are introduced; existing Stage 4 deferrals remain in force.
+
+The next technical step is a separate threat/test review and refinement of the executor API/state model. No execution code, CLI command, runtime wiring, or new permissions were added in the Tests #857 checkpoint. Substep 3 implementation is not declared started until this review is complete.
+
 ## Decision
 
-**The Stage 5 design ADR remains the governing decision; substep 1 has started under separate explicit agreement.** Its narrow data-only boundary and accepted residual-risk limitation are recorded above. Any expansion to preview, approval, execution, GUI, remote/multi-user, vault, or plugin/service scenarios requires separate review, a test plan, and review of compensating controls. Stage 5 remains incomplete.
+**The Stage 5 design ADR remains the governing decision; substeps 1 and 2 are implemented and CI-verified, and substep 3 design has started at the user's explicit request.** Execution implementation has not started. Any expansion to execution, GUI, remote/multi-user, vault, or plugin/service scenarios requires separate review, a test plan, and review of compensating controls. Stage 5 remains incomplete.
