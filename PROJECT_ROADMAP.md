@@ -99,6 +99,7 @@ Implemented:
 - Model tool requests are validated against the exact allowlist declared by the host for the originating request.
 - Tool requests remain proposals; trusted approval, synchronous pre-execution audit, and execution-time permission checks are separate.
 - The CLI approval bridge requires a one-use permit for the exact proposal ID.
+- The minimal CLI/TUI confirmation UX displays pending proposals as a 1-based numbered list with the full UUID, action, arguments, permission, and expiry. `подтвердить <index>` / `отклонить <index>` are short aliases for the full-UUID forms; invalid, unknown, or expired indices fail closed without executing an action.
 - The agreed Stage 4 continued-hardening scope is closed: the trusted-host boundary, non-authenticating actor label, approval-gate guarantees/limits, and current entry points are documented in paired ADR/inventory files.
 - Eight bypass regression tests cover actor labels, permission denial, undeclared model tools, missing approval authorization, replay, unknown permission IDs, and audit failure. The review/tests found no actual permission/approval-gate bypass; runtime enforcement was not changed.
 
@@ -109,7 +110,7 @@ Remaining:
 - Defer the secret vault until remote-provider credentials/secrets are in scope; it is required before real use of a remote provider.
 - Continue bypass testing whenever a new entry point or trust boundary is introduced.
 - Keep the committed real-LLM configuration disabled. This decision does not enable a provider; remote-provider use still requires a secret vault and OS-level-authentication review.
-- The UI-agnostic runtime / pluggable-surface decision is recorded in [English](docs/En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) and [Russian](docs/Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md). The existing CLI is the first surface; Electron, web, Discord, and voice remain future clients of the same runtime and approval path. No universal surface API or additional client is implemented. This does not change Stage 4 or Stage 5 status.
+- The UI-agnostic runtime / pluggable-surface decision is recorded in [English](docs/En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) and [Russian](docs/Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md). The existing CLI includes a minimal TUI confirmation surface; Electron/window GUI, web, Discord, and voice remain future clients of the same runtime and approval path. No universal surface API or additional client is implemented. This does not change Stage 4 or Stage 5 status.
 
 ### Stage 5 — Multi-task planning and execution (design ADR recorded; implementation deferred)
 
@@ -295,6 +296,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Запросы инструментов модели проверяются по точному allowlist, заданному host-кодом для исходного запроса.
 - Запросы инструментов остаются предложениями; доверенное подтверждение, синхронный аудит до выполнения и проверка разрешения во время выполнения разделены.
 - CLI-мост подтверждения требует одноразовый permit для точного ID предложения.
+- Минимальный CLI/TUI-интерфейс показывает ожидающие предложения нумерованным списком (индекс от 1) с полным UUID, действием, аргументами, разрешением и сроком действия. `подтвердить <index>` / `отклонить <index>` — короткие псевдонимы форм с полным UUID; неверный, неизвестный или истёкший индекс завершается отказом без выполнения действия.
 - Согласованный объём продолжающегося hardening Stage 4 закрыт: в парных ADR/inventory описаны граница доверенного host, неаутентифицирующая природа actor-метки, гарантии/ограничения approval gate и текущие точки входа.
 - Восемь bypass regression-тестов проверяют actor-метки, отказ по разрешению, необъявленные model tools, отсутствующий approval authorizer, replay, неизвестные permission ID и ошибку аудита. Проверка не выявила реального обхода permission/approval gate; runtime enforcement не менялся.
 
@@ -305,7 +307,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Secret vault отложен до появления remote-provider credentials/secrets; он обязателен до реального использования удалённого провайдера.
 - Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия.
 - Закоммиченная конфигурация реальной LLM должна оставаться выключенной. Это решение не включает провайдера; для использования remote provider по-прежнему требуются secret vault и проверка OS-level authentication.
-- Решение о UI-agnostic runtime и подключаемых поверхностях записано в [английском ADR](docs/En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) и [русском ADR](docs/Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md). Существующий CLI — первая поверхность; Electron, web, Discord и voice остаются будущими клиентами того же runtime и approval path. Универсальный surface API и дополнительные клиенты не реализованы. Статусы Stage 4 и Stage 5 не меняются.
+- Решение о UI-agnostic runtime и подключаемых поверхностях записано в [английском ADR](docs/En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) и [русском ADR](docs/Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md). Существующий CLI включает минимальную TUI-поверхность подтверждения; Electron/window GUI, web, Discord и voice остаются будущими клиентами того же runtime и approval path. Универсальный surface API и дополнительные клиенты не реализованы. Статусы Stage 4 и Stage 5 не меняются.
 
 ### Этап 5 — Планирование и выполнение нескольких задач (ADR дизайна записан; реализация отложена)
 

@@ -1,10 +1,10 @@
 # Статус проекта
 
-**Контрольная точка:** 23.12.2026. Ветка — GitHub `main`. Текущий HEAD: `77c4a435a442bebb17a4251770cb2edad907edd0`. GitHub Actions [Tests #773](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51352201709), Run ID `51352201709`, завершился успешно на точном HEAD: Windows — **700/700**, Ubuntu — **700/700**, 0 ошибок и 0 пропусков; token-ID parity — **343/343** на обеих платформах. Это результат GitHub-hosted CI; он не выдаётся за отдельный локальный запуск PowerShell.
+**Контрольная точка:** 24.12.2026. Ветка — GitHub `main`. Текущий HEAD: `c981bf0985f24cae917552bf0843f79af5a3a877`. GitHub Actions [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271), Run ID `51533314271`, успешно завершился на точном HEAD: Windows — **707/707**, Ubuntu — **707/707**, 0 ошибок и 0 пропусков; Lab token-ID parity — **343/343** на обеих платформах. Это результат GitHub-hosted CI; он не выдаётся за отдельный локальный запуск PowerShell.
 
 ### Stage 4 — результат hardening в согласованном объёме
 
-Согласованный объём hardening закрыт: опубликованы парные ADR о границе доверия, инвентаризация точек входа и восемь bypass regression-тестов. Исторические CI #770 и #771 прошли на точных HEAD; текущая документационная контрольная точка дополнительно подтверждена CI #773. Проверка кода и восемь новых тестов не выявили реального обхода permission/approval gate. Это не означает полного завершения Stage 4.
+Согласованный объём hardening закрыт: опубликованы парные ADR о границе доверия, инвентаризация точек входа и восемь bypass regression-тестов. Исторические CI #770 и #771 прошли на точных HEAD; текущая документационная контрольная точка дополнительно подтверждена CI #824. Проверка кода и восемь новых тестов не выявили реального обхода permission/approval gate. Это не означает полного завершения Stage 4.
 
 Остаются будущими задачами: GUI-подтверждение значимых действий, OS-level authentication и доверенный principal, аутентификация/авторизация будущих plugin/service entry points, secret vault. `actor`/`context` — структурная метка, а не аутентификация. `config/llm.json` остаётся `enabled: false`; расхождения production prompt counter +2/+7 остаются открытыми.
 
@@ -103,10 +103,10 @@ Production JavaScript tokenizer не изменялся. Успех лабора
 - Для лабораторного tokenizer Stage 2 подтверждены 343/343 точных ID на активном runner. Production prompt counter при этом остаётся некалиброванным на длинном System (+2) и многострочном User (+7).
 - Рендеринг шаблона: ветка с явным System завершается LF; ветка fallback без System не имеет завершающего LF. Это различие нельзя превращать в универсальную поправку.
 
-### 9. Текущая проверенная база кода и тестов — 23.12.2026
+### 9. Текущая проверенная база кода и тестов — 24.12.2026
 
-- Текущий GitHub `main` HEAD после Stage 4 hardening и документационной сверки: `77c4a435a442bebb17a4251770cb2edad907edd0`.
-- GitHub Actions [Tests #773](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51352201709), Run ID `51352201709`, exact HEAD: **700/700 на Windows и 700/700 на Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity **343/343** на обеих платформах.
+- Текущий GitHub `main` HEAD после CLI approval UX и документационной сверки: `c981bf0985f24cae917552bf0843f79af5a3a877`.
+- GitHub Actions [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271), Run ID `51533314271`, exact HEAD: **707/707 на Windows и 707/707 на Ubuntu**, 0 ошибок и 0 пропусков; Lab token-ID parity **343/343** на обеих платформах.
 - Stage 4 hardening закрыт в согласованном объёме: ADR, inventory и восемь bypass-тестов; реального обхода не обнаружено. Stage 4 не объявляется полностью завершённым: GUI confirmation, OS-level auth, plugin/service auth и secret vault остаются будущими задачами.
 - `actor`/`context` — структурная метка, не аутентификация. `config/llm.json` остаётся с `enabled: false`; production prompt counter сохраняет открытые расхождения +2/+7. Лабораторные 343/343 не закрывают расхождения production counter.
 - Stage 3 остаётся закрытым как инфраструктурный этап provenance. Read-only пилот `vetted` содержит только PLACEHOLDER и не подключён к runtime; реального медицинского контента и одобренных источников нет.

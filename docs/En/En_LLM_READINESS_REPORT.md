@@ -17,7 +17,7 @@ Detailed transcript summaries, proposal IDs, SHA-256 values, and caveats are rec
 Limitations remain: CLI Ctrl+C closes readline but does not cancel an active request through AbortSignal; provider-side HTTP cancellation is unproven. Production token-ID parity is not established; universal prompt parity is not claimed. Lab token-ID parity remains 343/343 and is not production parity. A remote provider and GUI confirmation were not tested. This was a controlled application-adapter smoke test, not a benchmark. The committed `config/llm.json` continues to keep the real LLM disabled.
 
 
-**Current checkpoint / 2026-12-23:** branch [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), last CI-verified HEAD before this documentation update `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) passed on this exact commit: **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The CI also passed the 343-case original Tekken/Mistral Common token-ID diagnostic on both platforms. This is GitHub-hosted CI, not a local PowerShell run.
+**Current checkpoint / 2026-12-24:** branch [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), current CI-verified HEAD `c981bf0985f24cae917552bf0843f79af5a3a877`. GitHub Actions [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271), Run ID `51533314271`, passed on the exact HEAD: **707/707 on Windows and 707/707 on Ubuntu**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, not a local PowerShell run. The earlier Tests #491 result (664/664) is retained below as a historical checkpoint.
 
 
 [🇬🇧 English](En_LLM_READINESS_REPORT.md) | [🇷🇺 Русский](../Ru/Ru_LLM_READINESS_REPORT.md)
@@ -62,10 +62,10 @@ Status: **Native tool-call transport and the approval-gated follow-up cycle are 
 ## Remaining checks for broader model/provider support
 
 1. The initial actor-context review is complete: CLI assigns `user`, model arguments cannot replace the actor, and `assistant`/`system` are rejected. Final authentication remains the responsibility of the trusted host/composition root; a string label is not cryptographic proof.
-2. The CLI approval bridge and trusted tool-request orchestration are implemented. GUI confirmation and accessible interactive dialogs remain future work.
+2. The CLI approval bridge and a minimal TUI confirmation interface are implemented: `предложения` shows a 1-based numbered list with the full UUID, action, arguments, permission, and expiry; `подтвердить <index>` and `отклонить <index>` are short aliases for the full-UUID commands, which remain supported. An invalid, unknown, or expired index fails closed without executing an action. Approval still requires the explicit CLI confirmation handler and a one-time internal permit. GUI/window confirmation and accessible interactive dialogs for the GUI remain future work.
 3. The full suite passed locally on Windows and Linux (569/569 in each environment); tests include temporary-write failures, rename failures, cleanup after lock-metadata creation failure, and process concurrency. This does not replace verification on every target filesystem.
-4. GitHub Actions for the current documentation HEAD passed: [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886), 664/664 on Windows and Ubuntu. A local Windows PowerShell run remains a separate check and is not inferred from the hosted Windows runner.
-5. Complete the trusted-host authentication review and define an accessible approval interface before expanding beyond the CLI bridge.
+4. The earlier documentation checkpoint passed GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886), 664/664 on Windows and Ubuntu; this remains a historical result. The current HEAD verification is recorded above. A local Windows PowerShell run remains a separate check and is not inferred from the hosted Windows runner.
+5. Complete the trusted-host authentication review and define accessible interactive dialogs for the future GUI; the minimal CLI/TUI confirmation interface is already implemented.
 6. Define backup, recovery, and user-data migration procedures.
 7. Review additional real providers only through a separate decision, including secret storage and network-access policy.
 
@@ -75,7 +75,7 @@ Status: **Native tool-call transport and the approval-gated follow-up cycle are 
 
 `LLMToolApprovalGate` stores pending proposals in memory with a TTL. It requires `approve(proposalId)` through a trusted `approvalAuthorizer`, writes a synchronous audit event before execution, assigns `actor: "user"` only inside trusted code, and passes the action to ActionRegistry for another schema and permission check. Caller-selected `assistant` and `system` actors are rejected. Concurrent and replayed approvals are rejected. Audit failure blocks execution. Pending proposals are not persisted and disappear on restart. The gate holds at most 128 pending proposals and 10,000 unique proposal IDs during its lifetime.
 
-The gate is connected to the CLI through `src/llm/cli-approval-bridge.js`. `предложения` displays the exact action, arguments, permission, and expiry. `подтвердить ID` creates a one-time internal permit for that ID; `отклонить ID` rejects it without execution. The gate and callback are not exposed to the model or provider adapters. CLI confirmation is an explicit user action, not OS-level cryptographic authentication.
+The gate is connected to the CLI through `src/llm/cli-approval-bridge.js`. The minimal TUI surface displays pending proposals as a 1-based numbered list with each full UUID, exact action, arguments, permission, and expiry. `подтвердить <index>` and `отклонить <index>` resolve to the exact UUID in the current pending list; full-UUID commands remain supported. An invalid, unknown, or expired index fails closed without executing an action. The gate binds the decision to the exact proposal ID and retains one-time approval, expiry, synchronous audit, execution-time permission recheck, and replay protection. The gate and callback are not exposed to the model or provider adapters. This is explicit user confirmation, not OS-level cryptographic authentication.
 
 ## Multi-process MemoryStore protection
 
@@ -92,13 +92,13 @@ Two processes with a stale snapshot can no longer silently overwrite each other'
 
 ## Additional security review
 
-Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; later checkpoints reached 569/569, 649/649, 657/657, and **664/664**. The latest exact-HEAD result is GitHub Actions Tests #491 on Windows and Ubuntu. Do not treat the earlier counts as the current test status.
+Historical test checkpoints: provider-configuration validation — 9/9; memory writer protection, tool proposal validation, and approval gate — 470/470; text-only session, MemoryRecallEngine, trusted tool orchestration, and WorkingMemoryStore — 519/519; documentation guard — 520/520; later historical checkpoints reached 569/569, 649/649, 657/657, and **664/664**. The 664/664 result was confirmed by GitHub Actions Tests #491 on Windows and Ubuntu for its exact historical HEAD. The current 707/707 result is recorded in the checkpoint section above. Do not treat earlier counts as the current test status.
 
 Provider adapters receive only a frozen normalized request and an internal AbortSignal.
 
 ## Conclusion
 
-Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. The last CI-verified HEAD before this documentation update, `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`, passed GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886): **664/664 tests on Ubuntu and 664/664 on Windows**, with no failures or skips. Direct user tests of Ministral 3:3B through Ollama do not constitute a live test of the Kapuna_Core application adapter; real LLM integration remains deferred. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
+Kapuna_Core has a provider-independent LLM boundary, native tool-call transport in the Ollama and OpenAI-compatible adapters, and a trusted multi-turn proposal/approval cycle. Model tool calls are never executed automatically. The current CI-verified HEAD, `c981bf0985f24cae917552bf0843f79af5a3a877`, passed GitHub Actions [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271): **707/707 tests on Ubuntu and 707/707 on Windows**, with no failures or skips; Lab token-ID parity was 343/343. These Lab results do not establish universal prompt parity or production token-ID parity. Direct user tests of Ministral 3:3B through Ollama do not constitute a live test of the Kapuna_Core application adapter; real LLM integration remains deferred. Default `config/llm.json` remains disabled, and real provider use requires an explicitly selected profile.
 
 ## Public source-tree cleanup
 

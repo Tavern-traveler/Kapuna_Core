@@ -1,3 +1,9 @@
+## 2026-12-24 — documentation sync after CLI approval UX
+
+- Updated the paired command references, project status files, and LLM readiness reports; also synchronized PROJECT_ROADMAP, the entry-point inventory, the UI-agnostic ADR, and current CI checkpoint wording.
+- The documentation now describes the minimal CLI/TUI interface: numbered pending list, index aliases, and continued full-UUID addressing. GUI/window confirmation remains future work.
+- Documentation only: no production code, tests, configuration, or approval-gate changes.
+
 ## 2026-12-24 — systematic regex over-escaping correction in CLI approval tests
 
 - Scanned the complete numbered-proposal test section. Fixed the remaining over-escaped dots in the permission `memory.read` and exact expiry-timestamp assertions.

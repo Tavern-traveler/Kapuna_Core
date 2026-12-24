@@ -1,8 +1,8 @@
 # Project Status
 
-**Checkpoint:** 2026-12-23
+**Checkpoint:** 2026-12-24
 
-**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Current HEAD:** `77c4a435a442bebb17a4251770cb2edad907edd0`. **Exact-head CI:** [Tests #773](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51352201709), Run ID `51352201709` — success; Windows **700/700**, Ubuntu **700/700**, 0 failures, 0 skipped; token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, distinct from a local PowerShell run.
+**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Current HEAD:** `c981bf0985f24cae917552bf0843f79af5a3a877`. **Exact-head CI:** [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271), Run ID `51533314271` — success; Windows **707/707**, Ubuntu **707/707**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, distinct from a local PowerShell run.
 
 **Stage 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented.
 
@@ -182,10 +182,10 @@ The complete research-data commit `02df573375b834d70cdc5c8e6fc21ef432fe2da3` pas
 
 
 
-## 2026-12-23 — current verified checkpoint after Stage 4 documentation reconciliation
+## 2026-12-24 — current verified checkpoint after CLI approval UX documentation sync
 
-- Current GitHub `main` HEAD: `77c4a435a442bebb17a4251770cb2edad907edd0`.
-- GitHub Actions [Tests #773](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51352201709), Run ID `51352201709`, exact HEAD: **700/700 on Windows and 700/700 on Ubuntu**, 0 failures and 0 skipped; token-ID parity **343/343** on both platforms.
+- Current GitHub `main` HEAD: `c981bf0985f24cae917552bf0843f79af5a3a877`.
+- GitHub Actions [Tests #824](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51533314271), Run ID `51533314271`, exact HEAD: **707/707 on Windows and 707/707 on Ubuntu**, 0 failures and 0 skipped; Lab token-ID parity **343/343** on both platforms.
 - Stage 4 hardening is closed within the agreed scope: ADR, inventory, and eight bypass tests; no actual bypass was found. Stage 4 is not declared fully complete. GUI confirmation, OS-level authentication, plugin/service authentication, and a secret vault remain future work.
 - `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`; production prompt-counter differences (+2 on long System and +7 on multi-line User) remain open. The laboratory 343/343 result does not close production prompt-counter calibration.
 - Stage 3 remains closed as a provenance-infrastructure design milestone. The separate read-only vetted pilot contains only PLACEHOLDER data and is not wired into runtime; no real medical content or approved sources are present.
