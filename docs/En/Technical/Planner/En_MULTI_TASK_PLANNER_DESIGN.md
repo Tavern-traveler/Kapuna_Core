@@ -98,7 +98,7 @@ Before implementation is separately approved:
 
 ## Stage 5 initial implementation — substep 1 boundary
 
-By separate explicit agreement, the initial Stage 5 implementation has started. The first substep is limited to **Plan representation**: an immutable, data-only plan model containing a goal, steps, dependencies, initial statuses, and a deterministic dependency order.
+By separate explicit agreement, the initial Stage 5 implementation has started; substep 1 passed GitHub Actions Tests #842 on Windows and Ubuntu (731/731 tests on each platform). The first substep is limited to **Plan representation**: a CI-verified immutable, data-only plan model containing a goal, steps, dependencies, initial statuses, and a deterministic dependency order.
 
 The plan and its steps remain untrusted proposals. Statuses are assigned only by host code at creation (draft for the plan and pending for every step); caller-supplied statuses and approval metadata are rejected. Dependencies are checked for missing references, duplicates, self-references, and cycles. An optional action proposal is stored only as JSON-compatible data; it does not invoke ActionRegistry or approve an action.
 

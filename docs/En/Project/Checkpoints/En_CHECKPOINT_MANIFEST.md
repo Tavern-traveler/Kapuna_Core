@@ -484,3 +484,14 @@
 - Documentation only; production code, tests, configuration, and workflows were not changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`. Stage 5 remains deferred; Stage 6/7 statuses were not changed.
 - Production token-ID parity is not proven; Lab 343/343 does not prove production token-ID parity. Universal prompt parity is not claimed.
 - DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web operations, not local `git commit -s` commands.
+
+
+### 2026-12-24 — Stage 5 substep 1 Plan representation CI checkpoint
+
+- Verified exact implementation HEAD: `0d62e59becd4175181809bcf90855f720b53415f` (data-only Plan representation, tests, and bilingual documentation).
+- GitHub Actions **Tests #842**, Run ID **`51573211935`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51573211935) — **success**, both jobs completed successfully.
+- Windows / Node.js 22: **731/731 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; Windows storage replacement check passed.
+- Ubuntu / Node.js 22: **731/731 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches. The Windows-specific storage replacement check was skipped.
+- Informational C++ `std::regex` diagnostic on both platforms: **308 exact cases, 35 mismatches**; the step uses `continue-on-error: true`, does not affect CI success, and is not production token-ID parity.
+- Substep 1 is implemented and verified: immutable data-only model, dependency-graph validation, initial statuses, topological order, and unit tests. Execution, preview, approval integration, persistence, and resource scheduling were not added. Stage 5 remains incomplete; Stage 6/7 are unchanged.
+- The DCO trailer was added through a GitHub API web operation, not a local `git commit -s` command.

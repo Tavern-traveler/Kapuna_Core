@@ -474,3 +474,14 @@
 - Изменения только документационные; production code, тесты, конфигурация и workflow не менялись. `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` — `enabled: false`, `actions: []`. Stage 5 остаётся отложенным; Stage 6/7 не менялись.
 - Production token-ID parity не доказана; Lab 343/343 не является доказательством production token-ID parity. Универсальная prompt parity не заявляется.
 - DCO trailer COMMIT 1 и COMMIT 2 добавлены через веб-операции GitHub API, а не локальные команды `git commit -s`.
+
+
+### 2026-12-24 — Stage 5 substep 1 Plan representation CI checkpoint
+
+- Проверен точный implementation HEAD: `0d62e59becd4175181809bcf90855f720b53415f` (включает data-only Plan representation, тесты и двуязычную документацию).
+- GitHub Actions **Tests #842**, Run ID **`51573211935`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51573211935) — **успешно**, оба job завершились успешно.
+- Windows / Node.js 22: **731/731 тест, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, несовпадений **0**; проверка замены хранилища на Windows пройдена.
+- Ubuntu / Node.js 22: **731/731 тест, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, несовпадений **0**. Windows-specific проверка замены хранилища пропущена.
+- Информационная C++ `std::regex` диагностика на обеих платформах: **308 точных случаев, 35 несовпадений**; шаг `continue-on-error: true`, на CI success не влияет и не является production token-ID parity.
+- Подэтап 1 реализован и проверен: immutable data-only модель, проверка dependency graph, начальные статусы, topological order и unit tests. Исполнение, preview, approval integration, persistence и resource scheduling не добавлены. Stage 5 остаётся незавершённым; Stage 6/7 не менялись.
+- DCO trailer добавлен через GitHub API web operation, а не локальной командой `git commit -s`.

@@ -606,3 +606,11 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Added validation for unique IDs, dependency references, self-dependencies, cycles, JSON-compatible action proposals, and total serialized size; caller-supplied statuses are rejected.
 - Added unit tests for the model. An action proposal remains data: no ActionRegistry, approval-gate, action, or memory-write call occurs.
 - Updated the bilingual ADRs, roadmap, and file index. Dry-run, execution, cancellation, timeouts, resource limits, and persistence are not implemented. Stage 5 remains incomplete; Stage 6/7 are unchanged.
+
+
+## 2026-12-24 — Stage 5 substep 1 CI verification
+
+- GitHub Actions Tests #842 (Run ID 51573211935) passed on exact HEAD 0d62e59becd4175181809bcf90855f720b53415f.
+- Windows and Ubuntu: 731/731 tests passed, 0 failures, 0 skipped on each platform. Lab token-ID parity remained 343/343. Windows storage replacement passed on Windows; it was skipped on Ubuntu.
+- The informational C++ std::regex diagnostic remained 308 exact / 35 mismatches with continue-on-error; this is not a production token-ID parity claim.
+- Stage 5 substep 1 is CI-verified. Stage 5 remains incomplete; Stage 6/7 are unchanged.
