@@ -35,6 +35,7 @@ const {
 } = require('./llm');
 const createCliApprovalBridge = require('./llm/cli-approval-bridge');
 const LLMToolRequestOrchestrator = require('./llm/tool-request-orchestrator');
+const PlanExecutor = require('./planner/plan-executor');
 const { ContextManager } = require('./llm/context-manager');
 const { createMinistral3TokenCounter } = require('./llm/tokenizers/tekken-v13');
 const path = require('node:path');
@@ -108,6 +109,7 @@ async function initializeComponents(options = {}) {
     let securityLogger;
     let llmToolApprovalGate;
     let cliApprovalBridge;
+    let planExecutor;
     let llmToolRequestOrchestrator;
     let visionService;
     let desktopCapture;
@@ -391,6 +393,11 @@ async function initializeComponents(options = {}) {
         approvalPolicy: llmConfig.approvalPolicy
     });
     cliApprovalBridge.attach(llmToolApprovalGate);
+    planExecutor = new PlanExecutor({
+        actionRegistry,
+        approvalGate: llmToolApprovalGate,
+        approvalBridge: cliApprovalBridge
+    });
     llmToolRequestOrchestrator = new LLMToolRequestOrchestrator({
         client: llmClient,
         actionRegistry,
@@ -435,7 +442,8 @@ async function initializeComponents(options = {}) {
         llmToolRequestCommandControl,
         llmClient,
         desktopCapture,
-        visionService
+        visionService,
+        planExecutor
     );
 
     // 13. Создаём интерфейс командной строки.
