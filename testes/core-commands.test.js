@@ -345,8 +345,8 @@ test('предложения показывает 1-based индексы, пол
     assert.match(listed.result, new RegExp('2\\. ID: ' + secondId));
     assert.match(listed.result, /Действие: memory\.recall/);
     assert.match(listed.result, /Аргументы: \{"query":"status"\}/);
-    assert.match(listed.result, /Разрешение: memory\\.read/);
-    assert.match(listed.result, /Истекает: 2026-12-24T12:00:00\\.000Z/);
+    assert.match(listed.result, /Разрешение: memory\.read/);
+    assert.match(listed.result, /Истекает: 2026-12-24T12:00:00\.000Z/);
 });
 
 test('подтвердить 1 передаёт точный ID первого предложения', async () => {

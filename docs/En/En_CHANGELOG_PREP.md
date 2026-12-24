@@ -1,3 +1,9 @@
+## 2026-12-24 — systematic regex over-escaping correction in CLI approval tests
+
+- Scanned the complete numbered-proposal test section. Fixed the remaining over-escaped dots in the permission `memory.read` and exact expiry-timestamp assertions.
+- The assertions still require the exact permission name and exact timestamp; the index, action-name, and JSON-arguments assertions also retain their exact expected values.
+- Only test regular expressions and this documentation entry changed. Production CLI behavior and the approval path were not changed.
+
 ## 2026-12-24 — corrected argument-regex over-escaping in the CLI approval test
 
 - Fixed the over-escaped braces in the `memory.recall` proposal-arguments assertion. The regular expression still checks the exact JSON `{"query":"status"}`, not a loose substring.
