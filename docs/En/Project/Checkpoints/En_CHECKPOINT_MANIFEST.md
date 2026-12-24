@@ -1,3 +1,17 @@
+### 2026-12-24 — Stage 10: initial STT/TTS skeleton (COMMIT 2)
+
+- **COMMIT 1:** `2793a14f3e53fed5de349b292e5f786a28ed1092`, published directly to `main`; added isolated STT/TTS placeholder modules, a separate disabled audio configuration template, 10 tests, and updates to the paired RU/EN ADRs, file indexes, and changelogs.
+- GitHub Actions **Tests #902**, real Run ID **`51641671534`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51641671534), verified the exact COMMIT 1 HEAD — **success**.
+- Windows / Node.js 22: **767/767 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **767/767 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; the Windows-specific storage replacement check was skipped as not applicable to Ubuntu.
+- Informational C++ `std::regex` diagnostic: **308 exact cases / 35 mismatches** on both platforms. The step uses `continue-on-error: true`; it does not affect the successful CI result and is not production token-ID parity.
+- The skeleton provides placeholder contracts only: STT rejects real audio bytes with an explicit skeleton-only error; TTS returns `audio: null`; capabilities declare `realAudio: false`. STT and TTS are independent and disabled by default.
+- Real STT/TTS, microphone access, audio capture/processing, network calls, remote services, sound synthesis, voice confirmation, and runtime integration were not added. Stage 10 is not complete; the next step is separate local integration after model/service selection and licence review.
+- No production behaviour changed: the audio modules are not connected to the runtime; `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`. Stage 4/5/7 statuses were not reclassified.
+- Local `npm ci` and `npm test` were not run because this work was performed through the GitHub API without the local PC; both CI runners completed dependency installation and the full test suite successfully.
+- **COMMIT 2 (this entry):** only the paired RU/EN checkpoint manifests changed.
+- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web operations, not local `git commit -s` commands.
+
 ### 2026-12-24 — Stage 10: audio and speech ADR (COMMIT 2)
 
 - **COMMIT 1:** `2aced148e7b6df6af888cb7852f6ca0c591c8538`, published directly to `main`; added the paired STT/TTS ADR and updated the Roadmap, RU/EN Entry Point Inventory, and RU/EN changelogs.
