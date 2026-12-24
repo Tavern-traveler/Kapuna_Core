@@ -632,3 +632,13 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Informational C++ `std::regex` diagnostic: 308 exact / 35 mismatches; `continue-on-error: true`, so it does not block the workflow. This is not production token-ID parity.
 - Substep 2 is CI-accepted. Substep 3 design has started: bounded sequential execution through the existing approval gate, separate approval per action, fail-closed errors, no parallelism/retries, and no automatic memory writes. Executor/runtime/CLI implementation, cancellation, timeouts, and plan budgets have not been added.
 - Stage 5 remains incomplete; Stage 4, Stage 6, and Stage 7 are unchanged.
+
+
+## 2026-12-24 — Stage 5 substeps 3/4: trust and cancellation boundary refinement
+
+- Re-inspected the actual ActionRegistry, LLMToolApprovalGate, and CLI approval bridge contracts. Each plan step requires its own proposal ID and explicit CLI confirmation; the next step cannot be prepared until the previous action succeeds.
+- Rejection, expiry, audit failure, permission denial, or action failure stops further execution; the outcome remains partial and must not be reported as full success.
+- The executor must not call handlers directly, bypass approval/schema/permission/audit, or use read-only policy instead of confirmation. Parallelism, retries, consequential-action replay, and automatic memory writes are excluded.
+- Recorded the current limitation: ActionRegistry does not yet pass AbortSignal to handlers. A Promise.race timeout stops waiting but does not guarantee operation/side-effect termination. Until handlers cooperatively support cancellation, cancellation is limited to pending approval and step boundaries.
+- Refined future preflight limits: step/proposal count, argument/result sizes, and an overall deadline. Hard cancellation and strict CPU/memory budgets for arbitrary JavaScript handlers are not claimed.
+- Documentation-only refinement; no executor, runtime/CLI wiring, or AbortSignal propagation was added, and CI was not run. Stage 5 remains incomplete.
