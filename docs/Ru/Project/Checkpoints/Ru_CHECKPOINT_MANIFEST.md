@@ -1,3 +1,17 @@
+### 2026-12-24 — CI-проверка полного аудита документации Stage 4 (COMMIT 2)
+
+- **COMMIT 1:** `303be2ceb328058263e56e9ed6ca351809a13dd2`, опубликован напрямую в `main`; исправлены парные документы по границе доверия, точкам входа, approval policy, UI-agnostic runtime, статусу проекта, готовности LLM, DCO и changelog.
+- GitHub Actions **Tests #898**, реальный Run ID **`51636227822`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51636227822), проверил точный COMMIT 1 HEAD — **успешно**.
+- Windows / Node.js 22: **757/757 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, 0 несовпадений; проверка замены хранилища на целевом томе Windows пройдена.
+- Ubuntu / Node.js 22: **757/757 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, 0 несовпадений; Windows-specific проверка замены хранилища пропущена как неприменимая к Ubuntu.
+- Информационная диагностика C++ `std::regex`: **308 точных случаев / 35 несовпадений** на обеих платформах. Шаг имеет `continue-on-error: true`; эта отдельная диагностика не является production token-ID parity и не повлияла на успешный статус CI.
+- Полный аудит Stage 4 после закрытия согласованного объёма Stage 5 и локального smoke test Stage 7 выполнен. Устаревшие статусы исправлены в парных документах; команды CLI/TUI, approval policy, закрытый read-only allowlist, аудит policy-approved действий и лимит 8 раундов отражены как реализованные.
+- Отложенные возможности остаются отложенными и не заявляются как реализованные: GUI confirmation; OS-level authentication; secret vault; plugin/service authentication. Метка actor остаётся структурной меткой, а не аутентификацией.
+- Stage 5 закрыт только в согласованном начальном объёме; отмена уже выполняющегося handler через AbortSignal остаётся отложенной. Stage 7 остаётся открытым с записанными ограничениями: production token-ID parity не доказана, Ctrl+C cancellation не реализована, provider-side HTTP cancellation не доказана, remote provider и GUI confirmation не тестировались, universal prompt parity не заявляется.
+- Только документация; production code, тесты, конфигурация и workflow не менялись. `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` остаётся `enabled: false`, `actions: []`.
+- **COMMIT 2 (эта запись):** изменены только парные RU/EN checkpoint manifests.
+- DCO trailer COMMIT 1 и COMMIT 2 добавлены через GitHub API — веб-операции, не локальные команды `git commit -s`.
+
 ### 2026-12-24 — CI-проверка закрытия smoke test Stage 7 (COMMIT 2)
 
 - **COMMIT 1:** `52c6f9cf20403c18fe0ba3cf1a83506daa291ab9`, опубликован напрямую в `main`; изменены только `PROJECT_ROADMAP.md`, парные RU/EN checkpoint manifests и парные RU/EN changelog.

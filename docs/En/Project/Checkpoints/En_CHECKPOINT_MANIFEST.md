@@ -1,3 +1,17 @@
+### 2026-12-24 — Stage 4 full documentation audit CI verification (COMMIT 2)
+
+- **COMMIT 1:** `303be2ceb328058263e56e9ed6ca351809a13dd2`, published directly to `main`; paired trust-boundary, entry-point, approval-policy, UI-agnostic runtime, project-status, LLM-readiness, DCO, and changelog documents were reconciled.
+- GitHub Actions **Tests #898**, real Run ID **`51636227822`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51636227822), verified the exact COMMIT 1 HEAD — **success**.
+- Windows / Node.js 22: **757/757 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **757/757 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; the Windows-specific storage replacement check was skipped as not applicable to Ubuntu.
+- Informational C++ `std::regex` diagnostic: **308 exact cases / 35 mismatches** on both platforms. The step uses `continue-on-error: true`; this separate diagnostic is not production token-ID parity and did not affect the successful CI result.
+- The full Stage 4 documentation audit after the agreed Stage 5 scope and the local Stage 7 smoke test was performed. Stale status statements were corrected in the paired documents; CLI/TUI approval UX, the approval policy, the closed read-only allowlist, policy-approved audit records, and the eight-round limit are documented as implemented.
+- Deferred capabilities remain deferred and are not claimed as implemented: GUI confirmation; OS-level authentication; a secret vault; plugin/service authentication. The actor remains a structural label, not authentication.
+- Stage 5 is complete only within its agreed initial scope; AbortSignal cancellation of an already-running handler remains deferred. Stage 7 remains open with its recorded caveats: production token-ID parity is not proven, Ctrl+C cancellation is not implemented, provider-side HTTP cancellation is unproven, a remote provider and GUI confirmation were not tested, and universal prompt parity is not claimed.
+- Documentation only; production code, tests, configuration, and workflows were not changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`.
+- **COMMIT 2 (this entry):** only the paired RU/EN checkpoint manifests changed.
+- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web operations, not local `git commit -s` commands.
+
 ### 2026-12-24 — Stage 7 smoke-test closure CI verification (COMMIT 2)
 
 - **COMMIT 1:** `52c6f9cf20403c18fe0ba3cf1a83506daa291ab9`, published directly to `main`; only `PROJECT_ROADMAP.md`, the paired RU/EN checkpoint manifests, and the paired RU/EN changelogs changed.
