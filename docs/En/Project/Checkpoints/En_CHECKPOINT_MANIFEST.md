@@ -1,3 +1,13 @@
+### 2026-12-24 — Russian checkpoint manifest language-dominance correction, COMMIT 5
+
+- **COMMIT 5:** `feee5afc12aceefbdc3133c6e559199f5574da33`. Corrected language dominance in the Russian checkpoint manifest: Cyrillic letters now outnumber Latin letters under the `documentation-bilingual.test.js` check. Only Russian prose wording and paired changelog entries changed; the English manifest was not changed. Technical identifiers, numbers, commit lists, CI results, and conclusions were preserved.
+- GitHub Actions **Tests #816**, real Run ID **`51522561804`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51522561804), tested the exact COMMIT 5 HEAD `feee5afc12aceefbdc3133c6e559199f5574da33` — **success**.
+- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage check passed.
+- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; the Windows-only target-volume storage check was skipped as platform-specific.
+- Informational native compatibility-regex diagnostic on both platforms: **308 exact cases, 35 mismatches**; the step is informational with `continue-on-error`, and the workflow succeeded. This is not production token-ID parity.
+- This is a language-dominance corrective for the RU manifest only. UI-agnostic runtime ADR content is unchanged; no implementation was added. **Stage 4 is not complete; Stage 5 remains deferred.** The committed `config/llm.json` remains `enabled: false`; production token-ID parity is not proven, and universal prompt parity is not claimed.
+- The DCO trailer is present on COMMIT 5 and was added through the GitHub API (a web operation), not by local `git commit -s`.
+
 ### 2026-12-24 — corrective: UI-agnostic runtime ADR relative links fixed
 
 - **COMMIT 3 (corrective):** `ab5f17a0821a07962ad87a0090385cb79649e11f`. Fixed only the two relative links to the accessibility documents in the RU/EN UI-agnostic runtime ADRs; added paired changelog entries. ADR content and technical decisions are unchanged.

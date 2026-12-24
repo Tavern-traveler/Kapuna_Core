@@ -1,3 +1,13 @@
+### 2026-12-24 — исправлено преобладание русского языка в манифесте, COMMIT 5
+
+- **COMMIT 5:** `feee5afc12aceefbdc3133c6e559199f5574da33`. Исправлено языковое преобладание в русскоязычном манифесте контрольных точек: кириллических букв теперь больше, чем латинских, согласно проверке `documentation-bilingual.test.js`. Изменялись только формулировки на русском языке и парные записи changelog; английский манифест не менялся. Технические идентификаторы, числа, перечни коммитов, результаты CI и выводы сохранены.
+- GitHub Actions **Tests #816**, реальный Run ID **`51522561804`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51522561804), проверил точный COMMIT 5 HEAD `feee5afc12aceefbdc3133c6e559199f5574da33` — **успешно**.
+- Windows / Node.js 22: **702/702 теста, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**; Windows target-volume storage check прошёл.
+- Ubuntu / Node.js 22: **702/702 теста, 0 ошибок, 0 пропусков**; Lab token-ID parity **343/343**; Windows-only target-volume storage check пропущен как платформенно-специфичный шаг.
+- Информационная диагностика native compatibility-regex на обеих платформах: **308 exact cases, 35 mismatches**; шаг informational с `continue-on-error`, workflow успешно завершился. Это не production token-ID parity.
+- Это corrective только для языкового преобладания RU-манифеста. Содержание UI-agnostic runtime ADR не менялось; реализация не добавлялась. **Stage 4 не завершён; Stage 5 остаётся deferred.** Закоммиченный `config/llm.json` остаётся `enabled: false`; production token-ID parity не доказана, универсальная prompt parity не заявляется.
+- DCO trailer присутствует в COMMIT 5 и добавлен через GitHub API (web-operation), а не локальным `git commit -s`.
+
 ### 2026-12-24 — исправление: относительные ссылки UI-agnostic runtime ADR исправлены
 
 - **COMMIT 3 (corrective):** `ab5f17a0821a07962ad87a0090385cb79649e11f`. Исправлены только две относительные ссылки на документы доступности в RU/EN UI-agnostic runtime ADR; добавлены парные changelog-записи. Содержание ADR и технические решения не менялись.
