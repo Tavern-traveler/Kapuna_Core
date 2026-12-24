@@ -263,3 +263,18 @@
 - **COMMIT 2 (эта контрольная запись):** изменены только парные RU/EN манифесты. Различие правила pre-tokenization локализовано на измеренных фрагментах; исправление не применялось и ожидает отдельного явно согласованного шага. Production prompt counter остаётся открытым.
 - Production tokenizer, prompt counter, runtime, тесты, workflow и конфигурация не изменялись. `config/llm.json` остаётся `enabled: false`; настройки Ollama и `num_ctx` не менялись.
 - DCO trailer для COMMIT 1 и COMMIT 2 добавлен через GitHub API web-operation, а не локальными командами `git commit -s`.
+
+
+## 2026-12-24 — production tokenizer pre-tokenization and terminal-LF fix (COMMIT 1)
+
+- **COMMIT 1:** \`94a2168fa1d8af79a1caf66b7539b80769804725\`, published directly to \`main\`. Changed exactly six files: production tokenizer, its production tests, paired RU/EN calibration logs, and paired RU/EN changelogs.
+- Production \`countText()\` now uses the pinned llama.cpp b10242 Tekken compatibility pattern with category collapse. The exported \`splitPreservingMatches()\` and \`splitGpt2Custom()\` helpers remain exported; they are no longer the production counting pipeline. Explicit-System prompt assembly adds the single terminal LF emitted by the Ollama template. The no-System fallback remains fail-closed.
+- Regression tests assert equality with Lab \`countText()\` for \`" —"\` and \`".\\n"\`, and exact production prompt counts **29**, **25**, **204**, and **113** for the four pinned fixtures. Both new regression tests passed.
+- Exact-head GitHub Actions **Tests #802**, real Run ID **\`51488412521\`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51488412521), tested exact COMMIT 1 HEAD \`94a2168fa1d8af79a1caf66b7539b80769804725\` — **success**.
+- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows-only target-volume storage replacement was skipped as platform-specific.
+- The native compatibility-regex diagnostic reported **35 mismatches** on each platform and exited with code 1. Its workflow step is configured with \`continue-on-error: true\`; this is informational and did not fail either job or the workflow.
+- Local \`npm ci\` / \`npm test\` were not run from the GitHub API web-operation. GitHub Actions installed dependencies and executed the full suite on both platforms. This is CI evidence, not a local workstation run.
+- Lab's 343/343 result remains the Lab encoder's token-ID parity, not a claim that production exposes matching token IDs. Production BPE vocabulary-rank priority and whole-fragment lookup were unchanged; the bounded prompt-count result does not establish universal parity.
+- \`config/llm.json\` remains \`enabled: false\`. No \`Tokenizer_Lab/*\`, workflow, Ollama settings, or \`num_ctx\` values were changed.
+- DCO trailer for COMMIT 1 was added through a GitHub API web-operation, not a local \`git commit -s\` command.
