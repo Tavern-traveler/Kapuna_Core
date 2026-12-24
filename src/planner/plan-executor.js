@@ -183,6 +183,11 @@ class PlanExecutor {
         const run = this.#active;
         const step = run.steps.find(item => item.stepId === run.currentStepId);
         if (!step) return;
+        if (event.kind === 'approval_failed' && event.result?.code === 'LLM_TOOL_AUDIT_FAILED' &&
+            this.#approvalGate.listPending().some(item => item.proposalId === event.proposalId)) {
+            this.#lastOutcomes.set(event.proposalId, this.#snapshot());
+            return;
+        }
         run.pendingProposalId = null;
         if (event.kind === 'cancelled') {
             step.status = 'cancelled';
