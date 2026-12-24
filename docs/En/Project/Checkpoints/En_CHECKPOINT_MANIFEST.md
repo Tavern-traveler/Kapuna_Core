@@ -1,3 +1,15 @@
+### 2026-12-24 — read-only approval policy ADR recorded, COMMIT 1
+
+- **COMMIT 1:** `229f5add26048ff15df5131650ba27126349b41d`. Added the paired approval-policy ADRs and updated the roadmap, entry-point inventories, and bilingual changelogs. Exactly seven documentation files changed; source code, tests, configuration, and CI workflows were not changed.
+- GitHub Actions **Tests #827**, real Run ID **`51541847651`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51541847651), tested the exact COMMIT 1 HEAD — success.
+- Windows / Node.js 22: **707/707 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**.
+- Ubuntu / Node.js 22: **707/707 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**. Windows-only steps were skipped as platform-specific.
+- Additional native C++ `std::regex` diagnostic on both platforms: **308 exact cases, 35 mismatches**. This step is informational and does not change the successful CI result.
+- The ADR records a design decision only: a human may eventually set a bounded policy in trusted configuration for explicitly approved read-only actions. It is disabled by default. Write, delete, and external actions always require explicit confirmation. The model cannot set policy or approve its own proposals.
+- The approval policy, auto-approve, policy UI, and per-surface policy are **not implemented**. **Stage 4 is not complete; Stage 5 remains deferred.**
+- The committed `config/llm.json` remains `enabled: false`. Production token-ID parity is not proven; universal prompt parity is not claimed.
+- The DCO trailer was added through the GitHub API (a web operation), not by local `git commit -s`.
+
 ## 2026-12-24 — CLI approval UX documentation sync (COMMIT 1)
 
 - **COMMIT 1:** `81ef14550eded956f3d33692100b7224a80a1621` — documentation sync after the CLI approval UX change. Updated command references, project status, LLM readiness reports, PROJECT_ROADMAP, the entry-point inventory, the UI-agnostic ADR, and changelogs. No production code, tests, configuration, or approval-gate changes.
