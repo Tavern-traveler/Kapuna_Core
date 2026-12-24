@@ -141,3 +141,19 @@ The next technical step is a separate threat/test review and refinement of the e
 ## Decision
 
 **The Stage 5 design ADR remains the governing decision; substeps 1 and 2 are implemented and CI-verified, and substep 3 design has started at the user's explicit request.** Execution implementation has not started. Any expansion to execution, GUI, remote/multi-user, vault, or plugin/service scenarios requires separate review, a test plan, and review of compensating controls. Stage 5 remains incomplete.
+
+
+## Threat-review refinement — substeps 3 and 4 (2026-12-24)
+
+Inspection of the actual ActionRegistry, LLMToolApprovalGate, createCliApprovalBridge, and CLI command contracts established these implementation constraints:
+
+- The CLI confirm command authorizes exactly one proposal ID through trusted approveFromCli. The planner/executor must never invoke that path itself, synthesize confirmation, or use the read-only policy as a substitute for explicit confirmation.
+- The next plan step may be prepared only after the previous step has returned a successful execution result. One step means one proposal and one separate confirmation. Rejection, expiry, audit failure, permission denial, or action failure stops the plan; completed earlier steps remain an explicit partial result.
+- The executor must not call action handlers directly. Execution remains owned by the approval gate and ActionRegistry, preserving existing schema, permission, and audit checks. No parallel steps, automatic retries, or replay of consequential actions.
+- Any plan change after preview invalidates the prior execution basis: a new preview and new confirmations are required. The plan and execution state remain in memory; automatic MemoryStore/WorkingMemoryStore writes are prohibited.
+- The current ActionRegistry contract passes handlers only input, services, and a context containing actor; it does not support AbortSignal. Therefore, a Promise.race timeout is not action cancellation: a handler may continue producing side effects after control returns.
+- Until handlers cooperatively support cancellation, substep 4 must not claim hard cancellation or guaranteed interruption of an in-flight action. Safe cancellation is limited to pending approval and step boundaries. In-flight cancellation is admissible only after explicit signal propagation and tests proving that handlers honor it.
+- Plan limits must be checked before execution begins: maximum steps/proposals, serialized argument/result sizes, and an overall deadline. Once a limit is reached, no further steps may be created. A hard resource budget cannot be claimed for arbitrary JavaScript handlers without cooperative support.
+- CLI remains the only confirmation surface. No GUI, remote/multi-user, plugin/service entry points, remote credentials, or new permissions are introduced.
+
+**Status:** this is a refined design decision and threat boundary, not an implementation report. The executor, runtime wiring, plan-control commands, and AbortSignal propagation are not implemented or tested yet. The next implementation step is a host-owned executor with an explicit state machine, integrated only through the existing CLI approval lifecycle, followed by dedicated limit and safe-boundary cancellation tests. Stage 5 remains incomplete.
