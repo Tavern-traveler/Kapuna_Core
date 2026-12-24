@@ -200,3 +200,22 @@ test('pending approval lifetime is governed by the approval gate TTL, not a fals
     assert.equal(status.status, 'awaiting_approval');
     assert.equal(h.gate.listPending().length, 1);
 });
+
+
+test('failure after an earlier success is reported as partial completion with retained results', async () => {
+    const h = harness({
+        handler: async ({ input }) => {
+            if (input.value === 'second') throw new Error('second step failed');
+            return { saved: input.value };
+        }
+    });
+    h.executor.start(h.makePlan(twoSteps()));
+    const firstId = h.gate.listPending()[0].proposalId;
+    assert.equal((await h.bridge.approveFromCli(firstId)).success, true);
+    const secondId = h.gate.listPending()[0].proposalId;
+    assert.equal((await h.bridge.approveFromCli(secondId)).success, false);
+    const status = h.executor.getStatus();
+    assert.equal(status.status, 'partially_completed');
+    assert.deepEqual(status.steps.map(step => step.status), ['succeeded', 'failed']);
+    assert.deepEqual(status.results.first, { saved: 'first' });
+});
