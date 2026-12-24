@@ -4,7 +4,7 @@
 
 ## Decision status
 
-**Design ADR; initial implementation has started for data-only Plan representation only.** Implementation is limited to substep 1; Stage 5 is not complete. This ADR continues to govern the boundaries of every later substep.
+**Design ADR; initial implementation covers substeps 1 and 2.** Substep 1 is data-only Plan representation; substep 2 is a data-only dry-run preview and display formatter. Stage 5 is not complete. This ADR continues to govern the boundaries of every later substep.
 
 Implementation may begin only as a separate, explicitly agreed step, after the remaining Stage 4 questions affecting trust and confirmation have been addressed or explicitly deferred with documented compensating controls and risk acceptance.
 
@@ -104,11 +104,24 @@ The plan and its steps remain untrusted proposals. Statuses are assigned only by
 
 This substep adds no dry-run UI or preview, approval, execution, retries, cancellation, timeouts, plan budgets, persistence, commands, configuration, or environment variables. The model receives no access to ActionRegistry, the approval gate, PermissionManager, audit internals, or memory stores. Independent steps are not run in parallel; dependency order is only a validated topological ordering, not authorization to execute.
 
+## Stage 5 initial implementation — substep 2 boundary
+
+Substep 2 adds `src/planner/plan-preview.js`:
+
+- `createPlanPreview(plan)` validates the plan structure and dependency order, then creates an immutable `dry-run` representation.
+- The preview shows the goal, plan version/status, ordered steps, descriptions, dependencies, initial statuses, and exact action/arguments for attached proposals.
+- A proposal is marked as requiring the existing approval gate before execution. The preview itself creates no approval and grants no permission.
+- Side effects, affected data, limits, and expected costs are shown as `not_declared`, not guessed: the current Plan schema does not carry this metadata.
+- `formatPlanPreview(preview)` creates a deterministic text report for explicit display by a host/UI. It is a library formatter, not a CLI command or GUI.
+- Preview and formatting do not call ActionRegistry, the approval gate, PermissionManager, audit, or memory stores; they do not mutate the source plan, persist data, or execute actions.
+
+Tests cover dependency ordering, exact proposal visibility, source-plan immutability, explicit non-execution/non-approval, formatting, and malformed input rejection. Sequential execution, CLI/GUI integration, cancellation, timeouts, plan budgets, and persistence are not added. Stage 5 remains incomplete pending later substeps and CI verification.
+
 ### Accepted residual-risk boundary
 
 For data-only substep 1, the residual-risk boundary is explicitly narrow: the absent GUI confirmation, OS-level authentication, secret vault, and plugin/service authentication are not exercised because no new entry point, remote credentials, plugin, or action execution is introduced. The local structural-actor-label plus explicit CLI confirmation model remains unchanged. This decision does not accept risk for future execution, GUI, remote/multi-user, vault, or plugin/service scenarios; each such transition requires a separate review and the necessary compensating controls.
 
-Stage 5 remains incomplete. The next substeps (dry-run preview, sequential execution, cancellation/timeouts/resource limits) are not implemented and require separate testing and trust-boundary review.
+Stage 5 remains incomplete. The remaining substeps (sequential execution, cancellation/timeouts/resource limits) are not implemented and require separate testing and trust-boundary review. Dry-run preview currently exists only as a data-only API and text formatter; interactive CLI/GUI integration is absent.
 
 ## Decision
 
