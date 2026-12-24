@@ -433,3 +433,29 @@ test('closed policy allowlist excludes every write, delete, confirm, reject, unl
     assert.equal(rules.get('memory.recall'), 'readOnlyAutoApprove:memory.recall');
     for (const name of names.slice(1)) assert.equal(rules.get(name), undefined, name);
 });
+
+
+test('pending proposal cancellation is audited and cannot be replayed', () => {
+    const { gate, events } = makeHarness();
+    const prepared = gate.prepare(calls, declaredTools);
+    const proposalId = prepared.result.proposals[0].proposalId;
+    const cancelled = gate.cancelPending(proposalId);
+    assert.equal(cancelled.success, true);
+    assert.equal(cancelled.result.cancelled, true);
+    assert.equal(gate.listPending().length, 0);
+    assert.ok(events.some(item => item.event === 'llm.tool.proposal_cancelled'));
+    assert.equal(gate.cancelPending(proposalId).code, 'LLM_TOOL_PROPOSAL_NOT_FOUND');
+});
+
+test('cancellation audit failure keeps the proposal pending and non-executed', () => {
+    const { gate } = makeHarness({
+        auditLogger: event => {
+            if (event === 'llm.tool.proposal_cancelled') throw new Error('audit unavailable');
+        }
+    });
+    const prepared = gate.prepare(calls, declaredTools);
+    const proposalId = prepared.result.proposals[0].proposalId;
+    const cancelled = gate.cancelPending(proposalId);
+    assert.equal(cancelled.code, 'LLM_TOOL_AUDIT_FAILED');
+    assert.equal(gate.listPending().some(item => item.proposalId === proposalId), true);
+});
