@@ -1,3 +1,11 @@
+## 2026-12-24 — recorded the read-only approval-policy ADR
+
+- Added paired RU/EN ADRs for a future human-set policy in trusted configuration; it is disabled by default and may cover only explicitly approved read-only actions.
+- Write, delete, and external/side-effecting actions always require explicit human confirmation. The model cannot set policy or approve its own proposal.
+- Documented trusted-host enforcement, fail-closed behaviour, mandatory audit of the policy-approved source, and preservation of permission checks and existing approval-gate guarantees.
+- Updated the Stage 4 roadmap and RU/EN entry-point inventories. The policy, auto-approve, policy UI, and per-surface policy are not implemented; Stage 4 is not complete and Stage 5 remains deferred.
+- Documentation only: production code, tests, configuration, and workflows were not changed. The committed `config/llm.json` remains `enabled: false`; production token-ID parity is not proven.
+
 ## 2026-12-24 — documentation sync after CLI approval UX
 
 - Updated the paired command references, project status files, and LLM readiness reports; also synchronized PROJECT_ROADMAP, the entry-point inventory, the UI-agnostic ADR, and current CI checkpoint wording.

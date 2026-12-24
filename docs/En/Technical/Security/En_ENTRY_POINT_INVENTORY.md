@@ -38,3 +38,8 @@ The CLI remains the first implemented terminal surface. Electron, web, Discord, 
 - Existing tests do not prove the security of future UI, plugin, or service entry points; none of those entry points currently exist.
 
 This inventory does not declare Stage 4 fully complete.
+
+
+## Future approval-policy check — not implemented
+
+If an approval policy is implemented, its check runs only in trusted host code within the existing runtime/approval boundary. It does not create a new entry point. User-facing surfaces submit input and display results, but do not select, modify, or enforce policy themselves. The model does not decide which actions may be auto-approved. The policy is designed only for explicitly approved read-only actions; write, delete, and external/side-effecting actions retain the requirement for explicit human confirmation. The policy and its check are not implemented today; this note claims no additional coverage.
