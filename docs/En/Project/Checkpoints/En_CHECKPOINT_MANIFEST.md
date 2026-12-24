@@ -1,3 +1,14 @@
+## 2026-12-24 — accessibility and confirmation in the UI-agnostic runtime
+
+- **COMMIT 1:** `7aac66a688d2cde90ad0b65eab8a0d76ae7d9950`. Added the accessibility and confirmation section to the paired RU/EN UI-agnostic runtime ADRs, a note to the accessibility guides, and a record of future voice and tactile entry points. Documentation only; no surface or approval policy was implemented.
+- GitHub Actions **Tests #818**, real Run ID **`51524047684`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51524047684), tested the exact COMMIT 1 HEAD `7aac66a688d2cde90ad0b65eab8a0d76ae7d9950` — **success**.
+- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage check passed.
+- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; the Windows-only target-volume storage check was skipped as platform-specific.
+- Documentation test #105 passed on Windows and Ubuntu. Informational native compatibility-regex diagnostic on both platforms: **308 exact cases, 35 mismatches**; the step is informational with `continue-on-error`, and the workflow succeeded.
+- The section records requirements for exact-proposal confirmation, voice-input risks, future tactile surfaces, Braille, and the planned Android mobile surface. Voice confirmation, tactile surfaces, Braille, Android surface, iOS support, GUI, and approval policy are not implemented. Auditing exact arguments is recorded as a future-flow requirement, not an existing guarantee.
+- The UI-agnostic runtime ADR is documented without implementation. Actor/context remains a structural label, not authentication. **Stage 4 is not complete; Stage 5 remains deferred.** The committed `config/llm.json` remains `enabled: false`; production token-ID parity is not proven, and universal prompt parity is not claimed. No child-facing mode is claimed to be safe for unsupervised use.
+- The DCO trailer is present on COMMIT 1 and was added through the GitHub API (a web operation), not by local `git commit -s`.
+
 ### 2026-12-24 — Russian checkpoint manifest language-dominance correction, COMMIT 5
 
 - **COMMIT 5:** `feee5afc12aceefbdc3133c6e559199f5574da33`. Corrected language dominance in the Russian checkpoint manifest: Cyrillic letters now outnumber Latin letters under the `documentation-bilingual.test.js` check. Only Russian prose wording and paired changelog entries changed; the English manifest was not changed. Technical identifiers, numbers, commit lists, CI results, and conclusions were preserved.
