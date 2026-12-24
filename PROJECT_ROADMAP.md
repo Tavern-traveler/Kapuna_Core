@@ -92,31 +92,29 @@ Remaining:
 - Real records require human review of source authenticity, licence, jurisdiction, freshness, and applicability before inclusion.
 - Keep embeddings, external retrieval services, internet access, automatic updates, and runtime integration deferred until separately reviewed and approved.
 
-### Stage 4 — Actions, permissions, and audit (agreed continued-hardening scope completed; Stage 4 not fully complete)
+### Stage 4 — Actions, permissions, and audit (agreed-scope hardening completed; future-component items deferred)
 
-Implemented:
-- ActionRegistry performs schema validation and permission checks for actions that declare a permission.
-- Model tool requests are validated against the exact allowlist declared by the host for the originating request.
-- Tool requests remain proposals; trusted approval, synchronous pre-execution audit, and execution-time permission checks are separate.
-- The CLI approval bridge requires a one-use permit for the exact proposal ID.
-- The minimal CLI/TUI confirmation UX displays pending proposals as a 1-based numbered list with the full UUID, action, arguments, permission, and expiry. `подтвердить <index>` / `отклонить <index>` are short aliases for the full-UUID forms; invalid, unknown, or expired indices fail closed without executing an action.
-- The agreed Stage 4 continued-hardening scope is closed: the trusted-host boundary, non-authenticating actor label, approval-gate guarantees/limits, and current entry points are documented in paired ADR/inventory files.
-- Eight bypass regression tests cover actor labels, permission denial, undeclared model tools, missing approval authorization, replay, unknown permission IDs, and audit failure. The review/tests found no actual permission/approval-gate bypass; runtime enforcement was not changed.
+The Stage 4 hardening work is closed within the explicitly agreed scope. This closure records the implemented safeguards and decisions below; it does not claim that future GUI, remote-authentication, vault, or plugin/service components exist.
 
-Remaining:
-- GUI confirmation for consequential actions remains unimplemented. Its trust model is decided: the same structural actor label + explicit confirmation through the approval gate as the CLI; it will not claim stronger identity verification.
-- OS-level authentication is deferred to remote/multi-user scenarios: remote providers, multiple human principals, and future plugin/service entry points. The local single-user loopback scenario (Ollama on `127.0.0.1` with CLI confirmation) does not require OS-level authentication under this decision; actor remains a label, not authentication.
-- Review authentication and authorization for every future plugin/service entry point before adding or expanding access. No GUI, plugin, or external service entry point is implemented today.
-- Defer the secret vault until remote-provider credentials/secrets are in scope; it is required before real use of a remote provider.
-- Continue bypass testing whenever a new entry point or trust boundary is introduced.
-- Keep the committed real-LLM configuration disabled. This decision does not enable a provider; remote-provider use still requires a secret vault and OS-level-authentication review.
-- The UI-agnostic runtime / pluggable-surface decision is recorded in [English](docs/En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) and [Russian](docs/Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md). The existing CLI includes a minimal TUI confirmation surface; Electron/window GUI, web, Discord, and voice remain future clients of the same runtime and approval path. No universal surface API or additional client is implemented. This does not change Stage 4 or Stage 5 status.
+Implemented and verified within the agreed scope:
+- Trust-boundary decision: the local single-user loopback model uses a structural actor label plus explicit human confirmation through the approval gate. An actor label is an audit/routing label, not authentication or proof of caller identity.
+- Current entry-point inventory and trust-boundary/approval-policy decisions are documented in the paired security ADRs and inventory.
+- Eight bypass regression tests cover actor labels, permission denial, undeclared model tools, missing approval authorization, replay, unknown permission IDs, and audit failure.
+- CLI/TUI approval UX provides a numbered pending-proposal list, short index aliases, full UUID confirmation/rejection, and fail-closed handling of invalid, unknown, or expired indices.
+- The read-only approval policy is human-set, disabled by default, limited to a closed read-only allowlist, and records policy-approved decisions in the audit path. The orchestrator enforces an eight-round limit; after the limit, proposals return to explicit human confirmation.
+- Existing schema validation, exact host-declared tool allowlisting, one-use proposal permits, synchronous pre-execution audit, and execution-time permission checks remain the enforcement boundary.
 
-- **Read-only approval policy implemented:** trusted LLM configuration key `approvalPolicy.readOnlyAutoApprove` defaults to `{ enabled: false, actions: [] }`; only the closed read-only allowlist may be explicitly enabled by a human. Write, delete, and external/side-effecting actions still require explicit human confirmation. GUI confirmation, OS-level authentication, the secret vault, and plugin/service authentication remain outstanding; Stage 4 is not complete.
+Deferred until the corresponding future components or scenarios exist:
+- **GUI window confirmation:** the TUI confirmation surface exists; a GUI window does not. When a GUI surface is introduced, it will use the same structural actor label plus explicit confirmation through the approval gate as the CLI, not a stronger identity model.
+- **OS-level authentication:** deferred until remote or multi-user scenarios introduce multiple human principals or remote providers. The actor label is not authentication.
+- **Secret vault:** deferred until remote-provider credentials/secrets become part of the system; it is required before real use of a remote provider.
+- **Plugin/service authentication:** deferred until plugin or service entry points exist. Each future entry point must receive a separate authentication/authorization review before access is added or expanded.
+
+Continue bypass testing whenever a new entry point or trust boundary is introduced. Keep the committed real-LLM configuration disabled. Stage 4 hardening is completed in the agreed scope only; the future-component items above are not implemented and are not included in this closure.
 
 ### Stage 5 — Multi-task planning and execution (design ADR recorded; implementation deferred)
 
-The design-only ADR is recorded in [English](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md) and [Russian](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md). It specifies task decomposition, dependency ordering, result composition, contradiction checks, dry-run preview, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. No planner or execution mechanism is implemented. Stage 5 is not complete; the local-loopback trust decision removes the trust-model ambiguity for GUI/planner design, but planner implementation remains deferred and requires separate explicit agreement plus resolution or documented deferral with accepted risk of the remaining Stage 4 items.
+The design-only ADR is recorded in [English](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md) and [Russian](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md). It specifies task decomposition, dependency ordering, result composition, contradiction checks, dry-run preview, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. No planner or execution mechanism is implemented. Stage 5 remains deferred and is not complete. Stage 4 hardening is now recorded as completed in its agreed scope, with GUI window confirmation, OS-level authentication, the secret vault, and plugin/service authentication explicitly deferred until their corresponding future components or scenarios exist; Stage 5 implementation may therefore be considered only as a separate, explicitly agreed step.
 
 ### Stage 6 — Provider-independent LLM boundary (native tool calling and context management implemented; current snapshot locally verified)
 
@@ -291,29 +289,29 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Реальные записи допускаются только после человеческой проверки подлинности источника, лицензии, юрисдикции, актуальности и применимости.
 - Embeddings, внешние сервисы поиска, интернет, автоматические обновления и runtime-интеграция остаются отложенными до отдельной проверки и согласования.
 
-### Этап 4 — Действия, разрешения и аудит (согласованный объём продолжающегося hardening закрыт; Stage 4 не завершён полностью)
+### Этап 4 — Действия, разрешения и аудит (hardening в согласованном объёме завершён; вопросы будущих компонентов отложены)
 
-Реализовано:
-- ActionRegistry проверяет схемы и разрешения для действий, которым назначено разрешение.
-- Запросы инструментов модели проверяются по точному allowlist, заданному host-кодом для исходного запроса.
-- Запросы инструментов остаются предложениями; доверенное подтверждение, синхронный аудит до выполнения и проверка разрешения во время выполнения разделены.
-- CLI-мост подтверждения требует одноразовый permit для точного ID предложения.
-- Минимальный CLI/TUI-интерфейс показывает ожидающие предложения нумерованным списком (индекс от 1) с полным UUID, действием, аргументами, разрешением и сроком действия. `подтвердить <index>` / `отклонить <index>` — короткие псевдонимы форм с полным UUID; неверный, неизвестный или истёкший индекс завершается отказом без выполнения действия.
-- Согласованный объём продолжающегося hardening Stage 4 закрыт: в парных ADR/inventory описаны граница доверенного host, неаутентифицирующая природа actor-метки, гарантии/ограничения approval gate и текущие точки входа.
-- Восемь bypass regression-тестов проверяют actor-метки, отказ по разрешению, необъявленные model tools, отсутствующий approval authorizer, replay, неизвестные permission ID и ошибку аудита. Проверка не выявила реального обхода permission/approval gate; runtime enforcement не менялся.
+Работы по hardening Stage 4 закрыты в пределах отдельно согласованного объёма. Эта запись фиксирует реализованные меры и принятые решения, но не означает, что будущие GUI, удалённая аутентификация, хранилище секретов или plugin/service-компоненты уже существуют.
 
-Осталось:
-- GUI-подтверждение значимых действий не реализовано. Его модель доверия определена: та же структурная метка actor + явное подтверждение через approval gate, что и у CLI; более сильная проверка личности заявляться не будет.
-- OS-level authentication отложена до remote/multi-user сценариев: удалённых провайдеров, нескольких человеческих principals и будущих plugin/service entry points. Для локального однопользовательского loopback-сценария (Ollama на `127.0.0.1` с подтверждением через CLI) согласно этому решению OS-level authentication не требуется; actor остаётся меткой, а не аутентификацией.
-- Проверять аутентификацию и авторизацию каждой будущей точки входа plugin/service до добавления или расширения доступа. На сегодня GUI, plugin и внешние service entry points не реализованы.
-- Secret vault отложен до появления remote-provider credentials/secrets; он обязателен до реального использования удалённого провайдера.
-- Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия.
-- Закоммиченная конфигурация реальной LLM должна оставаться выключенной. Это решение не включает провайдера; для использования remote provider по-прежнему требуются secret vault и проверка OS-level authentication.
-- Решение о UI-agnostic runtime и подключаемых поверхностях записано в [английском ADR](docs/En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) и [русском ADR](docs/Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md). Существующий CLI включает минимальную TUI-поверхность подтверждения; Electron/window GUI, web, Discord и voice остаются будущими клиентами того же runtime и approval path. Универсальный surface API и дополнительные клиенты не реализованы. Политика read-only подтверждения реализована в доверенном host-коде: `approvalPolicy.readOnlyAutoApprove` по умолчанию выключена (`enabled: false`, `actions: []`) и может покрывать только закрытый список read-only действий. Write/delete/external действия по-прежнему требуют явного подтверждения. GUI, OS-level authentication, secret vault и plugin/service authentication остаются незавершёнными; Stage 4 не завершён, Stage 5 отложен.
+Реализовано и проверено в согласованном объёме:
+- Решение о границе доверия: локальная однопользовательская loopback-модель использует структурную метку actor и явное подтверждение человека через approval gate. Метка actor служит для аудита и маршрутизации, но не является аутентификацией или доказательством личности вызывающей стороны.
+- Документированы текущие точки входа, граница доверия и решения по approval policy в парных security ADR и inventory.
+- Восемь bypass regression-тестов охватывают actor-метки, отказ по разрешению, необъявленные model tools, отсутствие approval authorization, replay, неизвестные permission ID и ошибку аудита.
+- CLI/TUI-подтверждение показывает нумерованный список ожидающих предложений, короткие псевдонимы по индексу, подтверждение/отклонение по полному UUID и fail-closed обработку неверных, неизвестных или истёкших индексов.
+- Политика read-only approval задаётся человеком, по умолчанию выключена, ограничена закрытым allowlist read-only действий и записывает одобренные политикой решения в audit path. Orchestrator ограничивает автоматическую последовательность восемью раундами; после достижения лимита предложения возвращаются на явное подтверждение человека.
+- Существующие проверки схем, точный allowlist инструментов от host, одноразовые permits для предложений, синхронный аудит до выполнения и повторная проверка разрешений при исполнении остаются границей enforcement.
+
+Отложено до появления соответствующих будущих компонентов или сценариев:
+- **Подтверждение в GUI-окне:** TUI-подтверждение реализовано, GUI-окно — нет. После появления GUI оно будет использовать ту же модель, что и CLI: структурная метка actor плюс явное подтверждение через approval gate, без заявления более сильной проверки личности.
+- **OS-level authentication:** отложена до появления удалённых или multi-user сценариев с несколькими человеческими principals либо удалёнными провайдерами. Метка actor не является аутентификацией.
+- **Secret vault:** отложен до появления в системе credentials/secrets удалённого провайдера; он обязателен до реального использования такого провайдера.
+- **Аутентификация plugin/service:** отложена до появления точек входа plugin или service. До добавления или расширения доступа для каждой будущей точки входа потребуется отдельная проверка аутентификации и авторизации.
+
+Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия. Закоммиченная конфигурация реальной LLM должна оставаться выключенной. Hardening Stage 4 завершён только в согласованном объёме; перечисленные выше вопросы будущих компонентов не реализованы и в это закрытие не входят.
 
 ### Этап 5 — Планирование и выполнение нескольких задач (ADR дизайна записан; реализация отложена)
 
-ADR только для проектирования опубликован на [русском](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md) и [английском](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md). Он фиксирует декомпозицию задач, порядок зависимостей, объединение результатов, проверку противоречий, dry-run preview, отмену, тайм-ауты, лимиты ресурсов, аудит и явное подтверждение значимых операций. Планировщик и механизм исполнения не реализованы. Этап 5 не завершён; решение для local loopback снимает неопределённость модели доверия при проектировании GUI и планировщика, но реализация планировщика остаётся отложенной и требует отдельного явного согласования, а также решения оставшихся пунктов Stage 4 либо их документированного deferred/accepted-risk оформления.
+ADR только для проектирования опубликован на [русском](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md) и [английском](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md). Он фиксирует декомпозицию задач, порядок зависимостей, объединение результатов, проверку противоречий, dry-run preview, отмену, тайм-ауты, лимиты ресурсов, аудит и явное подтверждение значимых операций. Планировщик и механизм исполнения не реализованы. Stage 5 остаётся отложенным и не завершён. Hardening Stage 4 теперь зафиксирован как завершённый в согласованном объёме; подтверждение в GUI-окне, OS-level authentication, secret vault и аутентификация plugin/service явно отложены до появления соответствующих будущих компонентов или сценариев. Поэтому реализацию Stage 5 можно рассматривать только как отдельный шаг после явного согласования.
 
 ### Этап 6 — Независимая от провайдера граница LLM (native tool calling и управление контекстом реализованы; текущий снимок проверен локально)
 

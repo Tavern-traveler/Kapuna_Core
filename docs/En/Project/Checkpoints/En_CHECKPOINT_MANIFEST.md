@@ -464,3 +464,11 @@
 - Lab's 343/343 result remains the Lab encoder's token-ID parity, not a claim that production exposes matching token IDs. Production BPE vocabulary-rank priority and whole-fragment lookup were unchanged; the bounded prompt-count result does not establish universal parity.
 - \`config/llm.json\` remains \`enabled: false\`. No \`Tokenizer_Lab/*\`, workflow, Ollama settings, or \`num_ctx\` values were changed.
 - The DCO trailer for COMMIT 1 was added through a GitHub API web operation, not a local \`git commit -s\` command.
+
+### 2026-12-24 — Stage 4 hardening closed in the agreed scope (COMMIT 1)
+
+- Stage 4 hardening is closed in the agreed scope: the trust-boundary decision and entry-point inventory are recorded; eight bypass regression tests are covered; CLI/TUI approval UX includes a numbered list, short index alias, full UUID, and fail-closed handling; the human-set read-only approval policy is disabled by default, limited to a closed allowlist, audits policy-approved decisions, and enforces an eight-round limit.
+- Deferred and not claimed as implemented: GUI window confirmation (TUI exists; GUI depends on a future GUI component); OS-level authentication (deferred until remote/multi-user scenarios); secret vault (deferred until remote-provider credentials/secrets exist); plugin/service authentication (deferred until those entry points exist).
+- The actor label is a structural audit/routing label, not authentication. A future GUI will use the same trust model as the CLI: structural actor label plus explicit confirmation through the approval gate.
+- Documentation only. Production code, tests, configuration, and workflows were not changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`.
+- Stage 5 remains deferred; implementation may be considered only as a separate, explicitly agreed step. Stage 6/7 statuses were not changed. Lab token-ID parity 343/343 does not prove production token-ID parity; production token-ID parity is not proven. Universal prompt parity is not claimed.

@@ -589,3 +589,12 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Added regressions for \`" —"\` and \`".\\n"\` against Lab \`countText()\`, and for the four prompt fixtures: **29, 25, 204, and 113**.
 - The production prompt counter is closed for the two previously divergent fixtures (204/113) and the two short controls (29/25); universal parity is not claimed. Lab token-ID parity remains **343/343**.
 - Production BPE priority and whole-fragment lookup were not changed. The real LLM remains disabled: \`config/llm.json\` is \`enabled: false\`; Ollama settings and \`num_ctx\` were not changed.
+
+## 2026-12-24 — Stage 4 hardening closed in the agreed scope
+
+- Closed the agreed Stage 4 hardening scope: trust-boundary decision and entry-point inventory; eight bypass regression tests; CLI/TUI approval UX (numbered list, short index alias, full UUID, fail-closed handling); human-set read-only approval policy, disabled by default, limited to a closed allowlist, auditing policy-approved decisions, with an eight-round limit.
+- Explicitly deferred until the corresponding components/scenarios exist, and not claimed as implemented: GUI window confirmation (TUI is implemented; GUI is a future component); OS-level authentication (remote/multi-user scenarios); secret vault (remote-provider credentials/secrets); plugin/service authentication (future entry points).
+- The actor label is a structural audit/routing label, not authentication. A future GUI will use the same trust model as the CLI: actor label plus explicit confirmation through the approval gate.
+- Documentation only: no production code, tests, configuration, or workflows changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`.
+- Stage 5 remains deferred; implementation requires a separate, explicitly agreed step. Stage 6/7 statuses were not changed.
+- Production prompt counts were checked on four fixtures: 29/25/204/113; this does not prove universal prompt parity. Lab token-ID parity 343/343 is a separate result; production token-ID parity is not proven.

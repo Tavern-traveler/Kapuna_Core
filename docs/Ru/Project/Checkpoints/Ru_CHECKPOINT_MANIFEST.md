@@ -454,3 +454,11 @@
 - Результат Lab **343/343** по-прежнему относится к token-ID parity кодировщика Lab и не означает, что production предоставляет совпадающие token IDs. Production BPE vocabulary-rank priority и whole-fragment lookup не менялись; ограниченный результат prompt count не устанавливает универсальную parity.
 - \`config/llm.json\` остаётся \`enabled: false\`. Файлы \`Tokenizer_Lab/*\`, workflow, настройки Ollama и значения \`num_ctx\` не менялись.
 - DCO trailer для COMMIT 1 добавлен через веб-операцию GitHub API, а не локальной командой \`git commit -s\`.
+
+### 2026-12-24 — закрытие hardening Stage 4 в согласованном объёме (COMMIT 1)
+
+- Hardening Stage 4 закрыт в согласованном объёме: зафиксированы решение о границе доверия и inventory точек входа; восемь bypass regression-тестов; CLI/TUI UX подтверждения (нумерованный список, короткий псевдоним по индексу, полный UUID, fail-closed); read-only approval policy, задаваемая человеком, выключенная по умолчанию, ограниченная закрытым allowlist, с audit-записью policy-approved решений и лимитом в восемь последовательных раундов.
+- Отложенные пункты, не заявляемые как реализованные: подтверждение в GUI-окне (TUI уже есть; GUI зависит от будущего GUI-компонента); OS-level authentication (до remote/multi-user сценариев); secret vault (до появления credentials/secrets удалённого провайдера); аутентификация plugin/service (до появления соответствующих точек входа).
+- Метка actor является структурной меткой аудита/маршрутизации, а не аутентификацией. Решение для будущего GUI использует ту же модель, что и CLI: структурная метка actor плюс явное подтверждение через approval gate.
+- Изменения только документационные. Production code, тесты, конфигурация и workflow не изменялись. `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` остаётся `enabled: false`, `actions: []`.
+- Stage 5 остаётся отложенным; его реализация может рассматриваться только отдельным, явно согласованным шагом. Stage 6/7 не менялись. Lab token-ID parity 343/343 не доказывает production token-ID parity; production token-ID parity не доказана. Универсальная prompt parity не заявляется.

@@ -572,3 +572,12 @@ GitHub Actions [Tests #366](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - Добавлены регрессии для фрагментов \`" —"\` и \`".\\n"\` относительно Lab \`countText()\`, а также для четырёх prompt fixtures: **29, 25, 204 и 113**.
 - Production prompt counter закрыт для двух ранее расходившихся fixtures (204/113) и двух коротких контрольных fixtures (29/25); универсальная parity не заявляется. Lab token-ID parity остаётся **343/343**.
 - Production BPE priority и whole-fragment lookup не менялись. Реальная LLM остаётся выключенной: \`config/llm.json\` — \`enabled: false\`; настройки Ollama и \`num_ctx\` не менялись.
+
+## 2026-12-24 — hardening Stage 4 закрыт в согласованном объёме
+
+- Закрыт согласованный объём hardening Stage 4: решение о границе доверия и inventory точек входа; восемь bypass regression-тестов; CLI/TUI UX подтверждения (нумерованный список, короткий псевдоним по индексу, полный UUID, fail-closed); read-only approval policy, задаваемая человеком, выключенная по умолчанию, ограниченная закрытым allowlist, с audit-записью policy-approved решений и лимитом в восемь раундов.
+- Явно отложены до появления соответствующих компонентов/сценариев и не заявляются как реализованные: подтверждение в GUI-окне (TUI реализовано, GUI — будущий компонент); OS-level authentication (remote/multi-user сценарии); secret vault (credentials/secrets удалённого провайдера); аутентификация plugin/service (будущие точки входа).
+- Метка actor — структурная метка аудита/маршрутизации, а не аутентификация. Будущий GUI будет использовать ту же модель доверия, что и CLI: метка actor плюс явное подтверждение через approval gate.
+- Изменения только документационные: production code не менялся; тесты, конфигурация и workflow не менялись. `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` остаётся `enabled: false`, `actions: []`.
+- Stage 5 остаётся отложенным; реализация возможна только как отдельный, явно согласованный шаг. Статусы Stage 6/7 не менялись.
+- Production prompt counts проверены на четырёх fixtures: 29/25/204/113; это не доказывает универсальную prompt parity. Lab token-ID parity 343/343 — отдельный результат; production token-ID parity не доказана.
