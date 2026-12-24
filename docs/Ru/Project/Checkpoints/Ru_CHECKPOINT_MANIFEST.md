@@ -1,3 +1,18 @@
+### 2026-12-24 — Stage 7 Ollama adapter smoke test plan, COMMIT 1 CI
+
+- **COMMIT 1:** `58d571eabc4286d5dfc05847dbd1a7646adce4b1`. Added paired RU/EN application-path smoke test plan and PowerShell run instructions; updated paired RU/EN changelogs. Documentation only.
+- The plan covers plain dialogue, one read-only `memory.recall` proposal with explicit approval, rejection, no execution without approval, and timeout. It defines preconditions, pass/fail criteria, evidence capture, and revert steps. The live smoke test has **not** been run; this commit records no live result.
+- The temporary Ollama profile is to be created outside the repository and passed through `--llm-config`. The committed `config/llm.json` was verified on this HEAD to remain `enabled: false`, `defaultProvider: "mock"`, and `providers.ollama.enabled: false`.
+- The plan records that CLI Ctrl+C closes readline but does not abort an active request via AbortSignal. Timeout is included in the smoke plan; request-scoped CLI cancellation is not claimed as supported. `num_ctx=4096` and Ollama settings are not to be changed.
+- Exact-head GitHub Actions **Tests #804**, real Run ID **`51491596923`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51491596923), tested COMMIT 1 HEAD `58d571eabc4286d5dfc05847dbd1a7646adce4b1` — **success**.
+- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows-only target-volume storage replacement was skipped as platform-specific.
+- Native compatibility-regex diagnostic reported **35 mismatches** on each platform (308 exact cases). Its step is informational and configured with `continue-on-error: true`; both jobs and the workflow succeeded.
+- The 343/343 result is the Lab token-ID diagnostic, not production token-ID parity. The four known production prompt-count fixtures remain bounded evidence only; no universal prompt parity is claimed.
+- No production code, tokenizer, permissions, memory schema, `config/llm.json`, Ollama settings, `num_ctx`, or workflow was changed. The enabled temporary profile was not committed.
+- **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1, exact-head CI #804, and its results.
+- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web-operations, not local `git commit -s` commands.
+
 ### 2026-12-23 — Lab-only span-by-span pre-tokenization diff, COMMIT 1 CI
 
 - **COMMIT 1:** `46654e6fb4b374695fb1c8b054c924ff2420468f`. Changed only `Tokenizer_Lab/experiment_span_diff.cjs` and the paired RU/EN changelogs. The script compares, by index, the five fixture span lists from the exported-production-helper composition and from the Lab compatibility-pattern + category-collapse path. It prints list lengths, the first differing index, and the previous/current/next span text; identical lists are reported explicitly.
