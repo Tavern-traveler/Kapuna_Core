@@ -294,3 +294,5 @@ GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actio
 
 - `src/planner/plan-representation.js` — создаёт неизменяемое data-only представление плана, проверяет зависимости и формирует топологический порядок; не выполняет действия.
 - `testes/planner-plan-representation.test.js` — проверяет структуру плана, статусы, зависимости, циклы, JSON-совместимость и отсутствие исполнения.
+- `src/planner/plan-preview.js` — проверяет план и создаёт неизменяемый dry-run preview с детерминированным текстовым formatter; не запрашивает approval и не выполняет действия.
+- `testes/planner-plan-preview.test.js` — проверяет порядок и отображение preview, неизменность плана, отсутствие исполнения и обработку некорректного ввода.
