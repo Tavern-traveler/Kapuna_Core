@@ -407,3 +407,55 @@ test('полный UUID по-прежнему принимается коман�
     assert.equal(result.success, true);
     assert.deepEqual(approvedIds, [proposalId]);
 });
+
+
+test('план просмотр shows a dry-run preview without starting execution; план выполнить starts approval-gated execution', async () => {
+    const permissions = new PermissionManager();
+    const actionRegistry = new ActionRegistry(permissions, {});
+    const commandRegistry = new CommandRegistry(permissions);
+    let starts = 0;
+    const planSnapshot = {
+        planId: 'plan-cli-test',
+        goal: 'Create a test record.',
+        status: 'awaiting_approval',
+        deadlineAt: '2026-12-24T12:05:00.000Z',
+        currentStepId: 'create',
+        pendingProposalId: 'proposal-cli-test',
+        steps: [{ stepId: 'create', status: 'awaiting_approval' }],
+        results: {},
+        failure: null
+    };
+    const planExecutor = {
+        start() { starts += 1; return { success: true, result: { plan: planSnapshot } }; },
+        getStatus() { return planSnapshot; },
+        async cancel() { return { success: true, result: { plan: { ...planSnapshot, status: 'cancelled' } } }; },
+        isPlanProposal() { return false; }
+    };
+    registerCoreCommands(
+        commandRegistry, permissions, actionRegistry,
+        null, null, null, null, null, null, planExecutor
+    );
+
+    const input = {
+        goal: 'Create a test record.',
+        steps: [{
+            stepId: 'create',
+            description: 'Create the record.',
+            proposal: { action: 'memory.add', arguments: { content: 'test' } }
+        }]
+    };
+    const preview = await commandRegistry.execute('план', {
+        arguments: 'просмотр ' + JSON.stringify(input)
+    });
+    assert.equal(preview.success, true);
+    assert.match(preview.result, /PLAN PREVIEW — DRY RUN/);
+    assert.equal(starts, 0);
+
+    const started = await commandRegistry.execute('план', {
+        arguments: 'выполнить ' + JSON.stringify(input)
+    });
+    assert.equal(started.success, true);
+    assert.match(started.result, /PLAN PREVIEW — DRY RUN/);
+    assert.match(started.result, /Ожидает подтверждения/);
+    assert.equal(starts, 1);
+});
