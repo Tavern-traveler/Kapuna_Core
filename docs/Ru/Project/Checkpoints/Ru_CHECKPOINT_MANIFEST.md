@@ -485,3 +485,11 @@
 - Информационная C++ `std::regex` диагностика на обеих платформах: **308 точных случаев, 35 несовпадений**; шаг `continue-on-error: true`, на CI success не влияет и не является production token-ID parity.
 - Подэтап 1 реализован и проверен: immutable data-only модель, проверка dependency graph, начальные статусы, topological order и unit tests. Исполнение, preview, approval integration, persistence и resource scheduling не добавлены. Stage 5 остаётся незавершённым; Stage 6/7 не менялись.
 - DCO trailer добавлен через GitHub API web operation, а не локальной командой `git commit -s`.
+
+
+### 2026-12-24 — Stage 5 substep 2 implementation checkpoint
+
+- Added an immutable data-only dry-run preview API and deterministic text formatter in `src/planner/plan-preview.js`.
+- Preview displays the dependency order, statuses, proposal action/arguments, and explicitly undeclared side-effect/data/limit/cost metadata.
+- Preview does not request approval, execute actions, mutate the plan, persist data, or write memory. No CLI/GUI command or execution path was added.
+- Added dedicated unit tests. CI verification is pending; Stage 5 remains incomplete.
