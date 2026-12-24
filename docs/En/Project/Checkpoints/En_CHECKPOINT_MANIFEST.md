@@ -1,3 +1,20 @@
+### 2026-12-24 — final English heading fixed in the RU changelog (COMMIT 1 CI)
+
+- **COMMIT 1:** `c766f6e9f8506882344a9c838f69d87eac17383b`, published directly to `main`. Exactly one heading was replaced in `docs/Ru/Ru_CHANGELOG_PREP.md`: `Read-only production countText analysis` → `анализ production countText только для чтения`. Exactly one file and one line changed; production code, tests, configuration, and workflows were not changed.
+- GitHub Actions **Tests #837**, real Run ID **`51569090856`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51569090856), tested the exact COMMIT 1 HEAD — **success**.
+- Windows / Node.js 22: **717/717 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, mismatches **0**; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **717/717 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, mismatches **0**; Windows-only target-volume storage replacement was skipped as platform-specific.
+- Additional informational C++ `std::regex` diagnostic on both platforms: **308 exact cases, 35 mismatches**. The step is configured with `continue-on-error: true`; this is a separate pre-tokenizer diagnostic, not production token-ID parity, and it did not affect the successful CI status.
+- **COMMIT 1** contains only the one documentation-heading correction. **Stage 4 is not complete; Stage 5 remains deferred.**
+- The COMMIT 1 DCO trailer was added through the GitHub API — a web operation, not local `git commit -s`.
+
+### 2026-12-24 — RU changelog correction CI checkpoint (COMMIT 2)
+
+- **COMMIT 2 (this entry):** only the paired RU/EN checkpoint manifests are changed. They record the exact COMMIT 1 SHA, GitHub Actions #837 / Run ID `51569090856`, both platform results, and the informational diagnostic boundary.
+- Exactly one file and one line changed in COMMIT 1; only these two manifests change in COMMIT 2. Production code, tests, configuration, and CI workflows were not changed.
+- **Stage 4 is not complete; Stage 5 remains deferred.**
+- The COMMIT 2 DCO trailer was added through the GitHub API — a web operation, not local `git commit -s`.
+
 ### 2026-12-24 — six remaining Russian documentation headings translated (COMMIT 1 CI)
 
 - **COMMIT 1:** `d1565eea4a23dedfe263bd3b5a24c7195afe0424`, published directly to `main`. Exactly six remaining English prose headings were translated across three Russian-language documents. Exactly four files changed: the three RU documents and the paired RU/EN changelog entry. No other lines or files changed.
