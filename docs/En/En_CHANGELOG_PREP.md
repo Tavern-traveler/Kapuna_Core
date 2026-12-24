@@ -1,3 +1,8 @@
+## 2026-12-24 — corrected argument-regex over-escaping in the CLI approval test
+
+- Fixed the over-escaped braces in the `memory.recall` proposal-arguments assertion. The regular expression still checks the exact JSON `{"query":"status"}`, not a loose substring.
+- Only the test expression and this documentation entry changed; production CLI behavior was not changed.
+
 ## 2026-12-24 — corrected regex over-escaping in the CLI approval test
 
 - Fixed the over-escaped dot in the new numbered-proposal output test for `memory.recall`. The assertion still checks the exact action name.
