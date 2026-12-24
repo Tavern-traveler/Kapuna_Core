@@ -291,3 +291,5 @@ No new production code files were added or changed by this documentation update.
 
 - `src/planner/plan-representation.js` — creates an immutable data-only plan representation, validates dependencies, and computes topological order; does not execute actions.
 - `testes/planner-plan-representation.test.js` — tests plan structure, statuses, dependencies, cycles, JSON compatibility, and the absence of execution.
+- `src/planner/plan-preview.js` — validates a plan and creates an immutable dry-run preview with a deterministic text formatter; it does not request approval or execute actions.
+- `testes/planner-plan-preview.test.js` — tests preview ordering/display, source-plan immutability, non-execution, and malformed-input handling.
