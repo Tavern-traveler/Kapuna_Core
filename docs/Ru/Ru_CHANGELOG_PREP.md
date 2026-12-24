@@ -1,6 +1,6 @@
 ## 2026-12-24 — Stage 7 controlled smoke test run locally; results recorded
 
-- Added paired RU/EN Stage 7 smoke-test results for the controlled local application-adapter path using Ollama 0.32.6 and `ministral-3:3b`, with `num_ctx=4096) unchanged.
+- Added paired RU/EN Stage 7 smoke-test results for the controlled local application-adapter path using Ollama 0.32.6 and `ministral-3:3b`, with `num_ctx=4096` unchanged.
 - Recorded PASS results for CLI startup, plain model dialogue, staged read-only `memory.recall`, explicit approval, read-only proposal rejection, memory-file hash verification, timeout (`timeoutMs=1`), and clean shutdown. The document records that the write-proposal attempt produced no proposal, that plain dialogue had no exact before/after memory hash comparison, and that timeout JSON initially needed a UTF-8 BOM removal.
 - Explicitly retained the limitations: no CLI request-scoped Ctrl+C cancellation, no proof of provider-side HTTP cancellation, no production token-ID parity, no universal prompt parity, no remote-provider test, and no GUI confirmation test. Lab token-ID parity 343/343 is not production parity.
 - Documentation only. No production code, tests, configuration, tokenizer assets, permissions, memory schema, or workflow changes. Enabled profiles remained outside the repository; committed `config/llm.json` remains `enabled: false`.
