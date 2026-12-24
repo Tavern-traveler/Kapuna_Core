@@ -1,0 +1,99 @@
+# ADR: Multi-task planner design
+
+[Русская версия](../../../Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md)
+
+## Decision status
+
+**Design-only; implementation deferred.** This ADR records requirements, boundaries, and open questions for a future planner. It adds no planner, runtime behaviour, commands, actions, configuration, or environment variables. Stage 5 is not complete.
+
+Implementation may begin only as a separate, explicitly agreed step, after the remaining Stage 4 questions affecting trust and confirmation have been addressed or explicitly deferred with documented compensating controls and risk acceptance.
+
+## Purpose and scope
+
+A future multi-task planner should turn a complex user request into an inspectable plan: identify subtasks, describe dependencies, order dependent steps, combine results, and detect contradictions. Its purpose is to let the user review proposed work before it starts, not to turn the model into an autonomous executor.
+
+This ADR covers planning and the design of future controlled execution. It does not select a library, scheduling algorithm, configuration format, interface, or runtime API. It does not assume that every task should run in parallel.
+
+Stage 5 was deferred until after real LLM integration. The controlled local Stage 7 smoke test through the CLI and Ollama adapter has now passed with caveats; it validates only the tested local path and scenarios. See the [Stage 7 results](../LLM/En_STAGE7_SMOKE_TEST_RESULTS.md) and [LLM readiness report](../../En_LLM_READINESS_REPORT.md).
+
+## Requirements from Roadmap Stage 5
+
+A future design must cover:
+
+1. **Task decomposition:** identify subtasks and explicitly show independence or consumption of other steps' outputs.
+2. **Dependencies and ordering:** represent dependencies as a checkable structure (for example, a DAG); a dependent step cannot start before its required results exist.
+3. **Result composition:** preserve provenance, status, and errors; do not hide partial results or omissions.
+4. **Contradiction checks:** detect incompatible conclusions, inputs, and state changes. Unresolved conflicts remain visible.
+5. **Dry-run preview:** before execution, show the plan, dependencies, tools, side effects, affected data, limits, expected costs, and confirmation points. A preview is not permission.
+6. **Cancellation:** cancel the plan and propagate a signal to running subtasks; define treatment of completed and irreversible operations.
+7. **Timeouts:** set per-subtask and whole-plan deadlines, including approval waits and stalled external calls.
+8. **Resource limits:** bound subtask count, dependency depth, concurrency, total time, context/tokens, result size, tool calls, and retries.
+9. **Audit records:** record plan creation and versions, preview, approval/rejection, state transitions, action starts, results, errors, cancellation, retries, and contradiction decisions; minimize sensitive data.
+10. **Explicit confirmation:** every consequential operation must pass through the existing trusted approval boundary. Plan confirmation must not silently authorize new or changed actions.
+
+## Trust and execution boundaries
+
+- A plan and each node are **proposals**, not commands for immediate execution.
+- Model output, the plan, dependencies, and subtask results are untrusted data until checked by host code.
+- The model receives no direct access to ActionRegistry, PermissionManager, audit internals, MemoryStore, or WorkingMemoryStore.
+- Autonomous execution is forbidden: the model cannot approve its own proposals, invoke actions directly, or change approval state.
+- No auto-confirmation, default approval, or reuse of old approval for a changed plan.
+- Each consequential sub-operation becomes a concrete validated proposal and passes the current approval gate, execution-time permission check, and audit. Changing an action or its arguments requires a new proposal and confirmation.
+- A dry-run preview is not approval: the user must see the exact action and arguments before confirming.
+- Rejection, expiry, mandatory audit failure, cancellation, or failed permission validation must not cause the corresponding action to execute.
+
+The [trust-boundary ADR](../Security/En_TRUST_BOUNDARY_DESIGN.md) describes the host composition root, untrusted model proposals, and approval-gate guarantees. The [entry-point inventory](../Security/En_ENTRY_POINT_INVENTORY.md) records that the CLI approval bridge is not a GUI or OS authentication. The `user` actor is a structural label, not proof of identity.
+
+## Current dependencies and evidence
+
+### LLM and Stage 7
+
+The local smoke test through the Kapuna_Core CLI and Ollama adapter passed for plain dialogue, a read-only `memory.recall` proposal, explicit approval, rejection of a read-only proposal, memory hash checks after recall, timeout, and clean shutdown. Limitations: no exact before/after hash comparison was captured for plain dialogue; the model did not produce a write proposal, so write-action rejection was not tested; remote provider and GUI confirmation were not tested. CLI Ctrl+C does not cancel an active request through AbortSignal.
+
+Lab token-ID parity **343/343** is a separate laboratory comparison. **Production token-ID parity is not proven**, and universal prompt parity is not claimed. Production prompt counts matched on four tested fixtures (**29, 25, 204, 113**); this is a bounded count check, not proof of token-ID equality for all prompts or models.
+
+The committed `config/llm.json` remains `enabled: false`, `defaultProvider: "mock"`, and `providers.ollama.enabled: false`. The smoke test used a separate profile outside the repository.
+
+### ContextManager
+
+The current [ContextManager](../../../../src/llm/context-manager.js) bounds an individual request: by default 44 messages, 40 history messages, 80,000 history characters, 12,000 context characters, 24,000 supplemental-context characters, and 100,000 serialized input characters. A token budget is available only with an explicitly configured token counter and context window. These are not plan-wide limits: a future planner must account for aggregate consumption across subtasks.
+
+### Orchestrator and approval gate
+
+The current [tool request orchestrator](../../../../src/llm/tool-request-orchestrator.js) implements a bounded cycle for one request: it builds a host-defined allowlist, checks context size, treats tool calls as proposals, correlates them with original calls, and waits for the entire batch to be resolved before the model follow-up turn. It limits pending batches and aggregate result size. It is not a DAG planner, scheduler, or parallel-execution mechanism for independent tasks.
+
+The current [approval gate](../../../../src/llm/tool-approval-gate.js) validates proposals, limits pending proposals, assigns expiry, requires a trusted approvalAuthorizer, synchronously records approval before calling ActionRegistry, and rechecks schema/permission at execution. It protects against replay and concurrent approval. Rejection and expiry do not execute the action. Failure of the mandatory pre-execution approval audit blocks action start; failure of the later result audit does not undo an action that has already happened.
+
+A future planner must use these mechanisms rather than bypass them. Existing permissions, audit, and read-only memory/working-memory actions remain access boundaries. A task's presence in a plan does not grant permission to write memory.
+
+## Risks and open questions
+
+- **Task independence:** define checkable criteria for absence of data dependencies, write conflicts, shared mutable resources, ordering constraints, and hidden side effects. A model's assertion is insufficient. Sequential execution is safer until such criteria exist.
+- **Partial failure:** if some nodes finish, one fails, and later nodes depend on it, preserve actual statuses, block dependent steps, and never present a partial result as complete.
+- **Retries:** define idempotency rules and error classes. Automatic retry is dangerous for side-effecting operations and is not allowed by default. Repeating a consequential action requires a new decision and, where needed, new approval.
+- **Contradictions:** it remains open when conflicts can be resolved through source validation, when the user must clarify, and when the plan must stop. The model must not hide a conflict or declare a disputed fact resolved by itself.
+- **In-flight cancellation:** the orchestrator accepts request-level `signal` and `timeoutMs`, but CLI Ctrl+C does not abort an active request through AbortSignal. Plan-level cancellation, fan-out cancellation, and confirmation that a provider actually stopped are not implemented.
+- **Timeouts and budgets:** define a whole-plan deadline, per-node limits, approval-wait limits, and provider/tool time accounting. A timeout on one LLM call does not bound the whole chain.
+- **Resources:** define hard caps for node count, concurrency, tokens/characters, time, results, tools, and intermediate-state retention. Per-component limits are not an aggregate plan budget.
+- **Plan state and memory:** the store for versions and statuses is undecided. The safe starting point is transient session-scoped state without automatic writes to long-term or working memory. Persistence, if needed, must be a separate explicit operation through an authorized action and approval gate.
+- **Plan changes:** changing the goal, dependencies, arguments, or side effects must invalidate affected old approvals and require a new preview/confirmation.
+- **Audit and privacy:** define what to record, how to correlate plan records with current audit events, and how to avoid duplicating secrets or personal data.
+
+## What is not implemented
+
+The current HEAD contains no multi-task planner or DAG plan representation, parallel subtask execution, multi-agent orchestration, automatic retries, plan-wide cancellation, resource scheduler, or GUI plan preview. No new actions, commands, configuration keys, or environment variables were added. This ADR does not change runtime behaviour and does not establish that these capabilities exist.
+
+## Conditions before implementation
+
+Before implementation is separately approved:
+
+1. Address the remaining Stage 4 items or explicitly defer each with rationale, compensating controls, and risk acceptance: GUI confirmation, OS-level authentication, authentication/authorization for future plugin/service entry points, and a secret vault.
+2. Complete the real LLM provider authentication and host trust-boundary review.
+3. Define independence criteria, the DAG, partial-failure and contradiction behaviour, retry/idempotency, and approval granularity.
+4. Define plan-wide cancellation, timeout, and resource budgets, including CLI Ctrl+C and AbortSignal support from every involved adapter/action.
+5. Define transient/persistent state and audit/privacy policy.
+6. Agree on a test plan, threat review, and separate implementation task.
+
+## Decision
+
+**The Stage 5 design ADR is recorded; implementation remains deferred.** Any implementation requires separate explicit agreement and must not begin until the remaining Stage 4 items affecting trust and confirmation are addressed, or explicitly documented as deferred with accepted risk.

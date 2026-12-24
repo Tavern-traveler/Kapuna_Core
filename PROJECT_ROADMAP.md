@@ -109,9 +109,9 @@ Remaining:
 - Implement a secret vault before storing provider credentials or other application secrets.
 - Continue bypass testing whenever a new entry point or trust boundary is introduced.
 - Keep real LLM disabled until the separate prompt-counter calibration (+2/+7) and provider-authentication review are complete.
-### Stage 5 — Multi-task planning and execution (deferred)
+### Stage 5 — Multi-task planning and execution (design ADR recorded; implementation deferred)
 
-A future planner may split independent tasks for parallel work, sequence dependent tasks, combine results, and check contradictions. It must include dry-run previews, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. This is deliberately outside the first LLM Ready milestone.
+The design-only ADR is recorded in [English](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md) and [Russian](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md). It specifies task decomposition, dependency ordering, result composition, contradiction checks, dry-run preview, cancellation, timeouts, resource limits, audit records, and explicit confirmation for consequential operations. No planner or execution mechanism is implemented. Stage 5 is not complete; implementation requires separate explicit agreement and resolution or documented deferral with accepted risk of the relevant remaining Stage 4 trust-boundary items.
 
 ### Stage 6 — Provider-independent LLM boundary (native tool calling and context management implemented; current snapshot locally verified)
 
@@ -132,19 +132,27 @@ Verification checkpoint:
 - Code/test HEAD `aec72e06255acd460b851e917fa2c9a9480f0cce` passed GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092): **680/680 on Windows and 680/680 on Ubuntu**, with 0 failures and 0 skipped tests; the 343-case Tekken token-ID diagnostic passed 343/343 on both platforms. The user's separate local Windows suite also passed 680/680. Hosted CI and local PowerShell results are distinct.
 - The Tokenizer Lab's 343-case token-ID comparison against the active Ollama runner was separately performed by the user and passed 343/343; CI's 343-case diagnostic uses Mistral Common as its reference. These are distinct checks. Production prompt-count calibration remains open (+2 long-System, +7 multi-line-User).
 
-### Stage 7 — Real LLM provider integration (deferred; not started)
+### Stage 7 — Real LLM provider integration (controlled local adapter smoke test passed; broader readiness remains open)
 
-The current diagnostic model is `ministral-3:3b`; Qwen3 remains a comparison fallback. The user directly tested the model through Ollama, including structured tool calls and a manual round trip. These direct tests do not constitute a live test of the Kapuna_Core application adapter. Real LLM integration remains deferred until the non-LLM preparation and tokenizer/context calibration are complete. Remaining work:
-- after the preparation gate is explicitly closed, run a controlled tool-calling smoke test through the Kapuna_Core Ollama adapter and CLI approval path;
-- verify memory/knowledge reads and approval-gated add proposals end-to-end with the real provider;
-- GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092) passed 680/680 on Windows and Ubuntu for the code/test HEAD; the user's separate local Windows PowerShell run also passed 680/680;
-- complete Tekken v13 preflight parity research against Mistral Common and Ollama 0.32.6 `prompt_eval_count`; confirm the actual allocated runtime context window without changing `num_ctx` by assumption;
-- keep Thinking deferred until a capability-aware configuration is designed;
-- review host authentication, cancellation, provider terms, privacy, model licences, costs, and secret storage before expanding beyond the local experiment.
+On 2026-12-24, the user completed a controlled local smoke test through the Kapuna_Core CLI/application adapter with Ollama 0.32.6 and `ministral-3:3b`. CLI startup, plain dialogue, a read-only `memory.recall` proposal, explicit CLI approval, rejection of a read-only proposal, memory-file hash comparison after recall, a 1 ms timeout, and clean shutdown passed. See [measured Stage 7 results](docs/En/Technical/LLM/En_STAGE7_SMOKE_TEST_RESULTS.md) and the [LLM readiness report](docs/En/En_LLM_READINESS_REPORT.md).
 
-#### Tokenizer/context calibration track (current preparation focus)
+This bounded result is not a declaration of full Stage 7 completion:
+- No exact before/after memory hash comparison was captured for plain dialogue; the attempted write request produced no proposal, so write-action rejection was not tested.
+- CLI Ctrl+C does not cancel an active request through AbortSignal; provider-side HTTP cancellation is unproven.
+- Remote provider and GUI confirmation were not tested. Stage 4 gaps remain: GUI confirmation, OS-level authentication, future plugin/service authentication, and a secret vault.
+- Production token-ID parity is not proven and universal prompt parity is not claimed. Production prompt counts match the four tested fixtures (29, 25, 204, 113); Lab token-ID parity 343/343 is a separate result and does not establish production token-ID parity.
+- The committed `config/llm.json` remains `enabled: false`; the live test used an external temporary profile.
 
-The official Tekken v13 asset is present (SHA-256 `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`). The lab implementation passed 343/343 exact token-ID comparisons against the active Ollama 0.32.6 runner on the tested corpus. The final LF in the explicit-System template branch is confirmed; the no-System fallback branch has no terminal LF. This explains the +1 delta in the four controlled explicit-System comparisons, but it does not resolve the production prompt counter's remaining +2 long-System and +7 multi-line-User deltas. Do not change production tokenization until those differences are localized. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
+Remaining work:
+- test approved write proposals end-to-end; the smoke-test model did not produce a write proposal, so this path remains unverified with the real provider;
+- test remote providers only after a separate security/privacy/licence/cost review;
+- address or explicitly defer the remaining Stage 4 trust-boundary items before expanding execution or adding entry points;
+- complete request/plan cancellation review, including CLI Ctrl+C and provider-side AbortSignal behaviour;
+- keep Thinking deferred until a capability-aware configuration is designed.
+
+#### Tokenizer/context calibration track
+
+The production prompt-count fix was verified against four controlled fixtures: **29, 25, 204, and 113**. This closes the measured count differences for those fixtures only. It does not prove universal prompt parity or production token-ID parity. The Tokenizer Lab's **343/343** exact token-ID comparison against the active Ollama 0.32.6 runner is a separate lab result, not production token-ID evidence. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
 Provider adapters must not gain direct access to core memory, permissions, or action internals. External requests must disclose the data being sent. A local provider path should remain possible where hardware and model licences permit.
 
@@ -295,9 +303,9 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Реализовать secret vault до хранения учётных данных провайдеров или других секретов приложения.
 - Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия.
 - Не включать реальную LLM до отдельной калибровки prompt counter (+2/+7) и проверки аутентификации провайдера.
-### Этап 5 — Планирование и выполнение нескольких задач (отложено)
+### Этап 5 — Планирование и выполнение нескольких задач (ADR дизайна записан; реализация отложена)
 
-Будущий планировщик сможет разделять независимые задачи для параллельной работы, выстраивать зависимые последовательности, объединять результаты и проверять противоречия. Ему потребуются предварительный просмотр действий, отмена, тайм-ауты, ограничения ресурсов, аудит и явное подтверждение значимых операций. Этот этап намеренно не входит в первый этап LLM Ready.
+ADR только для проектирования опубликован на [русском](docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md) и [английском](docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md). Он фиксирует декомпозицию задач, порядок зависимостей, объединение результатов, проверку противоречий, dry-run preview, отмену, тайм-ауты, лимиты ресурсов, аудит и явное подтверждение значимых операций. Планировщик и механизм исполнения не реализованы. Этап 5 не завершён; реализация требует отдельного явного согласования и решения оставшихся вопросов Stage 4, влияющих на границы доверия, либо их явного документированного deferred-решения с принятием риска.
 
 ### Этап 6 — Независимая от провайдера граница LLM (native tool calling и управление контекстом реализованы; текущий снимок проверен локально)
 
@@ -318,19 +326,27 @@ Kapuna_Core задуман как доброжелательный, модуль
 - Кодовый HEAD `aec72e06255acd460b851e917fa2c9a9480f0cce` прошёл GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092): **680/680 на Windows и 680/680 на Ubuntu**, 0 ошибок и 0 пропусков; диагностика token ID Tekken прошла 343/343 на обеих платформах. Пользователь отдельно подтвердил локальный Windows-запуск 680/680. CI и локальная проверка — разные результаты.
 - Отдельное сравнение лабораторного токенизатора с активным Ollama runner выполнено пользователем: 343/343 exact token-ID matches. CI использует Mistral Common как reference для своего 343-case теста. Калибровка production prompt counter остаётся открытой (+2 для длинного System, +7 для многострочного User).
 
-### Этап 7 — Подключение реального LLM-провайдера (отложено; не начато)
+### Этап 7 — Подключение реального LLM-провайдера (контролируемый локальный smoke test адаптера пройден; общая готовность остаётся открытой)
 
-Для текущей диагностики выбрана `ministral-3:3b`; Qwen3 оставлена резервной для сравнений. Пользователь напрямую проверил русские запросы, структурированные tool calls и полный ручной round-trip через Ollama. Адаптер приложения ещё не проходил live-проверку с локальным экземпляром. Лабораторная token-ID parity пройдена на 343/343 случаях против активного Ollama 0.32.6 runner; production prompt counter всё ещё расходится на +2 для длинного System и +7 для многострочного User. Остаётся:
-- провести контролируемый smoke test tool calling через Ollama adapter Kapuna_Core и CLI approval path;
-- проверить чтение памяти/знаний и предложения добавления с подтверждением на реальном провайдере;
-- GitHub Actions [Tests #51312463092](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51312463092) прошёл 680/680 на Windows и Ubuntu для кодового HEAD; пользователь отдельно подтвердил локальный Windows-запуск 680/680;
-- локализовать оставшиеся +2/+7 расхождения production prompt counter по точным rendered prompt bytes и token-ID arrays; лабораторные 343/343 не означают, что production counter полностью откалиброван;
-- оставить Thinking отложенной возможностью до разработки конфигурации с проверкой capabilities модели;
-- до расширения за пределы локального эксперимента проверить аутентификацию host, отмену, условия провайдера, конфиденциальность, лицензии моделей, расходы и хранение секретов.
+24 декабря 2026 года пользователь выполнил контролируемый smoke test через CLI/application adapter Kapuna_Core с Ollama 0.32.6 и `ministral-3:3b`. Успешно прошли запуск CLI, обычный диалог, read-only предложение `memory.recall`, явное подтверждение через CLI, отклонение read-only предложения, сравнение хешей файлов памяти после recall, timeout 1 мс и штатное завершение. См. [измеренные результаты Stage 7](docs/Ru/Technical/LLM/Ru_STAGE7_SMOKE_TEST_RESULTS.md) и [отчёт готовности LLM](docs/Ru/Ru_LLM_READINESS_REPORT.md).
 
-#### Калибровка токенизатора и контекста (текущий фокус подготовки)
+Результат ограничен проверенными сценариями и не означает полного завершения Stage 7:
+- Для обычного диалога не было точного сравнения хешей памяти до/после; запрос на запись не привёл к предложению, поэтому отклонение write-действия не тестировалось.
+- CLI Ctrl+C не отменяет активный запрос через AbortSignal; отмена HTTP-вызова на стороне провайдера не доказана.
+- Remote provider и GUI confirmation не тестировались. Остаются пробелы Stage 4: GUI confirmation, OS-level authentication, аутентификация будущих plugin/service entry points и secret vault.
+- Production token-ID parity не доказана, универсальная prompt parity не заявляется. Production prompt counts совпали на четырёх проверенных fixtures (29, 25, 204, 113); Lab token-ID parity 343/343 — отдельный результат, не подтверждающий production token-ID parity.
+- Закоммиченный `config/llm.json` остаётся `enabled: false`; live-тест использовал внешний временный профиль.
 
-Официальный Tekken v13 asset включён (SHA-256 `600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843`). Лабораторная реализация прошла 343/343 exact token-ID comparison против активного Ollama 0.32.6 runner на проверенном корпусе. Финальный LF в ветке шаблона с явным System подтверждён; fallback без System завершается без terminal LF. Это объясняет +1 в четырёх контролируемых explicit-System сравнениях, но не закрывает оставшиеся расхождения production prompt counter (+2 для длинного System, +7 для многострочного User). Не менять production tokenization до локализации этих расхождений. Подробности — `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
+Остаётся:
+- проверить с реальным провайдером одобренные write proposals end-to-end: модель в smoke test не создала write proposal, поэтому этот путь не проверен;
+- тестировать remote providers только после отдельного review безопасности, приватности, лицензий и стоимости;
+- закрыть или явно отложить оставшиеся вопросы Stage 4 до расширения исполнения или добавления новых точек входа;
+- завершить review request/plan cancellation, включая CLI Ctrl+C и поведение AbortSignal на стороне провайдера;
+- оставить Thinking отложенной возможностью до разработки конфигурации с проверкой capabilities модели.
+
+#### Калибровка токенизатора и контекста
+
+Исправление production prompt count проверено на четырёх контролируемых fixtures: **29, 25, 204 и 113**. Это закрывает измеренные расхождения только для этих fixtures. Это не доказывает универсальную prompt parity или production token-ID parity. Лабораторное сравнение Tokenizer Lab **343/343** против активного Ollama 0.32.6 runner — отдельный результат и не является доказательством production token-ID parity. Подробности — `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
 Адаптеры провайдеров не должны получать прямой доступ к внутренним объектам памяти, разрешений или действий. Перед внешними запросами необходимо раскрывать передаваемые данные. По возможности должна сохраняться возможность локального провайдера с учётом оборудования и лицензий моделей.
 

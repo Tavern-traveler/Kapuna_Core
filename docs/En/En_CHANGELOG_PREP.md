@@ -1,3 +1,13 @@
+## 2026-12-24 — added a design-only ADR for the multi-task planner
+
+- Added the paired ADRs `docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md` / `docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md`: purpose, Stage 5 requirements, dry-run preview, dependencies, result composition, contradiction checks, cancellation, timeouts, resource limits, audit, and explicit confirmation for consequential operations.
+- Plans are defined as untrusted proposals, not execution. The model receives no autonomous access; auto-confirmation is forbidden; every consequential action must pass the approval gate and execution-time permission check.
+- Documented ContextManager, the tool request orchestrator, approval gate, audit, permissions, and working memory; covered partial failure, retry/idempotency, task independence, contradictions, in-flight cancellation, and state storage without silent memory writes.
+- The roadmap records the Stage 5 design ADR while keeping implementation deferred and Stage 5 incomplete. The stale Stage 7 status was reconciled with the local smoke test and its limitations.
+- No implementation was added: no planner, parallel execution, multi-agent orchestration, auto-retry, or GUI plan preview; no new actions, commands, configuration keys, or environment variables.
+- The committed `config/llm.json` remains `enabled: false` (default provider `mock`, Ollama disabled). Production token-ID parity is not proven; Lab token-ID parity 343/343 is not production parity; universal prompt parity is not claimed.
+- Documentation only: `src/**`, `testes/**`, `config/**`, and `.github/workflows/**` were not changed. Implementation requires separate agreement and resolution of the remaining Stage 4 items or their explicit documented deferral with accepted risk.
+
 ## 2026-12-24 — Stage 7 controlled smoke test run locally; results recorded
 
 - Added paired RU/EN Stage 7 smoke-test results for the controlled local application-adapter path using Ollama 0.32.6 and `ministral-3:3b`, with `num_ctx=4096` unchanged.

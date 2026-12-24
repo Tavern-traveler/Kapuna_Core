@@ -1,3 +1,13 @@
+## 2026-12-24 — добавлен design-only ADR для планировщика нескольких задач
+
+- Добавлен парный ADR `docs/Ru/Technical/Planner/Ru_MULTI_TASK_PLANNER_DESIGN.md` / `docs/En/Technical/Planner/En_MULTI_TASK_PLANNER_DESIGN.md`: назначение, требования Stage 5, dry-run preview, зависимости, объединение результатов, проверка противоречий, отмена, тайм-ауты, лимиты ресурсов, аудит и явное подтверждение значимых операций.
+- Планы определены как недоверенные предложения, а не исполнение. Модель не получает автономного доступа; auto-confirmation запрещён; каждое значимое действие должно пройти approval gate и execution-time permission check.
+- Описаны ContextManager, tool request orchestrator, approval gate, audit, permissions и working memory; рассмотрены partial failure, retry/idempotency, независимость задач, противоречия, in-flight cancellation и хранение состояния без скрытой записи в память.
+- Roadmap Stage 5 фиксирует design ADR, но оставляет реализацию deferred и Stage 5 незавершённым. Устаревший статус Stage 7 сверён с локальным smoke test и его ограничениями.
+- Реализация не добавлялась: нет planner, parallel execution, multi-agent, auto-retry или GUI plan preview; новые actions, commands, config keys и env vars не добавлялись.
+- Закоммиченный `config/llm.json` остаётся `enabled: false` (default provider `mock`, Ollama disabled). Production token-ID parity не доказана; Lab token-ID parity 343/343 не является production parity; универсальная prompt parity не заявляется.
+- Только документация: `src/**`, `testes/**`, `config/**` и `.github/workflows/**` не изменялись. Реализация требует отдельного согласования и решения оставшихся вопросов Stage 4 либо их явного документированного deferred/accepted-risk решения.
+
 ## 2026-12-24 — Stage 7 controlled smoke test run locally; results recorded
 
 - Added paired RU/EN Stage 7 smoke-test results for the controlled local application-adapter path using Ollama 0.32.6 and `ministral-3:3b`, with `num_ctx=4096` unchanged.
