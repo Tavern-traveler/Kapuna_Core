@@ -1,3 +1,17 @@
+### 2026-12-24 — Stage 7 controlled Ollama adapter smoke test results recorded
+
+- **COMMIT 1:** `e20307871944fcf54a87e21977d243dde3562d64`. Added paired RU/EN measured smoke-test results and updated the paired LLM readiness reports and preparation changelogs. Documentation only.
+- The user ran the controlled local application-adapter smoke test on Windows at prior HEAD `2986ec4ced73786f234501dc51914806162cc182`, using Ollama **0.32.6**, model `ministral-3:3b`, and unchanged `num_ctx=4096`. Enabled profiles were outside the repository. The test covered CLI launch, real plain dialogue, staged read-only `memory.recall`, explicit approval, read-only proposal rejection, memory-file hashes, timeout (`timeoutMs=1`), and clean shutdown.
+- The results document records the limitations: no exact before/after memory hash comparison for plain dialogue; the attempted write request produced no write proposal, so write-action rejection was not tested; CLI Ctrl+C does not cancel an active request via AbortSignal; provider-side HTTP cancellation is unproven; no remote provider or GUI confirmation was tested. Production token-ID parity and universal prompt parity are not claimed. Lab token-ID parity is a separate **343/343** result.
+- The initial timeout-profile launch failed because PowerShell wrote a UTF-8 BOM. Rewriting the temporary JSON as UTF-8 without BOM allowed the profile to load and the timeout test to pass. The committed `config/llm.json` remains `enabled: false`, `defaultProvider: "mock"`, and `providers.ollama.enabled: false`.
+- Exact-head GitHub Actions **Tests #806**, real Run ID **`51506061956`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51506061956), tested COMMIT 1 HEAD `e20307871944fcf54a87e21977d243dde3562d64` — **success**.
+- Windows / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **702/702 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**; Windows-only target-volume storage replacement was skipped as platform-specific.
+- Native compatibility-regex diagnostic reported **35 mismatches** on each platform (308 exact cases). Its step is informational and configured with `continue-on-error: true`; both jobs and the workflow succeeded.
+- No production code, tests, configuration, tokenizer assets, permissions, memory schema, Ollama settings, `num_ctx`, or workflow was changed. The live model was enabled only through temporary profiles outside the repository; the committed real-LLM configuration remains disabled.
+- **COMMIT 2 (this commit):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1, exact-head CI #806, and its results.
+- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web-operations, not local `git commit -s` commands.
+
 ### 2026-12-24 — Stage 7 Ollama adapter smoke test plan, COMMIT 1 CI
 
 - **COMMIT 1:** `58d571eabc4286d5dfc05847dbd1a7646adce4b1`. Added the paired RU/EN application-path smoke test plan and PowerShell run instructions; updated the paired RU/EN changelogs. Documentation only.
