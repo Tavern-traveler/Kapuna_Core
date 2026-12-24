@@ -1,5 +1,22 @@
 # Kapuna_Core LLM Readiness Report
 
+## 2026-12-24 — controlled live smoke test of the local Ollama adapter
+
+On a local Windows checkout of `main`, HEAD `2986ec4ced73786f234501dc51914806162cc182`, the user ran the Stage 7 smoke test through the CLI and application adapter with Ollama **0.32.6** and model `ministral-3:3b`. `num_ctx=4096` and Ollama settings were unchanged. Enabled profiles were kept outside the repository: `D:\Kapuna_Smoke\llm.ollama.json` (120000 ms timeout) and `D:\Kapuna_Smoke\llm.timeout.json` (1 ms timeout).
+
+- CLI launch — PASS; tokenizer, stores, and core initialized.
+- Plain `диалог` — PASS: a real model response was received and no model tool calls were observed. No exact before/after memory hash comparison was made for this dialogue.
+- `инструменты` → `memory.recall` — PASS: exactly one proposal with `memory.read` permission was staged and not executed before approval. After explicit `подтвердить ID`, it executed once and its result was returned to the model; the model reported that matching facts were not found in saved memory.
+- Rejection — PASS for a read-only `memory.recall` proposal: it was rejected by ID and not executed. An earlier request for a write proposal did not produce one; the model asked for context, so rejection of a write action was not tested.
+- Read-only memory verification — PASS: SHA-256 values for `memory/.gitkeep`, `memory/store.json`, and `memory/working-memory.json` matched before/after recall and at final verification. The baseline was captured after plain dialogue.
+- Timeout — PASS: the temporary `timeoutMs=1` profile returned `LLM_TIMEOUT` with the message “Превышено время ожидания диалоговой сессии (1 мс)”; the CLI recovered its prompt without hanging.
+- Shutdown — PASS: `выход` stopped the core cleanly; no matching Node process remained at final verification. The committed `config/llm.json` remained `enabled: false`, with `mock` as default provider.
+
+Detailed transcript summaries, proposal IDs, SHA-256 values, and caveats are recorded in the [Stage 7 results](Technical/LLM/En_STAGE7_SMOKE_TEST_RESULTS.md). The first timeout-profile launch failed because PowerShell wrote a UTF-8 BOM; rewriting the JSON without a BOM resolved this local file-writing issue.
+
+Limitations remain: CLI Ctrl+C closes readline but does not cancel an active request through AbortSignal; provider-side HTTP cancellation is unproven. Production token-ID parity is not established; universal prompt parity is not claimed. Lab token-ID parity remains 343/343 and is not production parity. A remote provider and GUI confirmation were not tested. This was a controlled application-adapter smoke test, not a benchmark. The committed `config/llm.json` continues to keep the real LLM disabled.
+
+
 **Current checkpoint / 2026-12-23:** branch [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main), last CI-verified HEAD before this documentation update `f5d3fc2f6bc2ab664c3d59814f8f4299a4209fe5`. GitHub Actions [Tests #491](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51258238886) passed on this exact commit: **664/664 on Windows and 664/664 on Ubuntu**, with zero failures and skipped tests. The CI also passed the 343-case original Tekken/Mistral Common token-ID diagnostic on both platforms. This is GitHub-hosted CI, not a local PowerShell run.
 
 
