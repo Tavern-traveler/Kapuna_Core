@@ -1,3 +1,7 @@
+## 2026-12-24 — corrected Russian-language dominance in the checkpoint manifest
+
+- Reworded Russian prose in `docs/Ru/Project/Checkpoints/Ru_CHECKPOINT_MANIFEST.md` so Cyrillic letters outnumber Latin letters under the `documentation-bilingual.test.js` rule. Technical identifiers, numbers, commit lists, CI results, and conclusions were preserved. The English manifest was not changed. No production code was changed.
+
 ## 2026-12-24 — corrected relative links in the UI-agnostic runtime ADR
 
 - Corrected the relative links to the accessibility documents in the RU/EN ADRs after verifying the actual `docs/Ru/Guides/` and `docs/En/Guides/` directory contents. ADR content is otherwise unchanged; no production code was changed.
