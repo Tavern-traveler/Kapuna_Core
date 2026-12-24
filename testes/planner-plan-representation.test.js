@@ -103,6 +103,14 @@ test('rejects more than the fixed maximum number of steps', () => {
     assert.equal(makePlan(steps).success, false);
 });
 
+test('rejects plans above the aggregate serialized-size limit', () => {
+    const steps = Array.from({ length: MAX_PLAN_STEPS }, (_, index) => ({
+        stepId: 'step-' + index,
+        description: 'x'.repeat(2000)
+    }));
+    assert.equal(makePlan(steps).success, false);
+});
+
 test('rejects duplicate and malformed step identifiers', () => {
     assert.equal(makePlan([
         { stepId: 'same', description: 'First.' },

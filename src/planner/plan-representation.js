@@ -89,6 +89,7 @@ function validateProposal(proposal, stepId) {
 
 function buildDependencyOrder(steps) {
     const byId = new Map(steps.map(step => [step.stepId, step]));
+    const originalIndex = new Map(steps.map((step, index) => [step.stepId, index]));
     const dependents = new Map(steps.map(step => [step.stepId, []]));
     const remainingDependencies = new Map();
 
@@ -116,7 +117,10 @@ function buildDependencyOrder(steps) {
         for (const dependentId of dependents.get(stepId)) {
             const remaining = remainingDependencies.get(dependentId) - 1;
             remainingDependencies.set(dependentId, remaining);
-            if (remaining === 0) ready.push(dependentId);
+            if (remaining === 0) {
+                ready.push(dependentId);
+                ready.sort((left, right) => originalIndex.get(left) - originalIndex.get(right));
+            }
         }
     }
 

@@ -4,7 +4,7 @@
 
 ## Decision status
 
-**Design-only; implementation deferred.** This ADR records requirements, boundaries, and open questions for a future planner. It adds no planner, runtime behaviour, commands, actions, configuration, or environment variables. Stage 5 is not complete.
+**Design ADR; initial implementation has started for data-only Plan representation only.** Implementation is limited to substep 1; Stage 5 is not complete. This ADR continues to govern the boundaries of every later substep.
 
 Implementation may begin only as a separate, explicitly agreed step, after the remaining Stage 4 questions affecting trust and confirmation have been addressed or explicitly deferred with documented compensating controls and risk acceptance.
 
@@ -112,4 +112,4 @@ Stage 5 remains incomplete. The next substeps (dry-run preview, sequential execu
 
 ## Decision
 
-**The Stage 5 design ADR is recorded; implementation remains deferred.** Any implementation requires separate explicit agreement and must not begin until the remaining Stage 4 items affecting trust and confirmation are addressed, or explicitly documented as deferred with accepted risk.
+**The Stage 5 design ADR remains the governing decision; substep 1 has started under separate explicit agreement.** Its narrow data-only boundary and accepted residual-risk limitation are recorded above. Any expansion to preview, approval, execution, GUI, remote/multi-user, vault, or plugin/service scenarios requires separate review, a test plan, and review of compensating controls. Stage 5 remains incomplete.
