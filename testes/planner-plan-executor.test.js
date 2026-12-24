@@ -21,7 +21,7 @@ function harness({
     const events = [];
     const registry = new ActionRegistry(new PermissionManager(permissions), {});
     registry.register('test.write', 'Test write action.', handler, {
-        permission: 'test.write',
+        permission: 'memory.write',
         inputSchema: {
             type: 'object',
             required: ['value'],
