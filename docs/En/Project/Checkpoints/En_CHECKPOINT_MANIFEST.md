@@ -472,3 +472,15 @@
 - The actor label is a structural audit/routing label, not authentication. A future GUI will use the same trust model as the CLI: structural actor label plus explicit confirmation through the approval gate.
 - Documentation only. Production code, tests, configuration, and workflows were not changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`.
 - Stage 5 remains deferred; implementation may be considered only as a separate, explicitly agreed step. Stage 6/7 statuses were not changed. Lab token-ID parity 343/343 does not prove production token-ID parity; production token-ID parity is not proven. Universal prompt parity is not claimed.
+
+### 2026-12-24 — Stage 4 agreed-scope closure CI checkpoint (COMMIT 2)
+
+- **COMMIT 1:** `0155c981eaa15c6daa76597c5c51c439a2155a5b`, pushed directly to `main`; changed the roadmap, paired checkpoint manifests, and paired changelogs. **COMMIT 2 (this entry):** changed only the two checkpoint manifests.
+- GitHub Actions **Tests #839**, real Run ID **`51571209513`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51571209513), verified the exact COMMIT 1 HEAD — **success**.
+- Windows / Node.js 22: **717/717 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches; Windows target-volume storage replacement passed.
+- Ubuntu / Node.js 22: **717/717 tests, 0 failures, 0 skipped**; Lab token-ID parity **343/343**, 0 mismatches. The target-volume storage replacement check was skipped as Windows-specific.
+- Additional informational C++ `std::regex` diagnostic on both platforms: **308 exact cases, 35 mismatches**. The step uses `continue-on-error: true` and does not affect CI success; this is not production token-ID parity.
+- Stage 4 hardening is closed in the agreed scope. Deferred and not claimed as implemented: GUI window confirmation (TUI implemented; GUI depends on a future component); OS-level authentication (remote/multi-user scenarios); secret vault (until remote-provider credentials/secrets); plugin/service authentication (until those entry points exist). The actor label is not authentication.
+- Documentation only; production code, tests, configuration, and workflows were not changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`. Stage 5 remains deferred; Stage 6/7 statuses were not changed.
+- Production token-ID parity is not proven; Lab 343/343 does not prove production token-ID parity. Universal prompt parity is not claimed.
+- DCO trailers for COMMIT 1 and COMMIT 2 were added through GitHub API web operations, not local `git commit -s` commands.

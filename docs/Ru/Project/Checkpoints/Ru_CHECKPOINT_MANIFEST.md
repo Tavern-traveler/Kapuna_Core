@@ -462,3 +462,15 @@
 - Метка actor является структурной меткой аудита/маршрутизации, а не аутентификацией. Решение для будущего GUI использует ту же модель, что и CLI: структурная метка actor плюс явное подтверждение через approval gate.
 - Изменения только документационные. Production code, тесты, конфигурация и workflow не изменялись. `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` остаётся `enabled: false`, `actions: []`.
 - Stage 5 остаётся отложенным; его реализация может рассматриваться только отдельным, явно согласованным шагом. Stage 6/7 не менялись. Lab token-ID parity 343/343 не доказывает production token-ID parity; production token-ID parity не доказана. Универсальная prompt parity не заявляется.
+
+### 2026-12-24 — CI контрольная точка закрытия Stage 4 в согласованном объёме (COMMIT 2)
+
+- **COMMIT 1:** `0155c981eaa15c6daa76597c5c51c439a2155a5b`, опубликован напрямую в `main`; изменены Roadmap, парные checkpoint manifests и парные changelog. **COMMIT 2 (эта запись):** изменены только два checkpoint manifests.
+- GitHub Actions **Tests #839**, реальный Run ID **`51571209513`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51571209513), проверил точный COMMIT 1 HEAD — **успешно**.
+- Windows / Node.js 22: **717/717 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, несовпадений **0**; проверка замены хранилища на целевом томе Windows пройдена.
+- Ubuntu / Node.js 22: **717/717 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, несовпадений **0**. Проверка замены хранилища на целевом томе пропущена как Windows-specific.
+- Дополнительная информационная диагностика C++ `std::regex` на обеих платформах: **308 точных случаев, 35 несовпадений**. Шаг имеет `continue-on-error: true` и не влияет на успешный статус CI; это не production token-ID parity.
+- Hardening Stage 4 закрыт в согласованном объёме. Отложены и не заявляются как реализованные: GUI window confirmation (TUI реализовано, GUI зависит от будущего компонента); OS-level authentication (remote/multi-user сценарии); secret vault (до remote-provider credentials/secrets); plugin/service authentication (до появления этих точек входа). Метка actor не является аутентификацией.
+- Изменения только документационные; production code, тесты, конфигурация и workflow не менялись. `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` — `enabled: false`, `actions: []`. Stage 5 остаётся отложенным; Stage 6/7 не менялись.
+- Production token-ID parity не доказана; Lab 343/343 не является доказательством production token-ID parity. Универсальная prompt parity не заявляется.
+- DCO trailer COMMIT 1 и COMMIT 2 добавлены через веб-операции GitHub API, а не локальные команды `git commit -s`.
