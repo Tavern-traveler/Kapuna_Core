@@ -504,3 +504,14 @@
 - Informational C++ `std::regex` diagnostic: **308 exact / 35 mismatches**; `continue-on-error: true`, does not affect workflow success, and is not production token-ID parity.
 - Substep 2 dry-run preview and formatter are CI-verified. Substep 3 design started with strict sequential execution, one approval per action through the existing gate, fail-closed stop on errors, transient state only, and no parallelism/retries/automatic memory writes. No executor code, runtime wiring, or CLI command has been added. Cancellation, timeouts, and aggregate plan budgets remain unimplemented.
 - Stage 5 remains incomplete. Stage 4/6/7 status is unchanged.
+
+
+### 2026-12-24 — Stage 5 substeps 3/4 threat-review refinement
+
+- Повторно проверены реальные контракты ActionRegistry, LLMToolApprovalGate, CLI approval bridge и команд «подтвердить»/«отклонить».
+- Зафиксировано: строго один proposal и одно явное CLI-подтверждение на шаг; следующий шаг создаётся только после успешного исполнения предыдущего; отказ/expiry/audit/permission/action failure останавливают план с явным частичным результатом.
+- Executor не вызывает action handlers напрямую и не обходит schema, permission, audit или approval gate. Нет параллелизма, retries, replay consequential actions или автоматической записи в память.
+- Текущий ActionRegistry не передаёт AbortSignal обработчикам. Promise.race/таймер не останавливает handler и не гарантирует прекращение побочных эффектов.
+- Отмена на текущем безопасном scope ограничена pending approval и границами между шагами. In-flight cancellation требует отдельного распространения AbortSignal и кооперативной поддержки/тестов самих handlers. Hard cancellation произвольного JS handler не заявляется.
+- Планируемые предварительные лимиты: число шагов/предложений, размер аргументов/результатов, общий deadline; достижение лимита блокирует создание следующих шагов. Жёсткий CPU/memory budget для произвольного handler не заявляется.
+- Это документационное уточнение threat review. Executor, runtime wiring, CLI plan commands и AbortSignal propagation не реализованы; CI для этих подэтапов не запускался. Stage 5 остаётся незавершённым; Stage 4/6/7 не меняются.
