@@ -1,3 +1,9 @@
+## 2026-12-25 — Architecture Review v1 language-check correction
+
+- CI #942 exposed one failure: the new RU review did not satisfy the existing Russian-text-dominance check because it contained too many English technical phrases.
+- Added a Russian-language explanatory section to the review; no architecture meaning or blocker status changed.
+- CI #942 is not considered successful; verification is being rerun on the new HEAD.
+
 ## 2026-12-25 — Architecture Decision Review v1: Host/Client API gap register
 
 - Added the paired Runtime Host/Client API v1 architecture review: recorded baseline, candidates, and open Web/Electron blockers.

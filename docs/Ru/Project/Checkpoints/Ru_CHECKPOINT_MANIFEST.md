@@ -1,3 +1,7 @@
+## 2026-12-25 — Architecture Review v1: language-check correction
+
+- CI #942 обнаружил одно падение в существующем bilingual documentation test: в новом RU обзоре преобладали латинские символы. Добавлено русскоязычное пояснение; смысл решений не изменён.
+- CI #942 не считается успешным; ожидается повторный прогон на новом HEAD.
 ## 2026-12-25 — Architecture Decision Review v1: Host/Client API gap register
 
 - Исходный HEAD: 5ce73c29841fefefbc516cc2410eaee27bd162a5 на main. Добавлен парный обзор Runtime Host/Client API v1; изменения документационные.

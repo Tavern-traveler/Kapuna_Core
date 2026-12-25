@@ -1,3 +1,7 @@
+## 2026-12-25 — Architecture Review v1: language-check correction
+
+- CI #942 found one failure in the existing bilingual documentation test: Latin characters dominated the new RU review. Added a Russian-language explanation without changing decision meaning.
+- CI #942 is not considered successful; a rerun is expected on the new HEAD.
 ## 2026-12-25 — Architecture Decision Review v1: Host/Client API gap register
 
 - Starting HEAD: 5ce73c29841fefefbc516cc2410eaee27bd162a5 on main. Added the paired Runtime Host/Client API v1 review; documentation only.
