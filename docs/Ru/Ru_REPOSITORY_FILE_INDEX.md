@@ -1,3 +1,9 @@
+## 2026-12-25 — сводный Implementation Gate Runtime Host / Client API v1
+
+Добавлены документы:
+- docs/Ru/Technical/Architecture/Ru_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md — единый контрольный реестр решений, кандидатов, блокеров и критериев допуска к реализации.
+- docs/En/Technical/Architecture/En_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md — английская версия.
+
 ## 2026-12-25 — модель угроз Runtime Host и Client API v1
 
 Добавлены документы:

@@ -1,3 +1,9 @@
+## 2026-12-25 — consolidated Runtime Host / Client API v1 Implementation Gate
+
+- Added the paired control register: architecture baseline, mandatory security policies, unapproved candidates, open blockers, admission sequence, and pass criteria.
+- Gate remains NOT PASSED; implementation is not authorized. Numeric limits and the lock primitive remain unapproved. Stage 7 remains open.
+- Historical entries below are preserved; documentation only.
+
 ## 2026-12-25 — Runtime Host and Client API v1 threat model
 
 - Added the paired threat model for the local Host and future Client API/Web/Electron surfaces.

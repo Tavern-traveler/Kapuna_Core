@@ -1,3 +1,10 @@
+## 2026-12-25 — consolidated Runtime Host / Client API v1 Implementation Gate
+
+- Added the paired control document consolidating the recorded architecture baseline, mandatory security policies, unapproved candidates, open blockers, admission sequence, and gate pass criteria.
+- Status explicitly remains NOT PASSED: this document does not authorize Host/Client API/Web/Electron implementation; Stage 7 remains open.
+- Numeric limits and the lock mechanism remain unapproved. Successful documentation CI alone does not close implementation verification.
+- Documentation only; no source, tests, config, scripts, workflows, releases/tags, or settings changed.
+
 ## 2026-12-25 — Runtime Host and Client API v1 threat model
 
 - Added the paired threat model for the local Runtime Host, Client API, Web, and Electron: trust boundaries, assets, threat actors, CSRF/DNS rebinding, session theft/replay, approval races, DTO/IPC/log leakage, local processes, DoS, and Host discovery spoofing.

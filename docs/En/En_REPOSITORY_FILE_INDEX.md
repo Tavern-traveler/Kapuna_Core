@@ -1,3 +1,9 @@
+## 2026-12-25 — consolidated Runtime Host / Client API v1 Implementation Gate
+
+Added documents:
+- docs/Ru/Technical/Architecture/Ru_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md — consolidated register of decisions, candidates, blockers, and implementation-admission criteria.
+- docs/En/Technical/Architecture/En_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md — English counterpart.
+
 ## 2026-12-25 — Runtime Host and Client API v1 threat model
 
 Added documents:

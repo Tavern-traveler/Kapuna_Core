@@ -1,3 +1,10 @@
+## 2026-12-25 — сводный Implementation Gate Runtime Host / Client API v1
+
+- Добавлен парный контрольный документ, который сводит зафиксированную архитектурную базу, обязательные security policies, неутверждённые кандидаты, открытые блокеры, последовательность допуска и критерии прохождения gate.
+- Статус явно оставлен NOT PASSED: реализация Host/Client API/Web/Electron не разрешена этим документом; Stage 7 остаётся открытым.
+- Численные лимиты и механизм lock не утверждены. Успешный документационный CI сам по себе не закрывает реализационные проверки.
+- Только документация; source, tests, config, scripts, workflows, releases/tags и settings не менялись.
+
 ## 2026-12-25 — модель угроз Runtime Host и Client API v1
 
 - Добавлен парный документ модели угроз для локального Runtime Host, Client API, Web и Electron: доверенные границы, активы, нарушители, CSRF/DNS rebinding, кража и replay сессий, гонки approval, утечки DTO/IPC/logs, локальные процессы, DoS и подмена Host discovery.

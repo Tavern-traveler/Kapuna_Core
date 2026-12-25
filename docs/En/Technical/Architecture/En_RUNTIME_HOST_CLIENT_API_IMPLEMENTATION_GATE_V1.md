@@ -1,0 +1,140 @@
+# Runtime Host and Client API v1 Implementation Gate
+
+[Русская версия](../../../Ru/Technical/Architecture/Ru_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md)
+
+## Addendum dated 2026-12-25 — consolidated Implementation Gate v1
+
+**Status: NOT PASSED. Implementation is not authorized.** This document consolidates the decisions, candidates, blockers, and evidence required before implementing Runtime Host, Client API, Web, and Electron. It is a control register, not an immediate coding specification or a change to existing ADR decisions.
+
+## Purpose and status rules
+
+This document is the single checkpoint before implementation begins. Detailed contracts remain in their respective ADRs and specifications; this register identifies what is recorded, what still requires a decision, and what must prove readiness.
+
+- **Recorded in design** — a boundary or behaviour is documented in the architecture; this does not prove implementation exists.
+- **Security policy** — a mandatory boundary that future implementation must not bypass.
+- **Candidate** — a proposed option or number not approved by the project owner.
+- **Blocker** — an unresolved issue that prevents safe implementation of the affected scope.
+- **Verification required** — a decision must be demonstrated by code and tests on target platforms.
+- **Passed** — only when a specific verifiable result and evidence link exist.
+
+An absent blocker entry does not mean the issue is resolved. A successful general CI does not close platform, browser, Electron, or load checks that CI does not run.
+
+## Recorded architectural baseline
+
+The following points are already documented and must be preserved during further design:
+
+| Area | Recorded position | Boundary |
+|---|---|---|
+| Runtime ownership | One Runtime Host per user profile | Web/Electron do not create an independent runtime |
+| Network | Loopback only; baseline 127.0.0.1 | LAN/WAN and external-interface fallback prohibited |
+| Port | OS-assigned ephemeral port | Publish descriptor only after bind and readiness |
+| Internal objects | Ownership remains inside Host | Clients receive allowlisted DTOs only |
+| Web | UI and API are served by one Host/origin | Origin/Host/CSRF/DNS-rebinding protection required |
+| Electron | Main owns spawn/attach; renderer never launches processes | Preload is a fixed typed allowlist |
+| Sessions | Temporary and owned by one Host instance | Restart revokes sessions; credentials are not automatically recovered |
+| Conversation/request | One active request per conversation | Host is the source of truth for state |
+| Disconnect | Window/network/SSE/IPC loss is not cancellation | Cancel is a separate operation by request ID |
+| Approval | One host-owned approval gate | Exact proposal ID only; at most one execution |
+| Actor | Structural routing/audit label | Not authentication or proof of identity |
+| Policy | Read-only auto-approval is constrained by host policy | Disabled by default; write/external actions require human approval |
+| SSE | Event delivery and reconnect only | Not used for mutation or approval |
+| Restart | No replay of unfinished requests or side effects | Unknown outcome is not presented as success/cancellation |
+| Audio | Microphone does not activate at launch | Always-on/wake-word/background recording excluded from v1 |
+
+This baseline does not mean that Host, API, Web, or Electron have been implemented.
+
+## Mandatory security policies
+
+The following constraints are hard project boundaries, not candidates for weakening:
+
+1. The model, renderer, and browser receive no internal objects, permissions, provider credentials, permits, or direct MemoryStore/ActionRegistry access.
+2. A client cannot assign a trusted actor, permission, action arguments, execution context, or approval permit.
+3. Every consequential action passes through the existing approval gate; policy-approved read-only actions are clearly distinguished from human approval.
+4. Error, timeout, disconnect, expiry, unknown ID, and no response are not consent.
+5. Session credentials are never placed in URLs, fragments, localStorage/sessionStorage, descriptors, renderer, or ordinary logs.
+6. Web mutations require strict Origin/Host and CSRF validation; wildcard CORS is prohibited.
+7. Electron renderer receives no Node APIs, filesystem access, arbitrary IPC, arbitrary URL/HTTP proxy, or process-launch authority.
+8. DTOs are built from allowlists; stack traces, secrets, internal paths, and sensitive arguments are not returned to clients and are redacted from logs.
+9. All transport and resource limits fail closed; overflow must not trigger hidden retries or bypass the gate.
+10. Remote/LAN/multi-user operation is prohibited without a separate principal model, OS-level authentication, secret vault, TLS, and a new threat assessment.
+
+## Candidates not yet approved
+
+| Topic | Proposal | Why not accepted |
+|---|---|---|
+| Single-instance lock | OS-backed lock; if unsuitable, test atomic mkdir as an alternative | No completed prototype or crash/recovery tests on Windows/Ubuntu |
+| Bind | 127.0.0.1 + ephemeral port; IPv6 ::1 separately | Platform behaviour and conflicts require testing |
+| Session TTL | 30-minute idle; 12-hour absolute | UX, multi-client, and expiry tests required |
+| Conversation TTL | 60-minute idle; 24-hour absolute | Active request at expiry boundary must be tested |
+| Idempotency | 16–128 ASCII characters; 10-minute retention | Record caps, scope, cleanup, and replay tests required |
+| SSE replay | 256 events/conversation; proposed byte caps | Payload cap, heartbeat, idle timeout, and overflow tests required |
+| HTTP/JSON | 64 KiB body; 16 KiB user text; 16 KiB headers; 4 KiB URL; depth 16 | Agreement and measurement of full response/serialization costs required |
+| Session/Host caps | 8 sessions; 64 conversations; 4 active requests; 32 pending proposals; 16 SSE streams | Candidates require load evidence and fairness review |
+| Other limits | Up to 50 messages/page; 256 KiB response; 16 KiB safe proposal projection; bounded replay/history/idempotency stores | Unified byte/count caps require agreement |
+| Rate limits | 10 messages/min and 60 reads/min/session | Burst/window algorithm, Retry-After, and health/events budgets required |
+| Shutdown | 15-second overall deadline with stage budgets | Stuck provider/action and real resource cleanup tests required |
+
+All values and options above remain proposals from Resource Limits Proposal v1.1 and related ADRs. They must not be copied into runtime configuration, treated as approved defaults, or used to authorize implementation without a separate project-owner decision.
+
+## Open blockers
+
+| Blocker | Required decision | Minimum closure evidence |
+|---|---|---|
+| Lock and recovery | Concrete mechanism, ACL, descriptor ownership, stale recovery | Windows/Ubuntu prototype; crash, PID reuse, concurrent startup, stale-state tests |
+| Host launcher/discovery | Web launcher/CLI contract; Electron packaged entrypoint and orphan-Host behaviour | Documented lifecycle and attach/spawn/stop ownership tests |
+| Session lifecycle | Bootstrap, rotation, revoke/logout, idle/absolute expiry, multi-client semantics | Expiry, theft/replay, and restart contract tests |
+| DTOs and errors | Complete allowlist schemas, unknown-field policy, safe errors | Schema tests and JSON/SSE/error secret scan |
+| HTTP boundary | Header/URL/body/JSON-depth/response-byte limits, content types, bind validation | Boundary and malformed/oversized request tests |
+| Pagination/history | Cursor, ordering, max page size, response cap, retention behaviour | Snapshot/cursor tests, including stale/foreign cursor |
+| SSE | Event allowlist, event/byte caps, heartbeat, idle timeout, replay/reset | Reconnect, overflow, cross-instance cursor, and slow-client tests |
+| Idempotency | Key format/scope, record cap, retention, payload equality | Same-key/same-payload and same-key/different-payload tests without repeated side effect |
+| Approval | Atomic decision, exact proposal ID, expiry recheck, one-use execution | Concurrency, replay, expiry, and permission regression tests |
+| Capacity/fairness | Host-wide concurrency, per-session caps, backpressure, rate-limit algorithm | Load tests and predictable 409/429/503 responses |
+| Cancellation/deadlines | API deadline, provider timeout, cancellation grace, and unknown outcome | Integration tests for stuck operations and shutdown |
+| Logging/privacy | Redaction policy, retention, minimal security events | Automated secret scan and error/log payload review |
+| Threat model | Close the mandatory threat matrix against the concrete implementation | Browser/Electron/Host integration tests and a repeated threat review |
+
+An affected surface is not ready while its blocker remains open. Isolated prototyping may be separately scoped only after explicit authorization and must not be enabled in the user-facing runtime.
+
+## Admission sequence
+
+Recommended order after explicit project-owner authorization:
+
+1. **Close design decisions:** approve candidates, limits, schemas, lifecycle, and the exact first-implementation scope.
+2. **Host foundation:** lock, runtime directory/ACL, descriptor, bind, readiness, instance ownership, launch/stop, and crash recovery.
+3. **Client API contract:** session bootstrap, DTOs, errors, idempotency, pagination, request lifecycle, and bounded SSE.
+4. **Browser security:** same-origin bootstrap, Origin/Host validation, CSRF, DNS-rebinding protection, cookie policy, and rate limits.
+5. **Electron adapter:** packaged main spawn/attach, preload allowlist, renderer isolation, IPC validation, and orphan-Host policy.
+6. **Security integration:** approval atomicity, replay/race, secret redaction, DoS/resource limits, and recovery.
+7. **Cross-platform evidence:** repeatable Windows/Ubuntu tests, load measurements, bilingual documentation checks, and CI on the exact HEAD.
+8. **Release review:** repeat threat assessment, dependency/license/packaging review, and a separate explicit decision to enable the surface.
+
+This sequence does not authorize starting any stage. Implementation requires a separate explicit user instruction and closure of the relevant blockers.
+
+## Implementation Gate pass criteria
+
+The gate may change to PASSED only when all conditions are met:
+
+- the project owner explicitly approves v1 scope, architecture decisions, and every candidate parameter that will enter implementation;
+- all blockers required for the selected scope have documented decisions and owners;
+- lock/discovery/lifecycle and credential handling are validated on Windows and Ubuntu;
+- browser, Electron IPC, DTO/error/logging, approval replay/race, and resource-exhaustion tests are implemented and pass;
+- the mandatory Threat Model matrix is completed; residual risks are explicitly accepted rather than hidden;
+- CI verifies the exact commit, and results/limitations are recorded in paired RU/EN checkpoint documents;
+- no unintended source/config/secrets/workflows/releases/tags changes exist and no current safe defaults are bypassed.
+
+Until every condition is met, the status remains **NOT PASSED**. A successful documentation CI run alone does not change this status.
+
+## Current outcome and related documents
+
+**As of 2026-12-25: Implementation Gate NOT PASSED.** Host, Client API server, Web, and Electron remain design targets; this document does not claim they exist or authorize implementation. Stage 7 remains open. Safe defaults and existing configuration remain unchanged.
+
+- [Architecture Decision Review v1](./En_ARCHITECTURE_DECISION_REVIEW_HOST_CLIENT_V1.md)
+- [Runtime Host and Client API v1 Threat Model](../Security/En_RUNTIME_HOST_CLIENT_API_THREAT_MODEL_V1.md)
+- [Resource Limits Proposal v1.1](./En_HOST_CLIENT_RESOURCE_LIMITS_PROPOSAL_V1_1.md)
+- [Single-instance Host Lock Options](./En_HOST_SINGLE_INSTANCE_LOCK_OPTIONS_V1.md)
+- [Client API v1 Specification](./En_CLIENT_API_PROTOCOL_SPEC.md)
+- [Runtime Host Lifecycle](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md)
+- [Client API and Host Boundary ADR](./En_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
+- [Client Surface Interaction Contract](./En_CLIENT_SURFACE_INTERACTION_CONTRACT.md)
+- [Electron Desktop Surface](./En_ELECTRON_DESKTOP_SURFACE_DESIGN.md)
