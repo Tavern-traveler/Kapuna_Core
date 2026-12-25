@@ -2,11 +2,13 @@
 
 [English version](../../../En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md)
 
+Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
+
 ## Статус и область решения
 
 **Архитектурное решение записано; только дизайн, без реализации.** Локальная web-поверхность — первая общая браузерная UI-цель для PC и Android browser. Она должна использовать ограниченный Client API и работать только локально через loopback.
 
-ADR конкретизирует [Client API / host boundary](./Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md). Он не добавляет сервер, UI, endpoints, wire-схемы, Android-интеграцию, аутентификацию, vault, TLS, конфигурацию, команды, действия или тесты. Статусы Stage 4/5/7/10 не переопределяются.
+ADR конкретизирует [Client API / host boundary](./Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md). Прикладной контракт маршрутов, JSON, request lifecycle и SSE описан в [спецификации Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md); процессный lifecycle — в [ADR Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md). Это всё ещё design-only: сервер, UI, endpoints и Android-интеграция не реализованы. Статусы Stage 4/5/7/10 не переопределяются.
 
 ## Цель и модель размещения
 
@@ -73,10 +75,10 @@ Loopback-only — ограничение сетевого интерфейса, 
 
 **Цель:** локальная web-поверхность для PC и Android browser через Client API на том же устройстве, что и runtime, с тем же approval gate и host policy.
 
-**Не реализовано:** Client API server/endpoints/wire contract; web server/UI; Android browser integration и локальный Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS и remote/multi-user доступ.
+**Не реализовано:** Runtime Host; Client API server/endpoints и SSE; Conversation Service/session registry; web server/UI; Android browser integration и локальный Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS и remote/multi-user доступ.
 
 ADR не утверждает, что web surface или Android integration существуют. Stage 4 закрыт только в ранее согласованном объёме; OS authentication, vault и TLS не реализованы. Stage 5 не расширяется, in-flight cancellation отложена. Stage 7 остаётся открытым. Stage 10 не завершён; реальные STT/TTS и runtime integration не реализованы.
 
 ## Последствия и дальнейшая спецификация
 
-«Общая» означает общий UI-контракт, а не удалённое подключение Android к PC loopback-службе. До реализации нужны отдельные спецификации Client API, browser security/session controls, UI states, accessibility и локального Android host. Реализация должна пройти security review и тесты границ доступа, CSRF/CORS/origin, request limits, approval/rejection и policy audit.
+«Общая» означает общий UI-контракт, а не удалённое подключение Android к PC loopback-службе. До реализации нужны завершённые решения по Runtime Host discovery/bootstrap, browser security/session controls, численным API limits, UI states, accessibility и локальному Android host. Базовый протокол Client API v1 уже описан, но требует contract tests и security review перед кодом. Реализация должна пройти security review и тесты границ доступа, CSRF/CORS/origin, request limits, approval/rejection и policy audit.

@@ -2,6 +2,8 @@
 
 [English version](../../../En/Technical/Architecture/En_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
 
+Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md) и [Client API v1 protocol](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
+
 ## Статус и область решения
 
 **Архитектурное решение записано; реализация не добавляется.** Этот ADR уточняет UI-agnostic runtime и существующие решения о границе доверия и approval policy. Он определяет целевой Client API для TUI, web, Electron и будущего Android.
@@ -33,7 +35,7 @@ Client API предоставляет только следующие логич
 5. **Получить уведомления о policy-approved действиях:** доставлять только уведомления, сформированные runtime после решения gate. Уведомление информирует о фактическом источнике допуска и не является командой на выполнение или подтверждением человека. Сам механизм уведомлений пока не реализован.
 6. **Получить статус и безопасную конфигурацию:** предоставить только заранее разрешённые несекретные сведения о состоянии runtime и эффективных безопасных настройках. Это не общий endpoint для чтения конфигурационных файлов или окружения.
 
-Этот перечень задаёт логический контракт. Точные HTTP-маршруты, wire-схемы, форматы событий, пагинация и versioning требуют отдельной спецификации до реализации.
+Этот перечень задаёт логический контракт. Первый прикладной контракт HTTP/JSON, request lifecycle, SSE events, ошибки и idempotency зафиксированы в [спецификации Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md). Это проектная схема, не реализованные endpoints. Численные лимиты, session bootstrap и отдельные browser security controls должны быть окончательно согласованы до реализации.
 
 ## Что Client API не предоставляет
 
@@ -103,7 +105,8 @@ Remote/multi-user режим **не входит в текущий дизайн 
 ## Явно не реализовано
 
 - универсальный Client API и его host-owned adapter;
-- loopback HTTP server, маршруты, wire-схемы и event transport;
+- Runtime Host и loopback HTTP server/endpoints; спецификация протокола записана отдельно, но не реализована;
+- Conversation Service и session registry, объединяющие текстовый диалог и tool-proposal lifecycle;
 - Client API-backed TUI adapter;
 - web/browser surface;
 - Electron surface;
@@ -116,4 +119,4 @@ Remote/multi-user режим **не входит в текущий дизайн 
 
 ## Последствия решения
 
-Новые поверхности смогут различаться presentation и transport, сохраняя один runtime, один approval gate и единые проверки. Цена этой изоляции — отдельный узкий API-контракт и host adapter до подключения любой новой поверхности. До его реализации поверхности не должны обходить существующую композицию через прямой доступ к внутренним объектам.
+Новые поверхности смогут различаться presentation и transport, сохраняя один runtime, один approval gate и единые проверки. Реализационный порядок и граница процесса определены в [ADR Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), а прикладной контракт — в [Client API v1 specification](./Ru_CLIENT_API_PROTOCOL_SPEC.md). Цена этой изоляции — отдельный узкий API-контракт и host adapter до подключения любой новой поверхности. До его реализации поверхности не должны обходить существующую композицию через прямой доступ к внутренним объектам.

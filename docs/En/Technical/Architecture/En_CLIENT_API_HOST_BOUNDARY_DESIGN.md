@@ -2,6 +2,8 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
 
+Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md) and [Client API v1 protocol](./En_CLIENT_API_PROTOCOL_SPEC.md).
+
 ## Decision status and scope
 
 **Architectural decision recorded; design only, no implementation.** This ADR refines the UI-agnostic runtime and the existing trust-boundary and approval-policy decisions. It defines the target Client API for TUI, web, Electron, and future Android.
@@ -33,7 +35,7 @@ The Client API exposes only these logical capabilities:
 5. **Receive policy-approved notifications:** deliver notifications emitted by the runtime after a gate decision. A notification reports the actual approval source; it is not an execution command or human confirmation. The notification mechanism is not implemented.
 6. **Read status and safe configuration:** expose only pre-allowlisted, non-secret runtime status and effective safe settings. This is not a general endpoint for reading configuration files or the process environment.
 
-This list defines the logical contract. Exact HTTP routes, wire schemas, event formats, pagination, and versioning require a separate specification before implementation.
+This list defines the logical contract. The first application contract for HTTP/JSON, request lifecycle, SSE events, errors, and idempotency is recorded in the [Client API v1 specification](./En_CLIENT_API_PROTOCOL_SPEC.md). It is a design contract, not implemented endpoints. Numeric limits, session bootstrap, and browser security controls must be finalized before implementation.
 
 ## What the Client API must not expose
 

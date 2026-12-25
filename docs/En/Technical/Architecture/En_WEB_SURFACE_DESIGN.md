@@ -2,11 +2,13 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_WEB_SURFACE_DESIGN.md)
 
+Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./En_CLIENT_API_PROTOCOL_SPEC.md).
+
 ## Decision status and scope
 
 **Architectural decision recorded; design only, no implementation.** A local web surface is the first shared browser-UI target for PC and Android browsers. It must use the bounded Client API and operate locally through loopback only.
 
-This ADR refines the [Client API / host-boundary ADR](./En_CLIENT_API_HOST_BOUNDARY_DESIGN.md). It adds no server, UI, endpoints, wire schemas, Android integration, authentication, vault, TLS, configuration, commands, actions, or tests. It does not redefine Stages 4, 5, 7, or 10.
+This ADR refines the [Client API / host-boundary ADR](./En_CLIENT_API_HOST_BOUNDARY_DESIGN.md). The application contract for routes, JSON, request lifecycle, and SSE is described in the [Client API v1 specification](./En_CLIENT_API_PROTOCOL_SPEC.md); process lifecycle is described in the [Runtime Host ADR](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md). These remain design-only: no server, UI, endpoints, or Android integration are implemented. It does not redefine Stages 4, 5, 7, or 10.
 
 ## Purpose and deployment model
 
@@ -73,10 +75,10 @@ Voice input and spoken responses remain future optional directions, are not part
 
 **Target:** a local web surface for PC and Android browsers using the Client API on the same device as the runtime, with the same approval gate and host policy.
 
-**Not implemented:** Client API server/endpoints/wire contract; web server/UI; Android browser integration and local Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS and remote/multi-user access.
+**Not implemented:** Runtime Host; Client API server/endpoints and SSE; Conversation Service/session registry; web server/UI; Android browser integration and local Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS and remote/multi-user access.
 
 This ADR does not claim that a web surface or Android integration exists. Stage 4 is closed only within its previously agreed scope; OS authentication, the vault, and TLS are not implemented. Stage 5 is not expanded and in-flight cancellation remains deferred. Stage 7 remains open. Stage 10 is not complete; real STT/TTS and runtime integration are not implemented.
 
 ## Consequences and next specification
 
-“Shared” means a shared UI contract, not remote Android access to a PC loopback service. Before implementation, separate specifications are required for the Client API, browser security/session controls, UI states, accessibility, and a local Android host. Implementation must pass security review and tests for access boundaries, CSRF/CORS/origin, request limits, approval/rejection, and policy audit.
+“Shared” means a shared UI contract, not remote Android access to a PC loopback service. Before implementation, decisions are still required for Runtime Host discovery/bootstrap, browser security/session controls, numeric API limits, UI states, accessibility, and a local Android host. The baseline Client API v1 protocol is now documented but still requires contract tests and security review before code. Implementation must pass security review and tests for access boundaries, CSRF/CORS/origin, request limits, approval/rejection, and policy audit.

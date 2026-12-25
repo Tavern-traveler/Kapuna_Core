@@ -49,6 +49,8 @@
 
 - [UI-agnostic runtime ADR](./Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md) — отделение runtime от пользовательских поверхностей.
 - [Client API / host boundary ADR](./Technical/Architecture/Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md) — ограниченная граница доступа клиентов к runtime.
+- [Client API v1 protocol](./Technical/Architecture/Ru_CLIENT_API_PROTOCOL_SPEC.md) — целевые HTTP/JSON routes, SSE events, request/proposal lifecycle; design-only.
+- [Runtime Host lifecycle ADR](./Technical/Architecture/Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md) — единый host process, запуск, readiness и shutdown; design-only.
 - [Локальная web-поверхность](./Technical/Architecture/Ru_WEB_SURFACE_DESIGN.md) — будущая browser UI с same-device loopback.
 - [Desktop-поверхность Electron](./Technical/Architecture/Ru_ELECTRON_DESKTOP_SURFACE_DESIGN.md) — выбор Electron вместо Tauri; только проектирование.
 - [STT/TTS design ADR](./Technical/Audio/Ru_AUDIO_STT_TTS_DESIGN.md) — отдельные будущие локальные речевые сервисы.
@@ -278,7 +280,7 @@
 
 ## Примечание о текущей проверке
 
-GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345804758) завершился успешно для HEAD `869ca613b1d06e101c02c04cdb180c4e43b8caf6`: **700/700 на Windows и Ubuntu**, 0 ошибок и 0 пропусков; token-ID parity — **343/343** на обеих платформах. Stage 4 hardening закрыт в согласованном объёме; GUI confirmation, OS-level auth, plugin/service auth и secret vault остаются будущими задачами. Production prompt counter +2/+7 остаётся открытым.
+GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620`, проверил точный HEAD `33e1e7ea8a5ffa81350bea2876899018154969fc` — success. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; агрегированное количество отдельных тест-кейсов по доступной сводке не заявляется. Это hosted CI, а не локальный запуск PowerShell/Ollama. Stage 4 hardening закрыт только в согласованном объёме; GUI confirmation, OS-level auth, plugin/service auth и secret vault остаются будущими задачами. Production prompt counter +2/+7 остаётся открытым. Результат #771 ниже в исторических разделах остаётся исторической контрольной точкой.
 
 ## Документация калибровки
 

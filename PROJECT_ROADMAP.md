@@ -3,6 +3,10 @@
 
 Checkpoint / Контрольная точка: 2026-12-25
 
+**Latest exact-head CI:** GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620`, verified exact HEAD `33e1e7ea8a5ffa81350bea2876899018154969fc` — success. The Node.js 22 jobs on Windows and Ubuntu both succeeded; the available summary does not support an aggregate individual test-case count. This is hosted CI, not a local PowerShell/Ollama run.
+
+**Последняя CI-проверка точного HEAD:** GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620`, проверил точный HEAD `33e1e7ea8a5ffa81350bea2876899018154969fc` — success. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; агрегированное количество отдельных тест-кейсов по доступной сводке не заявляется. Это hosted CI, а не локальный запуск PowerShell/Ollama.
+
 ## English
 
 ### Product vision
@@ -169,6 +173,10 @@ Remaining: local Ollama verification of active-request Ctrl+C and recovery; insp
 The production prompt-count fix was verified against four controlled fixtures: **29, 25, 204, and 113**. This closes the measured count differences for those fixtures only. It does not prove universal prompt parity or production token-ID parity. The Tokenizer Lab's **343/343** exact token-ID comparison against the active Ollama 0.32.6 runner is a separate lab result, not production token-ID evidence. See `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
 Provider adapters must not gain direct access to core memory, permissions, or action internals. External requests must disclose the data being sent. A local provider path should remain possible where hardware and model licences permit.
+
+### Cross-cutting architecture track — Runtime Host and client surfaces (design specification recorded)
+
+The paired Runtime Host lifecycle ADR and Client API v1 protocol specification are now recorded. The target order is: (1) implement the single-instance Runtime Host and secure local bootstrap; (2) implement the Conversation Service/session registry and bounded Client API adapter with contract/security tests; (3) build the minimal same-origin loopback Web UI; (4) build the Electron client over the same API. All items remain design-only: no Host, API server, session registry, Web UI, or Electron application is implemented. This track does not change Stage 4, Stage 5, Stage 7, or Stage 10 status.
 
 ### Stage 8 — Text creation and creative assistance (future optional module)
 
@@ -379,6 +387,10 @@ Stage 7 остаётся открытым и это не benchmark:
 Исправление production prompt count проверено на четырёх контролируемых fixtures: **29, 25, 204 и 113**. Это закрывает измеренные расхождения только для этих fixtures. Это не доказывает универсальную prompt parity или production token-ID parity. Лабораторное сравнение Tokenizer Lab **343/343** против активного Ollama 0.32.6 runner — отдельный результат и не является доказательством production token-ID parity. Подробности — `Tokenizer_Lab/CALIBRATION_LOG_RU_EN.md`.
 
 Адаптеры провайдеров не должны получать прямой доступ к внутренним объектам памяти, разрешений или действий. Перед внешними запросами необходимо раскрывать передаваемые данные. По возможности должна сохраняться возможность локального провайдера с учётом оборудования и лицензий моделей.
+
+### Сквозной архитектурный трек — Runtime Host и клиентские поверхности (спецификация записана)
+
+Записаны парные ADR жизненного цикла Runtime Host и спецификация протокола Client API v1. Целевой порядок: (1) реализовать единый Runtime Host и безопасное локальное подключение; (2) реализовать Conversation Service/session registry и ограниченный Client API adapter с contract/security-тестами; (3) создать минимальную same-origin loopback Web UI; (4) создать Electron-клиент поверх того же API. Все пункты пока остаются design-only: Host, API server, session registry, Web UI и Electron app не реализованы. Этот трек не меняет статусы Stage 4, Stage 5, Stage 7 или Stage 10.
 
 ### Этап 8 — Создание текстов и творческая помощь (будущий необязательный модуль)
 

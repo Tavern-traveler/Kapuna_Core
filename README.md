@@ -25,7 +25,7 @@
 
 **Безопасное состояние по умолчанию:** `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` — `enabled: false`, `actions: []`; audio template и STT/TTS выключены. Удалённый и multi-user доступ не разрешается до отдельной реализации и проверки OS-level authentication, secret vault, TLS и rate limiting.
 
-**Последняя проверенная CI-контрольная точка:** `62c021a86e81eacb1a4d3b36489922b673f45e65`, GitHub Actions [Tests #913](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51740050944), Run ID `51740050944` — success на точном HEAD. Windows и Ubuntu: **767/767 тестов, 0 ошибок, 0 пропусков** на каждой платформе; Lab token-ID parity — **343/343** на обеих. Windows storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Информационная C++ `std::regex` диагностика показала 35 расхождений и не блокирует CI (`continue-on-error`). Это GitHub-hosted CI, не локальный запуск PowerShell.
+**Последняя проверенная CI-контрольная точка:** `33e1e7ea8a5ffa81350bea2876899018154969fc`, GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620` — success на точном HEAD. Jobs Node.js 22 на Windows и Ubuntu завершились успешно. Доступная сводка не даёт оснований заявлять агрегированное количество отдельных тест-кейсов. Это GitHub-hosted CI, не локальный запуск PowerShell.
 
 ### Stage 13 — аудит публичной подготовки
 
@@ -65,6 +65,8 @@ Kapuna_Core распространяется по лицензии [Apache Licen
 - [План развития](PROJECT_ROADMAP.md)
 - [Архитектура runtime и поверхностей](docs/Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md)
 - [Client API / host boundary ADR](docs/Ru/Technical/Architecture/Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
+- [Client API v1 protocol specification](docs/Ru/Technical/Architecture/Ru_CLIENT_API_PROTOCOL_SPEC.md)
+- [Runtime Host lifecycle ADR](docs/Ru/Technical/Architecture/Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md)
 - [Локальная web-поверхность](docs/Ru/Technical/Architecture/Ru_WEB_SURFACE_DESIGN.md)
 - [Desktop-поверхность Electron](docs/Ru/Technical/Architecture/Ru_ELECTRON_DESKTOP_SURFACE_DESIGN.md)
 - [STT/TTS design ADR](docs/Ru/Technical/Audio/Ru_AUDIO_STT_TTS_DESIGN.md)

@@ -25,7 +25,7 @@ The core must remain functional independently of the selected language model. A 
 
 **Safe defaults:** `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`; the audio template and STT/TTS remain disabled. Remote and multi-user access remain deferred until OS-level authentication, a secret vault, TLS, and rate limiting are separately implemented and reviewed.
 
-**Latest verified CI checkpoint:** `62c021a86e81eacb1a4d3b36489922b673f45e65`, GitHub Actions [Tests #913](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51740050944), Run ID `51740050944` — success on the exact HEAD. Windows and Ubuntu: **767/767 tests, 0 failures, 0 skipped** on each platform; Lab token-ID parity was **343/343** on both. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. The informational C++ `std::regex` diagnostic reported 35 mismatches and does not block CI (`continue-on-error`). This is GitHub-hosted CI, not a local PowerShell run.
+**Latest verified CI checkpoint:** `33e1e7ea8a5ffa81350bea2876899018154969fc`, GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620` — success on the exact HEAD. The Node.js 22 jobs on Windows and Ubuntu both succeeded. The available summary does not support a claim about the aggregate number of individual test cases. This is GitHub-hosted CI, not a local PowerShell run.
 
 ### Stage 13 — public-release preparation audit
 
@@ -65,6 +65,8 @@ The project is experimental and **not intended for independent use by children**
 - [Development roadmap](PROJECT_ROADMAP.md)
 - [UI-agnostic runtime architecture](docs/En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md)
 - [Client API / host boundary ADR](docs/En/Technical/Architecture/En_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
+- [Client API v1 protocol specification](docs/En/Technical/Architecture/En_CLIENT_API_PROTOCOL_SPEC.md)
+- [Runtime Host lifecycle ADR](docs/En/Technical/Architecture/En_RUNTIME_HOST_LIFECYCLE_DESIGN.md)
 - [Local web surface](docs/En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md)
 - [Electron desktop surface](docs/En/Technical/Architecture/En_ELECTRON_DESKTOP_SURFACE_DESIGN.md)
 - [STT/TTS design ADR](docs/En/Technical/Audio/En_AUDIO_STT_TTS_DESIGN.md)

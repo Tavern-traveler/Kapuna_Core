@@ -2,6 +2,8 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_ELECTRON_DESKTOP_SURFACE_DESIGN.md)
 
+Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./En_CLIENT_API_PROTOCOL_SPEC.md).
+
 ## Decision status and scope
 
 **Architectural decision recorded; design only, no implementation.** Electron is selected over Tauri for the first Kapuna_Core desktop GUI surface. Electron will be a client shell around the existing runtime, not a standalone application with duplicated business logic or a second runtime.
@@ -34,7 +36,7 @@ In the target architecture, Electron communicates with the runtime **only throug
 - LLMToolApprovalGate, approvalAuthorizer, permits, and private gate state;
 - the privileged composition object, internal audit objects, secrets, or provider credentials.
 
-The Client API and its host adapter are not implemented yet. Until they exist, Electron must not connect to the runtime by directly importing internal modules or using bypass in-process references. Electron IPC is not a replacement for the Client API: IPC serves the renderer-to-main boundary inside the desktop application, while the main process communicates with the runtime through the Client API.
+The Client API and its host adapter are not implemented yet. Until they exist, Electron must not connect to the runtime by directly importing internal modules or using bypass in-process references. Electron IPC is not a replacement for the Client API: IPC serves the renderer-to-main boundary inside the desktop application, while the main process communicates with the runtime through the Client API. The main process attaches to the single Runtime Host; if no Host exists, the desktop launcher may start it and wait for readiness. The Host remains a separate process and is not stopped merely because the window closes. Process lifecycle and discovery are defined by the [Runtime Host ADR](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), while HTTP/JSON and SSE are defined by the [Client API v1 specification](./En_CLIENT_API_PROTOCOL_SPEC.md).
 
 ## Window and action approval
 

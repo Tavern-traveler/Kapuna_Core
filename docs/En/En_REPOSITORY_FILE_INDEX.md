@@ -47,6 +47,8 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 - [UI-agnostic runtime ADR](./Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) — separates the runtime from user-facing surfaces.
 - [Client API / host boundary ADR](./Technical/Architecture/En_CLIENT_API_HOST_BOUNDARY_DESIGN.md) — bounded client access to the runtime.
+- [Client API v1 protocol](./Technical/Architecture/En_CLIENT_API_PROTOCOL_SPEC.md) — target HTTP/JSON routes, SSE events, and request/proposal lifecycle; design only.
+- [Runtime Host lifecycle ADR](./Technical/Architecture/En_RUNTIME_HOST_LIFECYCLE_DESIGN.md) — one host process, startup, readiness, and shutdown; design only.
 - [Local web surface](./Technical/Architecture/En_WEB_SURFACE_DESIGN.md) — future browser UI with same-device loopback.
 - [Electron desktop surface](./Technical/Architecture/En_ELECTRON_DESKTOP_SURFACE_DESIGN.md) — Electron selected over Tauri; design only.
 - [STT/TTS design ADR](./Technical/Audio/En_AUDIO_STT_TTS_DESIGN.md) — separate future local speech services.
@@ -276,7 +278,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 
 ## Current verification note
 
-GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51345804758) passed on exact HEAD `869ca613b1d06e101c02c04cdb180c4e43b8caf6`: **700/700 on Windows and Ubuntu**, 0 failures, 0 skipped; token-ID parity **343/343** on both platforms. Stage 4 hardening is closed within the agreed scope; GUI confirmation, OS-level authentication, plugin/service authentication, and a secret vault remain future work. Production prompt-count calibration remains open (+2/+7). See `../Ru/Ru_REPOSITORY_AUDIT.md` for exact scope and limitations.
+GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620`, verified exact HEAD `33e1e7ea8a5ffa81350bea2876899018154969fc` — success. The Node.js 22 jobs on Windows and Ubuntu both succeeded; the available summary does not support an aggregate individual test-case count. This is hosted CI, not a local PowerShell/Ollama run. Stage 4 hardening is closed within the agreed scope; GUI confirmation, OS-level authentication, plugin/service authentication, and a secret vault remain future work. Production prompt-count calibration remains open (+2/+7). The #771 result remains a historical checkpoint in the sections below. See `../Ru/Ru_REPOSITORY_AUDIT.md` for exact scope and limitations.
 ## 2026-12-22 calibration documentation
 
 The Tokenizer Lab records the confirmed final-LF differential, Ollama's effective Mistral 3 Tekken selection, GGUF merge-pair priority semantics, merge-table validation, and 343/343 exact token-ID matches against the active Ollama runner for the tested corpus. Production prompt-count calibration remains open (+2/+7); universal prompt/template parity is not claimed.

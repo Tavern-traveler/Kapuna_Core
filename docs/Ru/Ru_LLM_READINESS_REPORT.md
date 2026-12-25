@@ -2,7 +2,7 @@
 
 ## 2026-12-25 — текущая контрольная точка документации и архитектуры
 
-**Последняя проверенная CI-контрольная точка:** `99fbb979c32b72cd2c52f034a1814786049d5f1a`, GitHub Actions [Tests #921](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51749817495), Run ID `51749817495` — success на точном HEAD. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; Lab token-ID parity — **343/343** на обеих платформах. Windows memory-storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Информационные native compatibility-regex harness checks завершились успешно; диагностические расхождения не являются production token-ID parity. Это GitHub-hosted CI, не локальный запуск PowerShell/Ollama.
+**Последняя проверенная CI-контрольная точка:** `33e1e7ea8a5ffa81350bea2876899018154969fc`, GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620` — success на точном HEAD. Jobs Node.js 22 на Windows и Ubuntu завершились успешно. Доступная сводка не даёт оснований заявлять агрегированное количество отдельных тест-кейсов. Это GitHub-hosted CI, не локальный запуск PowerShell/Ollama.
 
 Новые ADR для ограниченного Client API, локальной web-поверхности и Electron описывают будущие клиенты одного runtime и остаются design-only. Stage 7 остаётся открытым: после первоначального локального Ollama smoke test добавлены и прошли CI регрессионные тесты CLI cancellation, HTTP AbortSignal propagation и lifecycle `working-memory.add`; новое интерактивное поведение Ctrl+C ещё требует локальной проверки с Ollama. `config/llm.json` остаётся `enabled: false`.
 

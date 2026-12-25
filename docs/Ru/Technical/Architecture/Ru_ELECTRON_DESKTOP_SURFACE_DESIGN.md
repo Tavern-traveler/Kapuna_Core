@@ -2,6 +2,8 @@
 
 [English version](../../../En/Technical/Architecture/En_ELECTRON_DESKTOP_SURFACE_DESIGN.md)
 
+Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
+
 ## Статус и область решения
 
 **Архитектурное решение записано; только дизайн, без реализации.** Для первой настольной GUI-поверхности Kapuna_Core выбран Electron вместо Tauri. Electron будет клиентской оболочкой существующего runtime, а не самостоятельным приложением с отдельной бизнес-логикой или вторым runtime.
@@ -34,7 +36,7 @@ Electron — только desktop surface/client. Он не содержит о�
 - LLMToolApprovalGate, approvalAuthorizer, permits и приватному состоянию gate;
 - privileged composition object, внутренним audit-объектам, секретам и provider credentials.
 
-Client API и его host adapter пока не реализованы. До их появления Electron не должен подключаться к runtime через прямые импорты внутренних модулей или обходные in-process ссылки. IPC Electron не является заменой Client API: IPC обслуживает границу renderer ↔ main внутри desktop-приложения, а main process обращается к runtime через Client API.
+Client API и его host adapter пока не реализованы. До их появления Electron не должен подключаться к runtime через прямые импорты внутренних модулей или обходные in-process ссылки. IPC Electron не является заменой Client API: IPC обслуживает границу renderer ↔ main внутри desktop-приложения, а main process обращается к runtime через Client API. Main process подключается к единому Runtime Host; если Host отсутствует, desktop launcher может запустить его и дождаться readiness. Сам Host остаётся отдельным процессом и не останавливается только из-за закрытия окна. Процессный lifecycle и discovery определяются [ADR Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), а HTTP/JSON и SSE contract — [спецификацией Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
 
 ## Окно и подтверждение действий
 
@@ -74,7 +76,7 @@ STT и TTS остаются **раздельными необязательны�
 - `contextIsolation: true`;
 - `sandbox: true` для renderer;
 - `nodeIntegration: false` для renderer;
-- renderer не получает Node.js API, Electron internals, файловую систему, произвольный shell или секреты;
+- renderer не получает Node.js API, Electron internals, файловую систему, произвольный shell или секреты; main process является единственным Electron-компонентом, который обращается к Client API; renderer получает только нормализованные ответы и события через allowlisted preload/IPC;
 - preload публикует только минимальный allowlisted API через `contextBridge`; запрещён универсальный IPC bridge или произвольная передача имён каналов;
 - IPC payloads валидируются по схеме, имеют ограничения размера/частоты и не содержат произвольных исполняемых объектов;
 - main process проверяет отправителя, frame/origin, тип операции и полномочия каждого IPC-вызова; неизвестные каналы и некорректные сообщения отклоняются fail-closed;
@@ -96,7 +98,9 @@ Desktop UI должен предусматривать регулируемый 
 
 - Electron desktop app и его packaging/update lifecycle;
 - renderer, preload и IPC contract/implementation;
+- Runtime Host, launcher и безопасный Host discovery/bootstrap;
 - Client API server/host adapter и подключение Electron к runtime;
+- Conversation Service/session registry и общий lifecycle диалога для нескольких поверхностей;
 - окно чата, proposal review UI и policy-approved notices;
 - voice UI, controls for microphone/audio playback, getUserMedia integration;
 - реальные STT/TTS-сервисы, аудиозахват, обработка аудио, синтез речи и runtime integration;

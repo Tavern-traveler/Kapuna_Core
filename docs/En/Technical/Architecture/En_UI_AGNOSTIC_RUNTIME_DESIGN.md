@@ -2,6 +2,8 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md)
 
+Target-boundary details: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1 protocol](./En_CLIENT_API_PROTOCOL_SPEC.md).
+
 ## Decision status and scope
 
 **Architectural decision recorded; no implementation is included.** Kapuna_Core treats its runtime as a core independent of user interface. This ADR defines the boundary between the runtime and client surfaces. It does not introduce a runtime API, GUI, server, bot, voice service, command, action, configuration, or approval policy. None of the future surfaces listed below is claimed to be implemented.
@@ -30,6 +32,8 @@ The current composition in `src/index.js` creates runtime components through `in
 The CLI is the first implemented user-facing surface (terminal/TUI-style interaction). The minimal TUI displays pending proposals as a 1-based numbered list with each full UUID, action, arguments, permission, and expiry. `подтвердить <index>` / `отклонить <index>` are short addresses within the current list; full-UUID commands remain supported. The index resolves to the exact proposal ID to which the gate binds its decision. Dialogue, tool/proposal inspection, approval, and rejection commands are registered in `src/commands/core-commands.js`. Explicit approval/rejection passes through `src/llm/cli-approval-bridge.js` to `LLMToolApprovalGate`; the bridge is not passed to the LLM client or provider adapter. This is the existing CLI/TUI integration, not evidence that a GUI/window surface or a general public surface API is ready.
 
 ## Planned surfaces — not implemented
+
+The Runtime Host and Client API define the shared process and transport contract for these surfaces; neither is implemented. See the [Runtime Host ADR](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md) and [Client API v1 specification](./En_CLIENT_API_PROTOCOL_SPEC.md).
 
 - **Electron desktop:** a future desktop client for chat, proposal review, explicit approve/reject, and later voice controls. Confirmation must be forwarded through the runtime approval path; Electron does not receive gate or permission-manager internals.
 - **Web:** a future local server + browser client. The HTTP/service boundary requires separate review of authentication, authorization, sessions, and data disclosure before use; the browser does not become a trusted host.

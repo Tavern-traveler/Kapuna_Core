@@ -1,3 +1,11 @@
+## 2026-12-25 — Runtime Host and Client API v1 architecture specification expanded
+
+- Audited the Markdown tree: 168 files, including 160 documents in paired RU/EN directories and 8 root Markdown files. All 80 Russian documents have matching English paths; path pairing is not proof of full semantic translation equivalence.
+- Added paired design-only ADRs for the Runtime Host lifecycle and the Client API v1 specification: HTTP/JSON routes, request/conversation/proposal lifecycle, SSE events, errors, idempotency, cancellation, and security boundaries.
+- Clarified that the current LLMConversationSession and LLMToolRequestOrchestrator have separate history models; a host-owned Conversation Service/session registry is required before connecting multiple UI clients. Web and Electron must not access runtime internals directly.
+- Clarified Web/Electron dependencies on one Host and API, the future implementation order, and first local-version boundaries. Updated the README files, Roadmap, Project Status, LLM Readiness, and Repository File Index to exact CI checkpoint #923.
+- This package changes documentation only. Production code, tests, configuration, scripts, and workflows were not changed. CI for the new documentation HEAD is pending.
+
 ## 2026-12-25 — Stage 7: CLI cancellation and approval-lifecycle regression coverage
 
 - After the original local Ollama smoke test, request-scoped cancellation of an active CLI command through Ctrl+C was implemented. The signal is forwarded through dialogue/tools and screen/vision flows; idle Ctrl+C retains normal CLI shutdown behavior.

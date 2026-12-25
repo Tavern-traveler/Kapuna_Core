@@ -2,6 +2,8 @@
 
 [English version](../../../En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md)
 
+Детализация целевой границы: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1 protocol](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
+
 ## Статус и область решения
 
 **Архитектурное решение записано; реализация не добавляется.** Kapuna_Core рассматривает runtime как независимое от пользовательского интерфейса ядро. Этот ADR задаёт границу между runtime и поверхностями/клиентами. Он не вводит новый runtime API, GUI, сервер, bot, voice service, команды, действия, конфигурацию или approval policy. Ни одна из будущих поверхностей, перечисленных ниже, не объявляется реализованной.
@@ -30,6 +32,8 @@ Runtime Kapuna_Core является **UI-agnostic**. К нему относят
 CLI — первая реализованная пользовательская поверхность (terminal/TUI-style interaction). Минимальный TUI-интерфейс показывает ожидающие предложения нумерованным списком с индексом от 1 и полным UUID, действием, аргументами, разрешением и сроком действия. `подтвердить <index>` / `отклонить <index>` — короткие адреса для текущего списка; команды с полным UUID также поддерживаются. Индекс разрешается в точный proposal ID, к которому gate привязывает решение. Команды диалога, просмотра инструментов и предложений, подтверждения и отклонения зарегистрированы в `src/commands/core-commands.js`. Явное подтверждение/отклонение проходит через `src/llm/cli-approval-bridge.js` к `LLMToolApprovalGate`; bridge не передаётся LLM-клиенту или provider adapter. Это существующая CLI/TUI-интеграция, а не доказательство готовности GUI/window или общего публичного API поверхностей.
 
 ## Планируемые поверхности — не реализованы
+
+Runtime Host и Client API задают общий процессный и транспортный контракт для этих поверхностей; их реализации пока нет. См. [ADR Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md) и [спецификацию Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
 
 - **Electron desktop:** будущий desktop-клиент для чата, просмотра предложений, явных approve/reject и, позднее, управления voice-функциями. Подтверждение должно передаваться runtime approval path; Electron не получает внутренности gate или permission manager.
 - **Web:** будущий локальный server + browser client. HTTP/service boundary требует отдельного review аутентификации, авторизации, сессий и раскрытия данных до использования; браузер не становится доверенным host.
