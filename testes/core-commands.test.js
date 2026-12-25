@@ -459,3 +459,47 @@ test('план просмотр shows a dry-run preview without starting executi
     assert.match(started.result, /Ожидает подтверждения/);
     assert.equal(starts, 1);
 });
+
+
+test('LLM CLI commands pass the active AbortSignal to their request layers', async () => {
+    const permissions = new PermissionManager();
+    const actionRegistry = new ActionRegistry(permissions, {});
+    const commandRegistry = new CommandRegistry(permissions);
+    const controller = new AbortController();
+    let dialogueOptions = null;
+    let toolOptions = null;
+
+    const conversationSession = {
+        async send(_message, options) {
+            dialogueOptions = options;
+            return { success: true, result: { content: 'Ответ диалога.' } };
+        }
+    };
+    const toolOrchestrator = {
+        async requestUserMessage(_message, options) {
+            toolOptions = options;
+            return { success: true, result: { content: 'Ответ инструментов.', proposals: [] } };
+        }
+    };
+
+    registerCoreCommands(
+        commandRegistry,
+        permissions,
+        actionRegistry,
+        null,
+        conversationSession,
+        toolOrchestrator
+    );
+
+    await commandRegistry.execute('диалог', {
+        arguments: 'Проверка отмены.',
+        signal: controller.signal
+    });
+    await commandRegistry.execute('инструменты', {
+        arguments: 'Проверка отмены.',
+        signal: controller.signal
+    });
+
+    assert.strictEqual(dialogueOptions.signal, controller.signal);
+    assert.strictEqual(toolOptions.signal, controller.signal);
+});

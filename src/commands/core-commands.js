@@ -149,7 +149,7 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
         registry.register(
             'диалог',
             'Отправляет текстовое сообщение в безопасную LLM-сессию без доступа к инструментам.',
-            async ({ arguments: rawMessage = '' }) => {
+            async ({ arguments: rawMessage = '', signal }) => {
                 const message = typeof rawMessage === 'string' ? rawMessage.trim() : '';
                 if (!message) {
                     return 'Использование: диалог <сообщение>\nОчистить историю: диалог очистить';
@@ -161,7 +161,7 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
                         : `Не удалось очистить диалог (${cleared.code}): ${cleared.message}`;
                 }
 
-                const response = await llmConversationSession.send(message);
+                const response = await llmConversationSession.send(message, { signal });
                 if (!response.success) {
                     return `Диалог не выполнен (${response.code}): ${response.message}`;
                 }
@@ -176,7 +176,7 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
             async ({ arguments: rawMessage = '' }) => {
                 const message = typeof rawMessage === 'string' ? rawMessage.trim() : '';
                 if (!message) return 'Использование: инструменты <сообщение>\nПроверить ожидающие предложения: предложения';
-                const response = await llmToolRequestOrchestrator.requestUserMessage(message);
+                const response = await llmToolRequestOrchestrator.requestUserMessage(message, { signal });
                 if (!response.success) {
                     return `Запрос не выполнен (${response.code}): ${response.message}`;
                 }

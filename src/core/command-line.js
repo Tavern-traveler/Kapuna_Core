@@ -10,6 +10,7 @@ class CommandLine {
         this.registry = registry;
         this.rl = null;
         this.isClosing = false;
+        this.activeRequestController = null;
     }
 
     getPrompt() {
@@ -22,7 +23,7 @@ class CommandLine {
         return `${promptName}> `;
     }
 
-    async processLine(line) {
+    async processLine(line, { signal } = {}) {
         const parsed = parseCommand(line);
 
         if (!parsed.name) {
@@ -33,8 +34,20 @@ class CommandLine {
             application: this.application,
             registry: this.registry,
             arguments: parsed.arguments,
+            signal,
             close: () => this.close()
         });
+    }
+
+    handleSigint() {
+        if (this.activeRequestController && !this.activeRequestController.signal.aborted) {
+            console.log('\nПолучен Ctrl+C. Отменяю активный запрос...');
+            this.activeRequestController.abort();
+            return;
+        }
+
+        console.log('\nПолучен Ctrl+C. Завершаю работу...');
+        this.close();
     }
 
     async start() {
@@ -45,8 +58,7 @@ class CommandLine {
         });
 
         this.rl.on('SIGINT', () => {
-            console.log('\nПолучен Ctrl+C. Завершаю работу...');
-            this.close();
+            this.handleSigint();
         });
 
         this.rl.on('close', () => {
@@ -59,10 +71,17 @@ class CommandLine {
         for await (const line of this.rl) {
             let execution;
 
+            const controller = new AbortController();
+            this.activeRequestController = controller;
+
             try {
-                execution = await this.processLine(line);
+                execution = await this.processLine(line, { signal: controller.signal });
             } catch (error) {
                 console.error('Ошибка обработки команды:', error.message);
+            } finally {
+                if (this.activeRequestController === controller) {
+                    this.activeRequestController = null;
+                }
             }
 
             if (execution) {

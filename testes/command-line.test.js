@@ -161,3 +161,37 @@ test('Приглашение командной строки имеет безо
 
     assert.equal(commandLine.getPrompt(), 'Помощник> ');
 });
+
+
+test('Командная строка передаёт AbortSignal обработчику команды', async () => {
+    const registry = createRegistry();
+    const commandLine = new CommandLine({}, registry);
+    const controller = new AbortController();
+
+    await commandLine.processLine('помощь', { signal: controller.signal });
+
+    assert.strictEqual(registry.calls[0].context.signal, controller.signal);
+});
+
+test('Ctrl+C отменяет активную команду, не закрывая CLI', () => {
+    const commandLine = new CommandLine({}, createRegistry());
+    const controller = new AbortController();
+    commandLine.activeRequestController = controller;
+    commandLine.rl = { close() { throw new Error('CLI must remain open after first interrupt'); } };
+
+    commandLine.handleSigint();
+
+    assert.equal(controller.signal.aborted, true);
+    assert.equal(commandLine.isClosing, false);
+});
+
+test('Ctrl+C без активной команды закрывает CLI', () => {
+    const commandLine = new CommandLine({}, createRegistry());
+    let closeCalls = 0;
+    commandLine.rl = { close() { closeCalls += 1; } };
+
+    commandLine.handleSigint();
+
+    assert.equal(commandLine.isClosing, true);
+    assert.equal(closeCalls, 1);
+});
