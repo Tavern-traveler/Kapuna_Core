@@ -2,7 +2,7 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md)
 
-Target-boundary details: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1 protocol](./En_CLIENT_API_PROTOCOL_SPEC.md).
+Shared surface behaviour: [Client Surface Interaction Contract](./En_CLIENT_SURFACE_INTERACTION_CONTRACT.md). Target-boundary details: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1 protocol](./En_CLIENT_API_PROTOCOL_SPEC.md).
 
 ## Decision status and scope
 

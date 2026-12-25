@@ -57,7 +57,7 @@ V1 excludes: push notifications outside the active page, background request canc
 
 Before implementation, require UI/API integration tests for all listed states; refresh/disconnect/reconnect; stream.reset and stale cursors; retry with the same Idempotency-Key; cancellation/late completion; approve/reject and proposal expiry; 401/403/409/429/503; bounded pagination; no secrets in DOM/storage/logs; keyboard/screen-reader and responsive checks on PC and Android browsers. This ADR does not claim these tests have passed.
 
-Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./En_CLIENT_API_PROTOCOL_SPEC.md).
+Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./En_CLIENT_API_PROTOCOL_SPEC.md), [shared surface contract](./En_CLIENT_SURFACE_INTERACTION_CONTRACT.md).
 
 ## Decision status and scope
 

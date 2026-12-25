@@ -62,7 +62,7 @@ The renderer cannot supply a URL, HTTP method, headers, Host address, session cr
 
 Before implementation, require tests for: single-instance attach/spawn; renderer cannot spawn/stop Host; preload API allowlist; IPC sender/frame/schema/size/rate validation; arbitrary URL/channel rejection; no secrets in renderer/IPC/logs; Host restart/reconnect; window close without cancellation; explicit shutdown and timeout; main crash with surviving Host; duplicate submission and Idempotency-Key; cancel race/late completion; approve/reject replay; navigation/new-window restrictions. This ADR does not claim these tests have passed.
 
-Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./En_CLIENT_API_PROTOCOL_SPEC.md).
+Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./En_CLIENT_API_PROTOCOL_SPEC.md), [shared surface contract](./En_CLIENT_SURFACE_INTERACTION_CONTRACT.md).
 
 ## Decision status and scope
 

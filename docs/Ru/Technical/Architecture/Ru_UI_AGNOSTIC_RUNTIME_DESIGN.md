@@ -2,7 +2,7 @@
 
 [English version](../../../En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md)
 
-Детализация целевой границы: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1 protocol](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
+Общий контракт поведения поверхностей: [единый Client Surface Interaction Contract](./Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md). Детализация целевой границы: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1 protocol](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
 
 ## Статус и область решения
 

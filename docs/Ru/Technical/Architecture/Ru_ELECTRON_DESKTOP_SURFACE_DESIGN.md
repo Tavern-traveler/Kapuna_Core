@@ -66,7 +66,7 @@ Renderer не передаёт URL, HTTP method, headers, Host address, session 
 
 До реализации нужны тесты: single-instance attach/spawn; renderer не может spawn/stop Host; preload API allowlist; IPC sender/frame/schema/size/rate validation; запрет arbitrary URL/channel; отсутствие секретов в renderer/IPC/logs; Host restart/reconnect; window close без cancel; explicit shutdown и timeout; main crash с оставшимся Host; duplicate submit и Idempotency-Key; cancel race/late completion; approve/reject replay; navigation/new-window restrictions. Этот ADR не утверждает, что проверки выполнены.
 
-Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
+Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md), [общий контракт поверхностей](./Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md).
 
 ## Статус и область решения
 

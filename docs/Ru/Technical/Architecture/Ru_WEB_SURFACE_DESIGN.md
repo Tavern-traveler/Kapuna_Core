@@ -57,7 +57,7 @@ UI должен иметь явные, доступные текстом сос�
 
 До реализации требуются UI/API integration tests для всех перечисленных состояний; refresh/disconnect/reconnect; stream.reset и устаревшего cursor; повторной отправки с тем же Idempotency-Key; cancel request/late completion; approve/reject и proposal expiry; 401/403/409/429/503; ограниченной пагинации; отсутствия секретов в DOM/storage/logs; keyboard/screen-reader и responsive checks на PC и Android browser. Этот ADR не утверждает, что проверки выполнены.
 
-Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
+Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md), [общий контракт поверхностей](./Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md).
 
 ## Статус и область решения
 
