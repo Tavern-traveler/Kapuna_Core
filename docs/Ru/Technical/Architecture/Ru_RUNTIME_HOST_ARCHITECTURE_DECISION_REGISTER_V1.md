@@ -76,8 +76,8 @@
 
 | ID | Вопрос | Кандидат / рекомендация | Что требуется зафиксировать |
 |---|---|---|---|
-| DEC-01 | Session TTL | 30 min idle / 12 h absolute | Одобрить или заменить сроки; определить действия, продлевающие idle |
-| DEC-02 | Conversation TTL | 60 min idle / 24 h absolute | Одобрить или заменить сроки; определить ownership после re-bootstrap |
+| DEC-01 | Session TTL | **APPROVED v1:** 30 min idle / 12 h absolute; local loopback only | Approved 2026-12-25; explicit renewal actions and expiry semantics are in the dated addendum; LIF validation required |
+| DEC-02 | Conversation TTL | **APPROVED v1:** 60 min idle / 24 h absolute; local loopback only | Approved 2026-12-25; ownership after re-bootstrap remains a separate open question; LIF validation required |
 | DEC-03 | Count caps | 8 sessions, 64 conversations, 4 active requests Host-wide, 32 proposals, 16 SSE streams | Утвердить caps первой реализации либо измеримый диапазон |
 | DEC-04 | Rate limit | Token bucket для burst; 10 messages/min и 60 reads/min per session | Утвердить алгоритм, burst/window, Host-wide и health/status budgets |
 | DEC-05 | HTTP/JSON | Body 64 KiB, text 16 KiB UTF-8, headers 16 KiB, URL 4 KiB, depth 16 | Утвердить границы, неизвестные поля и content types |
@@ -92,7 +92,7 @@
 | DEC-14 | Electron lifecycle | Main spawn-or-attach; orphan-Host поведение открыто | Утвердить поведение при close, renderer crash, quit и update |
 | DEC-15 | Ownership | Несколько локальных клиентов могут подключаться к Host | Решить, могут ли клиенты одного профиля совместно видеть conversation и как bootstrap выдаёт доступ |
 
-Все числа DEC-01—DEC-09 остаются кандидатами из Resource Limits Proposal v1.1. Принятие политики не доказывает безопасность выбранных значений под нагрузкой.
+DEC-01/02 утверждены как проектные требования local-only v1. Кандидаты DEC-03—DEC-09 из Resource Limits Proposal v1.1 остаются неутверждёнными. Утверждение TTL не доказывает их техническую безопасность под нагрузкой.
 
 ### 4. Вопросы, требующие прототипа или измерений
 
@@ -133,7 +133,7 @@
 | CI #951 | Repository checks прошли на Windows/Ubuntu для commit 94ef035243717d77d26591bea947350c915b1b70 | Не исполняет LCK/LIF/CAP и не подтверждает Runtime Host |
 | Implementation Gate v1 | Критерии допуска и блокеры | Остаётся NOT PASSED |
 
-**Итог на 2026-12-25:** база дизайна записана; DEC-* ожидают явного выбора; TEST-* ожидают прототипов и доказательств. Implementation Gate остаётся **NOT PASSED**. Runtime Host, Client API, Web и Electron integration не объявляются реализованными. Stage 7 остаётся открытым. Без отдельного явного разрешения реализация не начинается.
+**Итог на 2026-12-25:** база дизайна записана; DEC-01/02 утверждены для local-only v1; DEC-03—DEC-15 ожидают отдельных решений; TEST-* ожидают прототипов и доказательств. Implementation Gate остаётся **NOT PASSED**. Runtime Host, Client API, Web и Electron integration не объявляются реализованными. Stage 7 остаётся открытым. Без отдельного явного разрешения реализация не начинается.
 
 ### 7. Связанные документы
 
