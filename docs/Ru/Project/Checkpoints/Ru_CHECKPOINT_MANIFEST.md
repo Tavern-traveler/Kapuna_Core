@@ -1,3 +1,17 @@
+## 2026-12-25 — ADR локальной web-поверхности: CI checkpoint (COMMIT 2 manifest)
+
+- **COMMIT 1:** `ec500cfa3871d6726f6f9a8fa1375f4cd1ada9a2`, опубликован напрямую в `main`. Изменены ровно семь документационных файлов: парный ADR web-поверхности, `PROJECT_ROADMAP.md`, парный entry-point inventory и парные changelog. Production code, tests, configuration, scripts и workflows не изменялись.
+- GitHub Actions **Tests #909**, реальный Run ID **`51736613448`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51736613448), проверил точный COMMIT 1 HEAD — **success**. Оба platform jobs завершились успешно: Windows и Ubuntu; шаг Run tests успешен на обеих платформах. В доступной сводке GitHub Actions не опубликовано агрегированное число отдельных тест-кейсов, поэтому оно здесь не заявляется.
+- Lab token-ID parity — **343/343** на Windows и Ubuntu. Windows storage replacement check пройден; Ubuntu пропустил Windows-only проверку как неприменимую.
+- Информационная C++ `std::regex` диагностика завершилась успешно; она остаётся диагностикой с `continue-on-error`, не является production token-ID parity.
+- Решение: web — первая целевая общая browser UI для PC и Android, но доступ только same-device loopback `127.0.0.1`. Android browser не получает доступ к PC loopback-службе; локальный Android host/runtime не реализован.
+- Web UI использует только ограниченный Client API и тот же approval gate, что CLI/TUI. Явный approve/reject передаётся по точному proposal ID; actor остаётся структурной меткой, не аутентификацией. Read-only policy может разрешать только закрытый allowlist после human configuration; web должен показывать policy-approved marker. Write/delete/external действия требуют явного подтверждения.
+- Web server/UI, Client API server, Android browser integration/local host, browser security controls, OS-level authentication, secret vault и TLS не реализованы. Remote/LAN доступ запрещён. Child-facing mode не объявляется безопасным для самостоятельного использования.
+- Stage 4 не расширен за пределы ранее согласованного scope; Stage 5 не переопределён; Stage 7 остаётся открытым; Stage 10 не завершён. Реальные STT/TTS и runtime integration не реализованы.
+- Конфигурация не менялась: `config/llm.json` остаётся `enabled: false`; approval policy и audio template выключены.
+- **COMMIT 2 (эта запись):** изменены только парные RU/EN checkpoint manifests.
+- DCO trailer добавляется через GitHub API — веб-операция, не локальная команда `git commit -s`; trailer не является криптографической подписью коммита.
+
 ## 2026-12-25 — ADR Client API / host boundary: COMMIT 1 и точная проверка CI (COMMIT 2 manifest)
 
 - **COMMIT 1:** `763829697a2e99b0949126a46bf3088e11a78ad4`, опубликован напрямую в `main`. Изменены ровно семь документационных файлов: парный ADR Client API / host boundary, `PROJECT_ROADMAP.md`, парный entry-point inventory и парные changelog. Production code, tests, configuration, scripts и workflows не изменялись.

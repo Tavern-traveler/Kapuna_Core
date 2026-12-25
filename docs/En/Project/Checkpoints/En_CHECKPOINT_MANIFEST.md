@@ -1,3 +1,17 @@
+## 2026-12-25 — Local web-surface ADR: CI checkpoint (COMMIT 2 manifest)
+
+- **COMMIT 1:** `ec500cfa3871d6726f6f9a8fa1375f4cd1ada9a2`, published directly to `main`. Exactly seven documentation files changed: the paired web-surface ADR, `PROJECT_ROADMAP.md`, paired entry-point inventories, and paired changelogs. Production code, tests, configuration, scripts, and workflows were not changed.
+- GitHub Actions **Tests #909**, real Run ID **`51736613448`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51736613448), checked the exact COMMIT 1 HEAD — **success**. Both platform jobs completed successfully: Windows and Ubuntu; the Run tests step succeeded on both platforms. The available GitHub Actions summary does not expose an aggregate count of individual test cases, so no such count is claimed here.
+- Lab token-ID parity — **343/343** on Windows and Ubuntu. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check as not applicable.
+- The informational C++ `std::regex` diagnostic completed successfully; it remains an informational `continue-on-error` diagnostic, not production token-ID parity.
+- Decision: web is the first target shared browser UI for PC and Android, but access is same-device loopback `127.0.0.1` only. An Android browser cannot access a PC loopback service; a local Android host/runtime is not implemented.
+- The web UI uses only the bounded Client API and the same approval gate as CLI/TUI. Explicit approve/reject is forwarded for the exact proposal ID; actor remains a structural label, not authentication. Read-only policy may authorize only the closed allowlist after human configuration; web must show a policy-approved marker. Write/delete/external actions require explicit confirmation.
+- The web server/UI, Client API server, Android browser integration/local host, browser security controls, OS-level authentication, secret vault, and TLS are not implemented. Remote/LAN access is prohibited. No child-facing mode is claimed safe for unsupervised use.
+- Stage 4 is not expanded beyond its previously agreed scope; Stage 5 is not redefined; Stage 7 remains open; Stage 10 is not complete. Real STT/TTS and runtime integration are not implemented.
+- Configuration was not changed: `config/llm.json` remains `enabled: false`; the approval policy and audio template remain disabled.
+- **COMMIT 2 (this entry):** only the paired RU/EN checkpoint manifests are changed.
+- The DCO trailer is added through the GitHub API — a web operation, not a local `git commit -s`; the trailer is not a cryptographic commit signature.
+
 ## 2026-12-25 — Client API / host-boundary ADR: COMMIT 1 and exact CI checkpoint (COMMIT 2 manifest)
 
 - **COMMIT 1:** `763829697a2e99b0949126a46bf3088e11a78ad4`, published directly to `main`. Exactly seven documentation files changed: the paired Client API / host-boundary ADR, `PROJECT_ROADMAP.md`, the paired entry-point inventory, and paired changelogs. Production code, tests, configuration, scripts, and workflows were not changed.
