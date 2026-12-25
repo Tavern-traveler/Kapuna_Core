@@ -1,3 +1,10 @@
+## 2026-12-25 — DEC-01/02 approval and LIF plan expansion
+
+Updated:
+- RU/EN Runtime Host Architecture Decision Register — DEC-01/02 approved for local-only v1.
+- RU/EN Host Session and Conversation Lifecycle Test Plan — 25 LIF scenarios, including pending proposals and in-flight expiry.
+- RU/EN Runtime Host / Client API Implementation Gate — approved TTL status synchronized; NOT PASSED retained.
+
 ## 2026-12-25 — Decision Register language-balance correction
 
 Updated:
