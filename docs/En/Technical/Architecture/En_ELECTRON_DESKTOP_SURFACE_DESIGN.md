@@ -1,5 +1,9 @@
 # ADR: Electron desktop surface
 
+## 2026-12-25 — microphone boundary clarification
+
+The microphone does not start when the application launches. Always-on listening, background recording, and wake-word mode are outside this design. Microphone access is available only for a specific explicit user action; operating-system permission does not replace the consent of other people being recorded. This clarification aligns the RU and EN documents and adds no audio implementation.
+
 [Русская версия](../../../Ru/Technical/Architecture/Ru_ELECTRON_DESKTOP_SURFACE_DESIGN.md)
 
 ## Addendum dated 2026-12-25 — v1 desktop lifecycle, IPC, and window behaviour
