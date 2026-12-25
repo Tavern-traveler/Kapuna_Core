@@ -1,0 +1,82 @@
+# ADR: локальная web-поверхность через loopback как первая общая UI
+
+[English version](../../../En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md)
+
+## Статус и область решения
+
+**Архитектурное решение записано; только дизайн, без реализации.** Локальная web-поверхность — первая общая браузерная UI-цель для PC и Android browser. Она должна использовать ограниченный Client API и работать только локально через loopback.
+
+ADR конкретизирует [Client API / host boundary](./Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md). Он не добавляет сервер, UI, endpoints, wire-схемы, Android-интеграцию, аутентификацию, vault, TLS, конфигурацию, команды, действия или тесты. Статусы Stage 4/5/7/10 не переопределяются.
+
+## Цель и модель размещения
+
+Цель — единый браузерный интерфейс при одном runtime, одном Client API и одном approval gate.
+
+- Будущий сервер привязывается только к `127.0.0.1`; `0.0.0.0`, LAN/WAN и внешние интерфейсы запрещены.
+- Браузер подключается к службе на том же устройстве, где работает runtime.
+- PC loopback не делает службу доступной браузеру отдельного Android-устройства. Для Android потребуется runtime/host на самом Android либо отдельная будущая архитектура. Доступ через LAN этим ADR не разрешается.
+- Ошибка bind/address validation должна останавливать запуск, а не расширять доступность.
+
+Loopback снижает сетевую экспозицию, но не является аутентификацией и не доказывает личность процесса или пользователя.
+
+## Только Client API
+
+Web UI взаимодействует с runtime **только через ограниченный Client API**. Запрещены импорт, получение или прямой вызов внутренних объектов:
+- MemoryStore / WorkingMemoryStore;
+- ActionRegistry;
+- PermissionManager;
+- LLMToolApprovalGate, approvalAuthorizer, permits и приватное состояние gate;
+- privileged composition object, внутренние audit-объекты, secrets и provider credentials.
+
+Используются только логические возможности из host-boundary ADR: пользовательский ввод, вывод runtime, безопасная проекция pending proposals, передача явного решения, policy-approved notices и заранее разрешённый несекретный status. Web UI не исполняет actions самостоятельно и не получает прямую запись в память или конфигурацию.
+
+## Подтверждение и единая модель доверия
+
+Web использует **ту же модель доверия, что и CLI/TUI**, без второго механизма подтверждения:
+1. Показывает безопасное представление pending proposal: точное действие, существенные аргументы, статус и срок.
+2. Передаёт явный approve/reject для точного proposal ID через Client API.
+3. Host-owned adapter направляет решение в тот же runtime approval gate. Только gate проверяет срок, состояние, authorizer, аудит, схему и permissions.
+4. Нет клика, закрытие вкладки, потеря соединения, timeout, неизвестный ID или ошибка запроса не означают согласие; поведение fail-closed.
+
+Web не выдаёт permits, не вызывает handlers и не решает вопросы permissions/policy. Actor остаётся структурной меткой маршрутизации/аудита, **не аутентификацией и не доказательством личности**. Клиент не может назначить себе доверенный actor.
+
+## Read-only policy и уведомления
+
+Если человек заранее включил правило в доверенной host-конфигурации, read-only действие из закрытого allowlist может исполниться без отдельного подтверждения каждого действия. Решение принимает только approval gate; web UI не выбирает и не расширяет policy.
+
+Интерфейс должен явно показать **policy-approved** notice/audit marker, отличая его от human approval в этот момент. Write, delete, state-changing и внешние/side-effecting действия никогда не auto-approve этой политикой и всегда требуют явного человеческого подтверждения через тот же approval path. Политика по умолчанию выключена; закоммиченная конфигурация остаётся `enabled: false`, `actions: []`. Доставка UI-уведомлений не реализована.
+
+## Безопасность браузерной поверхности
+
+До реализации отдельная спецификация и тесты должны определить:
+- строгую валидацию и лимиты размеров запросов, заголовков, сериализованных данных, текста, proposal ID и ответов; malformed/oversized запросы отклоняются fail-closed;
+- отсутствие secrets, provider credentials, API keys, access/session tokens в URL, query, fragment, HTML, клиентском bundle, ошибках и логах;
+- отсутствие wildcard CORS и удалённых origins по умолчанию; только точный ожидаемый origin локального UI, без доверия произвольному `Origin`;
+- CSRF-защиту изменяющих состояние запросов, включая Origin/Host validation и непредсказуемый CSRF token; CORS сам по себе не защищает от CSRF;
+- безопасную browser-session модель: минимальные полномочия, короткий срок, безопасные cookie flags при использовании cookies, ротация/закрытие сессии, отсутствие секретов в URL;
+- Host/Origin проверки против DNS rebinding и страниц из других origins; одного loopback bind недостаточно;
+- provider credentials никогда не передаются браузеру; запросы к провайдерам выполняет доверенный host/runtime;
+- минимальное журналирование: не записывать секреты, auth headers, cookies, session/CSRF tokens и чувствительные аргументы; сохранять только необходимые audit/security metadata;
+- отказ запуска при внешнем bind; remote origins и LAN-клиенты по умолчанию отсутствуют.
+
+Loopback-only — ограничение сетевого интерфейса, а не замена аутентификации. До OS-level authentication и secret vault доступ нельзя расширять на другие устройства/интерфейсы. TLS, OS authentication и vault этим ADR не реализуются.
+
+## Доступность и удобство
+
+Будущий интерфейс должен обеспечивать регулируемый размер текста и масштабирование, достаточный контраст, простую предсказуемую навигацию, ясные подписи, полную работу с клавиатуры, видимый focus indicator и совместимость со screen reader. Статусы pending / approved / rejected / expired должны быть текстовыми и различать human approval и policy approval.
+
+Голосовой ввод и озвучивание остаются будущими необязательными направлениями, не частью первой web-реализации и не заменяют typed confirmation. Никакой child-facing mode не объявляется безопасным для самостоятельного использования без отдельной проверки безопасности, приватности и соответствия возрасту.
+
+## Текущее состояние и целевое состояние
+
+**Сейчас:** CLI/TUI — существующая поверхность на текущей in-process интеграции команд и CLI approval bridge; миграция на Client API не выполнена.
+
+**Цель:** локальная web-поверхность для PC и Android browser через Client API на том же устройстве, что и runtime, с тем же approval gate и host policy.
+
+**Не реализовано:** Client API server/endpoints/wire contract; web server/UI; Android browser integration и локальный Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS и remote/multi-user доступ.
+
+ADR не утверждает, что web surface или Android integration существуют. Stage 4 закрыт только в ранее согласованном объёме; OS authentication, vault и TLS не реализованы. Stage 5 не расширяется, in-flight cancellation отложена. Stage 7 остаётся открытым. Stage 10 не завершён; реальные STT/TTS и runtime integration не реализованы.
+
+## Последствия и дальнейшая спецификация
+
+«Общая» означает общий UI-контракт, а не удалённое подключение Android к PC loopback-службе. До реализации нужны отдельные спецификации Client API, browser security/session controls, UI states, accessibility и локального Android host. Реализация должна пройти security review и тесты границ доступа, CSRF/CORS/origin, request limits, approval/rejection и policy audit.

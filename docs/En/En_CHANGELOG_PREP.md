@@ -1,3 +1,12 @@
+## 2026-12-25 — Local web-surface ADR (loopback only)
+
+- Added the paired ADR for a local web surface as the first shared browser UI for PC and Android. It uses only the bounded Client API and binds to `127.0.0.1` on the same device as the runtime; PC loopback does not expose the service to a separate Android device.
+- Recorded use of the same approval gate as CLI/TUI: web displays a safe projection of pending proposals and forwards explicit approve/reject for the exact proposal ID. Actor remains a structural label, not authentication.
+- Read-only actions from the closed allowlist may run without per-action confirmation only under a human-set host policy; web displays a policy-approved notice/audit marker. Write, delete, and external/side-effecting actions always require explicit confirmation.
+- Recorded request-size limits, no secrets in URLs/logs/browser, strict CORS/origin/CSRF/session controls, no remote origins or provider credentials in the browser, and accessibility requirements.
+- The web server/UI, Client API server, Android browser integration/local host, OS authentication, secret vault, and TLS are not implemented. No child-facing mode is claimed safe for unsupervised use. Stages 4/5/7/10 are not redefined; Stage 7 remains open and Stage 10 is not complete.
+- Documentation-only design: production code, tests, configuration, scripts, and workflows were not changed. `config/llm.json` remains `enabled: false`; the approval policy and audio template remain disabled.
+
 ## 2026-12-25 — Client API ADR: host and surface boundary recorded
 
 - Added the paired `Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md` / `En_CLIENT_API_HOST_BOUNDARY_DESIGN.md` ADR: in the target architecture, TUI, web, Electron, and future Android communicate with the runtime only through a bounded Client API.

@@ -1,3 +1,12 @@
+## 2026-12-25 — ADR локальной web-поверхности (loopback only)
+
+- Добавлен парный ADR локальной web-поверхности как первой общей browser UI для PC и Android. Она использует только ограниченный Client API и работает через `127.0.0.1` на том же устройстве, где работает runtime; PC loopback не открывает сетевой доступ отдельному Android-устройству.
+- Зафиксировано использование того же approval gate, что у CLI/TUI: web показывает безопасную проекцию pending proposals и передаёт явный approve/reject по точному proposal ID. Actor остаётся структурной меткой, не аутентификацией.
+- Read-only действия из закрытого allowlist могут выполняться без per-action confirmation только по заранее установленной человеком host policy; web показывает policy-approved notice/audit marker. Write, delete и внешние/side-effecting действия всегда требуют явного подтверждения.
+- Зафиксированы request-size limits, отсутствие секретов в URL/logs/browser, строгие CORS/origin/CSRF/session controls, отсутствие remote origins и provider credentials в браузере, а также требования доступности.
+- Web server/UI, Client API server, Android browser integration/local host, OS authentication, secret vault и TLS не реализованы. Child-facing mode не объявляется безопасным для самостоятельного использования. Stage 4/5/7/10 не переопределяются; Stage 7 остаётся открытым, Stage 10 не завершён.
+- Только документационный дизайн: production code, tests, configuration, scripts и workflows не изменялись. `config/llm.json` остаётся `enabled: false`; approval policy и audio template выключены.
+
 ## 2026-12-25 — ADR Client API: зафиксирована граница host и поверхностей
 
 - Записан парный ADR `Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md` / `En_CLIENT_API_HOST_BOUNDARY_DESIGN.md`: TUI, web, Electron и будущий Android в целевой архитектуре взаимодействуют с runtime только через ограниченный Client API.

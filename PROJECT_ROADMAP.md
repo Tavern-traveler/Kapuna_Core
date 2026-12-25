@@ -110,6 +110,7 @@ Deferred until the corresponding future components or scenarios exist:
 - **Secret vault:** deferred until remote-provider credentials/secrets become part of the system; it is required before real use of a remote provider.
 - **Plugin/service authentication:** deferred until plugin or service entry points exist. Each future entry point must receive a separate authentication/authorization review before access is added or expanded.
 - **Bounded Client API / host boundary:** the paired design ADR is recorded; the API server and surface adapters are not implemented. The first target is loopback-only HTTP. Remote/multi-user exposure remains deferred until OS-level authentication, a secret vault, TLS, and rate limiting are implemented and reviewed.
+- **Local web surface:** the paired web-surface ADR is recorded as the first shared browser UI target for PC and Android. The web server/UI and Android local host are not implemented. Browser access is same-device loopback only; a PC loopback service is not reachable from a separate Android device. Browser origin/CSRF/session protections require a separate implementation specification and review.
 
 Continue bypass testing whenever a new entry point or trust boundary is introduced. Keep the committed real-LLM configuration disabled. Stage 4 hardening is completed in the agreed scope only; the future-component items above are not implemented and are not included in this closure.
 
