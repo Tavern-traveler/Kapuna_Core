@@ -1,3 +1,13 @@
+## 2026-12-25 — CI #950 verification
+
+- GitHub Actions [Tests #950](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51791856245), Run ID `51791856245`, completed successfully for commit `a56b7f2776dc0eb3f37c68a36bcaf869220cd105`.
+- Both Node.js 22 jobs passed on Windows and Ubuntu. This validates that commit's repository checks; it does not execute the 20 LIF scenarios or the capacity tests added in a later commit.
+
+## 2026-12-25 — план испытаний ёмкости, backpressure и rate limits Runtime Host v1
+
+- Добавлен парный RU/EN test plan с 25 CAP-сценариями: concurrency/caps, fairness, replay/history/idempotency bytes, HTTP/JSON boundaries, rate limits, recovery и shutdown.
+- Все числа из Resource Limits Proposal v1.1 остаются кандидатами. Нагрузочные испытания не выполнялись; реализация и тестирование на пользовательской среде не разрешены.
+
 ## 2026-12-25 — CI #949 verification
 
 - GitHub Actions [Tests #949](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51790559270), Run ID `51790559270`, completed successfully for commit `fb744f9f5df3d39806f33d845392261e74e63ff0`.

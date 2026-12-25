@@ -1,3 +1,13 @@
+## 2026-12-25 — план испытаний ёмкости, backpressure и rate limits Runtime Host v1
+
+Добавлены документы:
+- docs/Ru/Technical/Architecture/Ru_HOST_CAPACITY_BACKPRESSURE_TEST_PLAN_V1.md — 25 сценариев для Host/session caps, fairness, replay/history/idempotency, HTTP/JSON limits, rate limits, backpressure и recovery.
+- docs/En/Technical/Architecture/En_HOST_CAPACITY_BACKPRESSURE_TEST_PLAN_V1.md — английская версия.
+
+## 2026-12-25 — контрольная точка CI #950
+
+GitHub Actions [Tests #950](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51791856245) успешно проверил коммит `a56b7f2776dc0eb3f37c68a36bcaf869220cd105` на Windows и Ubuntu. Этот результат относится к предыдущему HEAD, а не к новому плану испытаний.
+
 ## 2026-12-25 — план испытаний жизненного цикла сессий и разговоров Host v1
 
 Добавлены документы:

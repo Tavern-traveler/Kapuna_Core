@@ -1,3 +1,13 @@
+## 2026-12-25 — Runtime Host capacity, backpressure, and rate-limit test plan v1
+
+Added documents:
+- docs/Ru/Technical/Architecture/Ru_HOST_CAPACITY_BACKPRESSURE_TEST_PLAN_V1.md — 25 scenarios for Host/session caps, fairness, replay/history/idempotency, HTTP/JSON limits, rate limits, backpressure, and recovery.
+- docs/En/Technical/Architecture/En_HOST_CAPACITY_BACKPRESSURE_TEST_PLAN_V1.md — English counterpart.
+
+## 2026-12-25 — CI #950 verification checkpoint
+
+GitHub Actions [Tests #950](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51791856245) successfully verified commit `a56b7f2776dc0eb3f37c68a36bcaf869220cd105` on Windows and Ubuntu. This result applies to the previous HEAD, not the new test plan.
+
 ## 2026-12-25 — Host Session and Conversation Lifecycle v1 test plan
 
 Added documents:

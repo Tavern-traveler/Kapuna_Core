@@ -1,3 +1,13 @@
+## 2026-12-25 — Runtime Host capacity, backpressure, and rate-limit test plan v1
+
+- Added a paired RU/EN plan with 25 CAP scenarios for concurrency, fairness, count/byte limits, HTTP/JSON, rate limiting, backpressure, recovery, and shutdown.
+- All values remain candidates; CAP scenarios have not run. The plan does not authorize implementation. Historical entries below are preserved.
+
+## 2026-12-25 — CI #950 result
+
+- CI #950 successfully verified commit `a56b7f2776dc0eb3f37c68a36bcaf869220cd105` on Windows and Ubuntu.
+- That run applies to the previous commit and did not execute the new capacity test plan.
+
 ## 2026-12-25 — Host Session and Conversation Lifecycle v1 test plan
 
 - Added a paired 20-scenario plan for session/conversation TTL, renewal, active requests at expiry, bootstrap/revocation, SSE/idempotency, cleanup, restart, and races.
