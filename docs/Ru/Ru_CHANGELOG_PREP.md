@@ -1,3 +1,13 @@
+## 2026-12-25 — уточнение lifecycle Host и синхронизация микрофонной границы; CI #940
+
+- Уточнено различие между остановкой Runtime Host и явной пользовательской отменой request. Shutdown Host — отдельная операция lifecycle; она не означает `cancelled`, не является согласием на proposal, не создаёт фиктивное подтверждение и не приводит к replay незавершённых операций после нового bootstrap.
+- Синхронизированы парные RU/EN документы Runtime Host Lifecycle, Client API v1, Client Surface Interaction Contract и Electron Desktop Surface. Основной уточняющий пакет зафиксирован коммитом `d3e49d2aa01ba4c86fdb811f6ff60aa924d65a5c`; коммит `5abb62707ab486a93b2d336c76bcdf9836e535d2` упорядочил новые разделы и заголовки без изменения смысла.
+- В Electron Desktop ADR добавлен отсутствовавший английский counterpart уточнения о микрофоне; RU формулировка также исправлена. Коммит: `a0f9a93796433b53811e126d0b7957871f1c8ca7`.
+- Проведена структурная сверка семи архитектурных RU/EN пар: заголовки совпадают по количеству во всех 7/7 парах; все проверенные относительные Markdown-ссылки ведут на существующие файлы.
+- GitHub Actions [Tests #940](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51785427838), Run ID `51785427838`, успешно проверил точный HEAD `a0f9a93796433b53811e126d0b7957871f1c8ca7` на `main`. Node.js 22 jobs на Windows и Ubuntu завершились успешно; тестовые шаги и Lab token-ID parity 343/343 прошли на обеих платформах; Windows memory-storage replacement check прошёл.
+- Git tree: 174 Markdown-файла — 83 RU + 83 EN, все 83 пары совпадают по относительному пути и имени, плюс 8 корневых файлов.
+- Только документация. Исходники, тесты, конфигурация, scripts и workflows не менялись. Stage 7 остаётся открытым; Runtime Host, Client API, Web и Electron не реализованы.
+
 ## 2026-12-25 — общий контракт взаимодействия Client Surface и CI #935
 
 - Добавлен парный design-only документ `CLIENT_SURFACE_INTERACTION_CONTRACT` (RU/EN), определяющий общие состояния Host, conversation, request и proposal, отправку и идемпотентность, отмену, approve/reject, reconnect, временную историю и требования доступности для CLI/TUI и будущих Web/Electron поверхностей.

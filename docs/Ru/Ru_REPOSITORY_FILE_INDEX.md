@@ -1,5 +1,9 @@
 # Индекс файлов репозитория
 
+## 2026-12-25 — актуальная проверка CI #940
+
+GitHub Actions [Tests #940](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51785427838), Run ID `51785427838`, успешно проверил точный HEAD `a0f9a93796433b53811e126d0b7957871f1c8ca7` на `main`. Node.js 22 jobs Windows и Ubuntu успешны; тестовые шаги и Lab token-ID parity 343/343 прошли на обеих платформах; Windows memory-storage replacement check прошёл. Git tree: 174 Markdown-файла — 83 RU + 83 EN (все 83 пары совпадают) и 8 корневых файлов. Историческая запись #935 ниже сохранена.
+
 ## 2026-12-25 — актуальная проверка CI #935
 
 GitHub Actions [Tests #935](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51783136268), Run ID `51783136268`, успешно проверил точный HEAD `678992adf411f556e01ab9549a94275897286aad` на ветке `main`. Jobs Node.js 22 на Windows и Ubuntu успешны; шаги тестов и Lab token-ID parity 343/343 прошли на обеих платформах. Windows memory-storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. В Git tree — 174 Markdown-файла: 83 RU + 83 EN (все 83 пары совпадают) и 8 корневых файлов. Предыдущая запись #925 ниже сохранена как исторический снимок.

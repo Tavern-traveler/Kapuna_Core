@@ -1,5 +1,9 @@
 # Repository File Index
 
+## 2026-12-25 — current CI verification #940
+
+GitHub Actions [Tests #940](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51785427838), Run ID `51785427838`, successfully verified exact HEAD `a0f9a93796433b53811e126d0b7957871f1c8ca7` on `main`. The Node.js 22 jobs on Windows and Ubuntu succeeded; test steps and Lab token-ID parity 343/343 passed on both platforms; the Windows memory-storage replacement check passed. Git tree: 174 Markdown files — 83 RU + 83 EN (all 83 pairs match), plus 8 root files. The historical #935 entry below is retained.
+
 ## 2026-12-25 — current CI verification #935
 
 GitHub Actions [Tests #935](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51783136268), Run ID `51783136268`, successfully verified exact HEAD `678992adf411f556e01ab9549a94275897286aad` on `main`. The Node.js 22 jobs on Windows and Ubuntu succeeded; the test and Lab token-ID parity 343/343 steps passed on both platforms. The Windows memory-storage replacement check passed; Ubuntu skipped the Windows-only check. The Git tree contains 174 Markdown files: 83 RU + 83 EN (all 83 pairs match) and 8 root files. The #925 entry below is retained as a historical snapshot.

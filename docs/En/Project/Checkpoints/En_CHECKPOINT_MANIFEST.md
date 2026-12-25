@@ -1,3 +1,12 @@
+## 2026-12-25 — Runtime Host shutdown semantics: CI #940 checkpoint
+
+- Current verified HEAD: `a0f9a93796433b53811e126d0b7957871f1c8ca7` on `main`. The architecture package includes `d3e49d2aa01ba4c86fdb811f6ff60aa924d65a5c` (8 RU/EN ADR files), `5abb62707ab486a93b2d336c76bcdf9836e535d2` (structural correction in 4 files), and `a0f9a93796433b53811e126d0b7957871f1c8ca7` (paired microphone note).
+- Host shutdown is separated from explicit request cancellation: do not present shutdown as user cancellation, treat it as consent, or replay incomplete operations after a new bootstrap; an unconfirmed outcome remains unknown.
+- The microphone does not activate at application startup; always-on listening, background recording, and wake-word mode are outside the design. OS permission does not replace the consent of other people being recorded.
+- CI [Tests #940](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51785427838), Run ID `51785427838`, successfully verified exact HEAD `a0f9a93796433b53811e126d0b7957871f1c8ca7`: Node.js 22 jobs on Windows and Ubuntu succeeded; tests and Lab token-ID parity 343/343 passed on both platforms; the Windows memory-storage replacement check passed.
+- Documentation check: 7/7 architecture RU/EN pairs have matching heading counts; checked relative links resolve. Git tree: 174 Markdown files, 83 RU + 83 EN (all pairs match), plus 8 root files.
+- Documentation changes only; no `src/**`, `testes/**`, `config/**`, scripts, or workflows changed. Stage 7 remains open; no Host/API/Web/Electron implementation is claimed.
+
 ## 2026-12-25 — Client Surface Interaction Contract: CI #935 checkpoint
 
 - Architecture documentation commit: `678992adf411f556e01ab9549a94275897286aad` on `main`; DCO trailer is present. Added the paired `Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md` / `En_CLIENT_SURFACE_INTERACTION_CONTRACT.md`; updated six existing RU/EN ADR files with cross-links. 8 Markdown files in total.

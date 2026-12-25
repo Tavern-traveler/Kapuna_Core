@@ -1,3 +1,13 @@
+## 2026-12-25 — Host lifecycle clarification and microphone-boundary parity; CI #940
+
+- Clarified the distinction between Runtime Host shutdown and explicit user request cancellation. Host shutdown is a separate lifecycle operation; it does not mean `cancelled`, does not constitute proposal consent, does not fabricate cancellation confirmation, and does not replay incomplete operations after a new bootstrap.
+- Synchronized the paired RU/EN Runtime Host Lifecycle, Client API v1, Client Surface Interaction Contract, and Electron Desktop Surface documents. The main clarification package is commit `d3e49d2aa01ba4c86fdb811f6ff60aa924d65a5c`; commit `5abb62707ab486a93b2d336c76bcdf9836e535d2` adjusted section placement and headings without changing meaning.
+- Added the missing English counterpart for the Electron Desktop ADR microphone clarification and corrected the RU wording. Commit: `a0f9a93796433b53811e126d0b7957871f1c8ca7`.
+- Structurally checked seven paired architecture documents: heading counts match in all 7/7 RU/EN pairs; all checked relative Markdown links resolve to existing files.
+- GitHub Actions [Tests #940](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51785427838), Run ID `51785427838`, successfully verified exact HEAD `a0f9a93796433b53811e126d0b7957871f1c8ca7` on `main`. The Node.js 22 jobs on Windows and Ubuntu succeeded; test steps and Lab token-ID parity 343/343 passed on both platforms; the Windows memory-storage replacement check passed.
+- Git tree: 174 Markdown files — 83 RU + 83 EN, all 83 pairs matching by relative path and filename, plus 8 root files.
+- Documentation only. Source, tests, configuration, scripts, and workflows were not changed. Stage 7 remains open; Runtime Host, Client API, Web, and Electron are not implemented.
+
 ## 2026-12-25 — shared Client Surface interaction contract and CI #935
 
 - Added the paired design-only `CLIENT_SURFACE_INTERACTION_CONTRACT` document (RU/EN), defining shared Host, conversation, request, and proposal states; submission and idempotency; cancellation; approve/reject; reconnect; temporary history; and accessibility requirements for CLI/TUI and future Web/Electron surfaces.
