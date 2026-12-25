@@ -133,7 +133,7 @@ If a prototype disproves a candidate, return it to the project owner. A test doe
 | CI #951 | Repository checks passed on Windows/Ubuntu for commit 94ef035243717d77d26591bea947350c915b1b70 | Does not execute LCK/LIF/CAP or validate Runtime Host |
 | Implementation Gate v1 | Admission criteria and blockers | Remains NOT PASSED |
 
-**Outcome as of 2026-12-25:** the baseline is recorded; DEC-* await explicit selection; TEST-* await prototypes and evidence. The Implementation Gate remains **NOT PASSED**. Runtime Host, Client API, Web, and Electron integration are not claimed to be implemented. Stage 7 remains open. No implementation starts without separate explicit authorization.
+**Outcome as of 2026-12-25:** the baseline is recorded; DEC-01/02 are approved for local-only v1; DEC-03—DEC-15 await separate decisions; TEST-* await prototypes and evidence. The Implementation Gate remains **NOT PASSED**. Runtime Host, Client API, Web, and Electron integration are not claimed to be implemented. Stage 7 remains open. No implementation starts without separate explicit authorization.
 
 ### 7. Related documents
 
