@@ -1,5 +1,16 @@
 # Runtime Host and Client API v1 Implementation Gate
 
+
+## 2026-12-25 — Addendum: DEC-01/02 approved; implementation remains unauthorized
+
+DEC-01 and DEC-02 are approved as v1 project requirements for local loopback at 127.0.0.1 only: session 30-minute idle / 12-hour absolute; conversation 60-minute idle / 24-hour absolute. Remote/multi-user operation is excluded pending a separate review after OS authentication + vault (Stage 4 deferred).
+
+Session idle is renewed only by an accepted message/command, proposal approval, or proposal rejection. Conversation idle is renewed only by an accepted user message. Heartbeats, polling, history reads, SSE, failed requests, and retries do not renew TTL. Absolute TTL is never extended.
+
+Expiry/revocation of either parent immediately invalidates pending proposals. The 60-second proposal TTL is an independent maximum; the earliest of proposal TTL and either parent deadline wins. An in-flight request is not cancelled; if a parent expires before completion, the result is discarded without user delivery and a minimal audit event is recorded.
+
+Values are configurable defaults for future implementation; current configuration remains unchanged and no new mechanisms are enabled. LIF validation is mandatory on Windows and Ubuntu. DEC-01/02 are approved but NOT TESTED. **Implementation Gate remains NOT PASSED; implementation is not authorized.**
+
 [Русская версия](../../../Ru/Technical/Architecture/Ru_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md)
 
 ## Addendum dated 2026-12-25 — consolidated Implementation Gate v1
@@ -64,8 +75,8 @@ The following constraints are hard project boundaries, not candidates for weaken
 |---|---|---|
 | Single-instance lock | OS-backed lock; if unsuitable, test atomic mkdir as an alternative | No completed prototype or crash/recovery tests on Windows/Ubuntu |
 | Bind | 127.0.0.1 + ephemeral port; IPv6 ::1 separately | Platform behaviour and conflicts require testing |
-| Session TTL | 30-minute idle; 12-hour absolute | UX, multi-client, and expiry tests required |
-| Conversation TTL | 60-minute idle; 24-hour absolute | Active request at expiry boundary must be tested |
+| Session TTL | **APPROVED v1, local-only:** 30-minute idle; 12-hour absolute | LIF validation on Windows/Ubuntu remains required; remote/multi-user excluded |
+| Conversation TTL | **APPROVED v1, local-only:** 60-minute idle; 24-hour absolute | LIF validation on Windows/Ubuntu remains required; active-request expiry behaviour must be tested |
 | Idempotency | 16–128 ASCII characters; 10-minute retention | Record caps, scope, cleanup, and replay tests required |
 | SSE replay | 256 events/conversation; proposed byte caps | Payload cap, heartbeat, idle timeout, and overflow tests required |
 | HTTP/JSON | 64 KiB body; 16 KiB user text; 16 KiB headers; 4 KiB URL; depth 16 | Agreement and measurement of full response/serialization costs required |
