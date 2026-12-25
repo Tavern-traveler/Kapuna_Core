@@ -173,7 +173,7 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
         registry.register(
             'инструменты',
             'Отправляет запрос Карине с ограниченными инструментами чтения и добавления записей; все вызовы становятся предложениями и требуют отдельного подтверждения.',
-            async ({ arguments: rawMessage = '' }) => {
+            async ({ arguments: rawMessage = '', signal }) => {
                 const message = typeof rawMessage === 'string' ? rawMessage.trim() : '';
                 if (!message) return 'Использование: инструменты <сообщение>\nПроверить ожидающие предложения: предложения';
                 const response = await llmToolRequestOrchestrator.requestUserMessage(message, { signal });
