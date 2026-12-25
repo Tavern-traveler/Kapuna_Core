@@ -1,5 +1,16 @@
 # Контрольный шлюз реализации Runtime Host и Client API v1
 
+
+## 2026-12-25 — Дополнение: DEC-01/02 утверждены, реализация не разрешена
+
+DEC-01 и DEC-02 утверждены как проектные требования v1 только для локального loopback 127.0.0.1: session 30 минут idle / 12 часов absolute; conversation 60 минут idle / 24 часа absolute. Remote/multi-user исключены до отдельного пересмотра после OS authentication + vault (Stage 4 deferred).
+
+Session idle продлевается только принятым сообщением/командой, approve или reject proposal. Conversation idle продлевается только принятым пользовательским сообщением. Heartbeat, polling, history reads, SSE, неуспешные запросы и retries не продлевают TTL. Absolute TTL не продлевается.
+
+Expiry/revoke любого родителя немедленно инвалидирует pending proposals. TTL proposal 60 секунд — независимый максимум; действует самое раннее из собственного TTL proposal и сроков обоих родителей. In-flight request не отменяется; если родитель истёк до завершения, результат отбрасывается без доставки пользователю и фиксируется минимальное audit-событие.
+
+Значения являются конфигурируемыми defaults будущей реализации; текущая конфигурация не меняется и новые механизмы не включаются. LIF-валидация обязательна на Windows и Ubuntu. DEC-01/02 approved, but NOT TESTED. **Implementation Gate remains NOT PASSED; implementation is not authorized.**
+
 [English version](../../../En/Technical/Architecture/En_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md)
 
 ## Дополнение от 2026-12-25 — сводный Implementation Gate v1
