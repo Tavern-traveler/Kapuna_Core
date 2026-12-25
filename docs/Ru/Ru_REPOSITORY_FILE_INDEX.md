@@ -1,3 +1,10 @@
+## 2026-12-25 — утверждение DEC-01/02 и расширение LIF-плана
+
+Обновлены:
+- docs/Ru/Technical/Architecture/Ru_RUNTIME_HOST_ARCHITECTURE_DECISION_REGISTER_V1.md и английская версия — DEC-01/02 утверждены для local-only v1.
+- docs/Ru/Technical/Architecture/Ru_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md и английская версия — 25 LIF-сценариев, включая pending proposals и in-flight expiry.
+- docs/Ru/Technical/Architecture/Ru_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md и английская версия — синхронизирован статус утверждённых TTL и сохранён NOT PASSED.
+
 ## 2026-12-25 — исправление языкового баланса Decision Register
 
 Обновлён документ:
