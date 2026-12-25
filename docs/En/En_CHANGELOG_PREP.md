@@ -1,3 +1,9 @@
+## 2026-12-25 — F-03 corrective fix: remaining DCO email removed from changelog prose
+
+- Removed the final author-email occurrence from the explanatory changelog text; the wording now neutrally records that the author email and `Signed-off-by` match without repeating the address.
+- F-03 is completed by this corrective change: the address is absent from documentation prose; existing commit trailers and Git history were not changed.
+- Documentation-only change; no production code, tests, configuration, or workflows were changed.
+
 ## 2026-12-25 — Stage 13 follow-up: public audit disposition and accepted risks
 
 - F-01 is closed with documented residual risks based on the user-provided local mirror scan. The listed text patterns and filename patterns had no matches; the top-30 blob review was a size-ranked sample, not a byte-for-byte review of every blob. Historical `E:\Mukku_AI\...` paths remain in public history; no history rewrite will be performed. No tags existed at scan time; re-scan if tags or new refs are created. A scan for known text patterns cannot guarantee the absence of unknown secret formats.
@@ -19,7 +25,7 @@
 - Found and corrected stale status statements: the approval policy was still described as unimplemented; Stage 5 was still marked deferred; Stage 4 was described as ongoing hardening; the local live application-adapter smoke test was missing from inventory/readiness; current CI checkpoint and LLM readiness summaries were stale.
 - Confirmed that CLI/TUI UX (numbered list, index alias, full UUID, and fail-closed handling), the closed read-only allowlist, policy-approved audit records, and the eight-round limit are documented as implemented. Write/delete/external actions still require explicit confirmation.
 - GUI confirmation, OS-level authentication, a secret vault, and plugin/service authentication remain deferred; actor remains a structural label, not authentication. Stage 5 is closed only within its agreed initial scope; in-flight handler cancellation remains deferred. Stage 7 remains open with its recorded caveats; production token-ID parity and universal prompt parity are not claimed.
-- Added DCO clarification: the author email and `Signed-off-by` trailer email for the documentation audit commits are `gkkwws@mail.ru`; the trailer is added through a GitHub API web operation, not local `git commit -s`.
+- Added a history-transparency clarification: the author email and `Signed-off-by` trailer email match on the documentation audit commits; the address is not repeated in explanatory prose. The trailer is added through a GitHub API web operation, not local `git commit -s`.
 - Documentation only; no production code, tests, configuration, workflows, or application behaviour changed. `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`.
 
 ## 2026-12-24 — Stage 7: controlled local application-adapter smoke test passed
