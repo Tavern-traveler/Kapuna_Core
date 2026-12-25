@@ -1,4 +1,16 @@
 # Статус проекта
+## 2026-12-25 — новая контрольная точка документации и архитектуры
+
+**Текущий проверенный HEAD:** `f1fb6c81541ab4f434e1086483dd232606a56572`, ветка `main`. GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, завершился успешно на точном HEAD. Jobs Node.js 22 на Windows и Ubuntu успешны; шаги тестов и лабораторной проверки token ID 343-case прошли на обеих платформах. Windows memory-storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Агрегированное количество отдельных тест-кейсов не заявляется. Информационная native compatibility-regex диагностика не является production token-ID parity.
+
+Парные ADR жизненного цикла Runtime Host и спецификация Client API v1 теперь дополняют ранее принятые решения о host boundary, Web и Electron. Это design-only документы: Runtime Host, Conversation Service/session registry, Client API server, SSE transport, Web UI и Electron app не реализованы. Целевой порядок остаётся таким: безопасный запуск единого Host → Conversation Service и Client API → локальная Web UI → Electron-клиент через тот же API.
+
+Дерево `docs/Ru` и `docs/En` содержит 164 Markdown-файла: 82 RU и 82 EN, образующие 82 пары по относительным путям. Вместе с 8 корневыми Markdown-файлами проверенное дерево содержит 172 Markdown-файла.
+
+Статусы этапов не переопределяются этой записью: Stage 4 закрыт только в согласованном scope hardening; Stage 5 завершён в согласованном начальном объёме; Stage 7 остаётся открытым; Stage 10 не завершён; Stage 13 продолжается. Закоммиченная конфигурация LLM остаётся выключенной; approval policy и audio template остаются выключенными.
+
+*Эта запись является новой контрольной точкой и не переписывает исторические результаты и старые контрольные точки ниже.*
+
 
 **Контрольная точка документации:** 25.12.2026. Ветка — GitHub `main`. **Последняя проверенная CI-контрольная точка:** `ac4becf23d2e7d762839fc7e4f7fec61a4336c39`, GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749` — success на точном HEAD. Jobs Node.js 22 на Windows и Ubuntu завершились успешно. Доступная сводка не даёт оснований заявлять агрегированное количество отдельных тест-кейсов. Это GitHub-hosted CI, не локальный запуск PowerShell.
 

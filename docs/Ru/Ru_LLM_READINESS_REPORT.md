@@ -1,4 +1,14 @@
 # Отчёт о готовности Kapuna_Core к подключению LLM
+## 2026-12-25 — актуальная контрольная точка CI и архитектуры
+
+**Последняя проверенная CI-контрольная точка:** `f1fb6c81541ab4f434e1086483dd232606a56572`, ветка `main`; GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, завершился успешно на точном HEAD. Jobs Node.js 22 на Windows и Ubuntu успешны; тесты и Lab token-ID parity 343-case прошли на обеих платформах. Windows storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Агрегированное число отдельных тест-кейсов не заявляется. Это GitHub-hosted CI, не локальный запуск PowerShell/Ollama.
+
+Архитектурный пакет теперь включает парные спецификации Runtime Host lifecycle и Client API v1 protocol наряду с ADR host boundary, Web и Electron. Все они остаются design-only. До реализации необходимы безопасный Host discovery/bootstrap, Conversation Service и session registry, browser session/CSRF threat model, численные лимиты, contract tests и security review. Web и Electron остаются клиентами одного runtime; прямой доступ поверхностей к внутренним объектам запрещён.
+
+Stage 7 остаётся открытым; эта запись не добавляет новых результатов ручных испытаний и не переопределяет ранее зафиксированные свидетельства. Stage 10 остаётся незавершённым: реальные STT/TTS, захват микрофона, voice UI и runtime integration не реализованы. `config/llm.json` остаётся `enabled: false`; approval policy и audio template остаются выключенными.
+
+*Исторические результаты и прежние контрольные точки ниже сохранены без переписывания.*
+
 
 ## 2026-12-25 — текущая контрольная точка документации и архитектуры
 

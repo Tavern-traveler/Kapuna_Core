@@ -1,4 +1,16 @@
 # Project Status
+## 2026-12-25 — new documentation and architecture checkpoint
+
+**Current verified HEAD:** `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`. GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, completed successfully on the exact HEAD. The Node.js 22 jobs on Windows and Ubuntu succeeded; the test and 343-case Lab token-ID verification steps passed on both platforms. The Windows memory-storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate individual test-case count is claimed. The informational native compatibility-regex diagnostic is not production token-ID parity.
+
+The paired Runtime Host lifecycle ADR and Client API v1 specification now extend the existing host-boundary, Web, and Electron decisions. These are design-only documents: the Runtime Host, Conversation Service/session registry, Client API server, SSE transport, Web UI, and Electron app are not implemented. The target order remains: secure launch of the single Host → Conversation Service and Client API → local Web UI → Electron client through the same API.
+
+The `docs/Ru` and `docs/En` trees contain 164 Markdown files: 82 Russian and 82 English, forming 82 pairs by relative path. Together with 8 root Markdown files, the inspected tree contains 172 Markdown files.
+
+This entry does not redefine stage status: Stage 4 is closed only within its agreed hardening scope; Stage 5 is complete within its agreed initial scope; Stage 7 remains open; Stage 10 is incomplete; Stage 13 continues. The committed LLM configuration remains disabled; the approval policy and audio template remain disabled.
+
+*This is a new checkpoint; historical results and earlier checkpoints below are preserved.*
+
 
 **Documentation checkpoint:** 2026-12-25. **Branch:** GitHub `main`. **Latest verified CI checkpoint:** `ac4becf23d2e7d762839fc7e4f7fec61a4336c39`, GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749` — success on the exact HEAD. The Node.js 22 jobs on Windows and Ubuntu both succeeded. The available summary does not support a claim about the aggregate number of individual test cases. This is GitHub-hosted CI, not a local PowerShell run.
 

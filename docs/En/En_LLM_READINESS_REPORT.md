@@ -1,4 +1,14 @@
 # Kapuna_Core LLM Readiness Report
+## 2026-12-25 — current CI and architecture checkpoint
+
+**Latest verified CI checkpoint:** `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`; GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, completed successfully on the exact HEAD. The Node.js 22 jobs on Windows and Ubuntu succeeded; tests and the 343-case Lab token-ID parity step passed on both platforms. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate individual test-case count is claimed. This is GitHub-hosted CI, not a local PowerShell/Ollama run.
+
+The architecture package now includes paired Runtime Host lifecycle and Client API v1 protocol specifications alongside the host-boundary, Web, and Electron ADRs. All remain design-only. Before implementation, secure Host discovery/bootstrap, a Conversation Service and session registry, a browser session/CSRF threat model, numeric limits, contract tests, and security review are still required. Web and Electron remain clients of one runtime; direct access by surfaces to internal objects is prohibited.
+
+Stage 7 remains open; this entry adds no new manual-test results and does not redefine previously recorded evidence. Stage 10 remains incomplete: real STT/TTS, microphone capture, voice UI, and runtime integration are not implemented. `config/llm.json` remains `enabled: false`; the approval policy and audio template remain disabled.
+
+*Historical results and earlier checkpoints below are preserved without rewriting.*
+
 
 ## 2026-12-25 — current documentation and architecture checkpoint
 
