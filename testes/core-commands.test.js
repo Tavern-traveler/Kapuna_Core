@@ -503,3 +503,61 @@ test('LLM CLI commands pass the active AbortSignal to their request layers', asy
     assert.strictEqual(dialogueOptions.signal, controller.signal);
     assert.strictEqual(toolOptions.signal, controller.signal);
 });
+
+
+test('Screen command forwards the active AbortSignal to Vision and chat', async () => {
+    const permissions = new PermissionManager();
+    permissions.grant('desktop.capture');
+    const actionRegistry = new ActionRegistry(permissions, {});
+    const commandRegistry = new CommandRegistry(permissions);
+    const controller = new AbortController();
+    let visionOptions = null;
+    let sessionOptions = null;
+
+    const desktopCapture = {
+        async capture() {
+            return {
+                success: true,
+                result: {
+                    image: Buffer.from('image'),
+                    mimeType: 'image/png',
+                    width: 1,
+                    height: 1
+                }
+            };
+        }
+    };
+    const visionService = {
+        async analyze(_request, options) {
+            visionOptions = options;
+            return { success: true, result: { model: 'vision-test', content: 'Описание экрана.' } };
+        }
+    };
+    const conversationSession = {
+        async send(_message, options) {
+            sessionOptions = options;
+            return { success: true, result: { content: 'Ответ.' } };
+        }
+    };
+
+    registerCoreCommands(
+        commandRegistry,
+        permissions,
+        actionRegistry,
+        null,
+        conversationSession,
+        null,
+        null,
+        desktopCapture,
+        visionService
+    );
+
+    const result = await commandRegistry.execute('экран', {
+        arguments: 'посмотреть Что на экране?',
+        signal: controller.signal
+    });
+
+    assert.equal(result.success, true);
+    assert.strictEqual(visionOptions.signal, controller.signal);
+    assert.strictEqual(sessionOptions.signal, controller.signal);
+});

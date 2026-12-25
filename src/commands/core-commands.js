@@ -76,7 +76,7 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
         registry.register(
             'экран',
             'Управляет явным просмотром рабочего стола и передаёт визуальный анализ выбранной LLM. Захват выполняется только по команде пользователя; мышь и клавиатура не управляются.',
-            async ({ arguments: rawArguments = '' }) => {
+            async ({ arguments: rawArguments = '', signal }) => {
                 const input = typeof rawArguments === 'string' ? rawArguments.trim() : '';
                 const [subcommand, ...rest] = input.split(/\s+/);
                 const argument = rest.join(' ').trim();
@@ -130,13 +130,14 @@ function registerCoreCommands(registry, permissions, actionRegistry, approvalCon
                         'Не утверждай, что нажимала кнопки, запускала программы или меняла состояние компьютера.',
                         `Вопрос пользователя: ${question}`
                     ].join('\n')
-                });
+                }, { signal });
                 if (!visual.success) return `Снимок получен, но визуальный анализ не выполнен (${visual.code}): ${visual.message}`;
                 if (!llmConversationSession) {
                     return `Визуальный анализ (${visual.result.model}):\n${visual.result.content}`;
                 }
                 const response = await llmConversationSession.send(question, {
-                    supplementalContext: `Модель визуального анализа: ${visual.result.model}\nРазмер снимка: ${captured.result.width}×${captured.result.height}\nОписание содержимого экрана:\n${visual.result.content}`
+                    supplementalContext: `Модель визуального анализа: ${visual.result.model}\nРазмер снимка: ${captured.result.width}×${captured.result.height}\nОписание содержимого экрана:\n${visual.result.content}`,
+                    signal
                 });
                 if (!response.success) {
                     return `Визуальный анализ выполнен, но основная LLM не смогла обработать его (${response.code}): ${response.message}\n\nОписание экрана:\n${visual.result.content}`;
