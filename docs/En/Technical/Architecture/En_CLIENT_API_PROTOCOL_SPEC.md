@@ -76,8 +76,6 @@ These are not active settings and are not values from config/llm.json. Before im
 - Session idle TTL, conversation idle TTL, and exact cleanup policy remain open. Do not infer them from proposal TTL or Idempotency-Key retention.
 - Message history snapshots require pagination and a finite page size before implementation; unbounded full-history responses are prohibited.
 
-### Contract tests before implementation
-
 ### Host shutdown and active request state
 
 Host shutdown is a separate lifecycle operation, not equivalent to an explicit `POST /requests/{id}/cancel`. It must not be presented as user cancellation and is not consent to a proposal. The Host stops accepting new operations and completes or boundedly waits for active operations within the agreed shutdown deadline. Incomplete operations are never replayed after restart; prior client sessions and conversations become invalid. If a terminal result is available before the Host closes, it reflects the actual result or a safe shutdown error, never a substituted `cancelled` state. After a crash/forced termination, the client performs a new bootstrap and infers no outcome from disconnection alone.

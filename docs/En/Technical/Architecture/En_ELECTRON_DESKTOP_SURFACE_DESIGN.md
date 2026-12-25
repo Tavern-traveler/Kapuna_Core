@@ -58,8 +58,6 @@ The renderer cannot supply a URL, HTTP method, headers, Host address, session cr
 - If Electron main crashes, the Host may remain running; the next launch must discover and attach to it rather than create a new instance.
 - If the Host crashes, the client loses all temporary sessions/conversations; no incomplete actions/proposals are replayed automatically.
 
-### Electron admission tests
-
 **Clarification dated 2026-12-25:** explicit application-and-Host quit initiates process shutdown, not a series of user cancellation commands for every active request. The UI must not label those requests `cancelled` without Host confirmation for the exact request ID. Incomplete operations are not replayed after a new bootstrap; an outcome the Host did not confirm remains unknown, not cancelled or successfully completed.
 
 ### Electron admission tests
