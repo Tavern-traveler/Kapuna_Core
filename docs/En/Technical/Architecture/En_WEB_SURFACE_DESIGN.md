@@ -39,7 +39,7 @@ States come from Client API snapshots/events, not browser animation, local timer
 - History is loaded in bounded pages; the UI never requests an unbounded full transcript.
 - A proposal card shows only the safe Client API projection: action, approved-to-display material arguments, status, and expiry. Hidden fields/arguments are never reconstructed from model text.
 - Approve/reject requires a separate explicit user action and targets the exact proposal ID. After the decision, the UI waits for the Host response and refreshes the snapshot; a repeated click must not cause a second execution.
-- No decision, expiry, page closure, or errors are never interpreted as consent.
+- No decision, expiry, page closure, or error is interpreted as consent.
 
 ### Errors, accessibility, and local data
 
