@@ -1,3 +1,8 @@
+## 2026-12-25 — CI #952 and language-balance correction
+
+- CI #952 for commit `3968d6c0f31174e80daf56ed0818509435bb9b33` failed on Windows and Ubuntu in the same bilingual documentation check: Latin technical terms dominated the new Russian register.
+- Added a substantial Russian-language explanation and a corresponding section to the English version. Decision meaning and candidate values were not changed.
+
 ## 2026-12-25 — CI #951 verification
 
 - GitHub Actions [Tests #951](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51792894381) completed successfully for commit `94ef035243717d77d26591bea947350c915b1b70`.

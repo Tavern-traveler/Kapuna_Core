@@ -1,3 +1,9 @@
+## 2026-12-25 — Decision Register language-balance correction
+
+- CI #952 found the same Russian-language-dominance check failure on Windows and Ubuntu.
+- Added a Russian-language explanation and a matching section to the English version. Candidates, architecture boundaries, and NOT PASSED status are unchanged.
+- Documentation-only correction; source, tests, configuration, and settings were not changed.
+
 ## 2026-12-25 — Runtime Host / Client API v1 Architecture Decision Register
 
 - Added the paired RU/EN Decision Register with BASE, DEC, and TEST groups: architecture baseline, project-owner decisions, and items requiring prototypes/measurements.

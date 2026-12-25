@@ -1,3 +1,12 @@
+## 2026-12-25 — Decision Register language-balance correction
+
+Updated:
+- docs/Ru/Technical/Architecture/Ru_RUNTIME_HOST_ARCHITECTURE_DECISION_REGISTER_V1.md — added a Russian-language explanation of the register's purpose and the distinction between product decisions and technical evidence; the English version was synchronized.
+
+## 2026-12-25 — CI #952 result
+
+CI #952 found the same bilingual documentation-check failure on Windows and Ubuntu: the new Russian register did not pass the Russian-dominance check. The correction is documentation-only.
+
 ## 2026-12-25 — Runtime Host / Client API v1 Architecture Decision Register
 
 Added documents:

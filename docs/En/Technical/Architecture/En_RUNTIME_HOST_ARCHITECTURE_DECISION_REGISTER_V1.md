@@ -6,6 +6,18 @@
 
 **Status: working register; documentation only.** It separates the recorded architecture baseline, project-owner decisions, and questions requiring technical evidence. It does not approve candidate values, change configuration, or authorize implementation.
 
+### Purpose of the register
+
+This document keeps future Host work ordered and verifiable. The architecture already records important boundaries: who owns state, which information may cross to a client, how actions are approved, and what happens after a lost connection or restart. Those rules should be preserved. Other questions remain open and must not be answered by guesswork: how long a login remains valid, when a conversation is cleared, how many concurrent operations are allowed, and how the application behaves under pressure.
+
+The tables distinguish proposals from required evidence. A proposed number is a starting point for discussion, not a default setting. A limit that looks reasonable may be too restrictive for ordinary use or too permissive to protect memory and reliability. The project owner first selects the expected behaviour; technical validation then determines whether the selected option survives realistic conditions. If a test exposes a problem, the value returns for review rather than being changed silently.
+
+User convenience and security guarantees must not be conflated. Extending a login must not accidentally extend a conversation. Losing a connection must not cancel work already accepted. Capacity exhaustion must not bypass approval. An unknown outcome must not be displayed as success. These distinctions affect several parts of the system, so they should be agreed before implementation and then verified on both supported desktop platforms.
+
+The register also separates documentary readiness from demonstrated behaviour. A written design, a scenario table, or a successful general repository check does not prove that a future server can withstand concurrent startup, an abnormal exit, a slow client, or memory exhaustion. Such claims require dedicated tests with recorded conditions and observable results. Until that evidence exists, the relevant item remains open even if the documents are complete.
+
+The current goal is therefore to remove ambiguity and preserve the project's safety boundaries, not to rush into code. The project owner decides expected product behaviour. Technical guarantees are established by prototypes and tests. Only then can implementation admission be reviewed separately; this register does not grant that admission.
+
 ### 1. Status definitions
 
 - **Design baseline — preserve:** recorded in architecture documents; this does not prove implementation.
