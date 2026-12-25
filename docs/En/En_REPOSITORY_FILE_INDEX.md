@@ -1,6 +1,10 @@
 # Repository File Index
 
-## 2026-12-25 — current CI verification
+## 2026-12-25 — current CI verification #935
+
+GitHub Actions [Tests #935](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51783136268), Run ID `51783136268`, successfully verified exact HEAD `678992adf411f556e01ab9549a94275897286aad` on `main`. The Node.js 22 jobs on Windows and Ubuntu succeeded; the test and Lab token-ID parity 343/343 steps passed on both platforms. The Windows memory-storage replacement check passed; Ubuntu skipped the Windows-only check. The Git tree contains 174 Markdown files: 83 RU + 83 EN (all 83 pairs match) and 8 root files. The #925 entry below is retained as a historical snapshot.
+
+## 2026-12-25 — current CI verification (historical #925 snapshot)
 
 GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, completed successfully on exact HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`. The Node.js 22 jobs on Windows and Ubuntu succeeded; the test and 343-case Lab token-ID parity steps passed on both platforms. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate test-case count is claimed. The earlier #924 entry below is retained as a historical checkpoint.
 
@@ -53,6 +57,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - [UI-agnostic runtime ADR](./Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) — separates the runtime from user-facing surfaces.
 - [Client API / host boundary ADR](./Technical/Architecture/En_CLIENT_API_HOST_BOUNDARY_DESIGN.md) — bounded client access to the runtime.
 - [Client API v1 protocol](./Technical/Architecture/En_CLIENT_API_PROTOCOL_SPEC.md) — target HTTP/JSON routes, SSE events, and request/proposal lifecycle; design only.
+- [Client Surface Interaction Contract](./Technical/Architecture/En_CLIENT_SURFACE_INTERACTION_CONTRACT.md) — shared Host and client-surface states and interaction rules; design only.
 - [Runtime Host lifecycle ADR](./Technical/Architecture/En_RUNTIME_HOST_LIFECYCLE_DESIGN.md) — one host process, startup, readiness, and shutdown; design only.
 - [Local web surface](./Technical/Architecture/En_WEB_SURFACE_DESIGN.md) — future browser UI with same-device loopback.
 - [Electron desktop surface](./Technical/Architecture/En_ELECTRON_DESKTOP_SURFACE_DESIGN.md) — Electron selected over Tauri; design only.

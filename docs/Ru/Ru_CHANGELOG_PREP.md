@@ -1,3 +1,12 @@
+## 2026-12-25 — общий контракт взаимодействия Client Surface и CI #935
+
+- Добавлен парный design-only документ `CLIENT_SURFACE_INTERACTION_CONTRACT` (RU/EN), определяющий общие состояния Host, conversation, request и proposal, отправку и идемпотентность, отмену, approve/reject, reconnect, временную историю и требования доступности для CLI/TUI и будущих Web/Electron поверхностей.
+- Контракт не является реализацией: Host, Client API server, Web UI, Electron app, IPC и новые клиентские адаптеры не добавлены. CLI/TUI остаётся текущей поверхностью; Web и Electron — design-only; Discord и Voice остаются вне v1.
+- Взаимные ссылки добавлены в парные UI-agnostic runtime, Web Surface и Electron Desktop ADR. Всего в этом пакете изменено 8 Markdown-файлов: два новых документа и шесть существующих RU/EN ADR.
+- GitHub Actions [Tests #935](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51783136268), Run ID `51783136268`, проверил точный HEAD `678992adf411f556e01ab9549a94275897286aad` ветки `main` — **success**. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; шаги тестов и Lab token-ID parity **343/343** прошли на обеих платформах. Windows memory-storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Агрегированное количество отдельных тест-кейсов не заявляется.
+- Повторная проверка Git tree на этом HEAD: **174 Markdown-файла** — 83 RU + 83 EN в парных каталогах (все 83 пары совпадают по пути и имени) и 8 корневых файлов.
+- Изменения этого пакета — только документация. Исходники, тесты, конфигурация, скрипты и workflows не менялись; безопасные настройки LLM, approval policy и audio template не изменялись. Stage 7 остаётся отдельным открытым этапом; этот ADR не закрывает его и не объявляет готовность клиентских поверхностей.
+
 ## 2026-12-25 — расширена архитектурная спецификация Runtime Host и Client API v1
 
 ## 2026-12-25 — поправка числа Markdown-файлов

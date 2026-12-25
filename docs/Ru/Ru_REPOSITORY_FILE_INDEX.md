@@ -1,6 +1,10 @@
 # Индекс файлов репозитория
 
-## 2026-12-25 — актуальная проверка CI
+## 2026-12-25 — актуальная проверка CI #935
+
+GitHub Actions [Tests #935](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51783136268), Run ID `51783136268`, успешно проверил точный HEAD `678992adf411f556e01ab9549a94275897286aad` на ветке `main`. Jobs Node.js 22 на Windows и Ubuntu успешны; шаги тестов и Lab token-ID parity 343/343 прошли на обеих платформах. Windows memory-storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. В Git tree — 174 Markdown-файла: 83 RU + 83 EN (все 83 пары совпадают) и 8 корневых файлов. Предыдущая запись #925 ниже сохранена как исторический снимок.
+
+## 2026-12-25 — актуальная проверка CI (исторический снимок #925)
 
 GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, завершился успешно на точном HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` ветки `main`. Jobs Node.js 22 на Windows и Ubuntu успешны; шаги тестов и Lab token-ID parity 343-case прошли на обеих платформах. Windows storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Агрегированное количество тест-кейсов не заявляется. Предыдущая запись #924 ниже сохраняется как историческая контрольная точка.
 
@@ -55,6 +59,7 @@ GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - [UI-agnostic runtime ADR](./Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md) — отделение runtime от пользовательских поверхностей.
 - [Client API / host boundary ADR](./Technical/Architecture/Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md) — ограниченная граница доступа клиентов к runtime.
 - [Client API v1 protocol](./Technical/Architecture/Ru_CLIENT_API_PROTOCOL_SPEC.md) — целевые HTTP/JSON routes, SSE events, request/proposal lifecycle; design-only.
+- [Client Surface Interaction Contract](./Technical/Architecture/Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md) — общие состояния и правила взаимодействия Host и клиентских поверхностей; design-only.
 - [Runtime Host lifecycle ADR](./Technical/Architecture/Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md) — единый host process, запуск, readiness и shutdown; design-only.
 - [Локальная web-поверхность](./Technical/Architecture/Ru_WEB_SURFACE_DESIGN.md) — будущая browser UI с same-device loopback.
 - [Desktop-поверхность Electron](./Technical/Architecture/Ru_ELECTRON_DESKTOP_SURFACE_DESIGN.md) — выбор Electron вместо Tauri; только проектирование.

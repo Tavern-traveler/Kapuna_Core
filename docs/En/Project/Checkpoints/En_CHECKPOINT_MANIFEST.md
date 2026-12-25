@@ -1,3 +1,11 @@
+## 2026-12-25 — Client Surface Interaction Contract: CI #935 checkpoint
+
+- Architecture documentation commit: `678992adf411f556e01ab9549a94275897286aad` on `main`; DCO trailer is present. Added the paired `Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md` / `En_CLIENT_SURFACE_INTERACTION_CONTRACT.md`; updated six existing RU/EN ADR files with cross-links. 8 Markdown files in total.
+- The contract defines shared Host, conversation, request, and proposal lifecycles; submission, idempotency, cancellation, and approve/reject semantics; reconnect behaviour; temporary history; accessibility; and CLI/TUI, Web, and Electron boundaries. This is design-only, not an implementation.
+- GitHub Actions [Tests #935](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51783136268), Run ID `51783136268`, successfully verified exact HEAD `678992adf411f556e01ab9549a94275897286aad`. Both Node.js 22 jobs on Windows and Ubuntu completed successfully; test steps and Lab token-ID parity 343/343 passed on both platforms. The Windows memory-storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate individual test-case count is claimed.
+- Git tree: 174 Markdown files — 83 RU + 83 EN, all 83 pairs matching by relative path and filename; plus 8 root Markdown files.
+- Documentation-only changes: no `src/**`, `testes/**`, `config/**`, scripts, or workflows changed. Existing safe defaults were preserved. Stage 7 remains open; Web/Electron and Host/API are not implemented.
+
 ## 2026-12-25 — Runtime Host and Client API v1 architecture documentation expansion
 
 ## 2026-12-25 — Markdown inventory correction

@@ -1,3 +1,12 @@
+## 2026-12-25 — shared Client Surface interaction contract and CI #935
+
+- Added the paired design-only `CLIENT_SURFACE_INTERACTION_CONTRACT` document (RU/EN), defining shared Host, conversation, request, and proposal states; submission and idempotency; cancellation; approve/reject; reconnect; temporary history; and accessibility requirements for CLI/TUI and future Web/Electron surfaces.
+- This contract is not an implementation: no Host, Client API server, Web UI, Electron app, IPC, or new client adapters were added. CLI/TUI remains the current surface; Web and Electron remain design-only; Discord and Voice remain outside v1.
+- Cross-links were added to the paired UI-agnostic runtime, Web Surface, and Electron Desktop ADRs. This package changed 8 Markdown files in total: two new documents and six existing RU/EN ADR files.
+- GitHub Actions [Tests #935](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51783136268), Run ID `51783136268`, verified exact HEAD `678992adf411f556e01ab9549a94275897286aad` on `main` — **success**. The Node.js 22 jobs on Windows and Ubuntu succeeded; the test and Lab token-ID parity **343/343** steps passed on both platforms. The Windows memory-storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate individual test-case count is claimed.
+- A repeat Git-tree check at this HEAD found **174 Markdown files**: 83 RU + 83 EN in paired directories (all 83 pairs match by path and filename), plus 8 root files.
+- This package changes documentation only. Source, tests, configuration, scripts, and workflows were not changed; safe LLM, approval-policy, and audio-template settings were not changed. Stage 7 remains a separate open stage; this ADR does not close it or declare client surfaces ready.
+
 ## 2026-12-25 — Runtime Host and Client API v1 architecture specification expanded
 
 ## 2026-12-25 — Markdown file count correction

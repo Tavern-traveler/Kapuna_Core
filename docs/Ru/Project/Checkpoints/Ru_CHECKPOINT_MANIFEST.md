@@ -1,3 +1,11 @@
+## 2026-12-25 — Client Surface Interaction Contract: контрольная точка CI #935
+
+- Коммит архитектурной документации: `678992adf411f556e01ab9549a94275897286aad` на `main`; DCO trailer присутствует. Добавлен новый парный документ `Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md` / `En_CLIENT_SURFACE_INTERACTION_CONTRACT.md`; обновлены шесть существующих RU/EN ADR для взаимных ссылок. Всего — 8 Markdown-файлов.
+- Контракт фиксирует общий жизненный цикл Host, conversation, request и proposal; семантику отправки, идемпотентности, отмены и решений approve/reject; поведение при reconnect; временную историю; доступность и границы CLI/TUI, Web и Electron. Это design-only, не реализация.
+- GitHub Actions [Tests #935](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51783136268), Run ID `51783136268`, успешно проверил точный HEAD `678992adf411f556e01ab9549a94275897286aad`. Оба job — Node.js 22 на Windows и Ubuntu — завершились успешно; тестовые шаги и Lab token-ID parity 343/343 прошли на обеих платформах. Windows memory-storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Агрегированное число отдельных тест-кейсов не заявляется.
+- Git tree: 174 Markdown-файла — 83 RU + 83 EN, все 83 пары совпадают по относительному пути и имени; дополнительно 8 корневых Markdown-файлов.
+- Изменения только документационные: `src/**`, `testes/**`, `config/**`, scripts и workflows не изменялись. Существующие безопасные defaults сохранены. Stage 7 остаётся открытым; Web/Electron и Host/API не реализованы.
+
 ## 2026-12-25 — Runtime Host и Client API v1: расширение архитектурной документации
 
 ## 2026-12-25 — поправка инвентаризации Markdown
