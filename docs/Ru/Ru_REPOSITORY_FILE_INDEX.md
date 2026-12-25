@@ -1,3 +1,13 @@
+## 2026-12-25 — реестр архитектурных решений Runtime Host / Client API v1
+
+Добавлены документы:
+- docs/Ru/Technical/Architecture/Ru_RUNTIME_HOST_ARCHITECTURE_DECISION_REGISTER_V1.md — реестр DEC-01—DEC-15 и TEST-01—TEST-10: база дизайна, вопросы владельца проекта и технические доказательства.
+- docs/En/Technical/Architecture/En_RUNTIME_HOST_ARCHITECTURE_DECISION_REGISTER_V1.md — английская версия.
+
+## 2026-12-25 — контрольная точка CI #951
+
+GitHub Actions [Tests #951](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51792894381) успешно проверил коммит `94ef035243717d77d26591bea947350c915b1b70` на Windows и Ubuntu. Проверка не исполняла LCK/LIF/CAP сценарии.
+
 ## 2026-12-25 — план испытаний ёмкости, backpressure и rate limits Runtime Host v1
 
 Добавлены документы:

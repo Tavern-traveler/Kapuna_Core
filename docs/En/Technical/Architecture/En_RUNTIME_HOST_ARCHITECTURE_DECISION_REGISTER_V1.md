@@ -1,0 +1,105 @@
+# Runtime Host / Client API v1 Architecture Decision Register
+
+[Русская версия](../../../Ru/Technical/Architecture/Ru_RUNTIME_HOST_ARCHITECTURE_DECISION_REGISTER_V1.md)
+
+## 2026-12-25 — Decision Register v1
+
+**Status: working register; documentation only.** It separates the recorded architecture baseline, project-owner decisions, and questions requiring technical evidence. It does not approve candidate values, change configuration, or authorize implementation.
+
+### 1. Status definitions
+
+- **Design baseline — preserve:** recorded in architecture documents; this does not prove implementation.
+- **Project-owner decision required:** a product policy or numeric value needs explicit selection.
+- **Prototype/test required:** measurements and Windows/Ubuntu validation are necessary.
+- **Mixed status:** select the policy first, then demonstrate that it works.
+
+No candidate from Resource Limits Proposal v1.1 becomes accepted merely by appearing here.
+
+### 2. Recorded baseline — do not reopen without a separate ADR
+
+| ID | Area | Recorded position | Boundary |
+|---|---|---|---|
+| BASE-01 | Runtime ownership | One Host per user profile | Web/Electron attach to it; no second runtime |
+| BASE-02 | Network | Loopback only; baseline bind 127.0.0.1, OS-assigned port | LAN/WAN and external-interface fallback prohibited |
+| BASE-03 | Trust | Host owns internal objects; clients receive allowlisted DTOs | Renderer/browser/model receive no credentials, permissions, or direct registry access |
+| BASE-04 | Approval | One Host-owned approval gate and exact proposal ID | Error, timeout, disconnect, expiry, or no response is not consent |
+| BASE-05 | Request | One active request per conversation | Disconnect/SSE loss/window close is not cancellation; cancel is separate by request ID |
+| BASE-06 | Restart | Sessions/conversations belong to one Host instance | Invalidated after restart; automatic replay prohibited |
+| BASE-07 | Desktop | Electron selected; main owns spawn/attach, renderer isolated | Do not reopen Electron/Tauri comparison; packaging remains a separate decision |
+| BASE-08 | Audio | Microphone is not activated at launch | Always-on, wake-word, background recording excluded from v1 |
+
+### 3. Project-owner decisions
+
+Options below come from existing documents. This is not a vote and does not automatically accept recommendations.
+
+| ID | Question | Candidate / recommendation | What must be recorded |
+|---|---|---|---|
+| DEC-01 | Session TTL | 30 min idle / 12 h absolute | Approve or replace values; define idle-renewing actions |
+| DEC-02 | Conversation TTL | 60 min idle / 24 h absolute | Approve or replace values; define ownership after re-bootstrap |
+| DEC-03 | Count caps | 8 sessions, 64 conversations, 4 Host-wide active requests, 32 proposals, 16 SSE streams | Approve initial caps or a measurable range |
+| DEC-04 | Rate limit | Token bucket for bursts; 10 messages/min and 60 reads/min per session | Approve algorithm, burst/window, Host-wide and health/status budgets |
+| DEC-05 | HTTP/JSON | 64 KiB body, 16 KiB UTF-8 text, 16 KiB headers, 4 KiB URL, depth 16 | Approve boundaries, unknown-field and content-type policy |
+| DEC-06 | Pagination | Up to 50 messages and 256 KiB/page | Approve max page size, cursor semantics, retention |
+| DEC-07 | Idempotency | 16–128 ASCII chars, 10 min retention | Approve key scope, payload equality, record cap, restart semantics |
+| DEC-08 | Proposal capacity | 8 per conversation / 32 Host-wide | Approve caps; overflow remains fail-closed |
+| DEC-09 | Shutdown | 15 s total with proposed stage allocation | Approve deadline and expiry consequences |
+| DEC-10 | Error contract | 409 / 413 / 429 / 503 and SESSION_EXPIRED proposed | Approve code catalogue, HTTP mapping, safe DTOs |
+| DEC-11 | Retry-After | For 429 when recovery time is known | Approve format and client behaviour when timing is unknown |
+| DEC-12 | IPv6 | ::1 as a separate option after validation | Decide whether IPv6 is in v1; no default dual-stack |
+| DEC-13 | Web launch | Launch Host separately and connect browser | Approve launch, discovery, reconnect UX |
+| DEC-14 | Electron lifecycle | Main spawn-or-attach; orphan-Host behaviour open | Approve window close, renderer crash, quit, update behaviour |
+| DEC-15 | Ownership | Multiple local clients may connect to Host | Decide same-profile conversation sharing and bootstrap access |
+
+All DEC-01—DEC-09 values remain candidates from Resource Limits Proposal v1.1. Accepting a policy does not prove selected values safe under load.
+
+### 4. Items requiring prototypes or measurements
+
+| ID | Area | What must be demonstrated | Plan |
+|---|---|---|---|
+| TEST-01 | Single-instance lock | Exclusive ownership, crash release, PID reuse, atomic recovery, ACL, symlink/reparse safety, packaged launch | LCK-01—LCK-18 |
+| TEST-02 | Runtime directory/descriptor | Private per-user permissions, atomic publish, instance identity, owner-only cleanup | LCK + threat model |
+| TEST-03 | TTL and clocks | Monotonic measurement, expiry races, cleanup, independent idle/absolute deadlines | LIF-01—LIF-20 |
+| TEST-04 | Resource accounting | Actual UTF-8/JSON/DTO/history/replay sizes and count + byte caps | CAP-01—CAP-25 |
+| TEST-05 | Fairness/concurrency | No starvation, per-session/Host-wide caps, bounded admission | CAP-01—CAP-25 |
+| TEST-06 | Rate limiting | Concurrent bursts, multiple clients, bounded counters, health/status availability | CAP-01—CAP-25 |
+| TEST-07 | SSE replay/snapshot | Lost cursor, byte/event overflow, slow client, reset, no gaps/duplicates | CAP-01—CAP-25 |
+| TEST-08 | History pagination | Stable cursor during concurrent append, foreign/stale cursor, bounded response | CAP-01—CAP-25 |
+| TEST-09 | Shutdown | Stuck provider/action, flush, lock release, one deadline, truthful unclean exit | CAP + LIF |
+| TEST-10 | Packaging | Lock, permissions, runtime assets, packaged launch on Windows/Ubuntu | LCK-16 + platform matrix |
+
+Documentation CI does not close TEST-*. Closure requires results from the corresponding scenarios, commit/build identity, platform, conditions, and observable PASS criteria.
+
+### 5. Closure sequence
+
+1. The project owner accepts or changes TTLs, caps, rate-limit policy, error contract, and shutdown deadline.
+2. Lock, resource-accounting, fairness, replay, and shutdown prototypes demonstrate feasibility.
+3. Complete pagination/cursor, DTO/error schema, idempotency scope, expiry, and ownership contracts.
+4. Repeat checks on Windows and Ubuntu, then packaged Electron for applicable scenarios.
+5. Update the Implementation Gate with explicit decisions and evidence links; only then may a separate admission review occur.
+
+If a prototype disproves a candidate, return it to the project owner. A test does not authorize independently weakening a security policy.
+
+### 6. Evidence and current status
+
+| Source | Establishes | Does not establish |
+|---|---|---|
+| Architecture Decision Review v1 | Baseline and open questions | Does not accept candidates |
+| Resource Limits Proposal v1.1 | Proposed values and bounded-resource model | Is not accepted configuration |
+| Lock Recovery Test Plan | 18 future LCK scenarios | Does not select a lock or report executed tests |
+| Session/Conversation Lifecycle Test Plan | 20 future LIF scenarios | Does not approve TTLs or prove implementation |
+| Capacity/Backpressure Test Plan | 25 future CAP scenarios | Is not a load-test result |
+| CI #951 | Repository checks passed on Windows/Ubuntu for commit 94ef035243717d77d26591bea947350c915b1b70 | Does not execute LCK/LIF/CAP or validate Runtime Host |
+| Implementation Gate v1 | Admission criteria and blockers | Remains NOT PASSED |
+
+**Outcome as of 2026-12-25:** the baseline is recorded; DEC-* await explicit selection; TEST-* await prototypes and evidence. The Implementation Gate remains **NOT PASSED**. Runtime Host, Client API, Web, and Electron integration are not claimed to be implemented. Stage 7 remains open. No implementation starts without separate explicit authorization.
+
+### 7. Related documents
+
+- [Architecture Decision Review](./En_ARCHITECTURE_DECISION_REVIEW_HOST_CLIENT_V1.md)
+- [Implementation Gate](./En_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md)
+- [Resource Limits Proposal v1.1](./En_HOST_CLIENT_RESOURCE_LIMITS_PROPOSAL_V1_1.md)
+- [Lock Recovery Test Plan](./En_HOST_LOCK_RECOVERY_TEST_PLAN_V1.md)
+- [Session/Conversation Lifecycle Test Plan](./En_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md)
+- [Capacity/Backpressure Test Plan](./En_HOST_CAPACITY_BACKPRESSURE_TEST_PLAN_V1.md)
+- [Runtime Host Threat Model](../Security/En_RUNTIME_HOST_CLIENT_API_THREAT_MODEL_V1.md)
+- [Electron Desktop Surface Design](./En_ELECTRON_DESKTOP_SURFACE_DESIGN.md)

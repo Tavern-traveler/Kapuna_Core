@@ -1,3 +1,14 @@
+## 2026-12-25 — Runtime Host / Client API v1 Architecture Decision Register
+
+- Added the paired RU/EN Decision Register with BASE, DEC, and TEST groups: architecture baseline, project-owner decisions, and items requiring prototypes/measurements.
+- TTLs, caps, rate limits, and shutdown budget remain candidates; this documentation update did not execute technical scenarios.
+- Implementation Gate remains NOT PASSED; Stage 7 remains open. Historical entries are preserved.
+
+## 2026-12-25 — CI #951 result
+
+- CI #951 successfully verified commit `94ef035243717d77d26591bea947350c915b1b70` on Windows and Ubuntu.
+- This run applies to the capacity/backpressure test-plan commit and does not execute LCK/LIF/CAP scenarios.
+
 ## 2026-12-25 — Runtime Host capacity, backpressure, and rate-limit test plan v1
 
 - Added a paired RU/EN plan with 25 CAP scenarios for concurrency, fairness, count/byte limits, HTTP/JSON, rate limiting, backpressure, recovery, and shutdown.

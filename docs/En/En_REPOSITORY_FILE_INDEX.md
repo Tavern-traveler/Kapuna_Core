@@ -1,3 +1,13 @@
+## 2026-12-25 — Runtime Host / Client API v1 Architecture Decision Register
+
+Added documents:
+- docs/Ru/Technical/Architecture/Ru_RUNTIME_HOST_ARCHITECTURE_DECISION_REGISTER_V1.md — register DEC-01—DEC-15 and TEST-01—TEST-10, separating baseline, project-owner questions, and technical evidence.
+- docs/En/Technical/Architecture/En_RUNTIME_HOST_ARCHITECTURE_DECISION_REGISTER_V1.md — English counterpart.
+
+## 2026-12-25 — CI #951 verification checkpoint
+
+GitHub Actions [Tests #951](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51792894381) successfully verified commit `94ef035243717d77d26591bea947350c915b1b70` on Windows and Ubuntu. The run did not execute LCK/LIF/CAP scenarios.
+
 ## 2026-12-25 — Runtime Host capacity, backpressure, and rate-limit test plan v1
 
 Added documents:

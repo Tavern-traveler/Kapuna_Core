@@ -1,3 +1,14 @@
+## 2026-12-25 — реестр архитектурных решений Runtime Host / Client API v1
+
+- Добавлен парный RU/EN Decision Register с группами BASE, DEC и TEST: архитектурная база, решения владельца проекта и пункты, требующие прототипов/измерений.
+- TTL, caps, rate limits и shutdown budget остаются кандидатами; технические сценарии этим документационным изменением не выполнялись.
+- Implementation Gate остаётся NOT PASSED; Stage 7 открыт. Исторические записи сохранены.
+
+## 2026-12-25 — результат CI #951
+
+- CI #951 успешно проверил commit `94ef035243717d77d26591bea947350c915b1b70` на Windows и Ubuntu.
+- Проверка относится к capacity/backpressure test-plan commit и не исполняет LCK/LIF/CAP сценарии.
+
 ## 2026-12-25 — план испытаний ёмкости, backpressure и rate limits Runtime Host v1
 
 - Добавлен парный RU/EN план из 25 CAP-сценариев для concurrency, fairness, ограничений count/bytes, HTTP/JSON, rate limiting, backpressure, recovery и shutdown.

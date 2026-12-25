@@ -1,3 +1,13 @@
+## 2026-12-25 — CI #951 verification
+
+- GitHub Actions [Tests #951](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51792894381) completed successfully for commit `94ef035243717d77d26591bea947350c915b1b70`.
+- Both Node.js 22 jobs passed on Windows and Ubuntu. This verifies repository checks for the capacity/backpressure test-plan commit; it does not execute LCK, LIF, or CAP scenarios.
+
+## 2026-12-25 — Runtime Host / Client API v1 Architecture Decision Register
+
+- Added the paired RU/EN Decision Register, separating the baseline, project-owner decisions, and items requiring prototypes/measurements.
+- Numbered DEC-01—DEC-15 and TEST-01—TEST-10. Numeric parameters remain candidates; the Implementation Gate remains NOT PASSED and implementation is not authorized.
+
 ## 2026-12-25 — CI #950 verification
 
 - GitHub Actions [Tests #950](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51791856245), Run ID `51791856245`, completed successfully for commit `a56b7f2776dc0eb3f37c68a36bcaf869220cd105`.
