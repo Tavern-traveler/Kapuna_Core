@@ -138,6 +138,11 @@ If the connection is lost or the Host stops before publishing a terminal result,
 | LIF-18 | System-clock jump | A wall-clock change does not unexpectedly extend or terminate a TTL |
 | LIF-19 | Cleanup and isolation | Cleanup is owner-scoped and does not affect foreign profiles or new Host instances |
 | LIF-20 | Platform verification | Every applicable invariant is verified separately on Windows and Ubuntu |
+| LIF-21 | Explicit session idle-renewal actions | Only an accepted message/command, proposal approval, or proposal rejection renews idle; all other events do not |
+| LIF-22 | Pending proposals at parent expiry/revocation | A proposal is immediately invalidated when its session or conversation expires/is revoked and cannot execute |
+| LIF-23 | In-flight result after expiry | The request is not cancelled; its result is not delivered to the user and a minimal discard audit event is recorded |
+| LIF-24 | Race between 60-second proposal TTL and parent TTL | Execution is allowed only before the earliest deadline; expiry of either parent blocks execution |
+| LIF-25 | Full TTL and re-bootstrap lifecycle | Session and conversation independently run create → idle → permitted extension → idle without activity → expiry → re-bootstrap; repeat on Windows and Ubuntu |
 
 Tests must use separate temporary profiles and controlled clocks. Cleanup tests must never run against real user memory. Record the exact commit, OS, runtime version, parameters, outcome, and safely redacted logs for every scenario.
 
