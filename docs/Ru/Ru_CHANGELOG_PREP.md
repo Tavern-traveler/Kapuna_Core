@@ -1,5 +1,13 @@
 ## 2026-12-25 — ADR локальной web-поверхности (loopback only)
 
+## 2026-12-25 — ADR настольной поверхности Electron
+
+- Добавлен парный RU/EN ADR выбора Electron вместо Tauri для первой desktop-поверхности. Зафиксированы причины выбора: поставляемая Chromium-среда и более предсказуемая основа для будущих Web Speech API / `getUserMedia`; Tauri остаётся более лёгкой альтернативой и может быть пересмотрен отдельным ADR.
+- Electron определён только как клиентская оболочка существующего runtime. В целевой архитектуре он использует ограниченный Client API и тот же approval gate; отдельный runtime или механизм подтверждения запрещён.
+- Записаны будущие требования к явному микрофонному действию без always-on, раздельным локальным STT/TTS, голосовому подтверждению, IPC и безопасности renderer: `contextIsolation`, sandbox, `nodeIntegration: false`, узкий preload bridge, валидация и лимиты.
+- Roadmap и RU/EN entry-point inventory обновлены. Electron app, renderer, preload, IPC, Client API integration, voice UI, STT/TTS, OS authentication и vault не реализованы. Stage 10 остаётся незавершённым; этот ADR не закрывает Stage 4/5/7.
+- Документационная работа: production code, tests, configuration, scripts и workflows не менялись. `config/llm.json` остаётся выключенным; approval policy и audio template остаются выключенными.
+
 - Добавлен парный ADR локальной web-поверхности как первой общей browser UI для PC и Android. Она использует только ограниченный Client API и работает через `127.0.0.1` на том же устройстве, где работает runtime; PC loopback не открывает сетевой доступ отдельному Android-устройству.
 - Зафиксировано использование того же approval gate, что у CLI/TUI: web показывает безопасную проекцию pending proposals и передаёт явный approve/reject по точному proposal ID. Actor остаётся структурной меткой, не аутентификацией.
 - Read-only действия из закрытого allowlist могут выполняться без per-action confirmation только по заранее установленной человеком host policy; web показывает policy-approved notice/audit marker. Write, delete и внешние/side-effecting действия всегда требуют явного подтверждения.

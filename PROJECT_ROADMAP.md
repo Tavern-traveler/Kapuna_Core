@@ -111,6 +111,7 @@ Deferred until the corresponding future components or scenarios exist:
 - **Plugin/service authentication:** deferred until plugin or service entry points exist. Each future entry point must receive a separate authentication/authorization review before access is added or expanded.
 - **Bounded Client API / host boundary:** the paired design ADR is recorded; the API server and surface adapters are not implemented. The first target is loopback-only HTTP. Remote/multi-user exposure remains deferred until OS-level authentication, a secret vault, TLS, and rate limiting are implemented and reviewed.
 - **Local web surface:** the paired web-surface ADR is recorded as the first shared browser UI target for PC and Android. The web server/UI and Android local host are not implemented. Browser access is same-device loopback only; a PC loopback service is not reachable from a separate Android device. Browser origin/CSRF/session protections require a separate implementation specification and review.
+- **Electron desktop surface:** the paired Electron ADR selects Electron over Tauri for the first desktop client because its bundled Chromium provides a more predictable foundation for future Web Speech API / `getUserMedia` audio work. Electron remains a client of the bounded Client API, not a second runtime. The app, renderer, preload, IPC, audio controls, STT/TTS, OS authentication, and vault are not implemented.
 
 Continue bypass testing whenever a new entry point or trust boundary is introduced. Keep the committed real-LLM configuration disabled. Stage 4 hardening is completed in the agreed scope only; the future-component items above are not implemented and are not included in this closure.
 
@@ -315,6 +316,8 @@ Kapuna_Core задуман как доброжелательный, модуль
 - **Secret vault:** отложен до появления в системе credentials/secrets удалённого провайдера; он обязателен до реального использования такого провайдера.
 - **Аутентификация plugin/service:** отложена до появления точек входа plugin или service. До добавления или расширения доступа для каждой будущей точки входа потребуется отдельная проверка аутентификации и авторизации.
 - **Ограниченный Client API и граница host:** парный ADR записан; сервер API и адаптеры поверхностей не реализованы. Первый целевой вариант — HTTP только на loopback. Remote/multi-user доступ отложен до реализации и отдельной проверки OS-level authentication, secret vault, TLS и rate limiting.
+- **Локальная web-поверхность:** парный ADR фиксирует первую общую browser UI для PC и Android; сервер/UI и Android local host не реализованы. Доступ — только same-device loopback; браузер отдельного Android-устройства не подключается к PC loopback-службе.
+- **Настольная поверхность Electron:** парный ADR выбирает Electron вместо Tauri для первого desktop-клиента из-за более предсказуемой основы Chromium для будущих Web Speech API / `getUserMedia`. Electron остаётся клиентом ограниченного Client API, а не вторым runtime. Приложение, renderer, preload, IPC, аудиоконтролы и STT/TTS не реализованы.
 
 Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия. Закоммиченная конфигурация реальной LLM должна оставаться выключенной. Hardening Stage 4 завершён только в согласованном объёме; перечисленные выше вопросы будущих компонентов не реализованы и в это закрытие не входят.
 
