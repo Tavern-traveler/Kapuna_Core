@@ -49,7 +49,7 @@ Both enabled flags are required. Do not copy the enabled profile to `config/llm.
 Example for GitPublish:
 
 ```powershell
-$repoRoot = "E:\Mukku_AI\Kapuna_Core_GitPublish"
+$repoRoot = (Get-Location).Path  # Run from the local repository root
 Set-Location $repoRoot
 
 node --version

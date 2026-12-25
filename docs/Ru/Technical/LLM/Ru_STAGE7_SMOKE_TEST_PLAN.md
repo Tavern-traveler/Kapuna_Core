@@ -49,7 +49,7 @@ Ollama adapter принимает только loopback HTTP и вызывает
 Пример для GitPublish:
 
 ```powershell
-$repoRoot = "E:\Mukku_AI\Kapuna_Core_GitPublish"
+$repoRoot = (Get-Location).Path  # Запускать из корня локального репозитория
 Set-Location $repoRoot
 
 node --version

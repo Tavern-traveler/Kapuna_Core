@@ -171,7 +171,7 @@ The full repository suite was rerun after the diagnostic-only change: **649 pass
 ## Extended calibration results — user Windows run
 
 **Run date / Дата запуска:** 2026-12-21  
-**Runtime / Среда:** Windows PowerShell; repository root `E:\Mukku_AI\Kapuna_Core_GitUpload\repo_canonical_3`; local Ollama endpoint `http://127.0.0.1:11434/api/chat`; model `ministral-3:3b`; Mistral Common `1.12.0`. The user reports Ollama `0.32.6` for this calibration series.  
+**Runtime / Среда:** Windows PowerShell; local repository root; local Ollama endpoint `http://127.0.0.1:11434/api/chat`; model `ministral-3:3b`; Mistral Common `1.12.0`. The user reports Ollama `0.32.6` for this calibration series.  
 **Request options / Параметры запроса:** `num_predict=1`, `temperature=0`; `num_ctx` was not changed. Tekken asset SHA-256 matches the pinned value above.
 
 The user reran the extended five-case diagnostic on Windows and supplied the complete output. The observed counts are:

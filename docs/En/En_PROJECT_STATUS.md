@@ -1,19 +1,23 @@
 # Project Status
 
-**Checkpoint:** 2026-12-24
+**Checkpoint:** 2026-12-25
 
-**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Latest main documentation HEAD at audit start:** `db37627b062355166789b98175a858a3f5ad3f38`. **Exact-head CI:** [Tests #897](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51633826107), Run ID `51633826107` — success; Windows **757/757**, Ubuntu **757/757**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, distinct from a local PowerShell run. The Stage 5 code/test checkpoint remains `23f0efd6ad98a23fe22d4696c088014224a34fdc`, verified by Tests #894.
+**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Verified main HEAD:** `e129782db98abce384f6a9ac1a80866be1cc43ae`. **Exact-head CI:** [Tests #903](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51642195004), Run ID `51642195004` — success; Windows **767/767**, Ubuntu **767/767**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, distinct from a local PowerShell run.
 
 **Stage 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented.
 
-**Other open gates:** the Tokenizer Lab has 343/343 exact token-ID parity on the tested corpus, including the separately user-run comparison against the active Ollama runner; production prompt counting still has unresolved +2/+7 deltas on long/multiline fixtures. The lab result does not close production prompt-counter calibration. Real LLM activation remains deferred; `config/llm.json` remains `enabled: false`.
+**Other open gates:** the Tokenizer Lab has 343/343 exact token-ID parity on the tested corpus, including the separately user-run comparison against the active Ollama runner. Production prompt counts match Ollama on four fixed fixtures (29/25/204/113); universal prompt parity is not claimed, and production token-ID parity is not claimed. Real LLM activation remains deferred; `config/llm.json` remains `enabled: false`.
 
+
+## Stage 7 — local smoke test passed; full stage remains open
+
+The controlled local smoke test through the CLI/application adapter passed with Ollama 0.32.6 and `ministral-3:3b`: startup, plain dialogue, read-only `memory.recall` with explicit approval, proposal rejection, and timeout recovery were exercised. This is a bounded local smoke test, not a benchmark or proof of full integration. Stage 7 remains open: a remote provider and GUI confirmation were not tested; in-flight cancellation through AbortSignal and provider-side HTTP cancellation are unproven; the complete write-proposal lifecycle with a real provider remains unverified. Lab token-ID parity `343/343` is a separate result; production token-ID parity and universal prompt parity are not claimed. `config/llm.json` remains `enabled: false`; approval policy and the audio template remain disabled.
 
 ## Stage 4 — agreed hardening scope
 
 The agreed Stage 4 hardening scope is closed: paired trust-boundary and approval-policy ADRs, the entry-point inventory, and eight bypass regression tests are in place. CI #770 and #771 passed on their exact commit heads; the latest documentation checkpoint at audit start was verified by CI #897. Code review and the eight new tests found no actual permission/approval-gate bypass. The deferred components below remain unimplemented and are outside the closed scope.
 
-Future work remains: GUI confirmation for consequential actions; OS-level authentication and a trusted principal; authentication/authorization for future plugin/service entry points; and a secret vault. `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`, and production prompt-counter deltas (+2/+7) remain open. The 343/343 Tokenizer Lab result does not resolve these production prompt-counter deltas.
+Future work remains: GUI confirmation for consequential actions; OS-level authentication and a trusted principal; authentication/authorization for future plugin/service entry points; and a secret vault. `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`. Production prompt counts match Ollama on four fixed fixtures (29/25/204/113); universal prompt parity and production token-ID parity are not claimed. The 343/343 Tokenizer Lab result is not production token-ID parity.
 
 ## 1. Project identity
 

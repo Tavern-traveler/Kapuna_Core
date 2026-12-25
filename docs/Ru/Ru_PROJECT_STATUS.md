@@ -1,12 +1,16 @@
 # Статус проекта
 
-**Контрольная точка:** 24.12.2026. Ветка — GitHub `main`. Последний проверенный документационный HEAD на момент начала аудита: `db37627b062355166789b98175a858a3f5ad3f38`. GitHub Actions [Tests #897](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51633826107), Run ID `51633826107`, успешно завершился на точном HEAD: Windows — **757/757**, Ubuntu — **757/757**, 0 ошибок и 0 пропусков; Lab token-ID parity — **343/343** на обеих платформах. Это результат GitHub-hosted CI; он не выдаётся за отдельный локальный запуск PowerShell.
+**Контрольная точка:** 25.12.2026. Ветка — GitHub `main`; проверенный HEAD: `e129782db98abce384f6a9ac1a80866be1cc43ae`. GitHub Actions [Tests #903](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51642195004), Run ID `51642195004`, успешно завершился на точном HEAD: Windows — **767/767**, Ubuntu — **767/767**, 0 ошибок и 0 пропусков; Lab token-ID parity — **343/343** на обеих платформах. Это результат GitHub-hosted CI, а не отдельный локальный запуск PowerShell.
+
+### Stage 7 — локальный smoke test пройден; полный этап остаётся открытым
+
+Контролируемый локальный smoke test через CLI/application adapter прошёл на Ollama 0.32.6 с `ministral-3:3b`: проверены запуск, обычный диалог, read-only `memory.recall` с явным подтверждением, отклонение предложения и timeout с восстановлением CLI. Это ограниченный локальный smoke test, не benchmark и не подтверждение полной интеграции. Stage 7 остаётся открытым: remote provider и GUI confirmation не тестировались; отмена in-flight запроса через AbortSignal и отмена HTTP на стороне provider не доказаны; полный цикл write-proposal с реальным provider не проверен. Lab token-ID parity `343/343` — отдельный результат; production token-ID parity и универсальная prompt parity не заявляются. `config/llm.json` остаётся `enabled: false`; approval policy и audio template остаются выключенными.
 
 ### Stage 4 — результат hardening в согласованном объёме
 
 Согласованный объём hardening Stage 4 закрыт: опубликованы парные ADR о границе доверия и approval policy, инвентаризация точек входа и восемь bypass regression-тестов. Исторические CI #770 и #771 прошли на точных HEAD; последняя документационная контрольная точка на момент начала аудита подтверждена CI #897. Проверка кода и восемь новых тестов не выявили реального обхода permission/approval gate. Отложенные компоненты ниже остаются нереализованными и не входят в закрытый scope.
 
-Остаются будущими задачами: GUI-подтверждение значимых действий, OS-level authentication и доверенный principal, аутентификация/авторизация будущих plugin/service entry points, secret vault. `actor`/`context` — структурная метка, а не аутентификация. `config/llm.json` остаётся `enabled: false`; расхождения production prompt counter +2/+7 остаются открытыми.
+Остаются будущими задачами: GUI-подтверждение значимых действий, OS-level authentication и доверенный principal, аутентификация/авторизация будущих plugin/service entry points, secret vault. `actor`/`context` — структурная метка, а не аутентификация. На четырёх фиксированных prompt fixtures production prompt counts совпали с Ollama (29/25/204/113); универсальная prompt parity не заявляется. Production token-ID parity не заявляется. `config/llm.json` остаётся `enabled: false`.
 
 ### 1. Идентичность и назначение проекта
 
@@ -108,5 +112,5 @@ Production JavaScript tokenizer не изменялся. Успех лабора
 - Проверенный code/test checkpoint для завершения Stage 5: `23f0efd6ad98a23fe22d4696c088014224a34fdc`; последующая синхронизация документации выполняется отдельным docs-only commit непосредственно в `main`.
 - GitHub Actions [Tests #894](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51581515301), Run ID `51581515301`, exact code/test HEAD: **757/757 на Windows и 757/757 на Ubuntu**, 0 ошибок и 0 пропусков; Lab token-ID parity **343/343** на обеих платформах.
 - Stage 5 завершён в согласованном начальном объёме: sequential executor, per-step CLI approval, fail-closed lifecycle, pending-step cancellation и bounded arguments/results. Stage 4 hardening закрыт только в согласованном объёме: GUI confirmation, OS-level auth, plugin/service auth и secret vault остаются будущими задачами.
-- `actor`/`context` — структурная метка, не аутентификация. `config/llm.json` остаётся с `enabled: false`; production prompt counter сохраняет открытые расхождения +2/+7. Лабораторные 343/343 не закрывают расхождения production counter.
+- `actor`/`context` — структурная метка, не аутентификация. На четырёх фиксированных prompt fixtures production prompt counts совпали с Ollama (29/25/204/113); универсальная prompt parity и production token-ID parity не заявляются. Lab 343/343 не является production token-ID parity.
 - Stage 3 остаётся закрытым как инфраструктурный этап provenance. Read-only пилот `vetted` содержит только PLACEHOLDER и не подключён к runtime; реального медицинского контента и одобренных источников нет.

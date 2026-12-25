@@ -15,6 +15,16 @@
 - [ ] Confirm runtime memory, logs, backups, archives, local model weights, and provider credentials remain excluded from Git.
 - [ ] Review provider data flows and consent before enabling any external service.
 
+### F-01 accepted residual risks — user-provided mirror scan
+
+- [x] The scan result and accepted residual risks are recorded here. The user's local mirror text scan across all refs found none of the listed patterns: `sk-`, `ghp_`, `github_pat_`, `api_key=`, `password=`, `PRIVATE KEY` markers, or `C:\Users\` paths. The local absolute paths found were under `E:\Mukku_AI\...`.
+- [x] The filename scan found none of the listed secret-file, archive, or model-weight patterns: `.env`, `.gguf`, `.bin`, `.pt`, `.safetensors`, `.zip`, `.7z`, `.rar`, `node_modules`, `.venv`, credential files, or secret files.
+- [x] The top-30 blob review was a size-ranked sample, not a byte-for-byte review of every Git blob. The sample included tokenizer assets and historical documentation; it does not prove that all other blobs contain no unreviewed data.
+- [x] Accepted residual risk: historical `E:\Mukku_AI\...` paths remain in public Git history. No history rewrite will be performed.
+- [x] No tags existed at the time of the scan. Re-scan if tags or new refs are created.
+- [x] A text scan for known patterns cannot guarantee that secrets are absent in unknown formats or representations.
+- [ ] A complete byte-for-byte audit of every Git object, deleted historical data, and all future refs is not claimed; continue separate release review.
+
 ### 3. Licensing and provenance
 - [ ] Reconcile `THIRD_PARTY_NOTICES.md` with the current lockfile whenever dependencies change.
 - [ ] Review direct and transitive dependency licences after dependency updates.

@@ -14,7 +14,7 @@ The sign-off adds a `Signed-off-by` line to the commit message. It records the c
 
 The DCO is not a copyright assignment and does not make the contributor an employee or representative of the project.
 
-For history transparency: the documentation audit commits dated 2026-12-24 use `gkkwws@mail.ru` as the author email and in the `Signed-off-by` trailer. This records the actual metadata on those commits; adding the trailer through the GitHub API is a web operation, not a local `git commit -s`.
+For history transparency: the author email and the email in the `Signed-off-by` trailer match on the documentation audit commits dated 2026-12-24. The address is not repeated here; adding the trailer through the GitHub API is a web operation, not a local `git commit -s`.
 
 In GitHub commit history, the name `Микки Хитори — Fullundrianec` is used as the author's pseudonym on the same GitHub account. It is not a reference to Mukku_Core and does not indicate that the projects are being mixed. Kapuna_Core and Mukku_Core remain independent: their source code, configuration, memory, documentation, and history must not be mixed.
 

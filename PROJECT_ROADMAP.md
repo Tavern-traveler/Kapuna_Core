@@ -177,7 +177,7 @@ Remaining: evaluate broader image uploads and local/external image models separa
 
 ### Stage 10 — Audio and speech (future optional module)
 
-The Stage 10 STT/TTS design ADR is recorded in [the paired audio design documents](docs/En/Technical/Audio/En_AUDIO_STT_TTS_DESIGN.md). The ADR defines speech-to-text and text-to-speech as separate local-service modules, independently opt-in and independently disableable; both default to disabled. Microphone capture and speech output require explicit user action. The ADR is design-only: no STT/TTS service, voice surface, or audio code is implemented. Stage 10 is **not complete**; implementation is deferred to a separate, explicitly agreed step. Broader audio generation remains outside this ADR.
+The Stage 10 STT/TTS design ADR is recorded in [the paired audio design documents](docs/En/Technical/Audio/En_AUDIO_STT_TTS_DESIGN.md). The repository now contains isolated STT/TTS placeholder contracts and skeleton modules with tests; both audio features remain disabled by default, and the audio template is not loaded automatically. These placeholders are not working speech services: STT accepts placeholder descriptors only and fails closed on real audio bytes; TTS returns a placeholder descriptor with `audio: null`. Real STT/TTS services, microphone/audio capture, audio processing, speech synthesis, a voice surface or voice confirmation, and runtime integration are **not implemented**. Stage 10 is **not complete**; real implementation is deferred to a separate, explicitly agreed step. Broader audio generation remains outside this ADR.
 
 ### Stage 11 — Video (future optional module)
 
@@ -380,7 +380,7 @@ Stage 7 остаётся открытым. Оставшиеся задачи: д
 
 ### Этап 10 — Аудио и речь (будущий необязательный модуль)
 
-Проектный ADR Stage 10 по STT/TTS зафиксирован в [парных документах по аудио](docs/Ru/Technical/Audio/Ru_AUDIO_STT_TTS_DESIGN.md). В нём преобразование речи в текст и текста в речь определены как отдельные локальные модули с независимым opt-in и независимым отключением; оба по умолчанию выключены. Захват микрофона и озвучивание требуют явного действия пользователя. ADR является только проектным документом: STT/TTS-сервисы, голосовая поверхность и аудиокод не реализованы. Stage 10 **не завершён**; реализация отложена до отдельного явно согласованного этапа. Более широкая генерация аудио в этот ADR не входит.
+Проектный ADR Stage 10 по STT/TTS зафиксирован в [парных документах по аудио](docs/Ru/Technical/Audio/Ru_AUDIO_STT_TTS_DESIGN.md). В репозитории уже есть изолированные placeholder-контракты и skeleton-модули STT/TTS с тестами; обе аудиофункции по умолчанию выключены, шаблон аудиоконфигурации автоматически не загружается. Эти заглушки не являются работающими речевыми сервисами: STT принимает только placeholder-дескрипторы и fail-closed отклоняет реальные аудиобайты; TTS возвращает placeholder-дескриптор с `audio: null`. Реальные STT/TTS-сервисы, захват микрофона/аудио, обработка аудио, синтез речи, голосовая поверхность или голосовое подтверждение и интеграция с runtime **не реализованы**. Stage 10 **не завершён**; реальная реализация отложена до отдельного явно согласованного этапа. Более широкая генерация аудио в этот ADR не входит.
 
 ### Этап 11 — Видео (будущий необязательный модуль)
 
