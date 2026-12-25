@@ -1,5 +1,35 @@
 # Runtime Host / Client API v1 Architecture Decision Register
 
+
+## 2026-12-25 — Project-owner approval of DEC-01 and DEC-02
+
+**Status: DEC-01 and DEC-02 APPROVED AS PROJECT REQUIREMENTS v1; documentation only.** This approval applies only to the local loopback scenario at 127.0.0.1. Remote/multi-user operation is outside v1 and requires a separate review after OS authentication + vault (Stage 4 deferred). This decision does not authorize implementation or change committed settings.
+
+### DEC-01 — Session TTL
+
+- Idle TTL: **30 minutes**.
+- Absolute TTL: **12 hours** from creation; never extended.
+- Idle TTL is renewed only after a successful explicit user action: submitting an accepted message/command, approving a proposal, or rejecting a proposal.
+- Heartbeats, status polling, history reads, an open SSE connection, failed validation/authorization, and request retries do not renew idle TTL.
+- After expiry, new operations are rejected and a new bootstrap is required. Expiry does not cancel an already accepted in-flight request.
+
+### DEC-02 — Conversation TTL
+
+- Idle TTL: **60 minutes**.
+- Absolute TTL: **24 hours** from creation; never extended.
+- Idle TTL is renewed only by an accepted user message. Model/tool execution and activity in other conversations do not renew it.
+- After expiry, new messages are rejected and the conversation enters controlled cleanup.
+
+### Shared expiry and approval rules
+
+- Pending proposals immediately become non-executable when their parent session or conversation expires or is revoked. They are invalidated; a later approve/reject attempt cannot execute them.
+- The **60-second proposal TTL** remains an independent upper bound. A proposal is valid only while its own TTL has not expired and both its parent session and conversation remain valid. Its effective expiry is the earliest of these deadlines; proposal TTL never extends a parent resource.
+- An in-flight request is not automatically cancelled on expiry. If the session or conversation expires before completion, computation may finish within a separate Host-owned deadline, but the result is not delivered to the user; the Host records a minimal audit event that the result was discarded after expiry. New messages/operations remain prohibited after expiry.
+- TTLs are configurable defaults for a future implementation. Configuration keys must be provided by the design, but the current committed configuration remains safe and does not enable new runtime mechanisms.
+- Mandatory LIF verification on Windows and Ubuntu: create → idle → permitted extension → idle without activity → expiry → re-bootstrap; separately for session and conversation; expiry during an in-flight request; pending proposals at expiry; and the 60-second proposal-TTL boundary.
+
+DEC-01/02 were approved by the project owner on **2026-12-25**. Technical validation remains **NOT TESTED** until the LIF scenarios run. The Implementation Gate remains **NOT PASSED**; implementation is not authorized.
+
 [Русская версия](../../../Ru/Technical/Architecture/Ru_RUNTIME_HOST_ARCHITECTURE_DECISION_REGISTER_V1.md)
 
 ## 2026-12-25 — Decision Register v1
