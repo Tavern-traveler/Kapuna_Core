@@ -1,5 +1,12 @@
 # Инвентаризация точек входа и проверок безопасности
 
+## 2026-12-25 — уточнение статуса Client API v1
+
+Спецификация wire-протокола теперь записана в [Client API v1 protocol specification](../Architecture/Ru_CLIENT_API_PROTOCOL_SPEC.md): определены целевые HTTP/JSON endpoints, состояния conversation/request/proposal, события SSE, формат ошибок, idempotency и семантика отмены. Поэтому прежнее описание «wire-контракт отсутствует» в таблице ниже следует читать как историческое состояние до появления этой спецификации.
+
+**По-прежнему не реализовано:** Runtime Host, Client API server/host adapter, Conversation Service/session registry, endpoints, SSE transport, secure session bootstrap и Client API-backed TUI/Web/Electron adapters. Спецификация остаётся design-only; она не разрешает подключать поверхности к внутренним runtime-объектам. До реализации нужны threat review, численные лимиты, browser origin/CSRF/session controls, contract tests и security review.
+
+
 [English version](../../../En/Technical/Security/En_ENTRY_POINT_INVENTORY.md)
 
 ## Назначение и границы

@@ -1,5 +1,14 @@
 ## 2026-12-25 — Runtime Host и Client API v1: расширение архитектурной документации
 
+## 2026-12-25 — точная проверка CI #925 и актуальная инвентаризация
+
+- GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, завершился успешно на точном HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` ветки `main`.
+- Jobs Node.js 22 на Windows и Ubuntu успешны; шаги тестов и Lab token-ID parity 343-case прошли на обеих платформах. Windows storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Агрегированное количество отдельных тест-кейсов не заявляется.
+- Текущее дерево содержит 164 Markdown-файла в `docs/Ru` и `docs/En`: 82 русских и 82 английских, 82 парных пути. Вместе с 8 корневыми Markdown-файлами — 172 Markdown-файла. Прежняя цифра 160/80 из записи #924 сохранена как историческая, но не описывает текущее дерево.
+- Текущие RU/EN Project Status и LLM Readiness, корневые README, Roadmap и Repository File Index получили датированные записи о #925. Новые записи не переписывают исторические данные.
+- Последующий документационный пакет синхронизации не меняет исходники, тесты, конфигурацию, скрипты или workflows.
+
+
 - Документационный коммит: `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` (ветка `main`), DCO trailer присутствует.
 - Изменено 23 Markdown-файла; добавлены четыре новых парных документа: ADR жизненного цикла Runtime Host и спецификация протокола Client API v1 (RU/EN).
 - Обновлены Client API host boundary, UI-agnostic runtime, Web и Electron ADR, корневые README, Roadmap, Project Status, LLM Readiness, Repository File Index и changelog.

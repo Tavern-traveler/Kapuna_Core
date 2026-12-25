@@ -1,5 +1,14 @@
 ## 2026-12-25 — Runtime Host and Client API v1 architecture documentation expansion
 
+## 2026-12-25 — exact CI #925 verification and current inventory
+
+- GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, completed successfully on exact HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`.
+- The Node.js 22 jobs on Windows and Ubuntu succeeded; the test and 343-case Lab token-ID parity steps passed on both platforms. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate individual test-case count is claimed.
+- The current tree contains 164 Markdown files under `docs/Ru` and `docs/En`: 82 Russian and 82 English, forming 82 paired paths. Together with 8 root Markdown files, that is 172 Markdown files. The earlier 160/80 figure in the #924 entry is preserved as historical and does not describe the current tree.
+- Dated #925 entries were added to the bilingual Project Status and LLM Readiness reports, root READMEs, Roadmap, and Repository File Index. New entries do not rewrite historical data.
+- The subsequent documentation synchronization does not change source, tests, configuration, scripts, or workflows.
+
+
 - Documentation commit: `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` on `main`; DCO trailer is present.
 - Modified 23 Markdown files; added four new paired documents: the Runtime Host lifecycle ADR and Client API v1 protocol specification (RU/EN).
 - Updated the Client API host boundary, UI-agnostic runtime, Web and Electron ADRs, root READMEs, Roadmap, Project Status, LLM Readiness, Repository File Index, and changelog.

@@ -1,5 +1,14 @@
 ## 2026-12-25 — Runtime Host and Client API v1 architecture specification expanded
 
+## 2026-12-25 — documentation checkpoint #925 and inventory clarification
+
+- GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, successfully verified exact HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`. Windows and Ubuntu jobs succeeded; the test and 343-case Lab token-ID parity steps passed on both platforms. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate test-case count is claimed.
+- Inventory clarification: `docs/Ru` and `docs/En` contain 164 Markdown files — 82 RU and 82 EN, forming 82 pairs. Together with 8 root Markdown files, the inspected tree contains 172 Markdown files. The 160/80 figure in the next historical entry described an earlier snapshot and does not describe the tree after four new paired documents were added.
+- The Runtime Host lifecycle ADR and Client API v1 protocol specification are recorded as design-only; the Host, server, Conversation Service, Web UI, and Electron app are not implemented.
+- Current checkpoints in the READMEs, Roadmap, Project Status, LLM Readiness, and Repository File Index were updated. Manual-test results not yet clarified by the user are not included in this entry.
+- This package changes documentation only. Historical entries below were not rewritten.
+
+
 - Audited the Markdown tree: 168 files, including 160 documents in paired RU/EN directories and 8 root Markdown files. All 80 Russian documents have matching English paths; path pairing is not proof of full semantic translation equivalence.
 - Added paired design-only ADRs for the Runtime Host lifecycle and the Client API v1 specification: HTTP/JSON routes, request/conversation/proposal lifecycle, SSE events, errors, idempotency, cancellation, and security boundaries.
 - Clarified that the current LLMConversationSession and LLMToolRequestOrchestrator have separate history models; a host-owned Conversation Service/session registry is required before connecting multiple UI clients. Web and Electron must not access runtime internals directly.

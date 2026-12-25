@@ -1,5 +1,12 @@
 # Entry-point and security-check inventory
 
+## 2026-12-25 — Client API v1 status clarification
+
+The wire protocol is now documented in the [Client API v1 protocol specification](../Architecture/En_CLIENT_API_PROTOCOL_SPEC.md): target HTTP/JSON endpoints, conversation/request/proposal states, SSE events, error format, idempotency, and cancellation semantics are specified. The older “wire contract is absent” wording in the table below should therefore be read as the historical state before this specification was added.
+
+**Still not implemented:** Runtime Host, Client API server/host adapter, Conversation Service/session registry, endpoints, SSE transport, secure session bootstrap, and Client API-backed TUI/Web/Electron adapters. The specification remains design-only; it does not permit surfaces to connect to internal runtime objects. Threat review, numeric limits, browser origin/CSRF/session controls, contract tests, and security review are still required before implementation.
+
+
 [Русская версия](../../../Ru/Technical/Security/Ru_ENTRY_POINT_INVENTORY.md)
 
 ## Purpose and scope
