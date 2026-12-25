@@ -1,3 +1,17 @@
+## 2026-12-25 — Electron desktop-surface ADR: CI checkpoint
+
+- **COMMIT 1:** `1cd03969dd7d37c570c9cf96e453bf292df4327c`, published directly to `main`. Exactly seven documentation files changed: the paired Electron ADR, `PROJECT_ROADMAP.md`, paired entry-point inventories, and paired changelogs. Production code, tests, configuration, scripts, and workflows were not changed.
+- GitHub Actions **Tests #911**, real Run ID **`51738446162`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51738446162), checked the exact COMMIT 1 HEAD — **success**. Windows and Ubuntu jobs completed successfully; the Run tests step succeeded on both platforms. No aggregate individual test-case count is claimed from the available summary.
+- Lab token-ID parity — **343/343** on Windows and Ubuntu. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check as not applicable.
+- The informational C++ `std::regex` diagnostic completed successfully as informational/continue-on-error; 35 mismatches were recorded. This is not production token-ID parity and does not change the main CI result.
+- Decision: Electron is selected over Tauri for the first desktop surface because its bundled Chromium environment is a more predictable foundation for future Web Speech API / `getUserMedia` scenarios. Tauri remains the lighter alternative and may be reconsidered through a separate ADR.
+- Electron is defined as a client of the existing runtime through the bounded Client API, not a second runtime. Explicit approve/reject is forwarded for the exact proposal ID through the same approval gate; actor remains a structural label, not authentication. Read-only policy remains host-owned; write/delete/external actions require explicit confirmation.
+- Recorded future Electron constraints: `contextIsolation`, renderer sandbox, `nodeIntegration: false`, a narrow allowlisted preload/IPC bridge, sender/origin validation, and bounded payloads. Microphone access is explicit-action only; always-on listening is prohibited. STT/TTS remain separate local services; voice confirmation is not implemented.
+- The Electron app, renderer, preload, IPC, Client API server/adapter, voice UI, microphone integration, real STT/TTS, OS-level authentication, and secret vault are not implemented. Stage 10 is incomplete. This ADR is not evidence that Stage 4, Stage 5, or Stage 7 is complete and does not change their statuses.
+- Configuration was not changed: `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`; the audio template and STT/TTS remain disabled.
+- **COMMIT 2 (this entry):** checkpoint manifests record the CI result; the paired changelogs have their new Electron/web headings reordered for clarity, without changing entry content.
+- The DCO trailer is added through the GitHub API — a web operation, not a local `git commit -s`; the trailer is not a cryptographic commit signature.
+
 ## 2026-12-25 — Local web-surface ADR: CI checkpoint (COMMIT 2 manifest)
 
 - **COMMIT 1:** `ec500cfa3871d6726f6f9a8fa1375f4cd1ada9a2`, published directly to `main`. Exactly seven documentation files changed: the paired web-surface ADR, `PROJECT_ROADMAP.md`, paired entry-point inventories, and paired changelogs. Production code, tests, configuration, scripts, and workflows were not changed.

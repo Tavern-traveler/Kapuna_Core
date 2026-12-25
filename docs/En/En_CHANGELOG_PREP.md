@@ -1,5 +1,3 @@
-## 2026-12-25 — Local web-surface ADR (loopback only)
-
 ## 2026-12-25 — Electron desktop-surface ADR
 
 - Added the paired RU/EN ADR selecting Electron over Tauri for the first desktop surface. The rationale records the bundled Chromium environment and a more predictable foundation for future Web Speech API / `getUserMedia` work; Tauri remains the lighter alternative and may be reconsidered through a separate ADR.
@@ -7,6 +5,8 @@
 - Recorded future requirements for explicit microphone actions without always-on listening, separate local STT/TTS, voice confirmation, IPC, and renderer security: `contextIsolation`, sandbox, `nodeIntegration: false`, a narrow preload bridge, validation, and limits.
 - Updated the roadmap and RU/EN entry-point inventories. The Electron app, renderer, preload, IPC, Client API integration, voice UI, STT/TTS, OS authentication, and vault are not implemented. Stage 10 remains incomplete; this ADR does not close Stage 4/5/7.
 - Documentation only: production code, tests, configuration, scripts, and workflows were not changed. `config/llm.json` remains disabled; approval policy and audio template remain disabled.
+
+## 2026-12-25 — Local web-surface ADR (loopback only)
 
 - Added the paired ADR for a local web surface as the first shared browser UI for PC and Android. It uses only the bounded Client API and binds to `127.0.0.1` on the same device as the runtime; PC loopback does not expose the service to a separate Android device.
 - Recorded use of the same approval gate as CLI/TUI: web displays a safe projection of pending proposals and forwards explicit approve/reject for the exact proposal ID. Actor remains a structural label, not authentication.
