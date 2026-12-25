@@ -148,19 +148,17 @@ Tests must use separate temporary profiles and controlled clocks. Cleanup tests 
 
 ## 7. Open decisions
 
-Explicit decisions are required before implementation:
+The following questions remain open before implementation:
 
-1. DEC-01/02 TTLs and session idle-renewal events were approved on 2026-12-25; changing them requires a separate project-owner decision.
-2. Clarify conversation ownership after re-bootstrap and define multiple-tab/local-client semantics.
-3. Decide whether conversation access survives a new bootstrap and how ownership is verified.
-4. Define multi-tab and multiple-local-client semantics: shared or separate sessions.
-5. Specify what happens to an active request on logout/revoke and session TTL expiry.
-6. Approve the deadline for an active request at conversation expiry and behaviour when it is exceeded.
-7. Define safe state presentation after connection loss or Host restart.
-8. Agree on cleanup batching, retention, and temporary-memory caps.
-9. Verify races with the single approval gate without creating a second decision mechanism.
+1. Whether conversation access survives a new bootstrap and how ownership is verified.
+2. The semantics for multiple tabs and local clients: shared or separate sessions.
+3. Handling of an active request on explicit logout/revocation (distinct from TTL expiry, for which result discard is already approved).
+4. The separate Host-owned deadline for computation after expiry and behaviour when that deadline is exceeded.
+5. Safe state presentation after connection loss or Host restart.
+6. Cleanup batching, retention, and temporary-memory caps.
+7. How to verify races with the single approval gate without creating a second decision mechanism.
 
-DEC-01/02 and the renewal/expiry/proposal/in-flight rules in the addendum are approved. Items 3, 4, 6, 7, 8, and 9 remain open; they do not reopen the accepted TTLs.
+DEC-01/02 and the renewal/expiry/proposal/in-flight rules in the addendum are approved. The questions above remain open and do not reopen the accepted TTLs.
 
 ## 8. Evidence and reporting criteria
 
