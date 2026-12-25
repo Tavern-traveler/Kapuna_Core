@@ -25,7 +25,7 @@ The core must remain functional independently of the selected language model. A 
 
 **Safe defaults:** `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`; the audio template and STT/TTS remain disabled. Remote and multi-user access remain deferred until OS-level authentication, a secret vault, TLS, and rate limiting are separately implemented and reviewed.
 
-**Latest verified CI checkpoint:** `33e1e7ea8a5ffa81350bea2876899018154969fc`, GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620` — success on the exact HEAD. The Node.js 22 jobs on Windows and Ubuntu both succeeded. The available summary does not support a claim about the aggregate number of individual test cases. This is GitHub-hosted CI, not a local PowerShell run.
+**Latest verified CI checkpoint:** `ac4becf23d2e7d762839fc7e4f7fec61a4336c39`, GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749` — success on the exact HEAD. The Node.js 22 jobs on Windows and Ubuntu both succeeded. The available summary does not support a claim about the aggregate number of individual test cases. This is GitHub-hosted CI, not a local PowerShell run.
 
 ### Stage 13 — public-release preparation audit
 

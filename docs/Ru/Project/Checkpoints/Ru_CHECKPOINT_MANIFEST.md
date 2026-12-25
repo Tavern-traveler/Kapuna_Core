@@ -1,3 +1,13 @@
+## 2026-12-25 — Runtime Host и Client API v1: расширение архитектурной документации
+
+- Документационный коммит: `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` (ветка `main`), DCO trailer присутствует.
+- Изменено 23 Markdown-файла; добавлены четыре новых парных документа: ADR жизненного цикла Runtime Host и спецификация протокола Client API v1 (RU/EN).
+- Обновлены Client API host boundary, UI-agnostic runtime, Web и Electron ADR, корневые README, Roadmap, Project Status, LLM Readiness, Repository File Index и changelog.
+- После добавления новых документов дерево содержит 164 Markdown-файла в `docs/Ru` и `docs/En`: 82 русских и 82 английских; все 82 пары совпадают по относительному пути и префиксу имени.
+- Относительные Markdown-ссылки во всех 23 изменённых файлах проверены по текущему дереву репозитория; отсутствующие цели не обнаружены.
+- GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749`, проверил точный HEAD `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` — success. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; шаги запуска тестов и проверки совпадения token ID по корпусу из 343 случаев завершились успешно на обеих платформах. Windows storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Агрегированное количество отдельных тест-кейсов не заявляется.
+- Исходный код, тесты, конфигурация, скрипты и workflows не изменялись. Безопасные defaults сохранены.
+
 ## 2026-12-25 — Stage 7: CLI cancellation и approval lifecycle regression coverage — CI checkpoint
 
 - **COMMIT 1:** `bc323e243a6e3e542a38f76566585dfe260946cf`, опубликован напрямую в `main`; ровно 9 документационных файлов: парные Stage 7 smoke-test plans/results, `PROJECT_ROADMAP.md`, парные LLM Readiness reports и парные changelog.

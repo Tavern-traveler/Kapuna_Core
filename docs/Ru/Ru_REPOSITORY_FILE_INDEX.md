@@ -280,7 +280,7 @@
 
 ## Примечание о текущей проверке
 
-GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620`, проверил точный HEAD `33e1e7ea8a5ffa81350bea2876899018154969fc` — success. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; агрегированное количество отдельных тест-кейсов по доступной сводке не заявляется. Это hosted CI, а не локальный запуск PowerShell/Ollama. Stage 4 hardening закрыт только в согласованном объёме; GUI confirmation, OS-level auth, plugin/service auth и secret vault остаются будущими задачами. Production prompt counter +2/+7 остаётся открытым. Результат #771 ниже в исторических разделах остаётся исторической контрольной точкой.
+GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749`, проверил точный HEAD `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` — success. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; агрегированное количество отдельных тест-кейсов по доступной сводке не заявляется. Это hosted CI, а не локальный запуск PowerShell/Ollama. Stage 4 hardening закрыт только в согласованном объёме; GUI confirmation, OS-level auth, plugin/service auth и secret vault остаются будущими задачами. Production prompt counter +2/+7 остаётся открытым. Результат #771 ниже в исторических разделах остаётся исторической контрольной точкой.
 
 ## Документация калибровки
 

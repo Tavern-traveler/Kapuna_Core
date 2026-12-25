@@ -1,3 +1,13 @@
+## 2026-12-25 — Runtime Host and Client API v1 architecture documentation expansion
+
+- Documentation commit: `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` on `main`; DCO trailer is present.
+- Modified 23 Markdown files; added four new paired documents: the Runtime Host lifecycle ADR and Client API v1 protocol specification (RU/EN).
+- Updated the Client API host boundary, UI-agnostic runtime, Web and Electron ADRs, root READMEs, Roadmap, Project Status, LLM Readiness, Repository File Index, and changelog.
+- After adding the new documents, the `docs/Ru` and `docs/En` trees contain 164 Markdown files: 82 Russian and 82 English; all 82 pairs match by relative path and filename prefix.
+- Relative Markdown links in all 23 changed files were checked against the repository tree; no missing targets were found.
+- GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749`, verified exact HEAD `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` — success. The Node.js 22 jobs on Windows and Ubuntu succeeded; the test-run and 343-case token-ID verification steps succeeded on both platforms. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate individual test-case count is claimed.
+- Source code, tests, configuration, scripts, and workflows were not changed. Safe defaults were preserved.
+
 ## 2026-12-25 — Stage 7: CLI cancellation and approval-lifecycle regression coverage — CI checkpoint
 
 - **COMMIT 1:** `bc323e243a6e3e542a38f76566585dfe260946cf`, published directly to `main`; exactly 9 documentation files: paired Stage 7 smoke-test plans/results, `PROJECT_ROADMAP.md`, paired LLM Readiness reports, and paired changelogs.

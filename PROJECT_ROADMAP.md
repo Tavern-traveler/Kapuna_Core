@@ -3,9 +3,9 @@
 
 Checkpoint / Контрольная точка: 2026-12-25
 
-**Latest exact-head CI:** GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620`, verified exact HEAD `33e1e7ea8a5ffa81350bea2876899018154969fc` — success. The Node.js 22 jobs on Windows and Ubuntu both succeeded; the available summary does not support an aggregate individual test-case count. This is hosted CI, not a local PowerShell/Ollama run.
+**Latest exact-head CI:** GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749`, verified exact HEAD `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` — success. The Node.js 22 jobs on Windows and Ubuntu both succeeded; the available summary does not support an aggregate individual test-case count. This is hosted CI, not a local PowerShell/Ollama run.
 
-**Последняя CI-проверка точного HEAD:** GitHub Actions [Tests #923](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51753155620), Run ID `51753155620`, проверил точный HEAD `33e1e7ea8a5ffa81350bea2876899018154969fc` — success. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; агрегированное количество отдельных тест-кейсов по доступной сводке не заявляется. Это hosted CI, а не локальный запуск PowerShell/Ollama.
+**Последняя CI-проверка точного HEAD:** GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749`, проверил точный HEAD `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` — success. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; агрегированное количество отдельных тест-кейсов по доступной сводке не заявляется. Это hosted CI, а не локальный запуск PowerShell/Ollama.
 
 ## English
 
@@ -390,7 +390,7 @@ Stage 7 остаётся открытым и это не benchmark:
 
 ### Сквозной архитектурный трек — Runtime Host и клиентские поверхности (спецификация записана)
 
-Записаны парные ADR жизненного цикла Runtime Host и спецификация протокола Client API v1. Целевой порядок: (1) реализовать единый Runtime Host и безопасное локальное подключение; (2) реализовать Conversation Service/session registry и ограниченный Client API adapter с contract/security-тестами; (3) создать минимальную same-origin loopback Web UI; (4) создать Electron-клиент поверх того же API. Все пункты пока остаются design-only: Host, API server, session registry, Web UI и Electron app не реализованы. Этот трек не меняет статусы Stage 4, Stage 5, Stage 7 или Stage 10.
+Записаны парные ADR жизненного цикла Runtime Host и спецификация протокола Client API v1. Целевой порядок: (1) реализовать единый Runtime Host и безопасное локальное подключение; (2) реализовать сервис диалогов, реестр сессий и ограниченный адаптер Client API с контрактными тестами и проверками безопасности; (3) создать минимальный Web-интерфейс на одном локальном origin через loopback; (4) создать клиент Electron поверх того же API. Все пункты пока остаются design-only: Host, API server, session registry, Web UI и Electron app не реализованы. Этот трек не меняет статусы Stage 4, Stage 5, Stage 7 или Stage 10.
 
 ### Этап 8 — Создание текстов и творческая помощь (будущий необязательный модуль)
 

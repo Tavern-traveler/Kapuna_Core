@@ -3,8 +3,8 @@
 - Audited the Markdown tree: 168 files, including 160 documents in paired RU/EN directories and 8 root Markdown files. All 80 Russian documents have matching English paths; path pairing is not proof of full semantic translation equivalence.
 - Added paired design-only ADRs for the Runtime Host lifecycle and the Client API v1 specification: HTTP/JSON routes, request/conversation/proposal lifecycle, SSE events, errors, idempotency, cancellation, and security boundaries.
 - Clarified that the current LLMConversationSession and LLMToolRequestOrchestrator have separate history models; a host-owned Conversation Service/session registry is required before connecting multiple UI clients. Web and Electron must not access runtime internals directly.
-- Clarified Web/Electron dependencies on one Host and API, the future implementation order, and first local-version boundaries. Updated the README files, Roadmap, Project Status, LLM Readiness, and Repository File Index to exact CI checkpoint #923.
-- This package changes documentation only. Production code, tests, configuration, scripts, and workflows were not changed. CI for the new documentation HEAD is pending.
+- Clarified Web/Electron dependencies on one Host and API, the future implementation order, and first local-version boundaries. Updated the README files, Roadmap, Project Status, LLM Readiness, and Repository File Index to exact CI checkpoint #924.
+- This package changes documentation only. Production code, tests, configuration, scripts, and workflows were not changed. GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749`, verified exact HEAD `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` — success on Windows and Ubuntu. The available summary does not support an aggregate individual test-case count.
 
 ## 2026-12-25 — Stage 7: CLI cancellation and approval-lifecycle regression coverage
 
