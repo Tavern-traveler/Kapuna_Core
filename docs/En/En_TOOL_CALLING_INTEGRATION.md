@@ -1,5 +1,10 @@
 # Tool Calling Integration
 
+## 2026-12-25 — proposal lifetime clarification
+
+Pending tool-call batches and proposals are held only in process memory, have a **60-second TTL**, and are lost when the process restarts. A proposal must be explicitly resolved before expiry; after expiry it cannot be used to execute an action. This adds the lifetime detail already recorded in the Russian reference above and does not change runtime behaviour.
+
+
 ### What is connected
 
 - Ollama `/api/chat` and OpenAI-compatible `/v1/chat/completions` translate the shared tool catalog into each API's native format.
