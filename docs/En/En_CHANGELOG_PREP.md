@@ -1,3 +1,10 @@
+## 2026-12-25 — DEC-01/02 approval and LIF plan expansion
+
+- DEC-01/02 approved for local-only loopback v1: session 30-minute idle / 12-hour absolute; conversation 60-minute idle / 24-hour absolute.
+- Recorded idle-renewal events, immediate invalidation of pending proposals on parent expiry, the 60-second proposal TTL as a separate maximum, and discard/audit handling for in-flight results after expiry.
+- Expanded the LIF plan to 25 scenarios; Windows and Ubuntu verification is mandatory. No LIF scenario has been executed.
+- Implementation Gate remains NOT PASSED; implementation is not authorized. No code or configuration changed.
+
 ## 2026-12-25 — CI #952 and language-balance correction
 
 ## 2026-12-25 — Documentation path normalization
