@@ -1,3 +1,14 @@
+## 2026-12-25 — CI #949 verification
+
+- GitHub Actions [Tests #949](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51790559270), Run ID `51790559270`, completed successfully for commit `fb744f9f5df3d39806f33d845392261e74e63ff0`.
+- Windows and Ubuntu Node.js 22 jobs passed, including the test step and Lab token-ID parity 343/343. Windows memory-storage replacement verification passed; the Linux-specific C++ harness passed on Ubuntu and the Windows-specific harness passed on Windows.
+- This verifies the documentation-link correction commit, not the new documents in this commit.
+
+## 2026-12-25 — план испытаний жизненного цикла сессий и разговоров Host v1
+
+- Добавлен парный RU/EN план из 20 сценариев для idle/absolute TTL, продления, expiry во время активного request, bootstrap/revoke, SSE/idempotency, очистки, рестарта и гонок.
+- Все TTL остаются кандидатами из Resource Limits Proposal v1.1; значения не приняты. План — design-only, испытания не выполнялись, реализация не разрешена.
+
 ## 2026-12-25 — исправление Markdown-ссылок после CI #948
 
 - Исправлены четыре ссылки на связанные документы в английском Host Lock Recovery Test Plan: теперь каждая ведёт на английскую версию, а не на русскоязычный файл.

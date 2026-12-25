@@ -1,3 +1,13 @@
+## 2026-12-25 — Host Session and Conversation Lifecycle v1 test plan
+
+- Added a paired 20-scenario plan for session/conversation TTL, renewal, active requests at expiry, bootstrap/revocation, SSE/idempotency, cleanup, restart, and races.
+- TTL and other numbers remain candidates; no value is accepted. The plan does not run tests or authorize implementation. Historical entries below are preserved.
+
+## 2026-12-25 — CI #949 result
+
+- CI #949 successfully verified commit `fb744f9f5df3d39806f33d845392261e74e63ff0` on Windows and Ubuntu.
+- That run applies to the preceding documentation-link correction; this new test plan was not part of CI #949.
+
 ## 2026-12-25 — CI #948 documentation-link correction
 
 - Corrected four related-document links in the English Host Lock Recovery Test Plan after the bilingual Markdown-link check failed on Windows and Ubuntu.

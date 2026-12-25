@@ -1,3 +1,13 @@
+## 2026-12-25 — Host Session and Conversation Lifecycle v1 test plan
+
+Added documents:
+- docs/Ru/Technical/Architecture/Ru_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md — 20 scenarios for TTL, renewal, expiry during active operations, re-bootstrap, cleanup, and races.
+- docs/En/Technical/Architecture/En_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md — English counterpart.
+
+## 2026-12-25 — CI #949 verification checkpoint
+
+GitHub Actions [Tests #949](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51790559270) successfully verified commit `fb744f9f5df3d39806f33d845392261e74e63ff0` on Windows and Ubuntu. This entry refers to that commit, not the current HEAD after adding this plan.
+
 ## 2026-12-25 — CI #948 Markdown-link correction
 
 Updated document:

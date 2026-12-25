@@ -1,3 +1,13 @@
+## 2026-12-25 — план испытаний жизненного цикла сессий и разговоров Host v1
+
+Добавлены документы:
+- docs/Ru/Technical/Architecture/Ru_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md — 20 сценариев проверки TTL, продления, истечения во время активных операций, повторного bootstrap, очистки и гонок.
+- docs/En/Technical/Architecture/En_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md — английская версия.
+
+## 2026-12-25 — контрольная точка CI #949
+
+GitHub Actions [Tests #949](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51790559270) успешно проверил коммит `fb744f9f5df3d39806f33d845392261e74e63ff0` на Windows и Ubuntu. Эта запись относится к указанному коммиту, а не к текущему HEAD после добавления данного плана.
+
 ## 2026-12-25 — исправление Markdown-ссылок после CI #948
 
 Обновлён документ:
