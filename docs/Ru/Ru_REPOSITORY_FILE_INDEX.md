@@ -45,6 +45,16 @@
 - [Уведомления о сторонних компонентах](./Policies/Ru_THIRD_PARTY_NOTICES.md)
 - [Справка о точке входа приложения](./Reference/Architecture/Ru_root-index_info.md)
 
+## Архитектура и клиентские поверхности
+
+- [UI-agnostic runtime ADR](./Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md) — отделение runtime от пользовательских поверхностей.
+- [Client API / host boundary ADR](./Technical/Architecture/Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md) — ограниченная граница доступа клиентов к runtime.
+- [Локальная web-поверхность](./Technical/Architecture/Ru_WEB_SURFACE_DESIGN.md) — будущая browser UI с same-device loopback.
+- [Desktop-поверхность Electron](./Technical/Architecture/Ru_ELECTRON_DESKTOP_SURFACE_DESIGN.md) — выбор Electron вместо Tauri; только проектирование.
+- [STT/TTS design ADR](./Technical/Audio/Ru_AUDIO_STT_TTS_DESIGN.md) — отдельные будущие локальные речевые сервисы.
+- [Trust-boundary ADR](./Technical/Security/Ru_TRUST_BOUNDARY_DESIGN.md) и [approval-policy ADR](./Technical/Security/Ru_APPROVAL_POLICY_DESIGN.md) — единая граница доверия и механизм подтверждения.
+- [Entry-point inventory](./Technical/Security/Ru_ENTRY_POINT_INVENTORY.md) — текущие и будущие точки входа и их статус.
+
 ## Языковая документация
 
 ### Русская версия
@@ -198,6 +208,7 @@
 - `src/security/permission-manager.js` — выдаёт, отзывает и проверяет разрешения с обязательным аудитом изменений.
 - `src/security/security-logger.js` — записывает события безопасности в отдельный журнал.
 - `docs/Ru/Technical/Security/Ru_TRUST_BOUNDARY_DESIGN.md` — ADR о доверенном host, actor/context, проверках разрешений, approval gate и ограничениях текущей аутентификации.
+- `docs/Ru/Technical/Security/Ru_APPROVAL_POLICY_DESIGN.md` — ADR о host-owned read-only policy, закрытом allowlist, аудите и явном подтверждении consequential actions.
 - `docs/Ru/Technical/Security/Ru_ENTRY_POINT_INVENTORY.md` — инвентаризация точек входа, permission checks, существующих тестов и открытых gaps.
 
 ## Тесты
@@ -295,6 +306,7 @@ GitHub Actions [Tests #771](https://github.com/Tavern-traveler/Kapuna_Core/actio
 - `src/audio/stt-service.js` — изолированный STT placeholder-сервис; не обрабатывает реальные аудиоданные и не обращается к микрофону или сети.
 - `src/audio/tts-service.js` — изолированный TTS placeholder-сервис; возвращает дескриптор без аудио и не синтезирует звук.
 - `src/audio/index.js` — экспортирует оба независимых сервиса.
+- `docs/Ru/Technical/Audio/Ru_AUDIO_STT_TTS_DESIGN.md` — ADR о раздельных локальных STT/TTS-сервисах, согласии, приватности, лицензиях и границе runtime.
 - `config/audio.template.json` — отдельный шаблон с выключенными по умолчанию аудиомодулями; runtime его не загружает.
 - `testes/audio-skeleton.test.js` — проверяет placeholder-контракты, fail-closed для реальных аудиобайтов, capabilities, независимые флаги и отсутствие сетевых импортов.
 

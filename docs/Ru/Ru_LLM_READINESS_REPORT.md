@@ -1,5 +1,15 @@
 # Отчёт о готовности Kapuna_Core к подключению LLM
 
+## 2026-12-25 — текущая контрольная точка документации и архитектуры
+
+Последняя проверенная CI-контрольная точка до этой синхронизации — `db5758dda2962262b95c1a3150dfc40a2c7467e9`; GitHub Actions [Tests #912](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51738819759), Run ID `51738819759`, успешно завершился на точном HEAD на Windows и Ubuntu. Шаг Run tests прошёл на обеих платформах; Lab token-ID parity — **343/343**. Доступная сводка не раскрыла агрегированное число тест-кейсов. Это hosted CI, не локальный запуск.
+
+Новые ADR для ограниченного Client API, локальной web-поверхности и Electron описывают будущие клиенты одного runtime. Они не реализуют Client API server, web server/UI, Electron app, renderer, preload или IPC и не меняют готовность LLM-интеграции. Stage 7 остаётся открытым; прежний локальный Ollama smoke test ограничен перечисленными сценариями и не является benchmark или полным завершением этапа. `config/llm.json` остаётся `enabled: false`.
+
+Electron выбран вместо Tauri как будущая desktop-поверхность из-за поставляемой Chromium-среды для возможного использования Web Speech API / `getUserMedia`; это не означает, что голосовые функции уже доступны. STT/TTS остаются отдельными сервисами Stage 10; существуют только placeholder contracts/skeleton. Реальные STT/TTS, захват микрофона, voice UI и голосовое подтверждение не реализованы; Stage 10 не завершён. Approval policy и audio template остаются выключенными.
+
+*Более ранние контрольные точки ниже сохраняются как исторические записи и не заменяют эту актуальную сводку.*
+
 ## 2026-12-24 — контролируемый live smoke test локального Ollama adapter
 
 На локальном Windows checkout ветки `main`, HEAD `2986ec4ced73786f234501dc51914806162cc182`, пользователь выполнил Stage 7 smoke test через CLI и application adapter с Ollama **0.32.6** и моделью `ministral-3:3b`. `num_ctx=4096` и настройки Ollama не менялись. Включённые профили находились вне репозитория: `D:\Kapuna_Smoke\llm.ollama.json` (timeout 120000 мс) и `D:\Kapuna_Smoke\llm.timeout.json` (timeout 1 мс).

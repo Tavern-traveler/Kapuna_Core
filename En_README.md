@@ -14,19 +14,22 @@ The core must remain functional independently of the selected language model. A 
 
 ## Current status
 
-- Core application components, commands, and actions are implemented.
-- MemoryStore v4 supports verifiable history, baseline state, legacy-format compatibility, and protection against silent overwrites by competing processes. WorkingMemoryStore separately stores short-term tasks, promises, and reminders.
-- KnowledgeEngine and KnowledgeContextBuilder prepare context while distinguishing confirmed and unverified information, preserving sources and contradictions.
-- ActionRegistry and PermissionManager control action execution; a permission catalogue restricts valid permission identifiers.
-- A provider-independent LLM boundary, local Mock adapter, Ollama adapter, and OpenAI-compatible adapter are implemented. Both network adapters transport native tool calls when the selected model/server supports them; every call is validated and requires explicit CLI approval.
-- Model requests include trusted configured provider/model-tag metadata; developer and architecture are not inferred from the adapter name.
-- All adapters register without network access. The standard `config/llm.json` keeps LLM and real providers disabled. An independent Vision service is implemented with a local Ollama image adapter and one-shot Windows desktop capture; any active conversational LLM can consume its visual analysis as untrusted ephemeral context. `ContextManager` is connected to ordinary dialogue and the tool-request path. A Tekken v13 tokenizer counter is available for diagnostic preflight. The separate lab implementation passed 343/343 exact token-ID comparisons against the active Ollama 0.32.6 runner on the tested corpus; the production prompt counter still differs by +2 for long System and +7 for multi-line User inputs. Universal prompt/template parity is not claimed. Streaming and embeddings are not implemented; tool calling depends on the selected model and server.
-- Model tool calls are validated and remain proposals. A separate explicit user approval is required before execution.
-- Stage 1 (identity, application lifecycle, and security foundation) is complete for the current implementation scope. Its code/test commit `48cec0783b1769e3581d14b4b9b8a80135c44cd1` passed GitHub Actions Tests #438: **660/660 on Windows and 660/660 on Ubuntu**, 0 failures and 0 skips. The checks cover logger.flush() as part of application shutdown and controlled MemoryStore recovery after interruption before rename. Stale/unknown locks remain fail-closed and are not automatically deleted.
-- The full Stage 2 CI at HEAD `2fd5e31023c96593e7f9f109871526fc5f8949a3` passed GitHub Actions [Tests #51283727535](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283727535): **671/671 on Windows and 671/671 on Ubuntu**, 0 failures and 0 skips; the Windows storage smoke check passed and Tekken token-ID parity was **343/343** on both platforms. This is hosted CI, not validation of the user's actual storage volume.
-- Stage 2 remains in progress until `npm run memory:windows:verify` is run on the actual target Windows volume.
+**Verified foundation:** the core, CLI, memory, knowledge layer, LLM boundary, and sequential planner have progressed within their recorded stages. Stage 4 is closed only for its agreed hardening scope; Stage 5 is complete within its agreed initial scope. Stage 7 remains open, Stage 10 is incomplete, and Stage 13 preparation continues.
 
-**A local Ollama profile has been used for user tests.** `ministral-3:3b` is selected for the next diagnostic stage, with Qwen3 retained as a fallback. The user directly tested Russian prompts, structured tool calls, and a manual round trip through Ollama; these direct tests do not amount to a live test of the Kapuna_Core application adapter, and real LLM integration remains deferred. The experimental `config/llm.ollama.json` is selected explicitly; the standard `config/llm.json` remains disabled. The `статус` command reports configuration and adapter capability, but does not probe a live connection or prove model-specific tool support.
+**Surface architecture — design only, not implementation:**
+- Paired ADRs define the UI-agnostic runtime and bounded Client API. The Client API server and client adapters are not implemented.
+- The first shared browser surface is planned as a local web UI for PC and Android browsers; access is same-device loopback only. The web server/UI and Android local host are not implemented.
+- Electron has been selected over Tauri for the desktop target. Electron is a future Client API client, not a second runtime. The Electron app, renderer, preload, and IPC are not implemented.
+- Future surfaces share one runtime and the same approval gate. Actor remains a structural audit/routing label, not authentication.
+- STT/TTS remain separate future local services under Stage 10. Real speech services, microphone capture, voice UI, and voice confirmation are not implemented; always-on microphone access is not planned.
+
+**Safe defaults:** `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`; the audio template and STT/TTS remain disabled. Remote and multi-user access remain deferred until OS-level authentication, a secret vault, TLS, and rate limiting are separately implemented and reviewed.
+
+**Last verified CI checkpoint before this synchronization:** `db5758dda2962262b95c1a3150dfc40a2c7467e9`, GitHub Actions [Tests #912](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51738819759), Run ID `51738819759` — success on the exact HEAD; Windows and Ubuntu jobs and their Run tests steps completed successfully. Lab token-ID parity was **343/343** on both platforms. The available summary did not expose an aggregate individual test-case count, so none is claimed here. This is GitHub-hosted CI, not a local PowerShell run.
+
+### Stage 13 — public-release preparation audit
+
+The read-only F-01–F-06 audit is documented as closed with accepted risks; this is not release approval. Explicit limitations remain: historical absolute paths in Git history; no tags existed at scan time (rescan if tags are created); pattern scanning cannot prove the absence of unknown secret formats; and the top-30 blob review was a sample, not a byte-for-byte audit of all history. Exact scope and caveats are recorded in the checkpoint manifest and changelog.
 
 ## Free software and licence
 
@@ -58,6 +61,14 @@ The project is experimental and **not intended for independent use by children**
 
 ### English version
 
+- [Project status](docs/En/En_PROJECT_STATUS.md)
+- [Development roadmap](PROJECT_ROADMAP.md)
+- [UI-agnostic runtime architecture](docs/En/Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md)
+- [Client API / host boundary ADR](docs/En/Technical/Architecture/En_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
+- [Local web surface](docs/En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md)
+- [Electron desktop surface](docs/En/Technical/Architecture/En_ELECTRON_DESKTOP_SURFACE_DESIGN.md)
+- [STT/TTS design ADR](docs/En/Technical/Audio/En_AUDIO_STT_TTS_DESIGN.md)
+- [Trust boundary and approval policy](docs/En/Technical/Security/En_TRUST_BOUNDARY_DESIGN.md)
 - [Complete documentation index](docs/En/En_REPOSITORY_FILE_INDEX.md)
 - [Getting started](docs/En/Guides/En_GETTING_STARTED.md)
 - [Accessibility and assistive use](docs/En/Guides/En_ACCESSIBILITY_AND_ASSISTIVE_USE.md)

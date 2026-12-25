@@ -1,7 +1,7 @@
 # Karina Hitori / Kapuna_Core — Development Roadmap
 # План развития Карины Хитори / Kapuna_Core
 
-Checkpoint / Контрольная точка: 2026-12-23
+Checkpoint / Контрольная точка: 2026-12-25
 
 ## English
 

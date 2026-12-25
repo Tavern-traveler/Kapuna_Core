@@ -1,5 +1,15 @@
 # Kapuna_Core LLM Readiness Report
 
+## 2026-12-25 — current documentation and architecture checkpoint
+
+The last CI-verified checkpoint before this synchronization was `db5758dda2962262b95c1a3150dfc40a2c7467e9`; GitHub Actions [Tests #912](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51738819759), Run ID `51738819759`, passed on the exact HEAD on Windows and Ubuntu. The Run tests step succeeded on both platforms; Lab token-ID parity was **343/343**. The available summary did not expose an aggregate test-case count. This is hosted CI, not a local run.
+
+The new bounded Client API, local web-surface, and Electron ADRs describe future clients of one runtime. They do not implement a Client API server, web server/UI, Electron app, renderer, preload, or IPC, and they do not change LLM integration readiness. Stage 7 remains open; the earlier local Ollama smoke test is limited to its recorded scenarios and is not a benchmark or full stage completion. `config/llm.json` remains `enabled: false`.
+
+Electron was selected over Tauri as the future desktop surface because its bundled Chromium environment is a more predictable basis for potential Web Speech API / `getUserMedia` use; this does not mean voice features are available. STT/TTS remain separate Stage 10 services; only placeholder contracts/skeletons exist. Real STT/TTS, microphone capture, voice UI, and voice confirmation are not implemented; Stage 10 is incomplete. The approval policy and audio template remain disabled.
+
+*Earlier checkpoints below are retained as historical records and do not replace this current summary.*
+
 ## 2026-12-24 — controlled live smoke test of the local Ollama adapter
 
 On a local Windows checkout of `main`, HEAD `2986ec4ced73786f234501dc51914806162cc182`, the user ran the Stage 7 smoke test through the CLI and application adapter with Ollama **0.32.6** and model `ministral-3:3b`. `num_ctx=4096` and Ollama settings were unchanged. Enabled profiles were kept outside the repository: `D:\Kapuna_Smoke\llm.ollama.json` (120000 ms timeout) and `D:\Kapuna_Smoke\llm.timeout.json` (1 ms timeout).

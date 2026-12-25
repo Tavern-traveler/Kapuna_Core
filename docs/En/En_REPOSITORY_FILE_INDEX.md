@@ -43,6 +43,16 @@ This index explains what each tracked file is for. It describes file purpose, no
 - [Third-party notices](./Policies/En_THIRD_PARTY_NOTICES.md)
 - [Application entry-point guide](./Reference/Architecture/En_root-index_info.md)
 
+## Architecture and client surfaces
+
+- [UI-agnostic runtime ADR](./Technical/Architecture/En_UI_AGNOSTIC_RUNTIME_DESIGN.md) — separates the runtime from user-facing surfaces.
+- [Client API / host boundary ADR](./Technical/Architecture/En_CLIENT_API_HOST_BOUNDARY_DESIGN.md) — bounded client access to the runtime.
+- [Local web surface](./Technical/Architecture/En_WEB_SURFACE_DESIGN.md) — future browser UI with same-device loopback.
+- [Electron desktop surface](./Technical/Architecture/En_ELECTRON_DESKTOP_SURFACE_DESIGN.md) — Electron selected over Tauri; design only.
+- [STT/TTS design ADR](./Technical/Audio/En_AUDIO_STT_TTS_DESIGN.md) — separate future local speech services.
+- [Trust-boundary ADR](./Technical/Security/En_TRUST_BOUNDARY_DESIGN.md) and [approval-policy ADR](./Technical/Security/En_APPROVAL_POLICY_DESIGN.md) — shared trust boundary and approval mechanism.
+- [Entry-point inventory](./Technical/Security/En_ENTRY_POINT_INVENTORY.md) — current and future entry points and their status.
+
 ## Language-specific documentation
 
 ### English version
@@ -196,6 +206,7 @@ This index explains what each tracked file is for. It describes file purpose, no
 - `src/security/permission-manager.js` — Grants, revokes, and checks permissions with mandatory change auditing.
 - `src/security/security-logger.js` — Writes security events to a dedicated log.
 - `docs/En/Technical/Security/En_TRUST_BOUNDARY_DESIGN.md` — ADR for the trusted host, actor/context, permission checks, approval gate, and current authentication limitations.
+- `docs/En/Technical/Security/En_APPROVAL_POLICY_DESIGN.md` — ADR for the host-owned read-only policy, closed allowlist, auditing, and explicit confirmation of consequential actions.
 - `docs/En/Technical/Security/En_ENTRY_POINT_INVENTORY.md` — inventory of entry points, permission checks, existing tests, and open gaps.
 
 ## Tests
@@ -292,6 +303,7 @@ No new production code files were added or changed by this documentation update.
 - `src/audio/stt-service.js` — isolated STT placeholder service; does not process real audio or access a microphone or network.
 - `src/audio/tts-service.js` — isolated TTS placeholder service; returns a descriptor without audio and does not synthesize sound.
 - `src/audio/index.js` — exports the two independent services.
+- `docs/En/Technical/Audio/En_AUDIO_STT_TTS_DESIGN.md` — ADR for separate local STT/TTS services, consent, privacy, licensing, and the runtime boundary.
 - `config/audio.template.json` — separate template with audio modules disabled by default; it is not loaded by the runtime.
 - `testes/audio-skeleton.test.js` — tests placeholder contracts, fail-closed handling of real audio bytes, capabilities, independent flags, and absence of network imports.
 

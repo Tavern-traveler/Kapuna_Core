@@ -14,19 +14,22 @@
 
 ## Текущий статус
 
-- Базовые компоненты приложения, команды и действия реализованы.
-- MemoryStore v4 поддерживает проверяемую историю, baseline, совместимость с legacy-форматами и защиту от молчаливой перезаписи при конкурирующих процессах. WorkingMemoryStore отдельно хранит краткосрочные задачи, обещания и напоминания.
-- KnowledgeEngine и KnowledgeContextBuilder формируют контекст с разделением подтверждённых и неподтверждённых сведений, источниками и противоречиями.
-- ActionRegistry и PermissionManager контролируют выполнение действий; каталог разрешений ограничивает допустимые идентификаторы.
-- Реализована provider-independent LLM boundary, локальный Mock adapter, Ollama adapter и OpenAI-compatible adapter. Оба сетевых адаптера передают native tool calls, если выбранная модель/сервер поддерживает эту возможность; все вызовы проходят проверку и обязательное CLI-подтверждение.
-- В запрос модели добавляются доверенные сведения о настроенном провайдере и model tag; разработчик и архитектура не выдумываются по имени адаптера.
-- Все адаптеры регистрируются без сетевого обращения. Стандартная `config/llm.json` оставляет LLM и реальные провайдеры выключенными. Реализованы независимый Vision-сервис с локальным Ollama image adapter и одноразовый захват рабочего стола Windows; визуальное описание может использовать активная разговорная LLM как недоверенный временный контекст. `ContextManager` подключён к обычному диалогу и tool-request пути. Добавлен Tekken v13 tokenizer counter для диагностического preflight. Отдельная лабораторная реализация прошла 343/343 exact token-ID comparison против активного Ollama 0.32.6 runner на проверенном корпусе; production prompt counter всё ещё расходится на +2 для длинного System и +7 для многострочного User. Полная parity произвольных prompt/template путей не заявляется. Streaming и embeddings не реализованы; поддержка tool calling зависит от конкретной модели и сервера.
-- Вызовы инструментов модели проходят проверку и остаются предложениями. Для выполнения требуется отдельное явное подтверждение пользователя.
-- Этап 1 (идентичность, жизненный цикл приложения и основа безопасности) закрыт в рамках текущего объёма реализации. Его коммит кода и тестов `48cec0783b1769e3581d14b4b9b8a80135c44cd1` прошёл GitHub Actions Tests #438: **660/660 на Windows и 660/660 на Ubuntu**, 0 ошибок и 0 пропусков. Проверены ожидание logger.flush() при остановке приложения и контролируемое восстановление MemoryStore после прерывания до rename. Устаревшие/неизвестные блокировки остаются fail-closed и не удаляются автоматически.
-- Полная CI-проверка Stage 2 на HEAD `2fd5e31023c96593e7f9f109871526fc5f8949a3` прошла GitHub Actions [Tests #51283727535](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51283727535): **671/671 на Windows и 671/671 на Ubuntu**, 0 ошибок и 0 пропусков; Windows storage smoke-test прошёл, Tekken token-ID parity — **343/343** на обеих платформах. Это hosted CI, а не проверка фактического тома пользователя.
-- Stage 2 остаётся в процессе до отдельного запуска `npm run memory:windows:verify` на фактическом целевом Windows-томе.
+**Проверенная основа:** ядро, CLI, память, знания, LLM boundary и последовательный planner развиваются в рамках зафиксированных этапов. Stage 4 закрыт только в согласованном объёме hardening; Stage 5 завершён в согласованном начальном объёме. Stage 7 остаётся открытым, Stage 10 не завершён, подготовка Stage 13 продолжается.
 
-**Локальный Ollama-профиль использовался для пользовательских испытаний.** Для дальнейшей диагностики выбрана `ministral-3:3b`, Qwen3 остаётся резервной; прямые tool-call и ручной round-trip через Ollama проверены пользователем, но live-проверка адаптера внутри Kapuna_Core ещё предстоит. Экспериментальный `config/llm.ollama.json` может включать выбранную модель явно; штатный `config/llm.json` по-прежнему оставляет общий `enabled: false`. Команда `статус` показывает конфигурацию и возможности адаптера, но не проверяет live-соединение и не доказывает поддержку tool calling конкретной моделью.
+**Архитектура интерфейсов — пока проектирование, не реализация:**
+- Записаны парные ADR для UI-agnostic runtime и ограниченного Client API. Сам Client API server и клиентские адаптеры ещё не реализованы.
+- Первая общая browser-поверхность запланирована как локальная web UI для PC и Android browser; доступ предполагается только с того же устройства через loopback. Web server/UI и Android local host не реализованы.
+- Для desktop выбран Electron вместо Tauri. Electron — будущий клиент runtime через Client API, а не второй runtime. Electron app, renderer, preload и IPC не реализованы.
+- Все будущие поверхности используют один runtime и тот же approval gate. Actor остаётся структурной меткой аудита/маршрутизации, а не аутентификацией.
+- STT/TTS остаются отдельными будущими локальными сервисами Stage 10. Реальные речевые сервисы, захват микрофона, voice UI и голосовое подтверждение не реализованы; always-on microphone не предусматривается.
+
+**Безопасное состояние по умолчанию:** `config/llm.json` остаётся `enabled: false`; `approvalPolicy.readOnlyAutoApprove` — `enabled: false`, `actions: []`; audio template и STT/TTS выключены. Удалённый и multi-user доступ не разрешается до отдельной реализации и проверки OS-level authentication, secret vault, TLS и rate limiting.
+
+**Последняя проверенная CI-контрольная точка до этой синхронизации:** `db5758dda2962262b95c1a3150dfc40a2c7467e9`, GitHub Actions [Tests #912](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51738819759), Run ID `51738819759` — success на точном HEAD; Windows и Ubuntu jobs, а также шаг Run tests завершились успешно. Lab token-ID parity — **343/343** на обеих платформах. Доступная сводка не раскрыла агрегированное число отдельных тест-кейсов, поэтому оно здесь не заявляется. Это GitHub-hosted CI, не локальный запуск PowerShell.
+
+### Stage 13 — аудит публичной подготовки
+
+Read-only аудит F-01–F-06 документально закрыт с принятыми рисками; это не разрешение на выпуск. Среди явно сохранённых ограничений: исторические абсолютные пути в Git-истории; отсутствие тегов на момент сканирования (при появлении тегов требуется повторная проверка); pattern scan не доказывает отсутствие неизвестных форматов секретов; просмотр top-30 blobs был выборкой, а не побайтным аудитом всей истории. Подробности и точный scope отражены в checkpoint manifest и changelog.
 
 ## Свободный проект и лицензия
 
@@ -58,6 +61,14 @@ Kapuna_Core распространяется по лицензии [Apache Licen
 
 ### Русская версия
 
+- [Статус проекта](docs/Ru/Ru_PROJECT_STATUS.md)
+- [План развития](PROJECT_ROADMAP.md)
+- [Архитектура runtime и поверхностей](docs/Ru/Technical/Architecture/Ru_UI_AGNOSTIC_RUNTIME_DESIGN.md)
+- [Client API / host boundary ADR](docs/Ru/Technical/Architecture/Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
+- [Локальная web-поверхность](docs/Ru/Technical/Architecture/Ru_WEB_SURFACE_DESIGN.md)
+- [Desktop-поверхность Electron](docs/Ru/Technical/Architecture/Ru_ELECTRON_DESKTOP_SURFACE_DESIGN.md)
+- [STT/TTS design ADR](docs/Ru/Technical/Audio/Ru_AUDIO_STT_TTS_DESIGN.md)
+- [Trust boundary и approval policy](docs/Ru/Technical/Security/Ru_TRUST_BOUNDARY_DESIGN.md)
 - [Полный указатель документации](docs/Ru/Ru_REPOSITORY_FILE_INDEX.md)
 - [Руководство по началу работы](docs/Ru/Guides/Ru_GETTING_STARTED.md)
 - [Доступность и помощь пользователям](docs/Ru/Guides/Ru_ACCESSIBILITY_AND_ASSISTIVE_USE.md)
