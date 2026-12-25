@@ -1,3 +1,9 @@
+## 2026-12-25 — Host/Client API resource limits proposal v1.1
+
+- Added paired proposal for TTLs, Host-wide resource caps, HTTP/JSON/SSE limits, pagination, rate limits, and shutdown-budget allocation.
+- All numeric values are candidates, not accepted settings or implementation authorization. Lock primitive remains open pending Windows/Ubuntu prototype tests.
+- Added verification matrix for expiry, overflow, replay, pagination, lock/discovery, rate limiting, and shutdown. No code or configuration changed.
+
 ## 2026-12-25 — Architecture Review v1 language-check correction
 
 - CI #942 exposed one failure: the new RU review did not satisfy the existing Russian-text-dominance check because it contained too many English technical phrases.

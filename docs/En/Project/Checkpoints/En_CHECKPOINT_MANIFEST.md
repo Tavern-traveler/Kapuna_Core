@@ -1,3 +1,8 @@
+## 2026-12-25 — Host/Client API resource limits proposal v1.1
+
+- New paired document proposes TTLs, Host-wide resource caps, HTTP/JSON/SSE limits, pagination, rate limits, and shutdown-budget allocation.
+- Numbers remain candidates, not accepted settings; lock primitive selection is deferred until Windows/Ubuntu prototype validation. Verification matrix added. No code/configuration changed.
+
 ## 2026-12-25 — Architecture Review v1: language-check correction
 
 - CI #942 found one failure in the existing bilingual documentation test: Latin characters dominated the new RU review. Added a Russian-language explanation without changing decision meaning.

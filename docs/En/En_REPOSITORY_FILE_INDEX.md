@@ -1,3 +1,9 @@
+## 2026-12-25 — Host/Client API resource limits proposal v1.1
+
+Added documents:
+- docs/Ru/Technical/Architecture/Ru_HOST_CLIENT_RESOURCE_LIMITS_PROPOSAL_V1_1.md — Russian proposal for TTLs, resource caps, and verification matrix.
+- docs/En/Technical/Architecture/En_HOST_CLIENT_RESOURCE_LIMITS_PROPOSAL_V1_1.md — English counterpart.
+
 ## 2026-12-25 — Architecture Decision Review v1
 
 Added paired documents:

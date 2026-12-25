@@ -1,3 +1,9 @@
+## 2026-12-25 — Host/Client API resource limits proposal v1.1
+
+Добавлены документы:
+- docs/Ru/Technical/Architecture/Ru_HOST_CLIENT_RESOURCE_LIMITS_PROPOSAL_V1_1.md — русское предложение TTL, ограничений ресурсов и проверочной матрицы.
+- docs/En/Technical/Architecture/En_HOST_CLIENT_RESOURCE_LIMITS_PROPOSAL_V1_1.md — английская версия.
+
 ## 2026-12-25 — Architecture Decision Review v1
 
 Добавлены парные документы:
