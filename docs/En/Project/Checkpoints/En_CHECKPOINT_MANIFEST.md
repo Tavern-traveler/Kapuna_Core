@@ -1,3 +1,8 @@
+## 2026-12-25 — CI #948 documentation-link correction
+
+- Corrected four related-document links in the English Host Lock Recovery Test Plan after the bilingual Markdown-link check failed on Windows and Ubuntu.
+- Documentation-only correction; no source, runtime, tests, configuration, or implementation decisions changed. The lock primitive remains unselected and the test plan remains design-only.
+
 ## 2026-12-25 — Single-instance Lock / Recovery v1 test plan
 
 - Added paired lock/recovery test plan: candidates, mandatory invariants, 18 test scenarios, platform matrix, and selection criteria.

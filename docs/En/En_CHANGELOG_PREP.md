@@ -1,3 +1,8 @@
+## 2026-12-25 — CI #948 Markdown-link correction
+
+- Corrected four related-document links in the English Host Lock Recovery Test Plan; each now targets its English counterpart rather than the Russian document.
+- CI #948 exposed the same documentation-link failure on Windows and Ubuntu. This is a documentation-only correction; no runtime, source, tests, configuration, or architecture decisions changed.
+
 ## 2026-12-25 — Single-instance Lock / Recovery v1 test plan
 
 - Added paired RU/EN test plan comparing OS advisory lock, atomic mkdir, exclusive file create, and cross-platform library candidates.

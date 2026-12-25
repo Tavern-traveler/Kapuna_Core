@@ -128,7 +128,7 @@ If no candidate passes, the blocker remains open. Do not select the "least bad" 
 **NOT TESTED / NO LOCK SELECTED.** This document selects neither OS advisory lock, atomic mkdir, exclusive file create, nor a third-party library. Tests have not been run; no results are claimed. Dependency additions, package-file changes, and implementation remain unauthorized without separate approval.
 
 Related documents:
-- [Single-instance Host Lock Options](./Ru_HOST_SINGLE_INSTANCE_LOCK_OPTIONS_V1.md)
-- [Runtime Host Lifecycle](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md)
-- [Runtime Host and Client API Threat Model](../Security/Ru_RUNTIME_HOST_CLIENT_API_THREAT_MODEL_V1.md)
-- [Implementation Gate](./Ru_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md)
+- [Single-instance Host Lock Options](./En_HOST_SINGLE_INSTANCE_LOCK_OPTIONS_V1.md)
+- [Runtime Host Lifecycle](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md)
+- [Runtime Host and Client API Threat Model](../Security/En_RUNTIME_HOST_CLIENT_API_THREAT_MODEL_V1.md)
+- [Implementation Gate](./En_RUNTIME_HOST_CLIENT_API_IMPLEMENTATION_GATE_V1.md)

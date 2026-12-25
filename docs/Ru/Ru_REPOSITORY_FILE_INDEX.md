@@ -1,3 +1,8 @@
+## 2026-12-25 — исправление Markdown-ссылок после CI #948
+
+Обновлён документ:
+- docs/En/Technical/Architecture/En_HOST_LOCK_RECOVERY_TEST_PLAN_V1.md — исправлены четыре ссылки на связанные документы: теперь они ведут на английские версии.
+
 ## 2026-12-25 — план испытаний Single-instance Lock / Recovery v1
 
 Добавлены документы:
