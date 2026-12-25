@@ -1,5 +1,10 @@
 ## 2026-12-25 — CI #952 and language-balance correction
 
+## 2026-12-25 — Documentation path normalization
+
+- Local checkout examples now use `E:/Project_AI/...` where an absolute path is necessary; otherwise workstation-specific paths are omitted. Historical Git commits are not rewritten, so earlier revisions may still contain previous local path strings.
+
+
 - CI #952 for commit `3968d6c0f31174e80daf56ed0818509435bb9b33` failed on Windows and Ubuntu in the same bilingual documentation check: Latin technical terms dominated the new Russian register.
 - Added a substantial Russian-language explanation and a corresponding section to the English version. Decision meaning and candidate values were not changed.
 
