@@ -2,6 +2,74 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md)
 
+## Addendum dated 2026-12-25 — implementation gate v1
+
+**Status:** design expansion of this ADR; this addendum does not authorize implementation. The recommendations below are the proposed baseline for the next review. Any item marked “candidate” must be validated on Windows and Ubuntu before it becomes normative.
+
+### Launch and ownership model
+
+- The Runtime Host starts independently of a Web/Electron window and remains the sole runtime owner for one user profile.
+- In the first local version, the Web client does not spawn processes: the user starts the Host through a trusted launcher/CLI, then opens the UI served by that same Host.
+- Electron main may discover an existing Host or launch one. The renderer cannot spawn processes or choose an arbitrary executable.
+- Closing a tab/window does not stop the Host or cancel an active request. Host shutdown is a separate user command/action or normal process termination.
+- A background OS service, login auto-start, and remote control are outside v1.
+
+### Single-instance lock and discovery
+
+Recommended pre-implementation design:
+
+1. Use a separate runtime directory for each user profile under the OS-standard per-user data/runtime location; restrict directory and file access to the current user.
+2. Enforce ownership with an OS-backed exclusive lock or a vetted cross-platform locking library. A plain PID file is not a lock.
+3. Lock metadata contains diagnostic fields only: host instance ID, PID, process start time, protocol version, and profile fingerprint. Validate PID together with process start time/identity to account for PID reuse.
+4. Publish the endpoint descriptor atomically only after bind and readiness checks. It contains instance ID, PID, start time, actual loopback address, port, and major protocol version; never store secrets or session credentials in it.
+5. A client validates the descriptor and performs a health/readiness handshake against the expected instance ID. File presence or an open port alone does not prove Host readiness or identity.
+6. Do not automatically delete an unknown stale lock based only on age or a missing PID. If ownership cannot be safely verified/recovered, fail closed and report that manual recovery is required.
+
+If a dependable OS-backed lock is unavailable on a target platform, do not launch a second Host until an alternative has been selected and tested.
+
+### Bind address and port
+
+- Proposed v1 baseline: an OS-assigned ephemeral port bound only to 127.0.0.1; publish the actual address and port only after successful bind.
+- Binding to 0.0.0.0, LAN/WAN, or automatic fallback to an external interface is prohibited.
+- IPv6 loopback (::1) may be added only as a separately tested configuration; do not assume dual-stack binding without testing port conflicts.
+- The endpoint descriptor is not a credential. Browser session bootstrap and Electron main bootstrap are defined by the Client API protocol; the port is not a secret.
+
+### Multiple clients and isolation
+
+- Multiple local surfaces may attach to one Host within one user profile.
+- Different conversations are independent; only one active request is allowed within a conversation.
+- A repeated message submission must not create a parallel request: use a state conflict and the Client API v1 Idempotency-Key contract.
+- Client/SSE disconnection does not cancel a request. Cancellation requires an explicit operation addressed to the request ID.
+- Two clients may view one conversation, but approval/rejection of a proposal is atomic through the single approval gate; at most one decision may be accepted.
+- This remains a local single-user mode, not a model for multiple OS principals or remote users.
+
+### Shutdown and recovery
+
+The recommended sequence is: reject new operations → close/complete SSE streams → cancel or boundedly wait for active requests → close listener → Application.stop() and required audit flush → release lock → remove the endpoint descriptor only if it belongs to the current instance ID.
+
+**Candidate for validation:** a 15-second overall graceful-shutdown deadline. Before adoption, define per-stage budgets and test a stuck provider/action on Windows and Ubuntu. After the deadline, a supervisor may force-terminate the process only after recording an unclean shutdown; it must not report graceful success. Incomplete requests/proposals after a crash are never automatically replayed.
+
+### Electron packaging boundary
+
+- Electron main is the sole owner of Host spawn/attach/stop integration.
+- The Host is shipped as a controlled Node.js runtime/entrypoint with the desktop distribution; using an arbitrary Node.js executable from PATH is not a safe default fallback.
+- The executable path, arguments, environment allowlist, and working directory are built by trusted main-process code. The renderer cannot supply arbitrary launch commands.
+- Packaging, updates, code signing, and behavior when Electron closes before the Host exits remain separate implementation decisions.
+
+### Decisions requiring confirmation before code
+
+| Topic | Recommended position | What to validate/agree |
+|---|---|---|
+| Lock | OS-backed exclusive lock; PID is metadata only | primitive/library and recovery on Windows + Ubuntu |
+| Port | ephemeral port, 127.0.0.1 | conflicts, descriptor permissions, health handshake |
+| Web launch | Host starts separately; UI served by Host | launch UX and reconnect |
+| Electron launch | main spawn-or-attach | ownership and app-close behavior |
+| Shutdown | 15 s candidate | budgets, stuck provider/action, forced-stop semantics |
+| Clients | multiple clients; one active request per conversation | client and SSE limits |
+| Data directory | private per-user runtime/data directories | platform paths, ACLs/permissions, cleanup |
+
+Until these items and the contract/security tests are agreed, the Runtime Host remains design-only.
+
 ## Status and scope
 
 **Architecture decision recorded; design only, no implementation.** This ADR defines one Runtime Host process that owns a single Kapuna_Core runtime instance and exposes a bounded Client API to local user-facing surfaces.

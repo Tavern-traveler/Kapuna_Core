@@ -2,6 +2,84 @@
 
 [English version](../../../En/Technical/Architecture/En_CLIENT_API_PROTOCOL_SPEC.md)
 
+## Дополнение от 2026-12-25 — контракты сессии, событий и ограничений v1
+
+**Статус:** уточнение проектного wire-контракта; endpoints и сервер не реализованы. Значения, помеченные «кандидат», являются предлагаемыми стартовыми лимитами и требуют согласования и contract/load tests до реализации.
+
+### Bootstrap и клиентская сессия
+
+- Host создаёт краткоживущую client session отдельно от conversation. Session связывает локального клиента с набором доступных ему conversations; conversation ID не является credential.
+- Для Web bootstrap выполняется только через страницу, обслуживаемую тем же Host/origin. Host выдаёт host-only cookie с HttpOnly и SameSite=Strict; session credential не помещается в URL, fragment, localStorage или sessionStorage.
+- Для изменяющих запросов Web использует отдельный случайный CSRF token в custom header. Он выдаётся bootstrap-страницей и хранится только в памяти UI. Cookie и CSRF token не доказывают OS identity.
+- Для Electron bootstrap credential передаётся только между доверенным main и Host по контролируемому IPC/stdin каналу запуска; он не передаётся renderer/preload и не записывается в URL или обычные логи.
+- Client session и conversation — временные in-memory ресурсы. Host restart отзывает все сессии и завершает все conversations; автоматическое восстановление credential или replay request после перезапуска запрещены.
+- Disconnect клиента не отменяет request в v1. Явная отмена — только POST /requests/{id}/cancel.
+
+### Конкурентность и владение
+
+- Разные conversations могут обрабатываться независимо в пределах общих Host resource limits.
+- Одна conversation имеет максимум один активный request. Попытка отправить второе сообщение возвращает 409 CONFLICT с безопасным текущим состоянием.
+- Несколько клиентов одного локального профиля могут читать одну conversation. Результат approve/reject определяется атомарно gate; повторное или конкурирующее решение не исполняет proposal повторно.
+- Сессия не даёт клиенту права выбирать provider, менять permissions, читать persistent memory или вызывать action напрямую.
+
+### Idempotency-Key
+
+- POST /conversations/{id}/messages и POST /proposals/{id}/decision требуют Idempotency-Key; POST /requests/{id}/cancel идемпотентен по request ID.
+- Ключ ограничен текущей client session и типом операции. Повтор того же ключа с тем же payload возвращает первоначальный результат; тот же ключ с другим payload возвращает 409 IDEMPOTENCY_CONFLICT.
+- **Кандидат:** 16–128 ASCII символов из безопасного набора; запись результата хранится 10 минут в памяти Host. После restart таблица ключей очищается; request не воспроизводится.
+- Idempotency не заменяет approval gate и не разрешает повторное исполнение side-effecting action.
+
+### SSE reconnect и восстановление
+
+- eventId уникален в пределах одного Host instance и монотонен в рамках event stream; он не является глобальным или долговременным cursor.
+- Клиент reconnect использует Last-Event-ID. Host повторяет события, пока cursor присутствует в ограниченном in-memory replay buffer.
+- **Кандидат:** до 256 событий на conversation; buffer очищается при остановке Host. Переполнение удаляет самые старые события.
+- Если cursor отсутствует/устарел или принадлежит другому Host instance, Host отправляет stream.reset без приватного payload; клиент повторно получает conversation/request/proposal snapshots через GET.
+- SSE — read-only. Любое решение и любая отмена отправляются отдельным HTTP mutation request. Потеря SSE не меняет состояние request.
+
+### HTTP status и error mapping
+
+| HTTP | Стабильные коды (примеры) | Семантика |
+|---|---|---|
+| 400 | INVALID_INPUT, INVALID_IDEMPOTENCY_KEY | некорректная схема/значение |
+| 401 | SESSION_REQUIRED, SESSION_EXPIRED | нет действующей client session |
+| 403 | ORIGIN_REJECTED, CSRF_REJECTED | запрос не прошёл browser boundary |
+| 404 | NOT_FOUND | ресурс отсутствует или недоступен этой session |
+| 409 | CONFLICT, IDEMPOTENCY_CONFLICT, PROPOSAL_ALREADY_RESOLVED | конфликт состояния/повтор операции |
+| 413 | BODY_TOO_LARGE | превышен лимит тела |
+| 415 | UNSUPPORTED_MEDIA_TYPE | неподдерживаемый Content-Type |
+| 422 | PROPOSAL_EXPIRED, INVALID_DECISION | запрос корректен по синтаксису, но не может быть принят |
+| 429 | RATE_LIMITED | превышен rate limit; Retry-After при наличии |
+| 503 | HOST_STOPPING, HOST_NOT_READY | временная недоступность Host |
+| 500 | INTERNAL_ERROR | безопасная нормализованная внутренняя ошибка |
+
+Внешнее сообщение не раскрывает stack trace, абсолютные пути, внутренние аргументы, provider response body или секреты. retryable выставляется только по определённой семантике кода, а не по общему факту HTTP 5xx.
+
+### Кандидаты начальных лимитов v1
+
+| Ресурс | Кандидат | Примечание |
+|---|---:|---|
+| JSON request body | 64 KiB | до JSON parsing и runtime dispatch |
+| User text | 16 KiB UTF-8 | отдельно от LLM maxInputChars; runtime может отклонить меньший effective limit |
+| Conversations | 16 на client session | удаление/idle cleanup требуют отдельного lifecycle contract |
+| SSE streams | 4 на client session | лишние подключения закрываются предсказуемой ошибкой |
+| Replay buffer | 256 events на conversation | только в памяти одного Host |
+| Message submissions | 10 в минуту на client session | отдельно от provider timeout |
+| Read requests | 60 в минуту на client session | health/status могут иметь отдельный бюджет |
+
+Это не действующие настройки и не значения из config/llm.json. До реализации кандидаты проверяются на обычном desktop устройстве, Windows/Ubuntu, медленном provider, нескольких conversations и повторных reconnect. Лимиты должны быть конфигурируемы только доверенным Host config, а не клиентом.
+
+### Сроки и очистка
+
+- Proposal expiry остаётся под контролем существующего approval gate; Client API не продлевает TTL.
+- Request deadline берётся из host-owned runtime/provider policy; клиент не может увеличить его через payload.
+- Session idle TTL, conversation idle TTL и точная политика очистки пока открыты. Их нельзя выводить из proposal TTL или Idempotency-Key retention.
+- Снимки истории должны иметь pagination и конечный page size до реализации; произвольная выдача всей истории запрещена.
+
+### Contract tests до реализации
+
+Нужны проверки: bootstrap/session isolation; отсутствие credential в URL/storage/logs; CSRF и Origin/Host rejection; session expiry/revocation; body/text limits; per-session rate limits; один active request per conversation; duplicate Idempotency-Key same/different payload; concurrent approve/reject; cancel idempotency; SSE replay, stale cursor и stream.reset; Host restart invalidation; safe error mapping; отсутствие token streaming и приватных полей в DTO.
+
 ## Статус и область решения
 
 **Проектная спецификация; только документация, без реализации.** Документ развивает [ADR Client API / host boundary](./Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md) и задаёт первый прикладной контракт для Web и Electron через единый Runtime Host.

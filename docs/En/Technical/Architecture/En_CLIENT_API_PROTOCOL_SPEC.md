@@ -2,6 +2,84 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_CLIENT_API_PROTOCOL_SPEC.md)
 
+## Addendum dated 2026-12-25 — v1 session, event, and limit contracts
+
+**Status:** wire-contract design clarification; endpoints and server are not implemented. Values marked “candidate” are proposed starting limits and require agreement plus contract/load tests before implementation.
+
+### Bootstrap and client sessions
+
+- The Host creates a short-lived client session separately from a conversation. A session binds a local client to its accessible conversations; a conversation ID is not a credential.
+- Web bootstrap occurs only through a page served by the same Host/origin. The Host issues a host-only cookie with HttpOnly and SameSite=Strict; the session credential is never placed in a URL, fragment, localStorage, or sessionStorage.
+- Web mutations use a separate random CSRF token in a custom header. The bootstrap page provides it and the UI keeps it in memory only. Neither the cookie nor CSRF token proves OS identity.
+- For Electron, the bootstrap credential is passed only between trusted main and Host through a controlled launch IPC/stdin channel; it is never passed to renderer/preload or written to URLs or ordinary logs.
+- Client sessions and conversations are temporary in-memory resources. A Host restart revokes all sessions and ends all conversations; automatic credential recovery or request replay after restart is prohibited.
+- Client disconnection does not cancel a request in v1. Explicit cancellation uses only POST /requests/{id}/cancel.
+
+### Concurrency and ownership
+
+- Different conversations may be processed independently within shared Host resource limits.
+- A conversation permits at most one active request. A second message submission returns 409 CONFLICT with safe current state.
+- Multiple clients under one local profile may read one conversation. Approve/reject is resolved atomically by the gate; repeated or competing decisions cannot execute a proposal twice.
+- A session does not allow a client to select a provider, change permissions, read persistent memory, or call an action directly.
+
+### Idempotency-Key
+
+- POST /conversations/{id}/messages and POST /proposals/{id}/decision require Idempotency-Key; POST /requests/{id}/cancel is idempotent by request ID.
+- A key is scoped to the current client session and operation type. Repeating the same key with the same payload returns the original result; reusing it with a different payload returns 409 IDEMPOTENCY_CONFLICT.
+- **Candidate:** 16–128 safe ASCII characters; retain the result record for 10 minutes in Host memory. The table is cleared on restart; requests are not replayed.
+- Idempotency does not replace the approval gate or permit repeated execution of a side-effecting action.
+
+### SSE reconnect and recovery
+
+- eventId is unique within one Host instance and monotonic within the event stream; it is not a global or durable cursor.
+- A reconnecting client sends Last-Event-ID. The Host replays events while the cursor remains in the bounded in-memory replay buffer.
+- **Candidate:** up to 256 events per conversation; the buffer is cleared when the Host stops. On overflow, the oldest events are removed.
+- If the cursor is missing/stale or belongs to another Host instance, the Host sends stream.reset with no private payload; the client fetches fresh conversation/request/proposal snapshots through GET.
+- SSE is read-only. Decisions and cancellation use separate HTTP mutation requests. Losing SSE does not change request state.
+
+### HTTP status and error mapping
+
+| HTTP | Stable codes (examples) | Semantics |
+|---|---|---|
+| 400 | INVALID_INPUT, INVALID_IDEMPOTENCY_KEY | invalid schema/value |
+| 401 | SESSION_REQUIRED, SESSION_EXPIRED | no valid client session |
+| 403 | ORIGIN_REJECTED, CSRF_REJECTED | browser boundary rejected the request |
+| 404 | NOT_FOUND | resource is absent or not accessible to this session |
+| 409 | CONFLICT, IDEMPOTENCY_CONFLICT, PROPOSAL_ALREADY_RESOLVED | state conflict or repeated operation |
+| 413 | BODY_TOO_LARGE | body limit exceeded |
+| 415 | UNSUPPORTED_MEDIA_TYPE | unsupported Content-Type |
+| 422 | PROPOSAL_EXPIRED, INVALID_DECISION | syntactically valid request cannot be accepted |
+| 429 | RATE_LIMITED | rate limit exceeded; include Retry-After when available |
+| 503 | HOST_STOPPING, HOST_NOT_READY | temporary Host unavailability |
+| 500 | INTERNAL_ERROR | safe normalized internal error |
+
+External messages never expose stack traces, absolute paths, internal arguments, provider response bodies, or secrets. Set retryable only according to the defined code semantics, not merely because the HTTP status is 5xx.
+
+### Candidate initial v1 limits
+
+| Resource | Candidate | Notes |
+|---|---:|---|
+| JSON request body | 64 KiB | before JSON parsing and runtime dispatch |
+| User text | 16 KiB UTF-8 | separate from LLM maxInputChars; runtime may reject a lower effective limit |
+| Conversations | 16 per client session | deletion/idle cleanup need a separate lifecycle contract |
+| SSE streams | 4 per client session | close excess connections predictably |
+| Replay buffer | 256 events per conversation | memory of one Host only |
+| Message submissions | 10 per minute per client session | separate from provider timeout |
+| Read requests | 60 per minute per client session | health/status may have a separate budget |
+
+These are not active settings and are not values from config/llm.json. Before implementation, validate candidates on an ordinary desktop, Windows/Ubuntu, a slow provider, multiple conversations, and repeated reconnects. Limits may be configurable only through trusted Host configuration, never by the client.
+
+### Deadlines and cleanup
+
+- Proposal expiry remains owned by the existing approval gate; Client API does not extend TTL.
+- Request deadline comes from host-owned runtime/provider policy; a client cannot increase it in the payload.
+- Session idle TTL, conversation idle TTL, and exact cleanup policy remain open. Do not infer them from proposal TTL or Idempotency-Key retention.
+- Message history snapshots require pagination and a finite page size before implementation; unbounded full-history responses are prohibited.
+
+### Contract tests before implementation
+
+Required checks: bootstrap/session isolation; no credentials in URL/storage/logs; CSRF and Origin/Host rejection; session expiry/revocation; body/text limits; per-session rate limits; one active request per conversation; duplicate Idempotency-Key with same/different payload; concurrent approve/reject; cancel idempotency; SSE replay, stale cursor, and stream.reset; Host-restart invalidation; safe error mapping; no token streaming or private fields in DTOs.
+
 ## Status and scope
 
 **Design specification; documentation only, no implementation.** This document expands the [Client API / host-boundary ADR](./En_CLIENT_API_HOST_BOUNDARY_DESIGN.md) and defines the first application contract for Web and Electron through one Runtime Host.

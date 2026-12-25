@@ -2,6 +2,54 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
 
+## Addendum dated 2026-12-25 — local-client trust model v1
+
+**Status:** design clarification of trust boundaries; no implementation is added. This addendum connects the Runtime Host, Client API v1, and the existing approval gate. It does not introduce OS-identity authentication or change the permission model.
+
+### Trust boundaries by surface
+
+- **Runtime Host** is the trusted composition root and sole owner of internal objects, provider credentials, MemoryStore, ActionRegistry, PermissionManager, and the approval gate.
+- **Web browser** is an untrusted client even when served same-origin. It receives serialized DTOs only, never internal objects or secrets.
+- **Electron main** is the trusted Host launch/attach and Client API adapter. Inputs from the renderer are untrusted and must be validated against an allowlist.
+- **Electron preload** is a narrow typed bridge with fixed methods. No generic send(channel, payload), arbitrary IPC channel names, Node APIs, or filesystem access.
+- **Electron renderer** is an untrusted presentation surface. It stores no provider credentials, Host bootstrap secret, or approval permits.
+- **CLI/TUI** remains the current separate integration through existing commands/approval bridge; until separately migrated, it is not a Client API adapter.
+
+### Local browser threat model
+
+Same-origin and loopback reduce exposure but do not make the browser or local port trusted. Before implementing Web, all of the following are required:
+- Host accepts browser mutations only from the expected local origin and validates the Host header against the actual authority.
+- Do not use wildcard CORS; reject unexpected Origin and cross-site mutation requests.
+- Session cookie is host-only, HttpOnly, SameSite=Strict; never place session credentials in URLs, fragments, localStorage, or sessionStorage.
+- Mutating requests require a separate random CSRF token in a custom header; the bootstrap page provides it and the UI keeps it in memory only. This token is not OS authentication.
+- Check Fetch Metadata (Sec-Fetch-Site) as an additional signal, not the sole protection.
+- Serve the Web UI from the same Host/origin so bootstrap does not depend on an external site.
+- DNS-rebinding protection requires Host/Origin validation and an exact loopback-authority allowlist; loopback binding alone is insufficient.
+
+These controls primarily mitigate cross-site browser abuse. They do not protect against a malicious process running with the same OS-user privileges; document that residual risk explicitly.
+
+### Electron boundary
+
+- Only the main process knows the Host address and bootstrap credential and performs Client API network requests.
+- Preload exposes only methods for specific Client API operations and safe event subscriptions.
+- The renderer cannot specify a URL, HTTP method, headers, filesystem path, executable path, or arbitrary IPC channel.
+- All renderer inputs are validated again in main; a preload allowlist does not replace host-side schema/permission checks.
+- The renderer receives no actor, permission, action execution context, proposal internals, provider configuration, or persistent-memory APIs.
+
+### Clients and approval
+
+- Multiple local clients may attach to one Host within one OS user/profile; this does not create multiple trusted principals.
+- A Client ID is a diagnostic/session-scoped identifier, not proof of identity.
+- Approve/reject always addresses the exact proposal ID and passes through the existing gate. A client cannot submit actor, permission, action arguments, or a permit.
+- The UI must show a safe projection of the action and material arguments; no response, disconnect, timeout, or API error is not consent.
+- Policy-approved actions and human confirmation must be displayed separately.
+
+### Residual risks and admission conditions
+
+The loopback API is reachable by other local processes running with the same user privileges. Session/CSRF controls are not a sandbox and do not protect against full compromise of the user account. Remote/multi-user use still requires separate OS-level authentication, a trusted principal, a secret vault, TLS, and a threat review.
+
+Before implementation, require browser-origin/CSRF tests, cross-site form/fetch rejection, DNS-rebinding/Host validation tests, Electron IPC allowlist tests, renderer-isolation checks, and approval replay/concurrency tests. This section does not claim that these tests have passed.
+
 Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md) and [Client API v1 protocol](./En_CLIENT_API_PROTOCOL_SPEC.md).
 
 ## Decision status and scope

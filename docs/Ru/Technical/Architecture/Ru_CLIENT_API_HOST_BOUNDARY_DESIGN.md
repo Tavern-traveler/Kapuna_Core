@@ -2,6 +2,54 @@
 
 [English version](../../../En/Technical/Architecture/En_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
 
+## Дополнение от 2026-12-25 — модель доверия для локальных клиентов v1
+
+**Статус:** проектное уточнение границ; реализация не добавляется. Это дополнение связывает Runtime Host, Client API v1 и существующий approval gate. Оно не вводит аутентификацию OS identity и не меняет модель разрешений.
+
+### Границы доверия по поверхностям
+
+- **Runtime Host** — доверенная композиция, единственный владелец внутренних объектов, provider credentials, MemoryStore, ActionRegistry, PermissionManager и approval gate.
+- **Web browser** — недоверенный клиент даже при same-origin размещении. Он получает только сериализованные DTO и не получает внутренние объекты или секреты.
+- **Electron main** — доверенный адаптер запуска/подключения Host и Client API. Его входы от renderer считаются недоверенными и валидируются по allowlist.
+- **Electron preload** — узкий типизированный мост с фиксированными методами. Никаких универсальных send(channel, payload), произвольных IPC channel names, Node APIs или filesystem access.
+- **Electron renderer** — недоверенная presentation surface. Он не хранит provider credentials, host bootstrap secret или approval permits.
+- **CLI/TUI** — текущая отдельная интеграция через существующие команды/approval bridge; до отдельной миграции она не считается Client API adapter.
+
+### Локальный browser threat model
+
+Same-origin и loopback уменьшают поверхность атаки, но не делают браузер или локальный порт доверенными. До реализации Web должны быть выполнены все пункты:
+- Host принимает browser mutations только от ожидаемого локального origin и проверяет Host header против фактического authority.
+- Не использовать wildcard CORS; неожиданные Origin и cross-site mutation requests отклонять.
+- Session cookie — host-only, HttpOnly, SameSite=Strict; session credential не помещается в URL, fragment, localStorage или sessionStorage.
+- Для изменяющих запросов требуется отдельный CSRF token в custom header; token не считается OS authentication.
+- Проверять Fetch Metadata (Sec-Fetch-Site) как дополнительный сигнал, но не как единственную защиту.
+- Страница Web UI должна обслуживаться тем же Host/origin, чтобы bootstrap не зависел от внешнего сайта.
+- Защита от DNS rebinding требует проверки Host/Origin и точного allowlist loopback authority; сам bind на loopback недостаточен.
+
+Эти меры защищают прежде всего от cross-site browser abuse. Они не защищают от вредоносного процесса с теми же правами ОС; этот остаточный риск должен быть явно указан.
+
+### Electron boundary
+
+- Только main process знает адрес Host и bootstrap credential и выполняет сетевые запросы к Client API.
+- Preload публикует только методы конкретных операций Client API и безопасные event subscriptions.
+- Renderer не может указать URL, HTTP method, headers, filesystem path, executable path или произвольный IPC channel.
+- Все данные из renderer повторно валидируются в main; preload allowlist не заменяет host-side schema/permission checks.
+- Renderer не получает actor, permission, action execution context, proposal internals, provider config или persistent-memory APIs.
+
+### Клиенты и approval
+
+- Несколько локальных клиентов могут подключаться к одному Host в рамках одного OS user/profile; это не создаёт нескольких доверенных principals.
+- Client ID — диагностический/session-scoped идентификатор, не доказательство личности.
+- Решение approve/reject всегда адресуется точному proposal ID и проходит через существующий gate. Клиент не может передать actor, permission, action arguments или permit.
+- UI обязан показывать безопасную проекцию действия и существенных аргументов; отсутствие ответа, disconnect, timeout и ошибка API не равны согласию.
+- Policy-approved действие и человеческое подтверждение должны отображаться раздельно.
+
+### Остаточные риски и условия допуска
+
+Loopback API доступен другим локальным процессам с правами того же пользователя. Session/CSRF controls не являются sandbox и не защищают от полного компрометации пользовательской учётной записи. До remote/multi-user по-прежнему требуются отдельные OS-level authentication, trusted principal, secret vault, TLS и threat review.
+
+До реализации обязательны browser-origin/CSRF tests, cross-site form/fetch rejection, DNS-rebinding/Host validation tests, Electron IPC allowlist tests, renderer isolation checks и approval replay/concurrency tests. Этот раздел не объявляет их выполненными.
+
 Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md) и [Client API v1 protocol](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
 
 ## Статус и область решения
