@@ -1,3 +1,9 @@
+## 2026-12-25 — модель угроз Runtime Host и Client API v1
+
+Добавлены документы:
+- docs/Ru/Technical/Security/Ru_RUNTIME_HOST_CLIENT_API_THREAT_MODEL_V1.md — модель угроз, остаточные риски и матрица обязательной проверки для Host, Client API, Web и Electron.
+- docs/En/Technical/Security/En_RUNTIME_HOST_CLIENT_API_THREAT_MODEL_V1.md — английская версия.
+
 ## 2026-12-25 — single-instance lock options analysis
 
 Добавлены документы:

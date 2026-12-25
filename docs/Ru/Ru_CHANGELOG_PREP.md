@@ -1,3 +1,10 @@
+## 2026-12-25 — модель угроз Runtime Host и Client API v1
+
+- Добавлен парный документ модели угроз для локального Runtime Host, Client API, Web и Electron: доверенные границы, активы, нарушители, CSRF/DNS rebinding, кража и replay сессий, гонки approval, утечки DTO/IPC/logs, локальные процессы, DoS и подмена Host discovery.
+- Определены остаточные риски и матрица обязательных проверок; все проверки будущих Host/Web/Electron интеграций помечены как невыполненные.
+- Кандидатные лимиты и механизм single-instance lock не утверждены; implementation gate остаётся не пройденным.
+- Только документация; реализация, source, tests, config, scripts, workflows, releases/tags и settings не менялись.
+
 ## 2026-12-25 — анализ вариантов single-instance lock
 
 - Добавлен парный анализ OS advisory lock, atomic mkdir, exclusive file create и cross-platform library.

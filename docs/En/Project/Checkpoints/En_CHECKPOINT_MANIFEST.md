@@ -1,3 +1,10 @@
+## 2026-12-25 — Runtime Host and Client API v1 threat model
+
+- Added the paired threat model for the local Host and future Client API/Web/Electron surfaces.
+- Recorded assets, threat actors, trust boundaries, CSRF/DNS rebinding, session theft/replay, approval races, DTO/IPC/log leakage, local-process access, DoS, and Host-discovery spoofing.
+- Added a verification matrix explicitly marked not run and admission conditions. Candidate limits and the lock primitive remain open; the implementation gate has not passed.
+- Documentation only; historical entries below are preserved.
+
 ## 2026-12-25 — single-instance lock options analysis
 
 - Added paired comparison of single-instance lock options; mechanism remains open pending prototype and Windows/Ubuntu validation.

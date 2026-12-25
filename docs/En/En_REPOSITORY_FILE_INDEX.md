@@ -1,3 +1,9 @@
+## 2026-12-25 — Runtime Host and Client API v1 threat model
+
+Added documents:
+- docs/Ru/Technical/Security/Ru_RUNTIME_HOST_CLIENT_API_THREAT_MODEL_V1.md — threat model, residual risks, and required verification matrix for Host, Client API, Web, and Electron.
+- docs/En/Technical/Security/En_RUNTIME_HOST_CLIENT_API_THREAT_MODEL_V1.md — English counterpart.
+
 ## 2026-12-25 — single-instance lock options analysis
 
 Added documents:

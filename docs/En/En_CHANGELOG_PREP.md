@@ -1,3 +1,10 @@
+## 2026-12-25 — Runtime Host and Client API v1 threat model
+
+- Added the paired threat model for the local Runtime Host, Client API, Web, and Electron: trust boundaries, assets, threat actors, CSRF/DNS rebinding, session theft/replay, approval races, DTO/IPC/log leakage, local processes, DoS, and Host discovery spoofing.
+- Defined residual risks and a required verification matrix; all future Host/Web/Electron integration checks are explicitly marked not run.
+- Candidate limits and the single-instance lock mechanism remain unapproved; the implementation gate remains not passed.
+- Documentation only; no implementation, source, tests, config, scripts, workflows, releases/tags, or settings changed.
+
 ## 2026-12-25 — single-instance lock options analysis
 
 - Added paired analysis of OS advisory lock, atomic mkdir, exclusive file creation, and cross-platform libraries.
