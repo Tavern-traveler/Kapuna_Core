@@ -1,5 +1,10 @@
 ## 2026-12-25 — Runtime Host and Client API v1 architecture documentation expansion
 
+## 2026-12-25 — Markdown inventory correction
+
+A repeat Git-tree check found 164 Markdown files under `docs/Ru` and `docs/En` (82 RU + 82 EN; all 82 pairs match by relative path and filename), plus 7 root Markdown files. The total is **171 Markdown files**. The previous entry's count of 8 root files was incorrect; the historical entry is preserved and clarified by this correction.
+
+
 ## 2026-12-25 — exact CI #925 verification and current inventory
 
 - GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, completed successfully on exact HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`.

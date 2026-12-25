@@ -1,4 +1,9 @@
 # Project Status
+
+## 2026-12-25 — Markdown inventory count correction
+
+Count clarification: `docs/Ru` and `docs/En` contain 164 Markdown files — 82 RU and 82 EN; all 82 pairs match by relative path and filename after removing the language prefix. The repository root contains 7 Markdown files, so the inspected total is **171 Markdown files**, not 172. The preceding entry's count of 8 root files was an arithmetic error; historical checkpoints and CI results are unchanged.
+
 ## 2026-12-25 — new documentation and architecture checkpoint
 
 **Current verified HEAD:** `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`. GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, completed successfully on the exact HEAD. The Node.js 22 jobs on Windows and Ubuntu succeeded; the test and 343-case Lab token-ID verification steps passed on both platforms. The Windows memory-storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate individual test-case count is claimed. The informational native compatibility-regex diagnostic is not production token-ID parity.

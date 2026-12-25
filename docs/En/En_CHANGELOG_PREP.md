@@ -1,5 +1,10 @@
 ## 2026-12-25 — Runtime Host and Client API v1 architecture specification expanded
 
+## 2026-12-25 — Markdown file count correction
+
+A repeat Git-tree check confirmed 164 Markdown files in the paired RU/EN directories (82 + 82, all 82 pairs match) and 7 root Markdown files. The correct total is **171**, not 172. The count of 8 root files in the immediately following entry was an arithmetic error; this new entry corrects it without rewriting the earlier text.
+
+
 ## 2026-12-25 — documentation checkpoint #925 and inventory clarification
 
 - GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, successfully verified exact HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`. Windows and Ubuntu jobs succeeded; the test and 343-case Lab token-ID parity steps passed on both platforms. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate test-case count is claimed.
