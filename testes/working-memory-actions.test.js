@@ -126,6 +126,144 @@ test('model working-memory.add remains a pending proposal until explicit approva
     assert.deepEqual(await components.workingMemoryStore.list(), []);
 });
 
+
+test('approved model working-memory.add writes exactly once after CLI confirmation', async t => {
+    const components = await setup(t);
+    let addExecutions = 0;
+    let providerCalls = 0;
+    const originalExecute = components.actionRegistry.execute.bind(components.actionRegistry);
+    components.actionRegistry.execute = async (name, input, context) => {
+        if (name === 'working-memory.add') addExecutions += 1;
+        return originalExecute(name, input, context);
+    };
+
+    components.llmClient.complete = async request => {
+        providerCalls += 1;
+        if (providerCalls === 1) {
+            assert.ok(request.tools.some(tool => tool.name === 'working-memory.add'));
+            return success({
+                content: 'Предлагаю сохранить напоминание.',
+                toolCalls: [{
+                    id: 'call-approved-working-memory-add',
+                    name: 'working-memory.add',
+                    arguments: {
+                        kind: 'reminder',
+                        content: 'Проверить результат после подтверждения.',
+                        source: 'Пользователь',
+                        reason: 'Пользователь попросил создать напоминание.'
+                    }
+                }],
+                provider: 'mock',
+                model: 'fake-proposal-provider',
+                usage: null,
+                finishReason: 'tool_calls'
+            });
+        }
+        return success({
+            content: 'Напоминание сохранено.',
+            toolCalls: [],
+            provider: 'mock',
+            model: 'fake-proposal-provider',
+            usage: null,
+            finishReason: 'stop'
+        });
+    };
+
+    const beforeEvents = components.workingMemoryStore.getHistory().length;
+    const proposal = await components.llmToolRequestOrchestrator.requestUserMessage(
+        'Предложи сохранить напоминание.'
+    );
+
+    assert.equal(proposal.success, true);
+    assert.equal(proposal.result.proposals.length, 1);
+    assert.equal(proposal.result.proposals[0].name, 'working-memory.add');
+    assert.equal(addExecutions, 0);
+    assert.deepEqual(await components.workingMemoryStore.list(), []);
+    assert.equal(components.workingMemoryStore.getHistory().length, beforeEvents);
+
+    const pending = await components.commandRegistry.execute('предложения', { arguments: '' });
+    const proposalId = pending.result.match(/ID: ([^\\n]+)/)?.[1];
+    assert.ok(proposalId);
+
+    const approved = await components.commandRegistry.execute('подтвердить', { arguments: proposalId });
+    assert.equal(approved.success, true);
+    assert.match(approved.result, /Напоминание сохранено/);
+    assert.equal(addExecutions, 1);
+
+    const stored = await components.workingMemoryStore.list();
+    assert.equal(stored.length, 1);
+    assert.equal(stored[0].kind, 'reminder');
+    assert.equal(stored[0].content, 'Проверить результат после подтверждения.');
+    assert.equal(stored[0].status, 'active');
+    assert.equal(components.workingMemoryStore.getHistory().length, beforeEvents + 1);
+    assert.equal(components.workingMemoryStore.verifyIntegrity().isValid, true);
+});
+
+test('rejected model working-memory.add leaves records and history unchanged', async t => {
+    const components = await setup(t);
+    let addExecutions = 0;
+    let providerCalls = 0;
+    const originalExecute = components.actionRegistry.execute.bind(components.actionRegistry);
+    components.actionRegistry.execute = async (name, input, context) => {
+        if (name === 'working-memory.add') addExecutions += 1;
+        return originalExecute(name, input, context);
+    };
+
+    components.llmClient.complete = async () => {
+        providerCalls += 1;
+        if (providerCalls === 1) {
+            return success({
+                content: 'Предлагаю сохранить напоминание.',
+                toolCalls: [{
+                    id: 'call-rejected-working-memory-add',
+                    name: 'working-memory.add',
+                    arguments: {
+                        kind: 'reminder',
+                        content: 'Это напоминание не должно сохраниться.',
+                        source: 'Пользователь',
+                        reason: 'Проверка отклонения предложения.'
+                    }
+                }],
+                provider: 'mock',
+                model: 'fake-proposal-provider',
+                usage: null,
+                finishReason: 'tool_calls'
+            });
+        }
+        return success({
+            content: 'Хорошо, напоминание не сохранено.',
+            toolCalls: [],
+            provider: 'mock',
+            model: 'fake-proposal-provider',
+            usage: null,
+            finishReason: 'stop'
+        });
+    };
+
+    const beforeEvents = components.workingMemoryStore.getHistory().length;
+    const proposal = await components.llmToolRequestOrchestrator.requestUserMessage(
+        'Предложи сохранить напоминание.'
+    );
+
+    assert.equal(proposal.success, true);
+    assert.equal(proposal.result.proposals.length, 1);
+    assert.equal(proposal.result.proposals[0].name, 'working-memory.add');
+    assert.equal(addExecutions, 0);
+    assert.deepEqual(await components.workingMemoryStore.list(), []);
+
+    const pending = await components.commandRegistry.execute('предложения', { arguments: '' });
+    const proposalId = pending.result.match(/ID: ([^\\n]+)/)?.[1];
+    assert.ok(proposalId);
+
+    const rejected = await components.commandRegistry.execute('отклонить', { arguments: proposalId });
+    assert.equal(rejected.success, true);
+    assert.match(rejected.result, /отклонено|не сохранено/i);
+    assert.equal(addExecutions, 0);
+    assert.deepEqual(await components.workingMemoryStore.list(), []);
+    assert.equal(components.workingMemoryStore.getHistory().length, beforeEvents);
+    assert.equal(components.workingMemoryStore.verifyIntegrity().isValid, true);
+});
+
 test('working-memory update and history actions preserve an auditable lifecycle', async t => {
     const components = await setup(t);
     const added = await components.actionRegistry.execute('working-memory.add', {
