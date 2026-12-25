@@ -1,3 +1,9 @@
+## 2026-12-25 — Single-instance Lock / Recovery v1 test plan
+
+Added documents:
+- docs/Ru/Technical/Architecture/Ru_HOST_LOCK_RECOVERY_TEST_PLAN_V1.md — test matrix for Host ownership, crash recovery, and lock primitive selection.
+- docs/En/Technical/Architecture/En_HOST_LOCK_RECOVERY_TEST_PLAN_V1.md — English counterpart.
+
 ## 2026-12-25 — consolidated Runtime Host / Client API v1 Implementation Gate
 
 Added documents:

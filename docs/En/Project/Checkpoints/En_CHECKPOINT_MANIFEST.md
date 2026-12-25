@@ -1,3 +1,8 @@
+## 2026-12-25 — Single-instance Lock / Recovery v1 test plan
+
+- Added paired lock/recovery test plan: candidates, mandatory invariants, 18 test scenarios, platform matrix, and selection criteria.
+- Design only; no mechanism selected, no tests executed, implementation not authorized.
+
 ## 2026-12-25 — consolidated Runtime Host / Client API v1 Implementation Gate
 
 - Added the paired control register: architecture baseline, mandatory security policies, unapproved candidates, open blockers, admission sequence, and pass criteria.

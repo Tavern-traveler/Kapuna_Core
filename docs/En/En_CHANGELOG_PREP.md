@@ -1,3 +1,9 @@
+## 2026-12-25 — Single-instance Lock / Recovery v1 test plan
+
+- Added paired RU/EN test plan comparing OS advisory lock, atomic mkdir, exclusive file create, and cross-platform library candidates.
+- Defined exclusive-ownership/fail-closed invariants, 18 scenarios, Windows/Ubuntu matrix, crash/concurrency/stale-state/path-substitution/ACL/packaging checks, and evidence requirements.
+- No lock primitive selected; tests have not run; implementation and dependency changes remain unauthorized.
+
 ## 2026-12-25 — consolidated Runtime Host / Client API v1 Implementation Gate
 
 - Added the paired control document consolidating the recorded architecture baseline, mandatory security policies, unapproved candidates, open blockers, admission sequence, and gate pass criteria.

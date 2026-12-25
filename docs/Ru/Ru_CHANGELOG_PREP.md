@@ -1,3 +1,9 @@
+## 2026-12-25 — план испытаний Single-instance Lock / Recovery v1
+
+- Добавлен парный RU/EN test plan для сравнения OS advisory lock, atomic mkdir, exclusive file create и cross-platform library.
+- Зафиксированы инварианты exclusive ownership/fail-closed, 18 сценариев, Windows/Ubuntu matrix, crash/concurrency/stale-state/path-substitution/ACL/packaging проверки и требования к доказательствам.
+- Lock primitive не выбран; испытания не запускались; реализация и dependency changes не разрешены.
+
 ## 2026-12-25 — сводный Implementation Gate Runtime Host / Client API v1
 
 - Добавлен парный контрольный документ, который сводит зафиксированную архитектурную базу, обязательные security policies, неутверждённые кандидаты, открытые блокеры, последовательность допуска и критерии прохождения gate.
