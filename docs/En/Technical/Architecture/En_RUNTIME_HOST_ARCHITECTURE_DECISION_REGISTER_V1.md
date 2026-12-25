@@ -92,7 +92,7 @@ Options below come from existing documents. This is not a vote and does not auto
 | DEC-14 | Electron lifecycle | Main spawn-or-attach; orphan-Host behaviour open | Approve window close, renderer crash, quit, update behaviour |
 | DEC-15 | Ownership | Multiple local clients may connect to Host | Decide same-profile conversation sharing and bootstrap access |
 
-All DEC-01—DEC-09 values remain candidates from Resource Limits Proposal v1.1. Accepting a policy does not prove selected values safe under load.
+DEC-01/02 are approved project requirements for local-only v1. DEC-03—DEC-09 values remain candidates from Resource Limits Proposal v1.1. Approval of TTL policy does not prove the selected values safe under load.
 
 ### 4. Items requiring prototypes or measurements
 
