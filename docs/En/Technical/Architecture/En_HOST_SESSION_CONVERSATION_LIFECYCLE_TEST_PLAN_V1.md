@@ -2,9 +2,31 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md)
 
-## Addendum dated 2026-12-25 — test plan v1
+## Addendum dated 2026-12-25 — approved TTL policy and expanded LIF plan
 
-**Status: TEST PLAN / DESIGN ONLY.** This document defines verifiable scenarios for a future implementation. It does not approve numeric TTL values, change runtime behaviour, or authorize implementation.
+**Status: APPROVED POLICY / TEST PLAN ONLY.** DEC-01/02 are approved as v1 project requirements for local loopback at 127.0.0.1 only. Remote/multi-user operation is excluded; reconsideration is deferred until OS authentication + vault (Stage 4 deferred). Implementation is not authorized; runtime and committed configuration remain unchanged. Technical validation is NOT TESTED.
+
+### Approved lifetimes
+
+| Resource | Idle TTL | Absolute TTL | Renewal |
+|---|---:|---:|---|
+| Session | 30 minutes | 12 hours from creation | Successful explicit user action only |
+| Conversation | 60 minutes | 24 hours from creation | Accepted user message only |
+
+For session idle TTL, permitted actions are limited to: submitting an accepted message/command, approving a proposal, and rejecting a proposal. Heartbeats, status polling, history reads, SSE, failed validation/authorization, and retries do not renew it. For conversations, only an accepted user message renews idle TTL; model/tool execution does not. Absolute TTL is never extended.
+
+### Expiry, proposals, and in-flight requests
+
+- Session/conversation expiry blocks new operations/messages for the affected resource and starts the defined cleanup process.
+- Pending proposals are invalidated when their parent session or conversation expires or is revoked. The 60-second proposal TTL is an independent maximum; a proposal is executable only while its own TTL and both parents remain valid. The earliest expiry wins.
+- An in-flight request is not automatically cancelled. If its session or conversation expires before completion, its result is discarded and not delivered to the user; a minimal audit event records the post-expiry discard. New messages/operations remain blocked.
+- TTLs are configurable defaults for future implementation; configuration keys must be provided. No new mechanisms are enabled in the current configuration.
+
+### Mandatory scenarios
+
+On Windows and Ubuntu separately, run the full create → idle → permitted extension → idle without activity → expiry → re-bootstrap sequence for sessions and conversations; additionally verify expiry during an in-flight request, pending-proposal invalidation, the 60-second proposal TTL, and audit recording when a result is discarded.
+
+**This addendum supersedes earlier statements in this document that DEC-01/02 were candidate/unapproved decisions.**
 
 ## 1. Purpose and scope
 
@@ -37,9 +59,9 @@ The scope is the future local single-user Runtime Host. Remote clients, LAN/WAN,
 
 These are design requirements, not evidence that they have been implemented.
 
-## 3. Candidate lifetimes for validation
+## 3. Approved lifetimes and related temporal limits
 
-The following values come from the paired v1.1 resource-limits proposal and remain candidates:
+DEC-01/02 were approved by the project owner on 2026-12-25 for local-only v1. The values below are project requirements but have not yet been technically validated:
 
 | Resource | Candidate | Renewal condition |
 |---|---:|---|
@@ -50,7 +72,7 @@ The following values come from the paired v1.1 resource-limits proposal and rema
 | Idempotency record | 10 minutes | A retry does not extend expiry |
 | Idle SSE stream | 2 minutes | Close the stream; do not cancel the request |
 
-These values are not accepted settings. Before adoption, validate long conversations, idle tabs, multiple local clients, and an active request at the expiry boundary. The resource-limits v1.1 proposal remains the source of candidate values; this test plan does not override them.
+The 30 min / 12 h and 60 min / 24 h TTLs are approved project requirements, but are not implemented and have not passed LIF validation. The 10-minute idempotency-record TTL and 2-minute idle SSE-stream timeout remain separate candidate values from Resource Limits Proposal v1.1; this decision does not approve them.
 
 ## 4. Time and renewal rules
 
@@ -65,7 +87,7 @@ A monotonic time source is recommended for measuring durations within one proces
 
 Idle TTL renewal must occur only after an event explicitly listed in the accepted contract. Failed validation, authorization failure, heartbeat, polling, reads, idempotency retries, and an open SSE connection must not renew the deadline. Conversation idle TTL is renewed only after an accepted user message; model or tool execution does not extend the absolute TTL.
 
-Before implementation, agree on the complete list of events that count as a successful user action for session idle TTL.
+The session idle-TTL event list is fixed: accepted message/command, proposal approval, and proposal rejection. No other event renews the deadline unless a separate owner decision changes the contract.
 
 ## 5. Expiry and active operations
 
@@ -123,8 +145,8 @@ Tests must use separate temporary profiles and controlled clocks. Cleanup tests 
 
 Explicit decisions are required before implementation:
 
-1. Accept or change the candidate idle/absolute TTL values.
-2. Define exactly which events renew session idle TTL.
+1. DEC-01/02 TTLs and session idle-renewal events were approved on 2026-12-25; changing them requires a separate project-owner decision.
+2. Clarify conversation ownership after re-bootstrap and define multiple-tab/local-client semantics.
 3. Decide whether conversation access survives a new bootstrap and how ownership is verified.
 4. Define multi-tab and multiple-local-client semantics: shared or separate sessions.
 5. Specify what happens to an active request on logout/revoke and session TTL expiry.
@@ -133,7 +155,7 @@ Explicit decisions are required before implementation:
 8. Agree on cleanup batching, retention, and temporary-memory caps.
 9. Verify races with the single approval gate without creating a second decision mechanism.
 
-Until these points are agreed, candidate values and behaviours are not normative.
+DEC-01/02 and the renewal/expiry/proposal/in-flight rules in the addendum are approved. Items 3, 4, 6, 7, 8, and 9 remain open; they do not reopen the accepted TTLs.
 
 ## 8. Evidence and reporting criteria
 
@@ -146,7 +168,7 @@ General CI, static analysis, or document review cannot replace time, concurrency
 
 ## 9. Current status and related documents
 
-**NOT TESTED / IMPLEMENTATION NOT AUTHORIZED.** This is a future verification plan. No LIF scenario is claimed as executed; TTL values remain candidates; Runtime Host and Client API are not implemented.
+**NOT TESTED / IMPLEMENTATION NOT AUTHORIZED.** DEC-01/02 are approved for local-only v1; all LIF scenarios remain unexecuted. TTL policy is approved but not validated or implemented; Runtime Host and Client API are not implemented.
 
 Related documents:
 - [Host/Client API v1.1 resource-limits proposal](./En_HOST_CLIENT_RESOURCE_LIMITS_PROPOSAL_V1_1.md)
