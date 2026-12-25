@@ -3,6 +3,16 @@
 
 Checkpoint / Контрольная точка: 2026-12-25
 
+## 2026-12-25 — exact-head documentation checkpoint #925
+
+GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, completed successfully on exact HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`. Node.js 22 Windows and Ubuntu jobs succeeded; the test and 343-case Lab token-ID verification steps passed on both platforms. Windows memory-storage replacement passed; Ubuntu skipped the Windows-only check. No aggregate individual test-case count is claimed. The informational native compatibility-regex diagnostic is not production token-ID parity.
+
+The paired Runtime Host lifecycle ADR and Client API v1 protocol specification are now part of the design record. Both remain design-only. The target sequence is Host discovery/bootstrap, Conversation Service/session registry and bounded Client API, local Web UI, then Electron client over the same API. Stage 4/5/7/10 status is unchanged; safe committed defaults remain disabled.
+
+*The earlier #924 checkpoint immediately below is retained as historical evidence.*
+
+
+
 **Latest exact-head CI:** GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749`, verified exact HEAD `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` — success. The Node.js 22 jobs on Windows and Ubuntu both succeeded; the available summary does not support an aggregate individual test-case count. This is hosted CI, not a local PowerShell/Ollama run.
 
 **Последняя CI-проверка точного HEAD:** GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749`, проверил точный HEAD `ac4becf23d2e7d762839fc7e4f7fec61a4336c39` — success. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; агрегированное количество отдельных тест-кейсов по доступной сводке не заявляется. Это hosted CI, а не локальный запуск PowerShell/Ollama.

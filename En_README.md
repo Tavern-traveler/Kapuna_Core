@@ -14,6 +14,10 @@ The core must remain functional independently of the selected language model. A 
 
 ## Current status
 
+**Update 2026-12-25 — CI #925:** the current verified `main` head is `f1fb6c81541ab4f434e1086483dd232606a56572`; GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171) completed successfully on the exact HEAD. Windows and Ubuntu jobs succeeded; no aggregate test-case count is claimed. The paired Runtime Host lifecycle and Client API v1 specifications are now recorded as design-only; the Host, API server, Web UI, and Electron app are not implemented. The earlier #924 link below is retained as a historical checkpoint.
+
+
+
 **Verified foundation:** the core, CLI, memory, knowledge layer, LLM boundary, and sequential planner have progressed within their recorded stages. Stage 4 is closed only for its agreed hardening scope; Stage 5 is complete within its agreed initial scope. Stage 7 remains open, Stage 10 is incomplete, and Stage 13 preparation continues.
 
 **Surface architecture — design only, not implementation:**

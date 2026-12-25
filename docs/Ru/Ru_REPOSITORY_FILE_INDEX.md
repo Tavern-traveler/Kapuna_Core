@@ -1,5 +1,10 @@
 # Индекс файлов репозитория
 
+## 2026-12-25 — актуальная проверка CI
+
+GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, завершился успешно на точном HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` ветки `main`. Jobs Node.js 22 на Windows и Ubuntu успешны; шаги тестов и Lab token-ID parity 343-case прошли на обеих платформах. Windows storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Агрегированное количество тест-кейсов не заявляется. Предыдущая запись #924 ниже сохраняется как историческая контрольная точка.
+
+
 # Каталог файлов репозитория
 
 **Текущая ветка:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). Этот каталог описывает отслеживаемые файлы репозитория и не заявляет о результате текущего CI. Последние проверки смотрите на странице [GitHub Actions](https://github.com/Tavern-traveler/Kapuna_Core/actions).

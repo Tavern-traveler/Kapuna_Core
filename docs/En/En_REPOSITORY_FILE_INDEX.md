@@ -1,5 +1,10 @@
 # Repository File Index
 
+## 2026-12-25 — current CI verification
+
+GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, completed successfully on exact HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`. The Node.js 22 jobs on Windows and Ubuntu succeeded; the test and 343-case Lab token-ID parity steps passed on both platforms. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate test-case count is claimed. The earlier #924 entry below is retained as a historical checkpoint.
+
+
 **Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). This index describes the tracked repository files and does not claim a current CI result. See [GitHub Actions](https://github.com/Tavern-traveler/Kapuna_Core/actions) for the latest verification.
 
 This index explains what each tracked file is for. It describes file purpose, not the commit that last changed it. Runtime data, local model files, and private archives are intentionally not listed.
