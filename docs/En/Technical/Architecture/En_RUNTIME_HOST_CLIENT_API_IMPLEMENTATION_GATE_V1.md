@@ -69,7 +69,7 @@ The following constraints are hard project boundaries, not candidates for weaken
 9. All transport and resource limits fail closed; overflow must not trigger hidden retries or bypass the gate.
 10. Remote/LAN/multi-user operation is prohibited without a separate principal model, OS-level authentication, secret vault, TLS, and a new threat assessment.
 
-## Candidates not yet approved
+## Numeric limits: approved TTLs and remaining candidates
 
 | Topic | Proposal | Why not accepted |
 |---|---|---|
@@ -85,7 +85,7 @@ The following constraints are hard project boundaries, not candidates for weaken
 | Rate limits | 10 messages/min and 60 reads/min/session | Burst/window algorithm, Retry-After, and health/events budgets required |
 | Shutdown | 15-second overall deadline with stage budgets | Stuck provider/action and real resource cleanup tests required |
 
-All values and options above remain proposals from Resource Limits Proposal v1.1 and related ADRs. They must not be copied into runtime configuration, treated as approved defaults, or used to authorize implementation without a separate project-owner decision.
+DEC-01/02 TTLs are approved for local-only v1 but remain unvalidated. All other values and options above remain proposals from Resource Limits Proposal v1.1 and related ADRs. They must not be copied into runtime configuration or used to authorize implementation without a separate project-owner decision.
 
 ## Open blockers
 
