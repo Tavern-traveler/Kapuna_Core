@@ -2,6 +2,61 @@
 
 [English version](../../../En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md)
 
+## Дополнение от 2026-12-25 — поведение Web UI v1 и lifecycle клиента
+
+**Статус:** проектное расширение; только документация. Не создаёт Web UI, сервер, endpoints или runtime-код. Нормативный wire-контракт остаётся в Client API v1; численные значения, отмеченные там как кандидаты, не становятся утверждёнными этим разделом.
+
+### Модель запуска и подключения
+
+- В первой версии Web UI и Client API обслуживаются одним Runtime Host на одном loopback origin. Внешний static hosting, remote origin и LAN-доступ не используются.
+- Web-клиент не запускает и не останавливает Host. Пользователь сначала запускает Host доверенным локальным способом, затем открывает локальную UI-страницу.
+- При недоступном Host UI показывает состояние «не подключено» и безопасную инструкцию повторного подключения; он не пытается автоматически открыть внешний адрес, менять bind или запускать неизвестный executable.
+- При потере связи UI сохраняет только локальный черновик текущего несданного текста. Черновик не считается отправленным сообщением и не повторяется автоматически.
+- После перезагрузки Host старые client sessions и conversations считаются завершёнными. UI предлагает создать новую conversation; он не восстанавливает credential и не воспроизводит сообщения/proposals.
+
+### Обязательные состояния интерфейса
+
+UI должен иметь явные, доступные текстом состояния:
+- disconnected / connecting / ready — состояние связи с Host;
+- idle / submitting / accepted / running / awaiting_approval / cancelling — состояние request;
+- completed / cancelled / timed_out / failed — терминальные состояния;
+- pending / approved / rejected / expired — состояния proposal;
+- policy-approved — отдельное уведомление о решении host policy, не эквивалентное человеческому подтверждению.
+
+Состояния берутся из Client API snapshots/events, а не выводятся из анимации, таймера браузера или наличия SSE-соединения. SSE disconnect означает только потерю канала событий. UI должен восстановить состояние через snapshot GET и Last-Event-ID; при stream.reset — полностью перечитать доступные snapshots.
+
+### Отправка и отмена
+
+- Отправка блокируется на время принятия одного сообщения; UI создаёт новый Idempotency-Key для новой пользовательской операции и повторно использует его только при сетевом retry той же операции с тем же payload.
+- UI не отправляет второе сообщение в conversation, пока request активен; Host остаётся окончательным арбитром и возвращает 409 при гонке.
+- Кнопка отмены вызывает только явный Client API cancel для точного request ID. UI сначала показывает cancelling, а cancelled — только после подтверждения Host.
+- Закрытие вкладки, reload, browser crash, SSE disconnect или потеря сети не означают cancel. При повторном подключении UI сначала читает request snapshot.
+- В v1 не показываются token-by-token output или фиктивная генерация текста. До terminal result показываются только фактические lifecycle/status events и индикатор ожидания.
+
+### Диалог и proposals
+
+- Conversation list и history — временные данные текущего Host instance; интерфейс не называет их persistent memory и не обещает восстановление после рестарта.
+- История загружается страницами с ограниченным размером; UI не запрашивает неограниченный полный transcript.
+- Proposal card показывает только безопасную проекцию Client API: действие, разрешённые существенные аргументы, статус и expiry. Скрытые поля/аргументы не восстанавливаются из текста модели.
+- Approve/reject требует отдельного явного действия пользователя и адресуется точному proposal ID. После решения UI ждёт ответ Host и обновляет snapshot; повторный клик не создаёт второе исполнение.
+- Отсутствие решения, истечение срока, закрытие страницы и ошибки не трактуются как согласие.
+
+### Ошибки, доступность и локальные данные
+
+- Ошибки отображаются через безопасный стабильный error code и понятное действие пользователя. Не показывать stack trace, provider body, пути файлов, headers, session/CSRF token или внутренние поля.
+- Для 401 UI прекращает использовать текущую session и требует нового bootstrap; для 403 сообщает о блокировке browser boundary без обходного retry; для 409 перечитывает актуальный snapshot; для 429 учитывает Retry-After; для 503 предлагает повторить подключение без автоматического replay mutation.
+- Текстовый ввод, история, proposal review и ошибки доступны с клавиатуры и screen reader. Focus после отправки/решения перемещается предсказуемо; статусы объявляются через доступные live regions без навязчивого повтора.
+- UI не сохраняет provider credentials, session cookie, CSRF token или approval material в web storage. Несданный текстовый draft может оставаться только в памяти вкладки; persistent local draft storage требует отдельного privacy decision.
+- Масштабирование, узкий экран Android browser, landscape/portrait, системный high contrast и touch target sizes должны быть проверены до release.
+
+### Границы первой версии
+
+В v1 не входят: push notifications вне активной страницы, background request cancellation, service worker с доступом к API, offline queue, автоматический replay, multi-device sync, remote access, голосовой ввод/вывод, управление настройками Host и persistent-memory browser UI.
+
+### Проверки допуска Web UI
+
+До реализации требуются UI/API integration tests для всех перечисленных состояний; refresh/disconnect/reconnect; stream.reset и устаревшего cursor; повторной отправки с тем же Idempotency-Key; cancel request/late completion; approve/reject и proposal expiry; 401/403/409/429/503; ограниченной пагинации; отсутствия секретов в DOM/storage/logs; keyboard/screen-reader и responsive checks на PC и Android browser. Этот ADR не утверждает, что проверки выполнены.
+
 Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
 
 ## Статус и область решения

@@ -2,6 +2,61 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_WEB_SURFACE_DESIGN.md)
 
+## Addendum dated 2026-12-25 — v1 Web UI behaviour and client lifecycle
+
+**Status:** design expansion; documentation only. It creates no Web UI, server, endpoints, or runtime code. The Client API v1 document remains the normative wire contract; values marked as candidates there are not approved by this section.
+
+### Launch and connection model
+
+- In v1, the Web UI and Client API are served by one Runtime Host on one loopback origin. External static hosting, remote origins, and LAN access are not used.
+- The Web client does not start or stop the Host. The user first starts the Host through a trusted local mechanism, then opens the local UI page.
+- If the Host is unavailable, the UI shows a disconnected state and safe reconnect instructions; it does not open an external address, change the bind address, or launch an unknown executable.
+- On connection loss, the UI retains only the local draft of the current unsent text. A draft is not a submitted message and is never replayed automatically.
+- After a Host restart, old client sessions and conversations are considered ended. The UI offers a new conversation; it does not restore credentials or replay messages/proposals.
+
+### Required UI states
+
+The UI must expose clear text-accessible states:
+- disconnected / connecting / ready — Host connectivity;
+- idle / submitting / accepted / running / awaiting_approval / cancelling — request lifecycle;
+- completed / cancelled / timed_out / failed — terminal request states;
+- pending / approved / rejected / expired — proposal states;
+- policy-approved — a separate host-policy notice, not equivalent to human confirmation.
+
+States come from Client API snapshots/events, not browser animation, local timers, or the mere presence of an SSE connection. SSE disconnection means only that the event channel was lost. The UI must recover through snapshot GET and Last-Event-ID; on stream.reset it must reload the available snapshots.
+
+### Submission and cancellation
+
+- Submission is locked while one message is being accepted. The UI creates a new Idempotency-Key for a new user operation and reuses it only when retrying that same operation with the same payload.
+- The UI does not submit a second message to a conversation while a request is active; the Host remains authoritative and returns 409 on a race.
+- The cancel control invokes only the explicit Client API cancellation operation for the exact request ID. The UI first shows cancelling; it shows cancelled only after Host confirmation.
+- Closing a tab, reload, browser crash, SSE disconnect, or network loss does not mean cancel. On reconnect, the UI reads the request snapshot first.
+- V1 does not display token-by-token output or simulated generated text. Before a terminal result, it shows only actual lifecycle/status events and a waiting indicator.
+
+### Conversation and proposals
+
+- Conversation lists and history are temporary data from the current Host instance; the UI must not call them persistent memory or promise recovery after restart.
+- History is loaded in bounded pages; the UI never requests an unbounded full transcript.
+- A proposal card shows only the safe Client API projection: action, approved-to-display material arguments, status, and expiry. Hidden fields/arguments are never reconstructed from model text.
+- Approve/reject requires a separate explicit user action and targets the exact proposal ID. After the decision, the UI waits for the Host response and refreshes the snapshot; a repeated click must not cause a second execution.
+- No decision, expiry, page closure, or errors are never interpreted as consent.
+
+### Errors, accessibility, and local data
+
+- Errors are displayed using a safe stable error code and a clear user action. Never show stack traces, provider bodies, file paths, headers, session/CSRF tokens, or internal fields.
+- For 401, the UI stops using the current session and requires a new bootstrap; for 403, it reports browser-boundary rejection without a bypass retry; for 409, it reloads the current snapshot; for 429, it respects Retry-After; for 503, it offers reconnection without automatic mutation replay.
+- Text entry, history, proposal review, and errors are keyboard- and screen-reader-accessible. Focus after submission/decision moves predictably; statuses are announced through accessible live regions without repetitive announcements.
+- The UI does not store provider credentials, session cookies, CSRF tokens, or approval material in web storage. An unsent text draft may remain only in the tab's memory; persistent local draft storage requires a separate privacy decision.
+- Zoom, narrow Android browser screens, landscape/portrait, system high contrast, and touch target sizes must be tested before release.
+
+### First-version exclusions
+
+V1 excludes: push notifications outside the active page, background request cancellation, a service worker with API access, offline queues, automatic replay, multi-device sync, remote access, voice input/output, Host settings management, and browser UI for persistent memory.
+
+### Web UI admission tests
+
+Before implementation, require UI/API integration tests for all listed states; refresh/disconnect/reconnect; stream.reset and stale cursors; retry with the same Idempotency-Key; cancellation/late completion; approve/reject and proposal expiry; 401/403/409/429/503; bounded pagination; no secrets in DOM/storage/logs; keyboard/screen-reader and responsive checks on PC and Android browsers. This ADR does not claim these tests have passed.
+
 Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./En_CLIENT_API_PROTOCOL_SPEC.md).
 
 ## Decision status and scope

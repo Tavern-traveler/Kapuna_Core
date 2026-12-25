@@ -4,8 +4,67 @@
 
 Микрофон не запускается при старте приложения. Постоянное прослушивание, фоновая запись и режим wake-word не входят в этот дизайн. Доступ к микрофону возможен только для конкретного явного действия пользователя; разрешение операционной системы не заменяет согласие других участников записи. Это уточнение синхронизирует русскую версию с английской и не реализует аудиофункции.
 
-
 [English version](../../../En/Technical/Architecture/En_ELECTRON_DESKTOP_SURFACE_DESIGN.md)
+
+## Дополнение от 2026-12-25 — desktop lifecycle, IPC и поведение окна v1
+
+**Статус:** проектное расширение; только документация. Electron application, launcher, renderer, preload и IPC не реализованы. Этот раздел уточняет роли компонентов, не разрешая обход Client API или approval gate.
+
+### Владение процессами
+
+- Electron main — единственный владелец решений attach/spawn/stop для Runtime Host. Renderer и preload не запускают процессы.
+- При запуске main проверяет Host discovery descriptor и выполняет readiness/instance handshake. Если действующий Host найден, main подключается к нему. Если Host отсутствует, main может запустить только поставляемый с приложением контролируемый Host entrypoint и дождаться readiness.
+- Main не использует произвольный executable из PATH, не принимает путь/аргументы/environment от renderer и не переключается на внешний bind при ошибке.
+- Host остаётся отдельным процессом. Закрытие окна не означает автоматическую остановку Host; v1 использует явный пункт «Завершить приложение и Host» либо отдельную команду остановки, подтверждающую владельца instance. Политика по умолчанию — оставить Host работающим при закрытии последнего окна.
+- Повторный запуск приложения подключается к уже работающему Host; он не создаёт второй runtime. Single-instance и stale-lock recovery подчиняются Runtime Host ADR.
+- Фоновая служба, login auto-start, remote control и multi-user desktop sessions не входят в v1.
+
+### IPC contract
+
+Preload публикует только именованные типизированные операции, сопоставленные конкретным Client API use case, например:
+- host.getStatus() и host.reconnect();
+- conversation.create(), conversation.getSnapshot(), conversation.listMessages(), conversation.sendMessage();
+- request.getSnapshot() и request.cancel();
+- proposal.listPending() и proposal.decide();
+- events.subscribe() / events.unsubscribe() для ограниченных lifecycle events.
+
+Это имена логических методов, а не утверждение о существующих функциях или окончательном API. В preload запрещены универсальные send(channel, payload), произвольные channel names, generic HTTP proxy, filesystem/shell методы и доступ к Node/Electron internals.
+
+Для каждой операции main:
+1. проверяет sender webContents, main frame и ожидаемый локальный renderer;
+2. проверяет operation schema, типы, размер и rate;
+3. извлекает session/bootstrap context только из собственного доверенного состояния;
+4. вызывает только фиксированный Client API route;
+5. возвращает нормализованный DTO или стабильный error code.
+
+Renderer не передаёт URL, HTTP method, headers, Host address, session credential, executable path, actor, permission, action args вне safe proposal decision или arbitrary object. Main повторно проверяет всё, даже если preload уже типизирован.
+
+### Window, reconnect и request lifecycle
+
+- При старте UI показывает connecting; ready выставляется только после успешного Host instance/readiness handshake и Client API bootstrap.
+- Потеря Client API/SSE переводит поверхность в disconnected/reconnecting, но не отменяет активный request. Main может переподключить event stream и восстановить состояние через snapshots.
+- Повторная отправка mutation использует исходный Idempotency-Key только для того же payload и той же операции; новая пользовательская отправка получает новый ключ.
+- Cancel — отдельная команда для точного request ID. Renderer показывает cancelling до подтверждения Host; закрытие окна, crash renderer или IPC disconnect не считаются отменой.
+- После Host restart все in-memory sessions/conversations недействительны; main выполняет новый bootstrap и UI предлагает новую conversation. Автоматический replay сообщений, proposal decisions или actions запрещён.
+
+### Безопасность окна и обновлений
+
+- Для renderer обязательны contextIsolation: true, sandbox: true, nodeIntegration: false; navigation и external protocols закрыты по умолчанию и ограничены allowlist.
+- Разрешён только упакованный локальный renderer origin. Remote content, arbitrary loadURL, devtools в production и произвольные child windows не входят в release configuration.
+- Main ограничивает IPC payload size/rate, удаляет секреты из ошибок/логов и не передаёт renderer внутренние host/API objects.
+- Code signing, update channel, update verification, rollback, migration и поведение при обновлении работающего Host остаются отдельным packaging/release ADR. До него автообновление и silent replacement Host не предполагаются.
+- Установка/обновление не меняют user config, secrets, memory data или permission policy без отдельного миграционного решения и явного контроля.
+
+### Закрытие и аварии
+
+- Закрытие окна и завершение приложения — разные события. При обычном закрытии последнего окна Host продолжает работу, пока пользователь явно не выбрал остановку.
+- При явном завершении main отправляет Host штатный shutdown request и ждёт подтверждения в рамках бюджета Runtime Host ADR. Принудительное завершение не обозначается как graceful.
+- При аварийном завершении Electron main Host может остаться работать; следующий запуск должен обнаружить его и подключиться, а не создавать новый экземпляр.
+- При аварии Host клиент теряет все временные sessions/conversations; никакие незавершённые actions/proposals не воспроизводятся автоматически.
+
+### Проверки допуска Electron
+
+До реализации нужны тесты: single-instance attach/spawn; renderer не может spawn/stop Host; preload API allowlist; IPC sender/frame/schema/size/rate validation; запрет arbitrary URL/channel; отсутствие секретов в renderer/IPC/logs; Host restart/reconnect; window close без cancel; explicit shutdown и timeout; main crash с оставшимся Host; duplicate submit и Idempotency-Key; cancel race/late completion; approve/reject replay; navigation/new-window restrictions. Этот ADR не утверждает, что проверки выполнены.
 
 Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md).
 

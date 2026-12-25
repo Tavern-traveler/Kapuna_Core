@@ -2,6 +2,66 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_ELECTRON_DESKTOP_SURFACE_DESIGN.md)
 
+## Addendum dated 2026-12-25 — v1 desktop lifecycle, IPC, and window behaviour
+
+**Status:** design expansion; documentation only. The Electron application, launcher, renderer, preload, and IPC are not implemented. This section clarifies component responsibilities without authorizing a Client API or approval-gate bypass.
+
+### Process ownership
+
+- Electron main is the sole owner of Runtime Host attach/spawn/stop decisions. Renderer and preload never spawn processes.
+- On launch, main validates the Host discovery descriptor and performs a readiness/instance handshake. If a valid Host exists, main attaches to it. If no Host exists, main may launch only the controlled Host entrypoint shipped with the application and wait for readiness.
+- Main does not use an arbitrary executable from PATH, accept executable paths/arguments/environment from the renderer, or fall back to an external bind after an error.
+- The Host remains a separate process. Closing a window does not automatically stop it; v1 uses an explicit “Quit application and Host” action or a separate stop command that verifies instance ownership. The default policy is to leave the Host running when the last window closes.
+- A subsequent application launch attaches to the existing Host; it does not create a second runtime. Single-instance and stale-lock recovery follow the Runtime Host ADR.
+- Background services, login auto-start, remote control, and multi-user desktop sessions are outside v1.
+
+### IPC contract
+
+Preload exposes only named, typed operations mapped to specific Client API use cases, for example:
+- host.getStatus() and host.reconnect();
+- conversation.create(), conversation.getSnapshot(), conversation.listMessages(), conversation.sendMessage();
+- request.getSnapshot() and request.cancel();
+- proposal.listPending() and proposal.decide();
+- events.subscribe() / events.unsubscribe() for bounded lifecycle events.
+
+These are logical method names, not claims that functions exist or that the final API has been frozen. Preload prohibits generic send(channel, payload), arbitrary channel names, generic HTTP proxying, filesystem/shell methods, and access to Node/Electron internals.
+
+For every operation, main:
+1. validates the sender webContents, main frame, and expected local renderer;
+2. validates operation schema, types, size, and rate;
+3. obtains session/bootstrap context only from its own trusted state;
+4. calls only a fixed Client API route;
+5. returns a normalized DTO or stable error code.
+
+The renderer cannot supply a URL, HTTP method, headers, Host address, session credential, executable path, actor, permission, action arguments beyond a safe proposal decision, or arbitrary object. Main validates everything again even if preload is typed.
+
+### Window, reconnect, and request lifecycle
+
+- At startup, the UI shows connecting; it becomes ready only after a successful Host instance/readiness handshake and Client API bootstrap.
+- Loss of Client API/SSE moves the surface to disconnected/reconnecting, but does not cancel an active request. Main may reconnect the event stream and recover state through snapshots.
+- A mutation retry reuses the original Idempotency-Key only for the same payload and operation; a new user submission receives a new key.
+- Cancellation is a separate command for the exact request ID. The renderer shows cancelling until Host confirmation; window closure, renderer crash, or IPC disconnection is not cancellation.
+- After a Host restart, all in-memory sessions/conversations are invalid; main performs a new bootstrap and the UI offers a new conversation. Automatic replay of messages, proposal decisions, or actions is prohibited.
+
+### Window and update security
+
+- Renderer requires contextIsolation: true, sandbox: true, and nodeIntegration: false; navigation and external protocols are denied by default and restricted through an allowlist.
+- Only the packaged local renderer origin is allowed. Remote content, arbitrary loadURL, production devtools, and arbitrary child windows are not part of the release configuration.
+- Main bounds IPC payload size/rate, removes secrets from errors/logs, and never passes internal Host/API objects to the renderer.
+- Code signing, update channel, update verification, rollback, migration, and behaviour when updating a running Host remain a separate packaging/release ADR. Until then, auto-update and silent Host replacement are not assumed.
+- Installation/updates must not change user config, secrets, memory data, or permission policy without a separate migration decision and explicit control.
+
+### Closure and crashes
+
+- Closing a window and quitting the application are different events. On ordinary last-window close, the Host keeps running until the user explicitly chooses to stop it.
+- On explicit quit, main sends a graceful shutdown request to the Host and waits for acknowledgement within the Runtime Host ADR budget. Forced termination is never labelled graceful.
+- If Electron main crashes, the Host may remain running; the next launch must discover and attach to it rather than create a new instance.
+- If the Host crashes, the client loses all temporary sessions/conversations; no incomplete actions/proposals are replayed automatically.
+
+### Electron admission tests
+
+Before implementation, require tests for: single-instance attach/spawn; renderer cannot spawn/stop Host; preload API allowlist; IPC sender/frame/schema/size/rate validation; arbitrary URL/channel rejection; no secrets in renderer/IPC/logs; Host restart/reconnect; window close without cancellation; explicit shutdown and timeout; main crash with surviving Host; duplicate submission and Idempotency-Key; cancel race/late completion; approve/reject replay; navigation/new-window restrictions. This ADR does not claim these tests have passed.
+
 Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./En_CLIENT_API_PROTOCOL_SPEC.md).
 
 ## Decision status and scope
