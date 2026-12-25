@@ -1,3 +1,12 @@
+## 2026-12-25 — Stage 7: CLI cancellation и approval lifecycle regression coverage
+
+- После первоначального локального Ollama smoke test реализована request-scoped отмена активной CLI-команды по Ctrl+C. Сигнал проходит через dialogue/tools и screen/vision flow; Ctrl+C в idle-состоянии сохраняет штатное завершение CLI.
+- Оба HTTP-адаптера проверяются на передачу активного AbortSignal в `fetch` и нормализацию in-flight abort в `ABORTED`. Это не доказывает остановку серверных вычислений.
+- Lifecycle-тесты `working-memory.add` с контролируемым test provider подтверждают отсутствие записи до approval, ровно одну запись после явного CLI-подтверждения и отсутствие записи/изменения history после rejection.
+- GitHub Actions [Tests #921](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51749817495), Run ID `51749817495`, проверил точный HEAD `99fbb979c32b72cd2c52f034a1814786049d5f1a` — success на Windows и Ubuntu; Lab token-ID parity **343/343** на обеих платформах. Windows memory-storage replacement check прошёл; Ubuntu пропустила Windows-only проверку.
+- Обновлены парные Stage 7 smoke-test plan/results, Roadmap и LLM Readiness reports. Локальный Ollama retest интерактивного Ctrl+C и real-provider write proposal остаются открытыми; Stage 7 не закрыт. Закоммиченная конфигурация LLM выключена.
+- Этот пакет — только документация; production code, tests, configuration, scripts и workflows не менялись.
+
 ## 2026-12-25 — общая синхронизация документации проекта
 
 - Обновлены оба корневых README, контрольная дата Roadmap, парные Project Status и LLM Readiness Report, а также парные Repository File Index.

@@ -80,10 +80,23 @@ The `выход` command stopped the core cleanly. The subsequent check showed:
 - there were no tracked or staged Git changes; the only status entry was the pre-existing untracked `?? .vs/` directory;
 - the three memory-file SHA-256 values still matched the baseline captured before recall.
 
-## 3. Observations and limitations
+## 3. Follow-up automated verification — CI #921
 
-- CLI Ctrl+C closes readline but **does not cancel an active request through AbortSignal**. Request-scoped cancellation through the CLI is not currently supported.
-- Provider-side cancellation of an active HTTP request was not proven by this smoke test.
+GitHub Actions [Tests #921](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51749817495) for commit `99fbb979c32b72cd2c52f034a1814786049d5f1a` concluded **success**; both Node.js 22 jobs on Windows and Ubuntu succeeded.
+
+Automated tests establish:
+- Ctrl+C cancels an active CLI command through AbortSignal without closing the CLI; Ctrl+C with no active command shuts the CLI down.
+- The signal is forwarded through dialogue and tools commands, and through the screen/vision flow.
+- The Ollama and OpenAI-compatible adapters pass the active AbortSignal to HTTP `fetch`; an in-flight abort is normalized to `ABORTED`.
+- For `working-memory.add`, tests using a controlled test provider establish no write before approval, exactly one write after explicit CLI approval, and no write or history changes after rejection.
+- Lab token-ID parity was **343/343** on Windows and Ubuntu. The Windows memory-storage replacement check passed; Ubuntu skipped this Windows-only check. Informational native compatibility-regex harness checks completed successfully; their diagnostic mismatches are not production token-ID parity.
+
+CI #921 is hosted CI, not a local PowerShell/Ollama run. The write-proposal lifecycle tests use a controlled test provider, not a real model. They do not prove server-side computation stops after an HTTP abort.
+
+## 4. Observations and limitations
+
+- After the original smoke test, the CLI gained request-scoped cancellation: Ctrl+C during an active command calls `AbortController.abort()` and passes the `AbortSignal` into the command layer. Tests cover cancellation without closing the CLI, idle/second-Ctrl+C shutdown, and signal forwarding through `диалог`, `инструменты`, and the screen/vision flow. **The new interactive behavior has not yet been rerun in a local Ollama smoke test.**
+- Tests for both HTTP adapters confirm that the active `AbortSignal` is passed to `fetch` and an in-flight abort is normalized to `ABORTED`. This verifies client-side abort handling, not that Ollama or a remote server stops its computation.
 - No exact before/after SHA-256 comparison was made for plain dialogue; the hash baseline was captured afterward.
 - Production token-ID parity is not proven. The tested scenarios exercised responses/counts; the production API did not provide token-ID arrays.
 - Universal prompt parity is not claimed. Prompt-count agreement on the four previously recorded fixtures is bounded fixture-specific evidence, not a universal guarantee.
@@ -93,7 +106,7 @@ The `выход` command stopped the core cleanly. The subsequent check showed:
 - Timeout was tested through the application path; cancellation of the HTTP request and termination of Ollama-side computation were not tested.
 - The initial timeout-profile error was caused by a BOM in the JSON file; after writing without the BOM, launch and timeout verification passed.
 
-## 4. Result boundary
+## 5. Result boundary
 
 This was a controlled smoke test of the real local Ollama provider **through the application adapter and CLI**, not a benchmark and not a direct Ollama API test. It confirms the tested scenarios on the stated local environment and HEAD. It does **not** establish universal prompt parity, production token-ID parity, remote-provider readiness, GUI approval, or request cancellation.
 

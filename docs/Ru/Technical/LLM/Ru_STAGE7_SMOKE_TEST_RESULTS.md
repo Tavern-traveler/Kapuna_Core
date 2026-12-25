@@ -80,10 +80,23 @@ CLI не завис и вернул приглашение `Карина Хит�
 - tracked/staged изменений в Git не было; единственная запись `?? .vs/` — ранее существовавшая неотслеживаемая папка;
 - SHA-256 трёх файлов памяти остались равны baseline перед recall.
 
-## 3. Ограничения и оговорки
+## 3. Последующая автоматизированная проверка — CI #921
 
-- CLI Ctrl+C закрывает readline, но **не отменяет активный запрос через AbortSignal**. Request-scoped cancellation через CLI пока не поддерживается.
-- Отмена активного HTTP-запроса на стороне provider этим smoke test не доказана.
+GitHub Actions [Tests #921](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51749817495) для коммита `99fbb979c32b72cd2c52f034a1814786049d5f1a` завершился **success**; оба задания Node.js 22 на Windows и Ubuntu завершились успешно.
+
+Автоматические тесты подтверждают:
+- Ctrl+C отменяет активную CLI-команду через AbortSignal, не закрывая CLI; Ctrl+C без активной команды завершает CLI.
+- Сигнал передаётся через команды диалога и инструментов, а также через screen/vision flow.
+- Ollama и OpenAI-compatible адаптеры передают активный AbortSignal в HTTP `fetch`; in-flight abort нормализуется в `ABORTED`.
+- Для `working-memory.add` тесты с контролируемым тестовым провайдером подтверждают: предложение остаётся pending без записи до approval; явное CLI-подтверждение выполняет запись ровно один раз; rejection оставляет записи и историю без изменений.
+- Lab token-ID parity — **343/343** на Windows и Ubuntu. Windows memory-storage replacement check прошёл; на Ubuntu он пропущен как Windows-only. Информационные native compatibility-regex harness checks завершились успешно; диагностические расхождения не являются production token-ID parity.
+
+CI #921 — hosted CI, а не локальный запуск PowerShell/Ollama. Lifecycle-тесты write proposal используют тестовый provider, а не реальную модель. Они не доказывают остановку серверных вычислений после HTTP abort.
+
+## 4. Ограничения и оговорки
+
+- После первоначального smoke test CLI получил request-scoped cancellation: Ctrl+C при активной команде вызывает `AbortController.abort()` и передаёт `AbortSignal` в слой команды. Автотесты покрывают отмену без закрытия CLI, idle/повторный Ctrl+C для завершения и передачу сигнала через `диалог`, `инструменты` и screen/vision flow. **Новое интерактивное поведение ещё не проверено локальным Ollama smoke test.**
+- Автотесты обоих HTTP-адаптеров подтверждают передачу активного `AbortSignal` в `fetch` и нормализацию in-flight abort в `ABORTED`. Это подтверждает клиентскую обработку отмены, но не прекращение вычислений на стороне Ollama или удалённого сервера.
 - Для обычного диалога нет точного сравнения SHA-256 до/после; hash baseline снят после него.
 - Production token-ID parity не подтверждена. Проверялись ответы/счётчики на конкретных сценариях; production API не предоставил массивы token ID.
 - Universal prompt parity не заявляется. Совпадение prompt counts на ранее зафиксированных четырёх fixtures — ограниченное fixture-specific свидетельство, не универсальная гарантия.
@@ -93,7 +106,7 @@ CLI не завис и вернул приглашение `Карина Хит�
 - Timeout проверен через application path; отмена HTTP-запроса и прекращение вычисления на стороне Ollama не проверялись.
 - Первичная ошибка timeout-профиля была вызвана BOM в JSON; после записи без BOM запуск и timeout-проверка прошли.
 
-## 4. Итоговая граница результата
+## 5. Итоговая граница результата
 
 Это контролируемый smoke test реального локального Ollama provider **через application adapter и CLI**, а не benchmark и не прямой тест Ollama API. Он подтверждает работоспособность проверенных сценариев на указанной локальной среде и HEAD. Он **не** доказывает universal prompt parity, production token-ID parity, remote-provider readiness, GUI approval или request cancellation.
 

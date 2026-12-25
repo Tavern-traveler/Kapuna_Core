@@ -159,15 +159,19 @@ Create a separate read-only proposal and reject it:
 
 **FAIL:** the action executes or the model claims it received data it did not receive. Do not approve any new proposals after rejection.
 
-### D. Timeout and cancellation limitation
+### D. Timeout and request-scoped cancellation
 
-For timeout testing, create a separate copy of the temporary profile and change only `timeoutMs` to **1000 ms**. Keep the remaining settings, model, loopback endpoint, and `num_ctx=4096` unchanged. Restart the application with this profile. Use `инструменты` to request a detailed but harmless text response, explicitly asking the model not to call tools. Do not approve any proposals if they appear.
+For timeout testing, create a separate profile copy and change only `timeoutMs` to **1000 ms**. Keep the model, loopback endpoint, remaining settings, and `num_ctx=4096` unchanged. Restart with this profile and use `инструменты` for a harmless detailed response, explicitly asking the model not to call tools. Do not approve proposals.
 
-**Timeout PASS:** the CLI returns a controlled `LLM_TIMEOUT`, displays the input prompt again, and does not hang; timeout does not create/execute a proposal or write memory.
+**Timeout PASS:** the CLI returns `LLM_TIMEOUT`, restores the input prompt, and does not hang; no proposal is created/executed and no memory write occurs. If the model replies before the limit, mark **INCONCLUSIVE**.
 
-If the model replies before the limit, the result is **INCONCLUSIVE**, not PASS. Do not change `num_ctx` or Ollama settings to force a result.
+For cancellation, return to the ordinary Ollama profile. Start a long harmless text-only request through `диалог`, wait until it is still active, and press Ctrl+C once. Do not use `инструменты` or approve proposals.
 
-**Cancellation limitation:** the current CLI does not pass an `AbortSignal` to the active command. Ctrl+C closes readline but does not cancel an in-flight request. Therefore Ctrl+C during a request is not a cancellation test and must not be reported as successful cancellation. Do not use Ctrl+C to simulate cancellation; test timeout instead. Caller-supplied AbortSignal exists at the API level but is not exposed as an interactive CLI command.
+**CLI cancellation PASS:** the CLI reports cancellation, returns to the input prompt, and remains usable; a subsequent short `диалог` succeeds. If the model finishes before Ctrl+C, mark **INCONCLUSIVE**. If the CLI exits, hangs, or cannot accept the next request, mark **FAIL** and preserve the transcript/process details.
+
+Separately verify idle behavior: Ctrl+C at the input prompt should shut down the CLI cleanly. Do not press Ctrl+C a second time during cancellation; a repeated signal may terminate the application.
+
+Even if the HTTP client receives an abort, this does **not** prove that the Ollama server stops computation already in progress.
 
 ### E. No execution without explicit approval
 

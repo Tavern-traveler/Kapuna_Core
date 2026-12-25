@@ -1,3 +1,12 @@
+## 2026-12-25 — Stage 7: CLI cancellation and approval-lifecycle regression coverage
+
+- After the original local Ollama smoke test, request-scoped cancellation of an active CLI command through Ctrl+C was implemented. The signal is forwarded through dialogue/tools and screen/vision flows; idle Ctrl+C retains normal CLI shutdown behavior.
+- Both HTTP adapters are tested for forwarding the active AbortSignal to `fetch` and normalizing an in-flight abort to `ABORTED`. This does not prove server-side computation stops.
+- `working-memory.add` lifecycle tests with a controlled test provider confirm no write before approval, exactly one write after explicit CLI approval, and no write/history changes after rejection.
+- GitHub Actions [Tests #921](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51749817495), Run ID `51749817495`, checked exact HEAD `99fbb979c32b72cd2c52f034a1814786049d5f1a` — success on Windows and Ubuntu; Lab token-ID parity was **343/343** on both platforms. The Windows memory-storage replacement check passed; Ubuntu skipped the Windows-only check.
+- Updated the paired Stage 7 smoke-test plan/results, Roadmap, and LLM Readiness reports. A local Ollama retest of interactive Ctrl+C and real-provider write-proposal coverage remain open; Stage 7 is not closed. The committed LLM configuration remains disabled.
+- This package is documentation-only; production code, tests, configuration, scripts, and workflows were not changed.
+
 ## 2026-12-25 — consolidated project documentation synchronization
 
 - Updated both root READMEs, the Roadmap checkpoint date, paired Project Status and LLM Readiness reports, and paired Repository File Index files.
