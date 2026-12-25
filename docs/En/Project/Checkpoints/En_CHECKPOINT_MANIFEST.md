@@ -1,3 +1,11 @@
+## 2026-12-25 — DEC-01/02 approval and LIF plan expansion
+
+- DEC-01/02 approved for local-only loopback v1: session 30-minute idle / 12-hour absolute; conversation 60-minute idle / 24-hour absolute.
+- Session idle renewal is limited to accepted message/command and proposal approve/reject; conversation idle renewal is limited to accepted user messages.
+- Pending proposals are invalidated on parent expiry/revocation; the 60-second proposal TTL is a separate maximum. In-flight requests are not cancelled, but post-expiry results are discarded without user delivery and audited.
+- LIF plan expanded to 25 scenarios. All remain NOT TESTED; Windows/Ubuntu verification is mandatory.
+- Implementation Gate remains NOT PASSED; implementation is not authorized. Source/config/tests/workflows unchanged.
+
 ## 2026-12-25 — Decision Register language-balance correction
 
 ## 2026-12-25 — Documentation path normalization
@@ -32,7 +40,7 @@
 
 ## 2026-12-25 — Host Session and Conversation Lifecycle v1 test plan
 
-- Added a paired 20-scenario plan for session/conversation TTL, renewal, active requests at expiry, bootstrap/revocation, SSE/idempotency, cleanup, restart, and races.
+- Added a paired 25-scenario plan for session/conversation TTL, renewal, active requests at expiry, bootstrap/revocation, SSE/idempotency, cleanup, restart, and races.
 - TTL and other numbers remain candidates; no value is accepted. The plan does not run tests or authorize implementation. Historical entries below are preserved.
 
 ## 2026-12-25 — CI #949 result
