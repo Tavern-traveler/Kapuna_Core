@@ -108,6 +108,6 @@ CI #921 is hosted CI, not a local PowerShell/Ollama run. The write-proposal life
 
 ## 5. Result boundary
 
-This was a controlled smoke test of the real local Ollama provider **through the application adapter and CLI**, not a benchmark and not a direct Ollama API test. It confirms the tested scenarios on the stated local environment and HEAD. It does **not** establish universal prompt parity, production token-ID parity, remote-provider readiness, GUI approval, or request cancellation.
+This was a controlled smoke test of the real local Ollama provider **through the application adapter and CLI**, not a benchmark and not a direct Ollama API test. It confirms only the scenarios run on 2026-12-24 on the stated local environment and HEAD. CLI cancellation was implemented afterward and covered by automated tests, but the new interactive behavior still needs a local Ollama check. Automated HTTP tests confirm client-side abort forwarding/handling, not server-side computation termination. This evidence does **not** establish universal prompt parity, production token-ID parity, remote-provider readiness, or GUI approval.
 
 No production code, tests, tokenizer assets, permissions, memory schema, workflows, or Ollama settings were changed as part of the local smoke test. The committed `config/llm.json` remains disabled (`enabled: false`).

@@ -108,6 +108,6 @@ CI #921 — hosted CI, а не локальный запуск PowerShell/Ollama
 
 ## 5. Итоговая граница результата
 
-Это контролируемый smoke test реального локального Ollama provider **через application adapter и CLI**, а не benchmark и не прямой тест Ollama API. Он подтверждает работоспособность проверенных сценариев на указанной локальной среде и HEAD. Он **не** доказывает universal prompt parity, production token-ID parity, remote-provider readiness, GUI approval или request cancellation.
+Это контролируемый smoke test реального локального Ollama provider **через application adapter и CLI**, а не benchmark и не прямой тест Ollama API. Он подтверждает только сценарии, выполненные 24.12.2026 на указанной локальной среде и HEAD. После этого CLI cancellation была реализована и покрыта автоматическими тестами, но новое интерактивное поведение ещё требует локальной Ollama-проверки. Автоматические HTTP-тесты подтверждают клиентскую передачу/обработку abort, но не прекращение вычислений на сервере. Этот набор проверок не доказывает universal prompt parity, production token-ID parity, remote-provider readiness или GUI approval.
 
 Production code, tests, tokenizer assets, permissions, memory schema, workflows и Ollama settings в рамках локального smoke test не менялись. В закоммиченном состоянии `config/llm.json` остаётся выключенным (`enabled: false`).

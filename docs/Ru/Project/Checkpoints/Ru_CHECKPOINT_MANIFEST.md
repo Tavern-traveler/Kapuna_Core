@@ -1,3 +1,13 @@
+## 2026-12-25 — Stage 7: CLI cancellation и approval lifecycle regression coverage — CI checkpoint
+
+- **COMMIT 1:** `bc323e243a6e3e542a38f76566585dfe260946cf`, опубликован напрямую в `main`; ровно 9 документационных файлов: парные Stage 7 smoke-test plans/results, `PROJECT_ROADMAP.md`, парные LLM Readiness reports и парные changelog.
+- GitHub Actions **Tests #922**, Run ID **`51752799463`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51752799463), проверил точный COMMIT 1 HEAD — **success**. Задания Node.js 22 на Windows и Ubuntu завершились успешно. Агрегированное число отдельных тест-кейсов в доступной сводке не заявляется.
+- Lab token-ID parity — **343/343** на обеих платформах. Windows memory-storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Native compatibility-regex diagnostic завершилась как informational; её расхождения не являются production token-ID parity.
+- Обновлённые документы различают результаты локального smoke test 24.12 и последующие автоматические тесты CI #921. CLI Ctrl+C cancellation реализована и покрыта тестами; локальная Ollama-проверка нового интерактивного поведения ещё ожидается. HTTP abort подтверждён только на клиентской стороне; остановка вычислений сервера не доказана. Stage 7 остаётся открытым.
+- Write-proposal lifecycle для `working-memory.add` проверен тестами с контролируемым provider: без записи до approval, одна запись после явного подтверждения, отсутствие записи после rejection. Реальный-provider write proposal ещё не проверен.
+- В COMMIT 1 изменялась только документация; `src/**`, `testes/**`, `config/**`, scripts и workflows не менялись.
+- **COMMIT 2 (этот checkpoint):** парные checkpoint manifests и уточнение границы результатов Stage 7. Конфигурация и production code не изменялись. DCO trailer добавляется через GitHub API; это не криптографическая подпись коммита.
+
 ## 2026-12-25 — общая синхронизация документации: checkpoint CI
 
 - **COMMIT 1:** `62c021a86e81eacb1a4d3b36489922b673f45e65`, опубликован напрямую в `main`; ровно 9 документационных файлов: оба корневых README, `PROJECT_ROADMAP.md`, парные Project Status, парные LLM Readiness Report и парные Repository File Index.

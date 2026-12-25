@@ -1,3 +1,13 @@
+## 2026-12-25 — Stage 7: CLI cancellation and approval-lifecycle regression coverage — CI checkpoint
+
+- **COMMIT 1:** `bc323e243a6e3e542a38f76566585dfe260946cf`, published directly to `main`; exactly 9 documentation files: paired Stage 7 smoke-test plans/results, `PROJECT_ROADMAP.md`, paired LLM Readiness reports, and paired changelogs.
+- GitHub Actions **Tests #922**, Run ID **`51752799463`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51752799463), checked the exact COMMIT 1 HEAD — **success**. Both Node.js 22 jobs on Windows and Ubuntu succeeded. No aggregate individual test-case count is claimed from the available summary.
+- Lab token-ID parity was **343/343** on both platforms. The Windows memory-storage replacement check passed; Ubuntu skipped the Windows-only check. The native compatibility-regex diagnostic completed as informational; its mismatches are not production token-ID parity.
+- The updated documents distinguish the 2026-12-24 local smoke test from subsequent automated CI #921 coverage. CLI Ctrl+C cancellation is implemented and tested; a local Ollama check of the new interactive behavior remains pending. HTTP abort is established only on the client side; server computation termination is not proven. Stage 7 remains open.
+- The `working-memory.add` write-proposal lifecycle is tested with a controlled provider: no write before approval, one write after explicit approval, and no write after rejection. A real-provider write proposal remains untested.
+- COMMIT 1 changed documentation only; no `src/**`, `testes/**`, `config/**`, scripts, or workflows changed.
+- **COMMIT 2 (this checkpoint):** paired checkpoint manifests and a clarification of the Stage 7 result boundary. No production code or configuration changed. The DCO trailer is added through the GitHub API; it is not a cryptographic commit signature.
+
 ## 2026-12-25 — consolidated documentation synchronization: CI checkpoint
 
 - **COMMIT 1:** `62c021a86e81eacb1a4d3b36489922b673f45e65`, published directly to `main`; exactly 9 documentation files: both root READMEs, `PROJECT_ROADMAP.md`, paired Project Status reports, paired LLM Readiness reports, and paired Repository File Index files.
