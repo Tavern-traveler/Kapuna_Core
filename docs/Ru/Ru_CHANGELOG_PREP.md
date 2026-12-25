@@ -1,3 +1,12 @@
+## 2026-12-25 — начальная реализация Client API (loopback only)
+
+- Добавлен Host-owned Client API server, привязанный только к `127.0.0.1`, и ограниченный набор `/session/...`: bootstrap, message, proposals, approve/reject, status, close.
+- Реализованы session/conversation lifetime DEC-01/02, лимиты DEC-03/04, history bounds DEC-05 и capability `sessionToken` (randomBytes, SHA-256 hash в Host, constant-time comparison, header-only).
+- Approve/reject проходят через существующий CLI approval bridge и единый approval gate. Прямых endpoints для изменения памяти или исполнения действий нет.
+- Закоммиченная конфигурация LLM остаётся выключенной; при выключенном LLM запрос fail-closed, provider не вызывается.
+- `/session/...` — начальный subset; полный `/api/v1/conversations/...` protocol не заявляется. Не реализованы OS auth/vault/TLS, remote/multi-user, Web/Electron/Android, SSE, history GET/pagination и policy UI. Stage 4/5/7/10 не объявляются завершёнными.
+- Локальные `npm ci` и `npm test` в среде выполнения не запускались; CI на точном SHA является verification gate. Результат CI будет записан после завершения workflow.
+
 ## 2026-12-25 — принятое отклонение процесса коммитов и CI #988
 
 - Содержательная работа по утверждению DEC-01/DEC-02 для local-only v1 и расширению плана до LIF-21—LIF-25 была корректной; CI #988 успешно проверил исходный итоговый HEAD серии `843f197e92d7ba1ab5abcb584aed949a7715aacb`.

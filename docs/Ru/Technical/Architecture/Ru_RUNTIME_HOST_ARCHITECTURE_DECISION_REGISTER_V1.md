@@ -1,5 +1,44 @@
 # Реестр архитектурных решений Runtime Host / Client API v1
 
+## 2026-12-25 — Утверждение DEC-03, DEC-04 и DEC-05; capability token; разрешение начальной реализации
+
+**Статус: DEC-03/DEC-04/DEC-05 APPROVED AS PROJECT REQUIREMENTS v1.** Владелец проекта разрешил начальную реализацию Client API только на IPv4 loopback `127.0.0.1`. Это не означает прохождение Implementation Gate целиком и не меняет статусы Stage 4/5/7/10.
+
+### DEC-03 — лимиты ресурсов
+
+- Одновременно не более **8 sessions**, **64 conversations** и **4 active requests на Host**.
+- Не более **32 pending proposals на session**; существующий общий предел approval gate **128** сохраняется.
+- JSON request body: **64 KiB**; пользовательский текст: **16 KiB UTF-8**.
+- Отдельный Host-wide aggregate rate limit для v1 не требуется.
+
+### DEC-04 — rate limits
+
+- До **10 message submissions/minute/session**.
+- До **60 read requests/minute/session**.
+- Status и proposals GET учитываются в read budget; heartbeat/status/history read не продлевают idle TTL.
+
+### DEC-05 — границы истории разговора
+
+- `maxConversationHistoryChars = 80000`.
+- `maxConversationHistoryBytes = 256 KiB UTF-8`.
+- `maxConversationHistoryMessages = 40`.
+- При превышении — fail-closed: отклонить новое сообщение с ясной ошибкой; не выполнять silent trim. Пользователь должен явно закрыть/очистить разговор и выполнить новый bootstrap. ContextManager и его schema/implementation не меняются.
+
+### Уточнение sessionToken
+
+- `sessionId` передаётся в URL; token — только в `Authorization: Bearer` или `X-Session-Token`.
+- Token возвращается только в bootstrap response; не включается в URL или logs.
+- Генерация: `crypto.randomBytes(32)`; Host хранит только SHA-256 hash и сравнивает через constant-time comparison.
+- Это capability, **не authentication** и не доказательство OS identity. Loopback-only; close/expiry инвалидируют token. Само наличие token не продлевает TTL.
+
+### Область начальной реализации
+
+- `/session/...` — реализуемый начальный subset: bootstrap, message, proposals, approve/reject, status, close.
+- `/api/v1/conversations/...` остаётся целевым протоколом; полный протокол не реализован.
+- DEC-01/02 lifetime и expiry policy остаются обязательными: pending proposals инвалидируются; in-flight результат после expiry отбрасывается с audit event.
+- Remote/multi-user, OS authentication, vault, TLS, browser origin/CSRF, Web/Electron/Android и policy UI не входят в этот scope.
+- Закоммиченная безопасная конфигурация остаётся выключенной; real LLM и read-only auto-approval не включаются.
+
 
 ## 2026-12-25 — Утверждение DEC-01 и DEC-02 владельцем проекта
 

@@ -2,9 +2,36 @@
 
 [English version](../../../En/Technical/Architecture/En_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
 
+## Дополнение от 2026-12-25 — начальная реализация Client API
+
+**Статус:** начальная реализация ограниченного Client API добавлена в кодовую базу; доступ только через `127.0.0.1`. Это не завершённый Runtime Host для удалённых клиентов и не полная реализация протокола.
+
+### Реализованный маршрутный subset
+
+- `POST /session/bootstrap` — создаёт session и выдаёт одноразово возвращаемый capability token.
+- `POST /session/{id}/message` — передаёт пользовательский текст в orchestrator; может вернуть ответ или staged proposal; endpoint не исполняет действия.
+- `GET /session/{id}/proposals` — возвращает ограниченные DTO предложений.
+- `POST /session/{id}/proposals/{proposalId}/approve` и `/reject` — передают решение через существующий CLI approval bridge к единому approval gate.
+- `GET /session/{id}/status` — безопасные сроки session/conversation и marker ожидающих предложений.
+- `POST /session/{id}/close` — закрывает session и инвалидирует её proposals.
+
+### Ограничения и защита
+
+Реализованы DEC-01/02: session idle/absolute **30 минут/12 часов**, conversation idle/absolute **60 минут/24 часа**; успешные явные действия продлевают только разрешённые сроки. Status/read не продлевают. Pending proposals инвалидируются при expiry/close; in-flight результат после expiry не доставляется и фиксируется audit event.
+
+Лимиты DEC-03/04: 8 sessions, 64 conversations (Host ceiling; текущий subset создаёт одну conversation на session), 4 active requests Host-wide, 32 proposals/session, 64 KiB JSON, 16 KiB UTF-8 user text, 10 messages/min/session и 60 reads/min/session. DEC-05: 80 000 chars, 256 KiB UTF-8 и 40 history messages; превышение отклоняется без silent trim.
+
+Token создаётся через `crypto.randomBytes(32)`; Host хранит SHA-256 hash и использует constant-time comparison. Token только в bootstrap response и request header, никогда в URL/logs. Это capability, не authentication.
+
+Approval остаётся в существующем gate; Client API не получает gate/registry/permission/memory internals и не предоставляет прямые memory mutation/action execution endpoints. Закоммиченный LLM config остаётся выключенным; API возвращает явную ошибку вместо вызова provider.
+
+### Не реализовано
+
+Полный `/api/v1/conversations/...` protocol, history GET/pagination, request resources/cancel, SSE, idempotency, multi-conversation-per-session, Web/Electron/Android, OS authentication, vault, TLS, browser Origin/CSRF controls, remote/multi-user и policy UI. `/session/...` — только начальный subset. Stage 4/5/7/10 не объявляются завершёнными; Implementation Gate не объявляется полностью пройденным.
+
 ## Дополнение от 2026-12-25 — модель доверия для локальных клиентов v1
 
-**Статус:** проектное уточнение границ; реализация не добавляется. Это дополнение связывает Runtime Host, Client API v1 и существующий approval gate. Оно не вводит аутентификацию OS identity и не меняет модель разрешений.
+**Статус:** проектное уточнение границ. Начальный loopback `/session/...` subset реализован отдельным дополнением ниже; полный Client API protocol и остальные поверхности остаются целевыми. Оно не вводит аутентификацию OS identity и не меняет модель разрешений.
 
 ### Границы доверия по поверхностям
 
@@ -54,15 +81,15 @@ Loopback API доступен другим локальным процессам
 
 ## Статус и область решения
 
-**Архитектурное решение записано; реализация не добавляется.** Этот ADR уточняет UI-agnostic runtime и существующие решения о границе доверия и approval policy. Он определяет целевой Client API для TUI, web, Electron и будущего Android.
+**Архитектурное решение записано.** Этот ADR уточняет UI-agnostic runtime и существующие решения о границе доверия и approval policy. Начальный loopback subset реализован; полный target API для TUI, web, Electron и Android остаётся будущей работой.
 
-Документ не добавляет HTTP-сервер, маршруты/endpoint, программный интерфейс, адаптеры, GUI, аутентификацию, конфигурацию, команды, действия, тесты или изменение approval policy. Статусы Stage 4, Stage 5, Stage 7 и Stage 10 этим ADR не переопределяются.
+Полный target protocol, адаптеры поверхностей, GUI и аутентификация этим ADR не реализуются. Начальный `/session/...` subset описан выше. Статусы Stage 4, Stage 5, Stage 7 и Stage 10 этим ADR не переопределяются.
 
 ## Контекст
 
 Runtime уже отделён от пользовательского интерфейса на уровне архитектурного решения. Текущая CLI/TUI-поверхность принимает команды и передаёт явные approve/reject через существующий CLI approval bridge к единственному `LLMToolApprovalGate`.
 
-При этом текущая композиция host-кода — доверенный in-process API: объект композиции может возвращать host-коду внутренние stores и registries. Это не контракт для произвольных поверхностей, браузера или недоверенных клиентов. Универсальный ограниченный Client API сейчас не реализован.
+При этом текущая композиция host-кода — доверенный in-process API: объект композиции может возвращать host-коду внутренние stores и registries. Это не контракт для произвольных поверхностей, браузера или недоверенных клиентов. Полный универсальный Client API сейчас не реализован; начальный `/session/...` subset реализован отдельно.
 
 ## Решение
 
@@ -83,7 +110,7 @@ Client API предоставляет только следующие логич
 5. **Получить уведомления о policy-approved действиях:** доставлять только уведомления, сформированные runtime после решения gate. Уведомление информирует о фактическом источнике допуска и не является командой на выполнение или подтверждением человека. Сам механизм уведомлений пока не реализован.
 6. **Получить статус и безопасную конфигурацию:** предоставить только заранее разрешённые несекретные сведения о состоянии runtime и эффективных безопасных настройках. Это не общий endpoint для чтения конфигурационных файлов или окружения.
 
-Этот перечень задаёт логический контракт. Первый прикладной контракт HTTP/JSON, request lifecycle, SSE events, ошибки и idempotency зафиксированы в [спецификации Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md). Это проектная схема, не реализованные endpoints. Численные лимиты, session bootstrap и отдельные browser security controls должны быть окончательно согласованы до реализации.
+Этот перечень задаёт логический контракт. Первый прикладной контракт HTTP/JSON, request lifecycle, SSE events, ошибки и idempotency зафиксированы в [спецификации Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md). Это целевая схема полного protocol; реализованный initial subset и утверждённые лимиты перечислены в дополнении выше. Browser security controls остаются открытыми.
 
 ## Что Client API не предоставляет
 
@@ -153,7 +180,7 @@ Remote/multi-user режим **не входит в текущий дизайн 
 ## Явно не реализовано
 
 - универсальный Client API и его host-owned adapter;
-- Runtime Host и loopback HTTP server/endpoints; спецификация протокола записана отдельно, но не реализована;
+- Полный Runtime Host и target API protocol; начальный loopback `/session/...` subset реализован, но не заменяет полную спецификацию;
 - Conversation Service и session registry, объединяющие текстовый диалог и tool-proposal lifecycle;
 - Client API-backed TUI adapter;
 - web/browser surface;

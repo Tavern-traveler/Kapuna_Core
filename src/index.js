@@ -39,6 +39,8 @@ const PlanExecutor = require('./planner/plan-executor');
 const { ContextManager } = require('./llm/context-manager');
 const { createMinistral3TokenCounter } = require('./llm/tokenizers/tekken-v13');
 const path = require('node:path');
+const ClientApiConversationService = require('./client-api/conversation-service');
+const createClientApiServer = require('./client-api/server');
 
 const MAX_CONTEXT_REMINDERS = 10;
 const MAX_REMINDER_CONTENT_CHARS = 500;
@@ -113,6 +115,8 @@ async function initializeComponents(options = {}) {
     let llmToolRequestOrchestrator;
     let visionService;
     let desktopCapture;
+    let clientApiConversationService;
+    let clientApiServer;
     
     // Инициализируем логгеры с учетом logsDir
     const loggerModule = require('./core/logger');
@@ -418,6 +422,17 @@ async function initializeComponents(options = {}) {
         ]
     });
 
+    // 11a. Host-owned loopback Client API facade. Internal registries and gate are never exposed.
+    clientApiConversationService = new ClientApiConversationService({
+        orchestrator: llmToolRequestOrchestrator,
+        llmEnabled: llmConfig.enabled === true,
+        approveProposal: proposalId => cliApprovalBridge.approveFromCli(proposalId),
+        rejectProposal: proposalId => cliApprovalBridge.rejectFromCli(proposalId),
+        cancelProposal: proposalId => cliApprovalBridge.cancelFromCli(proposalId),
+        audit: (event, details) => securityLogger.writeSecurityLog(event, details)
+    });
+    clientApiServer = createClientApiServer({ service: clientApiConversationService, host: '127.0.0.1', port: 3210 });
+
     // 12. Создаём диспетчер команд.
     commandRegistry = new CommandRegistry(permissionManager, {
         handleError: instanceErrorHandler
@@ -461,6 +476,7 @@ async function initializeComponents(options = {}) {
         llmConversationSession,
         contextManager,
         llmToolRequestOrchestrator: publicLlmToolRequestOrchestrator,
+        clientApiServer,
         // Gate, approval bridge, and tool-result continuation remain private
         // to the CLI command closures; only requestUserMessage() is exposed.
         application,
@@ -529,6 +545,9 @@ async function main(argv = process.argv.slice(2)) {
             `Зарегистрировано системных действий: ${components.actionRegistry.getAll().length}`
         );
 
+        // Client API binds exclusively to IPv4 loopback.
+        await components.clientApiServer.listen();
+
         // Запускаем приложение
         await components.application.start();
         await components.commandLine.start();
@@ -546,6 +565,15 @@ async function main(argv = process.argv.slice(2)) {
 
         process.exitCode = 1;
     } finally {
+        try {
+            if (components && components.clientApiServer) {
+                await components.clientApiServer.close();
+            }
+        } catch (error) {
+            if (components && components.logger) await safeLog(components.logger, 'error', 'Ошибка остановки Client API.', error.message);
+            process.exitCode = 1;
+        }
+
         try {
             if (components && components.application) {
                 await components.application.stop();

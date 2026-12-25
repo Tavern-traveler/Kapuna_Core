@@ -5,7 +5,7 @@ const { success, failure, ERROR_CODES } = require('../core/result');
 const createRuntimeIdentityMessage = require('./runtime-context');
 const { ContextManager } = require('./context-manager');
 
-const ALLOWED_OPTIONS = new Set(['provider', 'timeoutMs', 'signal']);
+const ALLOWED_OPTIONS = new Set(['provider', 'timeoutMs', 'signal', 'history']);
 const MAX_PENDING_BATCHES = 128;
 const MAX_TOOL_RESULT_CHARS = 12000;
 const MIN_TOOL_RESULT_CHARS = 12;
@@ -144,8 +144,8 @@ class LLMToolRequestOrchestrator {
             const budget = this.#contextManager.prepare({
                 messages,
                 tools: declaredTools,
-                historyMessages: messages.length,
-                historyChars: messages.reduce((total, message) => total + message.content.length, 0)
+                historyMessages: messages.filter(message => message.role === 'user' || message.role === 'assistant').length,
+                historyChars: messages.filter(message => message.role === 'user' || message.role === 'assistant').reduce((total, message) => total + message.content.length, 0)
             });
             if (!budget.success) {
                 return failure(
@@ -274,13 +274,25 @@ class LLMToolRequestOrchestrator {
             return failure(ERROR_CODES.INVALID_INPUT, error.message);
         }
 
+        const history = options.history ?? [];
+        if (!Array.isArray(history) || history.length > 40 || history.some(message =>
+            !isPlainObject(message) || !['user', 'assistant'].includes(message.role) ||
+            typeof message.content !== 'string' || Object.keys(message).some(key => !['role', 'content'].includes(key)))) {
+            return failure(ERROR_CODES.INVALID_INPUT, 'История диалога имеет некорректный формат или превышает лимит 40 сообщений.');
+        }
         const runtimeIdentityMessage = createRuntimeIdentityMessage(this.#client);
         const messages = [
             { role: 'system', content: TOOL_SYSTEM_PROMPT },
             ...(runtimeIdentityMessage ? [runtimeIdentityMessage] : []),
+            ...history.map(message => ({ role: message.role, content: message.content })),
             { role: 'user', content }
         ];
-        return this.#runTurn(messages, options, declaredTools);
+        const requestOptions = {
+            ...(options.provider ? { provider: options.provider } : {}),
+            ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
+            ...(options.signal ? { signal: options.signal } : {})
+        };
+        return this.#runTurn(messages, requestOptions, declaredTools);
     }
 
     /**

@@ -1,3 +1,12 @@
+## 2026-12-25 — Client API initial implementation (loopback only)
+
+- Added a Host-owned Client API server bound only to `127.0.0.1` and the bounded `/session/...` subset: bootstrap, message, proposals, approve/reject, status, close.
+- Implemented DEC-01/02 session/conversation lifetimes, DEC-03/04 limits, DEC-05 history bounds, and the `sessionToken` capability (randomBytes, Host-side SHA-256 hash, constant-time comparison, header-only).
+- Approve/reject flow through the existing CLI approval bridge and the single approval gate. No direct memory-mutation or action-execution endpoints are exposed.
+- The committed LLM configuration remains disabled; when LLM is disabled, requests fail closed and no provider is called.
+- `/session/...` is the initial subset; the full `/api/v1/conversations/...` protocol is not claimed. OS auth/vault/TLS, remote/multi-user, Web/Electron/Android, SSE, history GET/pagination, and policy UI are not implemented. Stages 4/5/7/10 are not declared complete.
+- Local `npm ci` and `npm test` were not run in this environment; CI on the exact SHA is the verification gate. CI results will be recorded after the workflow completes.
+
 ## 2026-12-25 — accepted commit-process deviation and CI #988
 
 - The substantive work recording DEC-01/DEC-02 for local-only v1 and expanding the plan through LIF-21—LIF-25 was correct; CI #988 successfully checked the series' original final HEAD `843f197e92d7ba1ab5abcb584aed949a7715aacb`.

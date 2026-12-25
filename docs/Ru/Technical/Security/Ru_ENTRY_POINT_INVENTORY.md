@@ -1,5 +1,13 @@
 # Инвентаризация точек входа и проверок безопасности
 
+## 2026-12-25 — Client API initial implementation
+
+**Implemented:** Host-owned Client API server on IPv4 loopback `127.0.0.1` only, with the initial `/session/...` subset (bootstrap, message, proposal list/approve/reject, status, close). The service exposes bounded DTOs and capability-token authorization; approval is forwarded through the existing CLI bridge to the existing approval gate. The LLM-disabled path fails closed.
+
+**Not implemented:** full `/api/v1/conversations/...` protocol, history GET/pagination, request resources/cancel, SSE, Web, Electron, Android, OS authentication, vault, TLS, remote/multi-user, browser Origin/CSRF controls, and policy UI. The token is a capability, not authentication. No direct MemoryStore, ActionRegistry, PermissionManager, or approval-gate internals are exposed.
+
+Stage 4/5/7/10 statuses are unchanged. This inventory entry describes the initial loopback subset only.
+
 ## 2026-12-25 — уточнение статуса voice/tactile в v1
 
 Согласно [Client Surface Interaction Contract](../Architecture/Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md), Voice и tactile surfaces остаются future / not in v1. Голосовое подтверждение consequential actions не разрешено: STT-транскрипт — только обычный недоверенный пользовательский ввод, а голосовая фраза не является approval. Тактильная поверхность также не имеет отдельного механизма подтверждения. Упоминания будущих голосовых и тактильных возможностей ниже не означают их реализации или готовности; любой будущий approval-дизайн требует отдельного ADR и security review.

@@ -2,9 +2,26 @@
 
 [English version](../../../En/Technical/Architecture/En_CLIENT_API_PROTOCOL_SPEC.md)
 
+## Дополнение от 2026-12-25 — mapping целевого протокола и начального subset
+
+**Реализуемый initial subset:** `POST /session/bootstrap`, `POST /session/{id}/message`, `GET /session/{id}/proposals`, `POST /session/{id}/proposals/{proposalId}/approve`, `POST /session/{id}/proposals/{proposalId}/reject`, `GET /session/{id}/status`, `POST /session/{id}/close`. Сервер привязан только к `127.0.0.1`; token передаётся только в header.
+
+| Целевой ресурс `/api/v1` | Покрытие initial subset |
+|---|---|
+| Health/status | Частично: только session status; общего Host health/status нет |
+| Conversations create/read | Bootstrap создаёт одну conversation, отдельного GET нет |
+| Conversation messages | POST message покрыт; GET history/pagination не покрыты |
+| Requests/status/cancel | Отдельных request resource и cancel endpoint нет |
+| Proposals list/decision | Покрыты в пределах одной session |
+| SSE/events | Не покрыты |
+| Idempotency/replay API | Не покрыты; proposal replay/expiry остаются под gate |
+| Web/Electron adapters | Не покрыты |
+
+Полный `/api/v1/conversations/...` protocol **не реализован**. Лимиты и сроки — утверждённые DEC-01—DEC-05; безопасный LLM config остаётся выключенным.
+
 ## Дополнение от 2026-12-25 — контракты сессии, событий и ограничений v1
 
-**Статус:** уточнение проектного wire-контракта; endpoints и сервер не реализованы. Значения, помеченные «кандидат», являются предлагаемыми стартовыми лимитами и требуют согласования и contract/load tests до реализации.
+**Статус:** целевой wire-контракт; начальный subset `/session/...` реализован и описан в дополнении выше. Полный `/api/v1/conversations/...` остаётся целевым, не реализованным протоколом. Значения DEC-01—DEC-05 утверждены для initial subset.
 
 ### Bootstrap и клиентская сессия
 
@@ -86,9 +103,9 @@
 
 ## Статус и область решения
 
-**Проектная спецификация; только документация, без реализации.** Документ развивает [ADR Client API / host boundary](./Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md) и задаёт первый прикладной контракт для Web и Electron через единый Runtime Host.
+**Целевая спецификация; полный протокол остаётся design target, начальный `/session/...` subset реализован отдельно.** Документ развивает [ADR Client API / host boundary](./Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md) и задаёт первый прикладной контракт для Web и Electron через единый Runtime Host.
 
-Спецификация не добавляет маршруты, сервер, транспортный код, сессии, UI, конфигурацию или тесты. Все приведённые ниже маршруты и схемы — целевой контракт, а не доступные сейчас endpoints. Реализация допускается только после отдельного согласования этапа и проверок безопасности.
+Разделы ниже описывают полный целевой контракт. Реализованные маршруты ограничены `/session/...` subset, перечисленным в датированном дополнении выше; остальные маршруты и схемы остаются целевыми и недоступными.
 
 ## 1. Основные решения
 

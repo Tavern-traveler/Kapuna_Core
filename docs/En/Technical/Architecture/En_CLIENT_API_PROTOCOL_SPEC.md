@@ -2,9 +2,26 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_CLIENT_API_PROTOCOL_SPEC.md)
 
+## Addendum dated 2026-12-25 — target protocol mapping and initial subset
+
+**Implemented initial subset:** `POST /session/bootstrap`, `POST /session/{id}/message`, `GET /session/{id}/proposals`, `POST /session/{id}/proposals/{proposalId}/approve`, `POST /session/{id}/proposals/{proposalId}/reject`, `GET /session/{id}/status`, `POST /session/{id}/close`. The server binds only to `127.0.0.1`; the token is carried only in a header.
+
+| Target `/api/v1` resource | Initial-subset coverage |
+|---|---|
+| Health/status | Partial: session status only; no general Host health/status |
+| Conversation create/read | Bootstrap creates one conversation; no separate GET |
+| Conversation messages | POST message covered; GET history/pagination not covered |
+| Requests/status/cancel | No separate request resource or cancel endpoint |
+| Proposal list/decision | Covered within one session |
+| SSE/events | Not covered |
+| Idempotency/replay API | Not covered; proposal replay/expiry remain enforced by the gate |
+| Web/Electron adapters | Not covered |
+
+The full `/api/v1/conversations/...` protocol is **not implemented**. Limits and lifetimes are the approved DEC-01—DEC-05; the safe LLM config remains disabled.
+
 ## Addendum dated 2026-12-25 — v1 session, event, and limit contracts
 
-**Status:** wire-contract design clarification; endpoints and server are not implemented. Values marked “candidate” are proposed starting limits and require agreement plus contract/load tests before implementation.
+**Status:** target wire contract; the initial `/session/...` subset is implemented and described in the addendum above. The full `/api/v1/conversations/...` protocol remains a target and is not implemented. DEC-01—DEC-05 values are approved for the initial subset.
 
 ### Bootstrap and client sessions
 
@@ -86,7 +103,7 @@ Required checks: bootstrap/session isolation; no credentials in URL/storage/logs
 
 ## Status and scope
 
-**Design specification; documentation only, no implementation.** This document expands the [Client API / host-boundary ADR](./En_CLIENT_API_HOST_BOUNDARY_DESIGN.md) and defines the first application contract for Web and Electron through one Runtime Host.
+**Target specification; the full protocol remains a design target, while the initial `/session/...` subset is implemented separately.** This document expands the [Client API / host-boundary ADR](./En_CLIENT_API_HOST_BOUNDARY_DESIGN.md) and defines the first application contract for Web and Electron through one Runtime Host.
 
 This specification adds no routes, server, transport code, sessions, UI, configuration, or tests. All routes and schemas below are target contracts, not currently available endpoints. Implementation requires a separately agreed stage and security review.
 

@@ -1,5 +1,44 @@
 # Runtime Host / Client API v1 Architecture Decision Register
 
+## 2026-12-25 — Approval of DEC-03, DEC-04, and DEC-05; capability token; initial implementation authorization
+
+**Status: DEC-03/DEC-04/DEC-05 APPROVED AS PROJECT REQUIREMENTS v1.** The project owner authorized an initial Client API implementation on IPv4 loopback `127.0.0.1` only. This does not mean the overall Implementation Gate has passed and does not change Stage 4/5/7/10 status.
+
+### DEC-03 — resource limits
+
+- At most **8 sessions**, **64 conversations**, and **4 Host-wide active requests**.
+- At most **32 pending proposals per session**; the existing approval-gate global cap of **128** remains.
+- JSON request body: **64 KiB**; user text: **16 KiB UTF-8**.
+- A Host-wide aggregate rate limit is not required for v1.
+
+### DEC-04 — rate limits
+
+- Up to **10 message submissions/minute/session**.
+- Up to **60 read requests/minute/session**.
+- Status and proposals GET requests consume the read budget; heartbeat/status/history reads do not renew idle TTL.
+
+### DEC-05 — conversation history bounds
+
+- `maxConversationHistoryChars = 80000`.
+- `maxConversationHistoryBytes = 256 KiB UTF-8`.
+- `maxConversationHistoryMessages = 40`.
+- On exceed, fail closed: reject the new message with a clear error; never silently trim. The user must explicitly close/clear the conversation and bootstrap again. ContextManager and its schema/implementation remain unchanged.
+
+### sessionToken clarification
+
+- `sessionId` is carried in the URL; the token is carried only in `Authorization: Bearer` or `X-Session-Token`.
+- The token is returned only in the bootstrap response; never in URLs or logs.
+- Generate with `crypto.randomBytes(32)`; the Host stores only a SHA-256 hash and compares it in constant time.
+- This is a capability, **not authentication** and not proof of OS identity. Loopback-only; close/expiry invalidates it. Merely presenting the token does not renew TTL.
+
+### Initial implementation scope
+
+- `/session/...` is the initial subset: bootstrap, message, proposals, approve/reject, status, close.
+- `/api/v1/conversations/...` remains the target protocol; the full protocol is not implemented.
+- DEC-01/02 lifetime and expiry rules remain mandatory: pending proposals are invalidated; in-flight results after expiry are discarded with an audit event.
+- Remote/multi-user, OS authentication, vault, TLS, browser origin/CSRF, Web/Electron/Android, and policy UI are outside this scope.
+- The committed safe configuration remains disabled; real LLM and read-only auto-approval are not enabled.
+
 
 ## 2026-12-25 — Project-owner approval of DEC-01 and DEC-02
 

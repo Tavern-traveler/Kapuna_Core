@@ -3,11 +3,17 @@
 
 Checkpoint / Контрольная точка: 2026-12-25
 
+## 2026-12-25 — Client API initial implementation (loopback subset)
+
+The initial Host-owned Client API subset is implemented in code: `/session/bootstrap`, `/session/{id}/message`, proposal listing and approve/reject, session status, and close. The HTTP server binds only to `127.0.0.1`; capability tokens are returned at bootstrap and supplied only in headers. DEC-01/02 lifetime, DEC-03/04 resource/rate limits, and DEC-05 history bounds are enforced by the Host-owned service. Approval continues through the existing approval gate; the committed LLM configuration remains disabled and requests fail closed while disabled.
+
+This is **not** the full `/api/v1/conversations/...` protocol. History GET/pagination, request resources/cancellation, SSE, idempotency, Web, Electron, Android, OS authentication, vault, TLS, remote/multi-user, browser Origin/CSRF controls, and policy UI remain unimplemented. The current subset creates one conversation per session; the Host conversation ceiling is 64 while session ceiling is 8. Stages 4/5/7/10 remain unchanged. CI is the verification gate; local npm ci/npm test were not run in this environment.
+
 ## 2026-12-25 — exact-head documentation checkpoint #925
 
 GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, completed successfully on exact HEAD `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`. Node.js 22 Windows and Ubuntu jobs succeeded; the test and 343-case Lab token-ID verification steps passed on both platforms. Windows memory-storage replacement passed; Ubuntu skipped the Windows-only check. No aggregate individual test-case count is claimed. The informational native compatibility-regex diagnostic is not production token-ID parity.
 
-The paired Runtime Host lifecycle ADR and Client API v1 protocol specification are now part of the design record. Both remain design-only. The target sequence is Host discovery/bootstrap, Conversation Service/session registry and bounded Client API, local Web UI, then Electron client over the same API. Stage 4/5/7/10 status is unchanged; safe committed defaults remain disabled.
+The Runtime Host lifecycle ADR and Client API v1 protocol remain the target architecture. The initial Host-owned loopback `/session/...` subset is implemented; full protocol, Web UI, and Electron remain future work. Stage 4/5/7/10 status is unchanged; safe committed defaults remain disabled.
 
 *The earlier #924 checkpoint immediately below is retained as historical evidence.*
 
@@ -123,7 +129,7 @@ Deferred until the corresponding future components or scenarios exist:
 - **OS-level authentication:** deferred until remote or multi-user scenarios introduce multiple human principals or remote providers. The actor label is not authentication.
 - **Secret vault:** deferred until remote-provider credentials/secrets become part of the system; it is required before real use of a remote provider.
 - **Plugin/service authentication:** deferred until plugin or service entry points exist. Each future entry point must receive a separate authentication/authorization review before access is added or expanded.
-- **Bounded Client API / host boundary:** the paired design ADR is recorded; the API server and surface adapters are not implemented. The first target is loopback-only HTTP. Remote/multi-user exposure remains deferred until OS-level authentication, a secret vault, TLS, and rate limiting are implemented and reviewed.
+- **Bounded Client API / host boundary:** the initial `/session/...` HTTP subset is implemented on loopback `127.0.0.1`; full target protocol and surface adapters remain unimplemented. Remote/multi-user exposure remains deferred until OS-level authentication, a secret vault, TLS, and rate limiting are implemented and reviewed.
 - **Local web surface:** the paired web-surface ADR is recorded as the first shared browser UI target for PC and Android. The web server/UI and Android local host are not implemented. Browser access is same-device loopback only; a PC loopback service is not reachable from a separate Android device. Browser origin/CSRF/session protections require a separate implementation specification and review.
 - **Electron desktop surface:** the paired Electron ADR selects Electron over Tauri for the first desktop client because its bundled Chromium provides a more predictable foundation for future Web Speech API / `getUserMedia` audio work. Electron remains a client of the bounded Client API, not a second runtime. The app, renderer, preload, IPC, audio controls, STT/TTS, OS authentication, and vault are not implemented.
 
@@ -400,7 +406,7 @@ Stage 7 остаётся открытым и это не benchmark:
 
 ### Сквозной архитектурный трек — Runtime Host и клиентские поверхности (спецификация записана)
 
-Записаны парные ADR жизненного цикла Runtime Host и спецификация протокола Client API v1. Целевой порядок: (1) реализовать единый Runtime Host и безопасное локальное подключение; (2) реализовать сервис диалогов, реестр сессий и ограниченный адаптер Client API с контрактными тестами и проверками безопасности; (3) создать минимальный Web-интерфейс на одном локальном origin через loopback; (4) создать клиент Electron поверх того же API. Все пункты пока остаются design-only: Host, API server, session registry, Web UI и Electron app не реализованы. Этот трек не меняет статусы Stage 4, Stage 5, Stage 7 или Stage 10.
+Записаны парные ADR жизненного цикла Runtime Host и спецификация протокола Client API v1. Начальный Host-owned `/session/...` subset реализован только на loopback `127.0.0.1`; полный target protocol, Web UI и Electron app остаются design-only. Этот трек не меняет статусы Stage 4, Stage 5, Stage 7 или Stage 10.
 
 ### Этап 8 — Создание текстов и творческая помощь (будущий необязательный модуль)
 

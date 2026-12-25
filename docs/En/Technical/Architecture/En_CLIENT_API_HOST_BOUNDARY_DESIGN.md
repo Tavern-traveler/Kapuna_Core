@@ -2,9 +2,36 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
 
+## Addendum dated 2026-12-25 — initial Client API implementation
+
+**Status:** an initial bounded Client API implementation has been added to the codebase; access is restricted to `127.0.0.1`. This is not a remote-client Runtime Host and not the full protocol implementation.
+
+### Implemented route subset
+
+- `POST /session/bootstrap` — creates a session and returns a capability token once.
+- `POST /session/{id}/message` — submits user text to the orchestrator; may return an answer or staged proposals; this endpoint does not execute actions.
+- `GET /session/{id}/proposals` — returns bounded proposal DTOs.
+- `POST /session/{id}/proposals/{proposalId}/approve` and `/reject` — forward the decision through the existing CLI approval bridge to the single approval gate.
+- `GET /session/{id}/status` — safe session/conversation deadlines and a pending-proposals marker.
+- `POST /session/{id}/close` — closes the session and invalidates its proposals.
+
+### Limits and protections
+
+DEC-01/02 are enforced: session idle/absolute **30 minutes/12 hours**, conversation idle/absolute **60 minutes/24 hours**; successful explicit actions renew only the permitted deadlines. Status/read operations do not renew. Pending proposals are invalidated on expiry/close; an in-flight result after expiry is not delivered and an audit event is recorded.
+
+DEC-03/04 limits: 8 sessions, 64 conversations (Host ceiling; the current subset creates one conversation per session), 4 Host-wide active requests, 32 proposals/session, 64 KiB JSON, 16 KiB UTF-8 user text, 10 messages/minute/session, and 60 reads/minute/session. DEC-05: 80,000 chars, 256 KiB UTF-8, and 40 history messages; excess is rejected without silent trimming.
+
+The token is generated with `crypto.randomBytes(32)`; the Host stores a SHA-256 hash and uses constant-time comparison. The token appears only in the bootstrap response and request header, never in URLs/logs. It is a capability, not authentication.
+
+Approval remains in the existing gate; the Client API receives no gate/registry/permission/memory internals and exposes no direct memory-mutation or action-execution endpoints. The committed LLM config remains disabled; the API returns an explicit error instead of calling a provider.
+
+### Not implemented
+
+The full `/api/v1/conversations/...` protocol, history GET/pagination, request resources/cancel, SSE, idempotency, multiple conversations per session, Web/Electron/Android, OS authentication, vault, TLS, browser Origin/CSRF controls, remote/multi-user, and policy UI. `/session/...` is only the initial subset. Stages 4/5/7/10 are not declared complete; the overall Implementation Gate is not declared passed.
+
 ## Addendum dated 2026-12-25 — local-client trust model v1
 
-**Status:** design clarification of trust boundaries; no implementation is added. This addendum connects the Runtime Host, Client API v1, and the existing approval gate. It does not introduce OS-identity authentication or change the permission model.
+**Status:** trust-boundary design clarification. The initial loopback `/session/...` subset is implemented in a separate addendum below; the full Client API protocol and other surfaces remain target work. It does not introduce OS-identity authentication or change the permission model.
 
 ### Trust boundaries by surface
 
