@@ -1,3 +1,11 @@
+## 2026-12-25 — Architecture Decision Review v1: Host/Client API gap register
+
+- Исходный HEAD: 5ce73c29841fefefbc516cc2410eaee27bd162a5 на main. Добавлен парный обзор Runtime Host/Client API v1; изменения документационные.
+- База: один Host на профиль, loopback-only, ephemeral port, один approval gate, максимум один активный request на conversation; disconnect не равен cancel; restart отзывает временные sessions/conversations без replay.
+- Блокеры: lock primitive/recovery, session/conversation TTL, Host-wide memory/concurrency caps, pagination, SSE byte/event bounds, HTTP header/URL/response limits, proposal caps, rate-limit algorithm и shutdown stage budgets.
+- Кандидатные значения не приняты. Implementation gate NOT PASSED. Host/API/Web/Electron остаются design-only.
+- DCO trailer включён в коммит. Source/tests/config/scripts/workflows/settings/releases/tags не изменялись; история ниже сохранена.
+
 ## 2026-12-25 — Runtime Host shutdown semantics: checkpoint CI #940
 
 - Текущий проверенный HEAD: `a0f9a93796433b53811e126d0b7957871f1c8ca7` на `main`. Архитектурный пакет включает `d3e49d2aa01ba4c86fdb811f6ff60aa924d65a5c` (8 RU/EN ADR), `5abb62707ab486a93b2d336c76bcdf9836e535d2` (корректировка структуры 4 файлов) и `a0f9a93796433b53811e126d0b7957871f1c8ca7` (микрофонная заметка RU/EN).

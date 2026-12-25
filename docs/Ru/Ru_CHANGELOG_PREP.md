@@ -1,3 +1,11 @@
+## 2026-12-25 — Architecture Decision Review v1: реестр пробелов Host/Client API
+
+- Добавлен парный обзор архитектурных решений Runtime Host/Client API v1: зафиксированная база, кандидаты и открытые блокеры Web/Electron.
+- Явно перечислены незакрытые решения: lock primitive/recovery, session/conversation TTL, Host-wide memory/concurrency caps, pagination, SSE byte/event bounds, HTTP header/URL/response limits, proposal caps, rate-limit algorithm и shutdown stage budgets.
+- Кандидаты (15 s shutdown, 10 min idempotency retention, 64 KiB body, 16 KiB text, 256 SSE events) не объявлены принятыми настройками. Implementation gate не пройден.
+- Обновлены парные Checkpoint Manifest и Repository File Index; исторические записи сохранены.
+- Только документация; source, tests, config, scripts, workflows, releases/tags и settings не менялись. Stage 7 остаётся открытым; Host/API/Web/Electron не реализованы.
+
 ## 2026-12-25 — уточнение lifecycle Host и синхронизация микрофонной границы; CI #940
 
 - Уточнено различие между остановкой Runtime Host и явной пользовательской отменой request. Shutdown Host — отдельная операция lifecycle; она не означает `cancelled`, не является согласием на proposal, не создаёт фиктивное подтверждение и не приводит к replay незавершённых операций после нового bootstrap.

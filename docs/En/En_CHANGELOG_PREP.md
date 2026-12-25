@@ -1,3 +1,11 @@
+## 2026-12-25 — Architecture Decision Review v1: Host/Client API gap register
+
+- Added the paired Runtime Host/Client API v1 architecture review: recorded baseline, candidates, and open Web/Electron blockers.
+- Listed unresolved decisions: lock primitive/recovery, session/conversation TTL, Host-wide memory/concurrency caps, pagination, SSE byte/event bounds, HTTP header/URL/response limits, proposal caps, rate-limit algorithm, and shutdown stage budgets.
+- Candidate values (15 s shutdown, 10 min idempotency retention, 64 KiB body, 16 KiB text, 256 SSE events) are not accepted settings. The implementation gate has not passed.
+- Updated paired Checkpoint Manifest and Repository File Index; historical entries are preserved.
+- Documentation only; source, tests, config, scripts, workflows, releases/tags, and settings were not changed. Stage 7 remains open; Host/API/Web/Electron are not implemented.
+
 ## 2026-12-25 — Host lifecycle clarification and microphone-boundary parity; CI #940
 
 - Clarified the distinction between Runtime Host shutdown and explicit user request cancellation. Host shutdown is a separate lifecycle operation; it does not mean `cancelled`, does not constitute proposal consent, does not fabricate cancellation confirmation, and does not replay incomplete operations after a new bootstrap.

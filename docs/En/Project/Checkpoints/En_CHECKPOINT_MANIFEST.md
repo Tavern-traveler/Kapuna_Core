@@ -1,3 +1,11 @@
+## 2026-12-25 — Architecture Decision Review v1: Host/Client API gap register
+
+- Starting HEAD: 5ce73c29841fefefbc516cc2410eaee27bd162a5 on main. Added the paired Runtime Host/Client API v1 review; documentation only.
+- Baseline: one Host per profile, loopback-only, ephemeral port, one approval gate, at most one active request per conversation; disconnect is not cancellation; restart revokes temporary sessions/conversations without replay.
+- Blockers: lock primitive/recovery, session/conversation TTLs, Host-wide memory/concurrency caps, pagination, SSE byte/event bounds, HTTP header/URL/response limits, proposal caps, rate-limit algorithm, and shutdown stage budgets.
+- Candidate values are not accepted. Implementation gate NOT PASSED. Host/API/Web/Electron remain design-only.
+- DCO trailer included. Source/tests/config/scripts/workflows/settings/releases/tags were not changed; history below is retained.
+
 ## 2026-12-25 — Runtime Host shutdown semantics: CI #940 checkpoint
 
 - Current verified HEAD: `a0f9a93796433b53811e126d0b7957871f1c8ca7` on `main`. The architecture package includes `d3e49d2aa01ba4c86fdb811f6ff60aa924d65a5c` (8 RU/EN ADR files), `5abb62707ab486a93b2d336c76bcdf9836e535d2` (structural correction in 4 files), and `a0f9a93796433b53811e126d0b7957871f1c8ca7` (paired microphone note).

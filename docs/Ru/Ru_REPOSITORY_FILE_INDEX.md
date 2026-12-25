@@ -1,3 +1,9 @@
+## 2026-12-25 — Architecture Decision Review v1
+
+Добавлены парные документы:
+- docs/Ru/Technical/Architecture/Ru_ARCHITECTURE_DECISION_REVIEW_HOST_CLIENT_V1.md — реестр решений, кандидатов и блокеров перед реализацией Runtime Host/Client API v1.
+- docs/En/Technical/Architecture/En_ARCHITECTURE_DECISION_REVIEW_HOST_CLIENT_V1.md — английская версия обзора.
+
 # Индекс файлов репозитория
 
 ## 2026-12-25 — актуальная проверка CI #940

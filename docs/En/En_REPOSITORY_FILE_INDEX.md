@@ -1,3 +1,9 @@
+## 2026-12-25 — Architecture Decision Review v1
+
+Added paired documents:
+- docs/Ru/Technical/Architecture/Ru_ARCHITECTURE_DECISION_REVIEW_HOST_CLIENT_V1.md — register of decisions, candidates, and blockers before Runtime Host/Client API v1 implementation.
+- docs/En/Technical/Architecture/En_ARCHITECTURE_DECISION_REVIEW_HOST_CLIENT_V1.md — English counterpart of the review.
+
 # Repository File Index
 
 ## 2026-12-25 — current CI verification #940
