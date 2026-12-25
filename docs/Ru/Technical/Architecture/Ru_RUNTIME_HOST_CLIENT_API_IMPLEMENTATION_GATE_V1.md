@@ -69,14 +69,14 @@ Expiry/revoke любого родителя немедленно инвалид�
 9. Все транспортные и ресурсные пределы должны работать fail-closed; переполнение не должно запускать скрытый retry или обход gate.
 10. Remote/LAN/multi-user режим не допускается без отдельной модели principal, OS-level authentication, secret vault, TLS и новой оценки угроз.
 
-## Кандидаты, которые не утверждены
+## Численные ограничения: утверждённые TTL и остальные кандидаты
 
 | Тема | Предложение | Почему не принято |
 |---|---|---|
 | Single-instance lock | OS-backed lock; если не подходит — проверить atomic mkdir как альтернативу | Нет завершённого прототипа и crash/recovery тестов на Windows/Ubuntu |
 | Bind | 127.0.0.1 + ephemeral port; IPv6 ::1 отдельно | Нужна проверка платформенного поведения и конфликтов |
-| Session TTL | Idle 30 минут; absolute 12 часов | Требуются UX, multi-client и expiry tests |
-| Conversation TTL | Idle 60 минут; absolute 24 часа | Требуется проверить активный request на границе expiry |
+| Session TTL | **APPROVED v1, local-only:** idle 30 минут; absolute 12 часов | LIF-валидация на Windows/Ubuntu обязательна; remote/multi-user исключены |
+| Conversation TTL | **APPROVED v1, local-only:** idle 60 минут; absolute 24 часа | LIF-валидация на Windows/Ubuntu обязательна; проверить expiry при in-flight request |
 | Idempotency | 16–128 ASCII символов; retention 10 минут | Нужны record caps, scope, cleanup и replay tests |
 | SSE replay | 256 events/conversation; предлагаемые byte caps | Требуются payload cap, heartbeat, idle timeout и overflow tests |
 | HTTP/JSON | Body 64 KiB; user text 16 KiB; headers 16 KiB; URL 4 KiB; depth 16 | Нужны согласование и измерение полного response/serialization costs |
@@ -85,7 +85,7 @@ Expiry/revoke любого родителя немедленно инвалид�
 | Rate limits | 10 messages/min и 60 reads/min/session | Нужны burst/window алгоритм, Retry-After и budgets для health/events |
 | Shutdown | Общий deadline 15 секунд с этапными бюджетами | Нужны тесты зависшего provider/action и реального закрытия ресурсов |
 
-Все числа и варианты выше остаются предложениями из Resource Limits Proposal v1.1 и связанных ADR. Их нельзя переносить в runtime config, считать утверждёнными defaults или использовать как основание для реализации без отдельного решения владельца проекта.
+DEC-01/02 TTL утверждены для local-only v1, но не валидированы. Остальные числа и варианты выше остаются предложениями из Resource Limits Proposal v1.1 и связанных ADR. Их нельзя переносить в runtime config или использовать как основание для реализации без отдельного решения владельца проекта.
 
 ## Открытые блокеры
 
