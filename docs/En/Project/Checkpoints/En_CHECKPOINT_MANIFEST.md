@@ -1,3 +1,8 @@
+## 2026-12-25 — single-instance lock options analysis
+
+- Added paired comparison of single-instance lock options; mechanism remains open pending prototype and Windows/Ubuntu validation.
+- Recorded requirements for concurrent startup, crash recovery, PID reuse, ACL, descriptor, and packaging. No dependencies or code changed.
+
 ## 2026-12-25 — Host/Client API resource limits proposal v1.1
 
 - New paired document proposes TTLs, Host-wide resource caps, HTTP/JSON/SSE limits, pagination, rate limits, and shutdown-budget allocation.

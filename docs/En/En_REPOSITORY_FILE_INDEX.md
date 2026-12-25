@@ -1,3 +1,9 @@
+## 2026-12-25 — single-instance lock options analysis
+
+Added documents:
+- docs/Ru/Technical/Architecture/Ru_HOST_SINGLE_INSTANCE_LOCK_OPTIONS_V1.md — lock option comparison and selection criteria.
+- docs/En/Technical/Architecture/En_HOST_SINGLE_INSTANCE_LOCK_OPTIONS_V1.md — English counterpart.
+
 ## 2026-12-25 — Host/Client API resource limits proposal v1.1
 
 Added documents:

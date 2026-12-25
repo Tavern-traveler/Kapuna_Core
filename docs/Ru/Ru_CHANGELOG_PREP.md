@@ -1,3 +1,9 @@
+## 2026-12-25 — анализ вариантов single-instance lock
+
+- Добавлен парный анализ OS advisory lock, atomic mkdir, exclusive file create и cross-platform library.
+- Конкретный механизм не выбран; определены критерии и прототипная матрица Windows/Ubuntu, включая crash, PID reuse, stale recovery, ACL и параллельный запуск.
+- Зависимости не добавлялись, реализация не выполнялась.
+
 ## 2026-12-25 — предложение Host/Client API resource limits v1.1
 
 - Добавлен парный документ с предлагаемыми TTL, Host-wide resource caps, HTTP/JSON/SSE limits, pagination, rate limits и распределением shutdown budget.
