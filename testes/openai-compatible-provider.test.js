@@ -249,3 +249,31 @@ test('provider stops reading an oversized streamed HTTP response', async () => {
         error instanceof LLMProviderError && error.code === 'INVALID_RESPONSE');
     assert.equal(cancelled, true);
 });
+
+test('provider forwards an active AbortSignal to fetch and maps in-flight cancellation', async () => {
+    const controller = new AbortController();
+    let capturedSignal;
+    const provider = new OpenAICompatibleProvider({
+        model: 'model',
+        fetchImpl: async (_url, options) => {
+            capturedSignal = options.signal;
+            return new Promise((_resolve, reject) => {
+                options.signal.addEventListener('abort', () => {
+                    const error = new Error('aborted');
+                    error.name = 'AbortError';
+                    reject(error);
+                }, { once: true });
+            });
+        }
+    });
+
+    const pending = provider.complete(request(), { signal: controller.signal });
+
+    assert.strictEqual(capturedSignal, controller.signal);
+    controller.abort();
+
+    await assert.rejects(
+        pending,
+        error => error instanceof LLMProviderError && error.code === 'ABORTED'
+    );
+});

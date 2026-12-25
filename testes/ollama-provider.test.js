@@ -438,3 +438,34 @@ test('Ollama adapter maps context-window errors to a dedicated provider error', 
         error => error instanceof LLMProviderError && error.code === 'CONTEXT_OVERFLOW'
     );
 });
+
+test('Ollama adapter forwards an active AbortSignal to fetch and maps in-flight cancellation', async () => {
+    const controller = new AbortController();
+    let capturedSignal;
+    const provider = new OllamaProvider({
+        model: 'karina-test-model',
+        fetchImpl: async (_url, options) => {
+            capturedSignal = options.signal;
+            return new Promise((_resolve, reject) => {
+                options.signal.addEventListener('abort', () => {
+                    const error = new Error('aborted');
+                    error.name = 'AbortError';
+                    reject(error);
+                }, { once: true });
+            });
+        }
+    });
+
+    const pending = provider.complete({
+        messages: [{ role: 'user', content: 'Тест отмены активного запроса.' }],
+        tools: []
+    }, { signal: controller.signal });
+
+    assert.strictEqual(capturedSignal, controller.signal);
+    controller.abort();
+
+    await assert.rejects(
+        pending,
+        error => error instanceof LLMProviderError && error.code === 'ABORTED'
+    );
+});
