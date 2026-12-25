@@ -1,0 +1,119 @@
+# ADR: Client API and host boundary for client surfaces
+
+[Русская версия](../../../Ru/Technical/Architecture/Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
+
+## Decision status and scope
+
+**Architectural decision recorded; design only, no implementation.** This ADR refines the UI-agnostic runtime and the existing trust-boundary and approval-policy decisions. It defines the target Client API for TUI, web, Electron, and future Android.
+
+This document does not add an HTTP server, routes/endpoints, a programmatic API, adapters, GUI, authentication, configuration, commands, actions, tests, or an approval-policy change. It does not redefine the status of Stages 4, 5, 7, or 10.
+
+## Context
+
+The runtime is already separated from user interfaces at the architectural-decision level. The current CLI/TUI surface accepts commands and forwards explicit approve/reject decisions through the existing CLI approval bridge to the single `LLMToolApprovalGate`.
+
+However, the current host composition is a trusted in-process API: its composition object can return internal stores and registries to host code. It is not a contract for arbitrary surfaces, browsers, or untrusted clients. A universal bounded Client API is not currently implemented.
+
+## Decision
+
+**In the target architecture, every surface communicates with the runtime only through a bounded Client API.** This applies to the TUI adapter, web, Electron, and future Android. Surfaces do not import, receive, or invoke internal runtime objects directly. They do not receive the privileged composition object.
+
+The current CLI/TUI remains the existing in-process integration through commands and the CLI approval bridge. It has not yet been migrated to the Client API. A future Client API-backed TUI adapter is a separate, not-yet-implemented entry point.
+
+The Client API is a narrow host-owned presentation and transport boundary, not a second runtime, an alternative command/action dispatcher, or a new permission mechanism.
+
+## Client API responsibilities
+
+The Client API exposes only these logical capabilities:
+
+1. **Submit user input:** accept user text/input within a defined schema and limits, then pass it to the runtime as untrusted user input.
+2. **Receive results:** deliver model/runtime text output and bounded processing state needed to render the conversation.
+3. **Review pending proposals:** return a constrained view of pending proposals sufficient for an informed user decision: proposal identifier, action name, a safe-to-display representation of material arguments, status, and expiry. Internal objects and private gate state are never returned.
+4. **Forward an explicit decision:** accept approve/reject for one exact proposal ID and forward it through a host-owned adapter to the same existing approval gate. The surface does not execute the decision.
+5. **Receive policy-approved notifications:** deliver notifications emitted by the runtime after a gate decision. A notification reports the actual approval source; it is not an execution command or human confirmation. The notification mechanism is not implemented.
+6. **Read status and safe configuration:** expose only pre-allowlisted, non-secret runtime status and effective safe settings. This is not a general endpoint for reading configuration files or the process environment.
+
+This list defines the logical contract. Exact HTTP routes, wire schemas, event formats, pagination, and versioning require a separate specification before implementation.
+
+## What the Client API must not expose
+
+The Client API does **not** provide:
+
+- direct creation, update, or deletion of MemoryStore/WorkingMemoryStore data;
+- direct ActionRegistry calls, arbitrary action execution, or a way to bypass the proposal flow;
+- permission grants, revocation, or mutation;
+- access to PermissionManager, ActionRegistry, MemoryStore, WorkingMemoryStore, the approval gate, approvalAuthorizer, permit mechanisms, private state, or internal audit objects;
+- the ability to select, change, or disable approval policy;
+- secrets, provider credentials, API keys, tokens, secret-storage contents, or arbitrary environment variables;
+- arbitrary configuration reads or writes;
+- a client-supplied actor as proof of identity or a trusted principal.
+
+A surface does not receive gate internals even to render pending proposals. The host produces a separate safe projection for the UI.
+
+## One decision point and confirmation
+
+**The approval gate remains the sole decision point** for allowing consequential actions. The Client API does not create a second gate and does not decide permissions or policy.
+
+Explicit approval/rejection from any surface addresses one exact proposal ID and is forwarded to the same runtime approval path. The gate remains responsible for expiry, proposal state, the trusted approval authorizer, audit, repeated schema and permission checks, and action dispatch. The API does not issue permits to surfaces or reveal the internal authorizer mechanism.
+
+Before confirmation, the surface must show the user the action and material arguments. Ambiguous input, no response, timeout, an invalid ID, or a transport error is not consent: the proposal remains unapproved or expires under the gate's rules.
+
+The read-only approval policy remains host-owned and is evaluated inside the gate. A surface cannot select a rule or expand the allowlist. A notification about a policy-approved action must clearly distinguish policy approval from human confirmation; it must not imply that the user pressed Approve. Policy notifications are not implemented.
+
+The `actor` field remains a structural routing/audit label, not authentication, proof of identity, or proof of OS identity. A client-supplied actor is not trusted evidence; assigning the actor remains the responsibility of trusted host code.
+
+## Local model: loopback only
+
+The first target transport configuration is **HTTP bound to loopback only** for local single-user use:
+
+- when implemented, the server must bind only to loopback interfaces (for example, `127.0.0.1` and/or `::1`);
+- binding to `0.0.0.0`, public interfaces, or LAN addresses is prohibited;
+- remote access, reverse-proxy exposure, and listening on external interfaces are outside the first phase;
+- a bind-address validation error must fail server startup rather than broaden exposure.
+
+Loopback limits network exposure but **is not authentication** and does not prove the identity of a local process. Local processes can reach loopback services. Before enabling a browser surface, origin/CSRF/session protections must be separately specified and reviewed; a browser does not become a trusted host.
+
+Until the Client API is implemented, no server exists; this topology is a target constraint, not a current network capability.
+
+## Validation, limits, and logging
+
+The future Client API must:
+
+- validate the type, schema, encoding, and allowed values of every input message;
+- bound user-text size, serialized data, proposal IDs, request count/rate, and returned projections;
+- reject malformed, oversized, unknown, and expired requests fail-closed;
+- reject arbitrary action names, permissions, actor values, or internal context fields supplied by a surface;
+- never log secrets, provider credentials, tokens, keys, authorization-header contents, or sensitive argument values;
+- log only the minimum security metadata and outcomes needed for audit, preserving the approval gate as the source of the decision.
+
+Concrete numeric limits and schemas will be defined in a separate implementation specification and tests; this ADR does not invent existing values.
+
+## Remote and multi-user — deferred
+
+Remote/multi-user operation is **outside the current implementation design**. The Client API must not be exposed on LAN/WAN or connected to remote users until a separate security review and the remaining Stage 4 requirements are satisfied:
+
+- OS-level authentication and reliable establishment of a distinct principal;
+- a secret vault for credentials and other secrets;
+- TLS for the network channel;
+- rate limiting and resource-exhaustion protection;
+- separate review of authorization, sessions, audit, replay, and data isolation for multiple principals.
+
+This ADR does not implement these measures. Loopback-only is not an interim permission for remote access. This decision does not declare Stage 4 fully complete; the existing agreed-scope hardening status remains unchanged, while the future requirements above remain open.
+
+## Explicitly not implemented
+
+- a universal Client API and its host-owned adapter;
+- a loopback HTTP server, routes, wire schemas, and event transport;
+- a Client API-backed TUI adapter;
+- a web/browser surface;
+- an Electron surface;
+- an Android surface;
+- policy-approved notification delivery;
+- OS-level authentication, a secret vault, TLS, and rate limiting for remote/multi-user use;
+- browser origin/CSRF/session controls.
+
+The existing CLI/TUI surface is not evidence that a universal API has been implemented. This ADR does not change Stage 5 status (including deferred in-flight cancellation), Stage 7 (which remains open), or Stage 10 (real STT/TTS and runtime integration are not implemented).
+
+## Consequences
+
+New surfaces can vary in presentation and transport while sharing one runtime, one approval gate, and common enforcement checks. This isolation requires a separate narrow API contract and host adapter before any new surface is connected. Until then, surfaces must not bypass the existing composition by directly accessing internal objects.

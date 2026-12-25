@@ -1,3 +1,11 @@
+## 2026-12-25 — Client API ADR: host and surface boundary recorded
+
+- Added the paired `Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md` / `En_CLIENT_API_HOST_BOUNDARY_DESIGN.md` ADR: in the target architecture, TUI, web, Electron, and future Android communicate with the runtime only through a bounded Client API.
+- Recorded the API responsibilities (user input and runtime output, pending-proposal review, explicit approve/reject through the same approval gate, policy-approved notifications, and safe non-secret status/configuration) and prohibitions on direct memory access/mutation, action execution, permission management, gate internals, secrets, and provider credentials.
+- The first target transport is HTTP on loopback only. Remote/multi-user access is deferred until OS-level authentication, a secret vault, TLS, and rate limiting. Actor remains a structural label, not authentication.
+- Updated the entry-point inventory and roadmap: the Client API and future API-backed surfaces are recorded as future / not implemented. The existing CLI/TUI has not yet migrated to the Client API.
+- Documentation-only design: the Client API server, web, Electron, and Android are not implemented; production code, tests, configuration, and workflows were not changed. Stage 4/5/7/10 statuses are not redefined; Stage 7 remains open and Stage 10 is not complete.
+
 ## 2026-12-25 — F-03 corrective fix: remaining DCO email removed from changelog prose
 
 - Removed the final author-email occurrence from the explanatory changelog text; the wording now neutrally records that the author email and `Signed-off-by` match without repeating the address.

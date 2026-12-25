@@ -1,3 +1,11 @@
+## 2026-12-25 — ADR Client API: зафиксирована граница host и поверхностей
+
+- Записан парный ADR `Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md` / `En_CLIENT_API_HOST_BOUNDARY_DESIGN.md`: TUI, web, Electron и будущий Android в целевой архитектуре взаимодействуют с runtime только через ограниченный Client API.
+- Зафиксированы обязанности API (пользовательский ввод и вывод runtime, просмотр ожидающих proposals, явное approve/reject через тот же approval gate, policy-approved notifications, безопасный несекретный status/config) и запреты на прямой доступ к памяти, исполнению actions, permissions, gate internals, секретам и provider credentials.
+- Первая целевая транспортная модель — HTTP только на loopback. Remote/multi-user доступ отложен до OS-level authentication, secret vault, TLS и rate limiting. Actor остаётся структурной меткой, не аутентификацией.
+- Entry-point inventory и roadmap обновлены: Client API и будущие API-backed поверхности записаны как future / not implemented. Существующий CLI/TUI ещё не переведён на Client API.
+- Только документационный дизайн: Client API server, web, Electron и Android не реализованы; production code, tests, config и workflows не менялись. Stage 4/5/7/10 не переопределяются; Stage 7 остаётся открытым, Stage 10 не завершён.
+
 ## 2026-12-25 — корректировка F-03: удалён адрес DCO из текста changelog
 
 - Удалено последнее упоминание адреса автора из пояснительного текста RU changelog; формулировка теперь нейтрально описывает совпадение author email и `Signed-off-by` без повторения адреса.

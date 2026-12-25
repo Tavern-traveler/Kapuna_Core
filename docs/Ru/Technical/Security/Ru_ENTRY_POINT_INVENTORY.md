@@ -21,13 +21,20 @@
 
 | Будущие поверхности: Electron, web, Discord и voice (STT/TTS) | Не реализованы. Будущая voice-поверхность будет клиентом того же runtime: STT передаёт распознанный текст как обычный пользовательский ввод, TTS получает текст ответа для явного озвучивания. Локальные STT/TTS-сервисы обмениваются с runtime только текстом и не получают доступ к stores/registries, PermissionManager или approval gate internals. Любые решения проходят через общий approval path; поверхность не назначает actor. Для remote/multi-user границ требуется отдельный authentication/authorization review. | Нет — клиенты и аудиосервисы не реализованы. | future / gap — нет реализации и тестового покрытия; универсальный client-facing API не заявлен. |
 
+## Будущий Client API и клиенты
+
+| Будущая точка входа | Граница и проверка | Тесты | Статус |
+|---|---|---|---|
+| Ограниченный Client API — локальный HTTP loopback | Целевая host-owned граница для передачи пользовательского ввода/ответов, просмотра proposals и передачи явного approve/reject в тот же approval gate. Не раскрывает внутренние stores, registries, PermissionManager, gate internals, secrets или credentials. Валидация схем, размеров и частоты запросов обязательна; только loopback bind. | Нет — сервер и API не реализованы. | future / gap — ADR записан; сервер, wire-контракт и тесты отсутствуют. Remote/multi-user отложен до OS-level authentication, secret vault, TLS и rate limiting. |
+| Будущие Client API-клиенты: TUI adapter, web, Electron, Android | В целевой архитектуре общаются с runtime только через ограниченный Client API; не вызывают внутренние объекты напрямую и не назначают actor. | Нет — адаптеры и поверхности не реализованы. | future / gap — текущий CLI/TUI ещё не переведён на Client API; web, Electron и Android не реализованы. |
+
 ## Будущие голосовые и тактильные точки входа
 
 Голосовые и тактильные поверхности остаются будущими точками входа без реализации и тестового покрытия. Проектный ADR [STT/TTS](../Audio/Ru_AUDIO_STT_TTS_DESIGN.md) определяет распознавание и синтез речи как независимые необязательные локальные сервисы: оба по умолчанию выключены, каждый включается и отключается отдельно и требует явного действия пользователя. STT передаёт в runtime только недоверенный текст пользовательского ввода; TTS получает только текст ответа, который пользователь явно запросил озвучить. Аудиосервисы не получают MemoryStore, ActionRegistry, PermissionManager или внутренние объекты approval gate. Голосовые решения должны идти через тот же runtime и approval path; обход gate запрещён. Голосовое подтверждение не реализовано и слабее typed ID; этот inventory не заявляет голосовое покрытие или готовность. Вибрация/код Морзе и поддержка Брайля также не реализованы. Брайль — тактильные точки, а не вибрация.
 
 ## Будущие поверхности
 
-CLI остаётся первой реализованной terminal surface. Electron, web, Discord и voice — будущие entry points, а не существующее покрытие. Каждый клиент должен использовать один runtime и тот же approval path; он не должен напрямую обращаться к MemoryStore, ActionRegistry, PermissionManager или approval gate internals. Предложения модели не становятся разрешениями на выполнение. Для web/Discord и других remote/multi-user границ требуется отдельный review до реального использования.
+CLI/TUI остаётся существующей реализованной terminal surface и пока работает через текущую in-process интеграцию команд и CLI approval bridge; она ещё не использует Client API. В целевой архитектуре будущий TUI adapter, web, Electron и Android взаимодействуют с runtime только через ограниченный Client API. Web, Electron и Android не реализованы; Client API и его TUI adapter также не реализованы. Discord и voice остаются отдельными будущими entry points. Ни одна поверхность не получает прямого доступа к MemoryStore, ActionRegistry, PermissionManager или approval gate internals. Для remote/multi-user границ требуется отдельный review и выполнение отложенных мер безопасности.
 
 ## Итоги покрытия
 

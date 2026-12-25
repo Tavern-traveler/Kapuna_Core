@@ -21,13 +21,20 @@ This document records current entry points, permission-check locations, and actu
 
 | Future surfaces: Electron, web, Discord, and voice (STT/TTS) | Not implemented. A future voice surface will be a client of the same runtime: STT forwards recognized text as ordinary user input, and TTS receives response text for explicitly requested speech output. Local STT/TTS services exchange text with the runtime only and receive no access to stores/registries, PermissionManager, or approval-gate internals. All decisions use the shared approval path; the surface does not assign an actor. Remote/multi-user boundaries require a separate authentication/authorization review. | None — clients and audio services are not implemented. | future / gap — no implementation or test coverage; no universal client-facing API is claimed. |
 
+## Future Client API and clients
+
+| Future entry point | Boundary and checks | Tests | Status |
+|---|---|---|---|
+| Bounded Client API — local HTTP loopback | Target host-owned boundary for user input/output, proposal review, and forwarding explicit approve/reject to the same approval gate. It exposes no internal stores, registries, PermissionManager, gate internals, secrets, or credentials. Schema, size, and request-rate validation are required; loopback bind only. | None — the server and API are not implemented. | future / gap — ADR recorded; server, wire contract, and tests are absent. Remote/multi-user use is deferred until OS-level authentication, a secret vault, TLS, and rate limiting. |
+| Future Client API clients: TUI adapter, web, Electron, Android | In the target architecture, communicate with the runtime only through the bounded Client API; do not call internal objects directly or assign an actor. | None — adapters and surfaces are not implemented. | future / gap — the current CLI/TUI has not yet migrated to the Client API; web, Electron, and Android are not implemented. |
+
 ## Future voice and tactile entry points
 
 Voice and tactile surfaces remain future entry points with no implementation or test coverage. The [STT/TTS design ADR](../Audio/En_AUDIO_STT_TTS_DESIGN.md) defines speech recognition and synthesis as independent optional local services: both default to disabled, each is enabled and disabled separately, and each requires explicit user action. STT forwards only untrusted user-input text to the runtime; TTS receives only response text the user explicitly requested to be spoken. Audio services receive no MemoryStore, ActionRegistry, PermissionManager, or approval-gate internals. Voice decisions must use the same runtime and approval path; bypassing the gate is prohibited. Voice confirmation is not implemented and is weaker than a typed ID; this inventory claims no voice coverage or readiness. Vibration/Morse and Braille support are also not implemented. Braille is tactile dots, not vibration.
 
 ## Future surfaces
 
-The CLI remains the first implemented terminal surface. Electron, web, Discord, and voice are future entry points, not existing coverage. Each client must use one runtime and the same approval path; it must not directly access MemoryStore, ActionRegistry, PermissionManager, or approval-gate internals. Model proposals do not become execution permissions. Web/Discord and other remote/multi-user boundaries require a separate review before real use.
+The CLI/TUI remains the existing implemented terminal surface and currently uses the in-process command integration and CLI approval bridge; it has not yet been moved to the Client API. In the target architecture, a future TUI adapter, web, Electron, and Android communicate with the runtime only through the bounded Client API. Web, Electron, and Android are not implemented; neither are the Client API or its TUI adapter. Discord and voice remain separate future entry points. No surface receives direct access to MemoryStore, ActionRegistry, PermissionManager, or approval-gate internals. Remote/multi-user boundaries require a separate review and completion of the deferred security measures.
 
 ## Coverage summary
 

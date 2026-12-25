@@ -109,6 +109,7 @@ Deferred until the corresponding future components or scenarios exist:
 - **OS-level authentication:** deferred until remote or multi-user scenarios introduce multiple human principals or remote providers. The actor label is not authentication.
 - **Secret vault:** deferred until remote-provider credentials/secrets become part of the system; it is required before real use of a remote provider.
 - **Plugin/service authentication:** deferred until plugin or service entry points exist. Each future entry point must receive a separate authentication/authorization review before access is added or expanded.
+- **Bounded Client API / host boundary:** the paired design ADR is recorded; the API server and surface adapters are not implemented. The first target is loopback-only HTTP. Remote/multi-user exposure remains deferred until OS-level authentication, a secret vault, TLS, and rate limiting are implemented and reviewed.
 
 Continue bypass testing whenever a new entry point or trust boundary is introduced. Keep the committed real-LLM configuration disabled. Stage 4 hardening is completed in the agreed scope only; the future-component items above are not implemented and are not included in this closure.
 
@@ -312,6 +313,7 @@ Kapuna_Core задуман как доброжелательный, модуль
 - **OS-level authentication:** отложена до появления удалённых или multi-user сценариев с несколькими человеческими principals либо удалёнными провайдерами. Метка actor не является аутентификацией.
 - **Secret vault:** отложен до появления в системе credentials/secrets удалённого провайдера; он обязателен до реального использования такого провайдера.
 - **Аутентификация plugin/service:** отложена до появления точек входа plugin или service. До добавления или расширения доступа для каждой будущей точки входа потребуется отдельная проверка аутентификации и авторизации.
+- **Ограниченный Client API и граница host:** парный ADR записан; сервер API и адаптеры поверхностей не реализованы. Первый целевой вариант — HTTP только на loopback. Remote/multi-user доступ отложен до реализации и отдельной проверки OS-level authentication, secret vault, TLS и rate limiting.
 
 Продолжать bypass-тестирование при появлении каждой новой точки входа или границы доверия. Закоммиченная конфигурация реальной LLM должна оставаться выключенной. Hardening Stage 4 завершён только в согласованном объёме; перечисленные выше вопросы будущих компонентов не реализованы и в это закрытие не входят.
 
