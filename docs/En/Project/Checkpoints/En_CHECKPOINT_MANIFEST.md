@@ -1,5 +1,10 @@
 ## 2026-12-25 — Decision Register language-balance correction
 
+## 2026-12-25 — Documentation path normalization
+
+- Local checkout examples now use `E:/Project_AI/...` where an absolute path is necessary; otherwise workstation-specific paths are omitted. Historical Git commits are not rewritten, so earlier revisions may still contain previous local path strings.
+
+
 - CI #952 found the same Russian-language-dominance check failure on Windows and Ubuntu.
 - Added a Russian-language explanation and a matching section to the English version. Candidates, architecture boundaries, and NOT PASSED status are unchanged.
 - Documentation-only correction; source, tests, configuration, and settings were not changed.
