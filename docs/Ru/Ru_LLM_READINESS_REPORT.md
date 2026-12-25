@@ -2,7 +2,7 @@
 
 ## 2026-12-25 — текущая контрольная точка документации и архитектуры
 
-Последняя проверенная CI-контрольная точка до этой синхронизации — `db5758dda2962262b95c1a3150dfc40a2c7467e9`; GitHub Actions [Tests #912](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51738819759), Run ID `51738819759`, успешно завершился на точном HEAD на Windows и Ubuntu. Шаг Run tests прошёл на обеих платформах; Lab token-ID parity — **343/343**. Доступная сводка не раскрыла агрегированное число тест-кейсов. Это hosted CI, не локальный запуск.
+**Последняя проверенная CI-контрольная точка:** `62c021a86e81eacb1a4d3b36489922b673f45e65`, GitHub Actions [Tests #913](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51740050944), Run ID `51740050944` — success на точном HEAD. Windows и Ubuntu: **767/767 тестов, 0 ошибок, 0 пропусков** на каждой платформе; Lab token-ID parity — **343/343** на обеих. Windows storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Информационная C++ `std::regex` диагностика показала 35 расхождений и не блокирует CI (`continue-on-error`). Это GitHub-hosted CI, не локальный запуск PowerShell.
 
 Новые ADR для ограниченного Client API, локальной web-поверхности и Electron описывают будущие клиенты одного runtime. Они не реализуют Client API server, web server/UI, Electron app, renderer, preload или IPC и не меняют готовность LLM-интеграции. Stage 7 остаётся открытым; прежний локальный Ollama smoke test ограничен перечисленными сценариями и не является benchmark или полным завершением этапа. `config/llm.json` остаётся `enabled: false`.
 

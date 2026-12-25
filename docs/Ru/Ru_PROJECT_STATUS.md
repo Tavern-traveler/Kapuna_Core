@@ -1,6 +1,6 @@
 # Статус проекта
 
-**Контрольная точка документации:** 25.12.2026. Ветка — GitHub `main`. Последняя проверенная CI-контрольная точка до этой синхронизации: `db5758dda2962262b95c1a3150dfc40a2c7467e9`. GitHub Actions [Tests #912](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51738819759), Run ID `51738819759`, успешно завершился на точном HEAD: Windows и Ubuntu jobs, включая шаг Run tests, — success; Lab token-ID parity — **343/343** на обеих платформах. Доступная сводка не раскрыла агрегированное число отдельных тест-кейсов, поэтому оно не заявляется. Это GitHub-hosted CI, а не локальный запуск PowerShell.
+**Контрольная точка документации:** 25.12.2026. Ветка — GitHub `main`. **Последняя проверенная CI-контрольная точка:** `62c021a86e81eacb1a4d3b36489922b673f45e65`, GitHub Actions [Tests #913](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51740050944), Run ID `51740050944` — success на точном HEAD. Windows и Ubuntu: **767/767 тестов, 0 ошибок, 0 пропусков** на каждой платформе; Lab token-ID parity — **343/343** на обеих. Windows storage replacement check прошёл; Ubuntu пропустила Windows-only проверку. Информационная C++ `std::regex` диагностика показала 35 расхождений и не блокирует CI (`continue-on-error`). Это GitHub-hosted CI, не локальный запуск PowerShell.
 
 ### Архитектура поверхностей — только design-only ADR
 
@@ -18,7 +18,7 @@ Read-only аудит F-01–F-06 записан как закрытый с пр�
 
 ### Stage 4 — результат hardening в согласованном объёме
 
-Согласованный объём hardening Stage 4 закрыт: опубликованы парные ADR о границе доверия и approval policy, инвентаризация точек входа и восемь bypass regression-тестов. Исторические CI #770 и #771 прошли на точных HEAD; последняя документационная контрольная точка до текущей синхронизации подтверждена CI #912; Electron ADR добавляет только проектирование будущей desktop-поверхности, GUI confirmation ещё не реализовано. Проверка кода и восемь новых тестов не выявили реального обхода permission/approval gate. Отложенные компоненты ниже остаются нереализованными и не входят в закрытый scope.
+Согласованный объём hardening Stage 4 закрыт: опубликованы парные ADR о границе доверия и approval policy, инвентаризация точек входа и восемь bypass regression-тестов. Исторические CI #770 и #771 прошли на точных HEAD; последняя документационная контрольная точка до текущей синхронизации подтверждена CI #913; Electron ADR добавляет только проектирование будущей desktop-поверхности, GUI confirmation ещё не реализовано. Проверка кода и восемь новых тестов не выявили реального обхода permission/approval gate. Отложенные компоненты ниже остаются нереализованными и не входят в закрытый scope.
 
 Остаются будущими задачами: GUI-подтверждение значимых действий, OS-level authentication и доверенный principal, аутентификация/авторизация будущих plugin/service entry points, secret vault. `actor`/`context` — структурная метка, а не аутентификация. На четырёх фиксированных prompt fixtures production prompt counts совпали с Ollama (29/25/204/113); универсальная prompt parity не заявляется. Production token-ID parity не заявляется. `config/llm.json` остаётся `enabled: false`.
 

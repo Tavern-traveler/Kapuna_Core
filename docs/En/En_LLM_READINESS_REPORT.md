@@ -2,7 +2,7 @@
 
 ## 2026-12-25 — current documentation and architecture checkpoint
 
-The last CI-verified checkpoint before this synchronization was `db5758dda2962262b95c1a3150dfc40a2c7467e9`; GitHub Actions [Tests #912](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51738819759), Run ID `51738819759`, passed on the exact HEAD on Windows and Ubuntu. The Run tests step succeeded on both platforms; Lab token-ID parity was **343/343**. The available summary did not expose an aggregate test-case count. This is hosted CI, not a local run.
+**Latest verified CI checkpoint:** `62c021a86e81eacb1a4d3b36489922b673f45e65`, GitHub Actions [Tests #913](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51740050944), Run ID `51740050944` — success on the exact HEAD. Windows and Ubuntu: **767/767 tests, 0 failures, 0 skipped** on each platform; Lab token-ID parity was **343/343** on both. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. The informational C++ `std::regex` diagnostic reported 35 mismatches and does not block CI (`continue-on-error`). This is GitHub-hosted CI, not a local PowerShell run.
 
 The new bounded Client API, local web-surface, and Electron ADRs describe future clients of one runtime. They do not implement a Client API server, web server/UI, Electron app, renderer, preload, or IPC, and they do not change LLM integration readiness. Stage 7 remains open; the earlier local Ollama smoke test is limited to its recorded scenarios and is not a benchmark or full stage completion. `config/llm.json` remains `enabled: false`.
 

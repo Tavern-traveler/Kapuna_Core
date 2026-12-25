@@ -207,6 +207,8 @@ Before making the repository public or publishing a stable release:
 - run CI on the exact commit intended for publication;
 - keep a clear changelog and release notes.
 
+**Progress checkpoint — 2026-12-25:** the read-only public-preparation audit items F-01–F-06 have been documented as closed with accepted risks. This does not authorize a public release or complete Stage 13. Recorded limitations include historical absolute paths in Git history, no tags at scan time (rescan if tags are created), pattern scanning that cannot prove the absence of unknown secret formats, and a top-30 blob sample rather than a byte-for-byte review of all history. Exact findings and scope remain in the paired checkpoint manifests and changelog.
+
 The current Apache 2.0 licence permits broad reuse and redistribution subject to its terms, but does not require downstream forks to publish their changes. Do not change the project's licence without a separate, explicit decision.
 
 ## Русский
@@ -412,6 +414,8 @@ Stage 7 остаётся открытым. Оставшиеся задачи: д
 - проверить ссылки документации, равнозначность языковых версий, инструкции установки и поддерживаемые платформы;
 - запустить CI для точного коммита, предназначенного к публикации;
 - поддерживать понятный журнал изменений и заметки к релизам.
+
+**Контрольная точка прогресса — 25.12.2026:** пункты F-01–F-06 read-only аудита подготовки к публичному выпуску документально закрыты с принятыми рисками. Это не разрешение на публичный выпуск и не завершение Stage 13. Зафиксированные ограничения: исторические абсолютные пути в Git-истории; отсутствие тегов на момент сканирования (при создании тегов повторить проверку); pattern scan не доказывает отсутствие неизвестных форматов секретов; top-30 blob review был выборкой, а не побайтной проверкой всей истории. Точные результаты и границы сохранены в парных checkpoint manifests и changelog.
 
 Действующая Apache 2.0 разрешает широкое повторное использование и распространение при соблюдении её условий, но не требует от производных проектов публиковать свои изменения. Не менять лицензию проекта без отдельного явного решения.
 

@@ -1,3 +1,12 @@
+## 2026-12-25 — consolidated project documentation synchronization
+
+- Updated both root READMEs, the Roadmap checkpoint date, paired Project Status and LLM Readiness reports, and paired Repository File Index files.
+- Reconciled the summaries with the UI-agnostic runtime, Client API, local web-surface, and Electron decisions. All these surfaces remain design-only; no servers, applications, or adapters are represented as implemented.
+- Clarified stage states: Stage 4 is closed only for its agreed hardening scope; Stage 5 is complete within its agreed initial scope; Stage 7 remains open; Stage 10 is incomplete; Stage 13 preparation continues even though read-only audit items F-01–F-06 are documented as closed with accepted risks.
+- Exact verification of synchronization COMMIT 1: GitHub Actions [Tests #913](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51740050944), Run ID `51740050944`, exact HEAD `62c021a86e81eacb1a4d3b36489922b673f45e65` — success; Windows and Ubuntu **767/767**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. Windows storage replacement passed; Ubuntu skipped the Windows-only check. The informational C++ `std::regex` diagnostic reported 35 mismatches with `continue-on-error`.
+- Safe configuration values are preserved: LLM disabled, read-only auto-approval policy disabled with an empty allowlist, and the audio template and STT/TTS disabled.
+- Historical preparation and audit snapshots dated 2026-12-22 were not rewritten retroactively; their explicitly historical status is preserved. This package is documentation-only.
+
 ## 2026-12-25 — Electron desktop-surface ADR
 
 - Added the paired RU/EN ADR selecting Electron over Tauri for the first desktop surface. The rationale records the bundled Chromium environment and a more predictable foundation for future Web Speech API / `getUserMedia` work; Tauri remains the lighter alternative and may be reconsidered through a separate ADR.

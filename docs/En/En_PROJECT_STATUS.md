@@ -1,6 +1,6 @@
 # Project Status
 
-**Documentation checkpoint:** 2026-12-25. **Branch:** GitHub `main`. Last CI-verified checkpoint before this synchronization: `db5758dda2962262b95c1a3150dfc40a2c7467e9`. GitHub Actions [Tests #912](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51738819759), Run ID `51738819759`, passed on the exact HEAD: Windows and Ubuntu jobs, including their Run tests steps, succeeded; Lab token-ID parity was **343/343** on both platforms. The available summary did not expose an aggregate individual test-case count, so none is claimed. This is GitHub-hosted CI, not a local PowerShell run.
+**Documentation checkpoint:** 2026-12-25. **Branch:** GitHub `main`. **Latest verified CI checkpoint:** `62c021a86e81eacb1a4d3b36489922b673f45e65`, GitHub Actions [Tests #913](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51740050944), Run ID `51740050944` — success on the exact HEAD. Windows and Ubuntu: **767/767 tests, 0 failures, 0 skipped** on each platform; Lab token-ID parity was **343/343** on both. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. The informational C++ `std::regex` diagnostic reported 35 mismatches and does not block CI (`continue-on-error`). This is GitHub-hosted CI, not a local PowerShell run.
 
 ## Surface architecture — design-only ADRs
 
@@ -11,8 +11,6 @@ STT/TTS remain separate local services under the Stage 10 ADR. Only placeholder 
 ## Stage 13 — public-preparation audit status
 
 The read-only F-01–F-06 audit is recorded as closed with accepted risks, but this is not public-release approval. Caveats remain: historical absolute paths in Git history; no tags existed at scan time (repeat the check if tags are created); pattern scanning cannot prove the absence of unknown secret formats; and the top-30 blob review was a sample, not a byte-for-byte review of all history.
-
-**Current branch:** [main](https://github.com/Tavern-traveler/Kapuna_Core/tree/main). **Verified main HEAD:** `e129782db98abce384f6a9ac1a80866be1cc43ae`. **Exact-head CI:** [Tests #903](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51642195004), Run ID `51642195004` — success; Windows **767/767**, Ubuntu **767/767**, 0 failures, 0 skipped; Lab token-ID parity **343/343** on both platforms. This is GitHub-hosted CI, distinct from a local PowerShell run.
 
 **Stage 1:** complete for the current CLI, approval-bridge, command, logger lifecycle, and controlled MemoryStore interruption/recovery scope. Stale/unknown locks remain fail-closed; the crash test performs owner-verified manual cleanup after confirming child-process termination. Logger rotation/close APIs are not implemented.
 
@@ -25,7 +23,7 @@ The controlled local smoke test through the CLI/application adapter passed with 
 
 ## Stage 4 — agreed hardening scope
 
-The agreed Stage 4 hardening scope is closed: paired trust-boundary and approval-policy ADRs, the entry-point inventory, and eight bypass regression tests are in place. CI #770 and #771 passed on their exact commit heads; the last documentation checkpoint before this synchronization was verified by CI #912; the Electron ADR adds only a design for a future desktop surface, and GUI confirmation remains unimplemented. Code review and the eight new tests found no actual permission/approval-gate bypass. The deferred components below remain unimplemented and are outside the closed scope.
+The agreed Stage 4 hardening scope is closed: paired trust-boundary and approval-policy ADRs, the entry-point inventory, and eight bypass regression tests are in place. CI #770 and #771 passed on their exact commit heads; the last documentation checkpoint before this synchronization was verified by CI #913; the Electron ADR adds only a design for a future desktop surface, and GUI confirmation remains unimplemented. Code review and the eight new tests found no actual permission/approval-gate bypass. The deferred components below remain unimplemented and are outside the closed scope.
 
 Future work remains: GUI confirmation for consequential actions; OS-level authentication and a trusted principal; authentication/authorization for future plugin/service entry points; and a secret vault. `actor`/`context` is a structural label, not authentication. `config/llm.json` remains `enabled: false`. Production prompt counts match Ollama on four fixed fixtures (29/25/204/113); universal prompt parity and production token-ID parity are not claimed. The 343/343 Tokenizer Lab result is not production token-ID parity.
 
