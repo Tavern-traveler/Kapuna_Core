@@ -1,3 +1,21 @@
+## 2026-12-25 — Stage 13: final F-01–F-06 disposition (COMMIT 3)
+
+- **COMMIT 1:** `ff02bb0eb8f508e9f823f44e1c8083d5db794d5d` — exactly 15 agreed documentation files. GitHub Actions **Tests #904**, Run ID **`51729893894`**, checked that exact HEAD — **success**.
+- **COMMIT 2 (F-03 correction):** `5f4e84a705de106c07ac92477550fba5afe36df4` — only `docs/Ru/Ru_CHANGELOG_PREP.md` and `docs/En/En_CHANGELOG_PREP.md` changed. The remaining discovered email references were removed from explanatory prose and paired correction entries were added. Existing commit trailers and Git history were not changed.
+- GitHub Actions **Tests #905**, real Run ID **`51730518158`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51730518158), checked the exact COMMIT 2 HEAD — **success**.
+- Windows / Node.js 22: **767/767 tests, 0 failures, 0 skipped**; Lab token-ID parity — **343/343**, 0 mismatches; Windows memory-storage replacement check passed.
+- Ubuntu / Node.js 22: **767/767 tests, 0 failures, 0 skipped**; Lab token-ID parity — **343/343**, 0 mismatches; the Windows-only storage check was skipped as not applicable to Ubuntu.
+- Informational C++ `std::regex` differential: **308 exact cases / 35 mismatches**. The step uses `continue-on-error: true`, does not affect the green CI result, and is not production token-ID parity.
+- **F-01 closed with accepted residual risks:** historical absolute paths `E:\\Mukku_AI\\...` remain in public history; no history rewrite was performed. No tags existed at audit time; re-scan if new tags/refs are created. Known-pattern scanning cannot guarantee detection of unknown secret formats. The top-30 blob review was a size-ranked sample, not a byte-for-byte audit of every object.
+- **F-02 applied:** local absolute paths were replaced with neutral wording.
+- **F-03 completed by COMMIT 2:** the DCO email was removed from explanatory prose in both changelogs; commit trailers were preserved. Documentation search surfaced four candidate files (RU/EN DCO and RU/EN changelog); all four were checked at the exact COMMIT 2 HEAD — **zero matches**. GitHub's code-search index still pointed to the earlier `e129782...` snapshot; final content checks were made directly against COMMIT 2.
+- **F-04, F-05, and F-06 applied** in COMMIT 1: notices/provenance/licence/hash records; Stage 10 placeholder-only status; RU/EN project status and exact CI checkpoint.
+- No corrective work remains open under F-01–F-06. The F-01 residual risks above are accepted; this is not a claim that every unknown secret format is absent and is not a general release approval.
+- Other project statuses are unchanged: Stage 7 remains open with its recorded limitations; Stage 10 is not complete, and real STT/TTS, audio capture/processing, synthesis, voice surface, and runtime integration are not implemented. GUI confirmation, OS-level authentication, and a secret vault are not implemented; actor is a structural label, not authentication.
+- Configuration guarantees remain: `config/llm.json` remains `enabled: false`; approval policy and audio template remain disabled. COMMIT 1–3 are documentation-only; no production code, tests, configuration, or workflows were changed.
+- **COMMIT 3 (this entry):** only the paired RU/EN checkpoint manifests are changed.
+- The COMMIT 3 DCO trailer is added through the GitHub API — a web operation, not a local `git commit -s` command.
+
 ### 2026-12-24 — Stage 10: initial STT/TTS skeleton (COMMIT 2)
 
 - **COMMIT 1:** `2793a14f3e53fed5de349b292e5f786a28ed1092`, published directly to `main`; added isolated STT/TTS placeholder modules, a separate disabled audio configuration template, 10 tests, and updates to the paired RU/EN ADRs, file indexes, and changelogs.
