@@ -182,7 +182,7 @@ test('approved model working-memory.add writes exactly once after CLI confirmati
     assert.equal(components.workingMemoryStore.getHistory().length, beforeEvents);
 
     const pending = await components.commandRegistry.execute('предложения', { arguments: '' });
-    const proposalId = pending.result.match(/ID: ([^\\n]+)/)?.[1];
+    const proposalId = pending.result.split('ID: ')[1]?.split(/\r?\n/)[0];
     assert.ok(proposalId);
 
     const approved = await components.commandRegistry.execute('подтвердить', { arguments: proposalId });
@@ -252,7 +252,7 @@ test('rejected model working-memory.add leaves records and history unchanged', a
     assert.deepEqual(await components.workingMemoryStore.list(), []);
 
     const pending = await components.commandRegistry.execute('предложения', { arguments: '' });
-    const proposalId = pending.result.match(/ID: ([^\\n]+)/)?.[1];
+    const proposalId = pending.result.split('ID: ')[1]?.split(/\r?\n/)[0];
     assert.ok(proposalId);
 
     const rejected = await components.commandRegistry.execute('отклонить', { arguments: proposalId });
