@@ -58,6 +58,10 @@ Client API v1 не обещает token-by-token streaming. Пока request а�
 
 ### Данные и восстановление
 
+Остановка Host — отдельная операция lifecycle, не пользовательская отмена request. Она не переводит запрос в `cancelled` автоматически и не является согласием на proposal. Если Host завершает процесс до получения терминального результата, после нового bootstrap клиент не воспроизводит запрос и не угадывает его исход по disconnect; прежние sessions/conversations недействительны.
+
+### Данные и восстановление
+
 - Conversation history v1 — временное состояние в памяти Host, а не persistent MemoryStore.
 - После перезапуска Host client sessions и conversations становятся недействительными; поверхность начинает новый bootstrap и предлагает новую conversation.
 - Несданный текстовый draft может оставаться локально в памяти активного UI. Он не отправляется автоматически после reconnect/restart.

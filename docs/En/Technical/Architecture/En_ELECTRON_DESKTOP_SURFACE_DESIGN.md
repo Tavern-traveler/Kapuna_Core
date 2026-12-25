@@ -60,6 +60,10 @@ The renderer cannot supply a URL, HTTP method, headers, Host address, session cr
 
 ### Electron admission tests
 
+**Clarification dated 2026-12-25:** explicit application-and-Host quit initiates process shutdown, not a series of user cancellation commands for every active request. The UI must not label those requests `cancelled` without Host confirmation for the exact request ID. Incomplete operations are not replayed after a new bootstrap; an outcome the Host did not confirm remains unknown, not cancelled or successfully completed.
+
+### Electron admission tests
+
 Before implementation, require tests for: single-instance attach/spawn; renderer cannot spawn/stop Host; preload API allowlist; IPC sender/frame/schema/size/rate validation; arbitrary URL/channel rejection; no secrets in renderer/IPC/logs; Host restart/reconnect; window close without cancellation; explicit shutdown and timeout; main crash with surviving Host; duplicate submission and Idempotency-Key; cancel race/late completion; approve/reject replay; navigation/new-window restrictions. This ADR does not claim these tests have passed.
 
 Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./En_CLIENT_API_PROTOCOL_SPEC.md), [shared surface contract](./En_CLIENT_SURFACE_INTERACTION_CONTRACT.md).

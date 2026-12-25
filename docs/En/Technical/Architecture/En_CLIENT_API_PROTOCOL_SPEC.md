@@ -78,6 +78,12 @@ These are not active settings and are not values from config/llm.json. Before im
 
 ### Contract tests before implementation
 
+### Host shutdown and active request state
+
+Host shutdown is a separate lifecycle operation, not equivalent to an explicit `POST /requests/{id}/cancel`. It must not be presented as user cancellation and is not consent to a proposal. The Host stops accepting new operations and completes or boundedly waits for active operations within the agreed shutdown deadline. Incomplete operations are never replayed after restart; prior client sessions and conversations become invalid. If a terminal result is available before the Host closes, it reflects the actual result or a safe shutdown error, never a substituted `cancelled` state. After a crash/forced termination, the client performs a new bootstrap and infers no outcome from disconnection alone.
+
+### Contract tests before implementation
+
 Required checks: bootstrap/session isolation; no credentials in URL/storage/logs; CSRF and Origin/Host rejection; session expiry/revocation; body/text limits; per-session rate limits; one active request per conversation; duplicate Idempotency-Key with same/different payload; concurrent approve/reject; cancel idempotency; SSE replay, stale cursor, and stream.reset; Host-restart invalidation; safe error mapping; no token streaming or private fields in DTOs.
 
 ## Status and scope

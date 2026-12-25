@@ -58,6 +58,10 @@ For failed and timed_out states, show a safe stable error code and a clear next 
 
 ### Data and recovery
 
+Host shutdown is a separate lifecycle operation, not user cancellation of a request. It does not automatically move a request to `cancelled` and is not consent to a proposal. If the Host exits before a terminal result is available, the client does not replay the request or infer its outcome from disconnection after a new bootstrap; prior sessions/conversations are invalid.
+
+### Data and recovery
+
 - Conversation history in v1 is temporary Host in-memory state, not persistent MemoryStore.
 - After Host restart, client sessions and conversations become invalid; the surface performs a new bootstrap and offers a new conversation.
 - An unsent text draft may remain locally in the active UI's memory. It is not automatically submitted after reconnect/restart.

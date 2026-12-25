@@ -78,6 +78,12 @@
 
 ### Contract tests до реализации
 
+### Остановка Host и состояние активных запросов
+
+Остановка Host — отдельная операция lifecycle, а не эквивалент явного `POST /requests/{id}/cancel`. Она не должна отображаться как пользовательская отмена и не является согласием на proposal. Host прекращает принимать новые операции и в пределах согласованного shutdown deadline завершает либо ограниченно ожидает активные операции. Незавершённые операции не воспроизводятся после перезапуска; старые client sessions и conversations становятся недействительными. Если до закрытия Host доступен терминальный результат, он отражает фактический результат или безопасную ошибку остановки, но не подменяется `cancelled`. При аварийном/принудительном завершении клиент выполняет новый bootstrap и не делает выводов о результате по одному факту disconnect.
+
+### Contract tests до реализации
+
 Нужны проверки: bootstrap/session isolation; отсутствие credential в URL/storage/logs; CSRF и Origin/Host rejection; session expiry/revocation; body/text limits; per-session rate limits; один active request per conversation; duplicate Idempotency-Key same/different payload; concurrent approve/reject; cancel idempotency; SSE replay, stale cursor и stream.reset; Host restart invalidation; safe error mapping; отсутствие token streaming и приватных полей в DTO.
 
 ## Статус и область решения

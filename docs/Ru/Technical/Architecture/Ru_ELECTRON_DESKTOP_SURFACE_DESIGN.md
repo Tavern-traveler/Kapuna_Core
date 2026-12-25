@@ -64,6 +64,10 @@ Renderer не передаёт URL, HTTP method, headers, Host address, session 
 
 ### Проверки допуска Electron
 
+**Уточнение от 2026-12-25:** явное завершение приложения и Host инициирует shutdown процесса, а не серию пользовательских cancel-команд для всех активных requests. UI не должен объявлять такие requests `cancelled` без подтверждения Host по конкретному request ID. При остановке Host незавершённые операции не воспроизводятся после нового bootstrap; результат, который Host не успел подтвердить, остаётся неизвестным, а не считается отменённым или успешно выполненным.
+
+### Проверки допуска Electron
+
 До реализации нужны тесты: single-instance attach/spawn; renderer не может spawn/stop Host; preload API allowlist; IPC sender/frame/schema/size/rate validation; запрет arbitrary URL/channel; отсутствие секретов в renderer/IPC/logs; Host restart/reconnect; window close без cancel; explicit shutdown и timeout; main crash с оставшимся Host; duplicate submit и Idempotency-Key; cancel race/late completion; approve/reject replay; navigation/new-window restrictions. Этот ADR не утверждает, что проверки выполнены.
 
 Связанные спецификации: [Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md), [общий контракт поверхностей](./Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md).

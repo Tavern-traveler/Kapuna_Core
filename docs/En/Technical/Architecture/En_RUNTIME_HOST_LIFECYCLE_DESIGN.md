@@ -49,6 +49,9 @@ The recommended sequence is: reject new operations → close/complete SSE stream
 
 **Candidate for validation:** a 15-second overall graceful-shutdown deadline. Before adoption, define per-stage budgets and test a stuck provider/action on Windows and Ubuntu. After the deadline, a supervisor may force-terminate the process only after recording an unclean shutdown; it must not report graceful success. Incomplete requests/proposals after a crash are never automatically replayed.
 
+**Lifecycle clarification dated 2026-12-25 — Host shutdown is not request cancellation:** Host shutdown is a separate administrative process operation, not a user-issued cancel command for each active request. A client must not automatically interpret shutdown as `cancelled`; shutdown is not consent to a proposal and must not fabricate cancellation confirmation. The Host stops admitting new operations, closes/completes event streams, and waits for active operations within the shutdown deadline. Any operation that does not complete before shutdown is never replayed after a new Host starts; prior sessions/conversations become invalid. If the Host can publish a terminal result, it reports the actual result or a safe shutdown error, never a user-issued `cancelled` state. Forced termination is not reported as graceful shutdown.
+
+
 ### Electron packaging boundary
 
 - Electron main is the sole owner of Host spawn/attach/stop integration.
