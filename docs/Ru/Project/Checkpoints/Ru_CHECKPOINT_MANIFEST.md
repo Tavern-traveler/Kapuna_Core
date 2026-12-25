@@ -1,3 +1,18 @@
+## 2026-12-25 — ADR Client API / host boundary: COMMIT 1 и точная проверка CI (COMMIT 2 manifest)
+
+- **COMMIT 1:** `763829697a2e99b0949126a46bf3088e11a78ad4`, опубликован напрямую в `main`. Изменены ровно семь документационных файлов: парный ADR Client API / host boundary, `PROJECT_ROADMAP.md`, парный entry-point inventory и парные changelog. Production code, tests, configuration, scripts и workflows не изменялись.
+- GitHub Actions **Tests #907**, реальный Run ID **`51732700069`**, [результат](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51732700069), проверил точный COMMIT 1 HEAD — **успешно**.
+- Windows / Node.js 22: **767/767 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, 0 несовпадений; Windows storage replacement check пройден.
+- Ubuntu / Node.js 22: **767/767 тестов, 0 ошибок, 0 пропусков**; Lab token-ID parity — **343/343**, 0 несовпадений; Windows-only storage replacement check пропущен как неприменимый к Ubuntu.
+- Информационная C++ `std::regex` диагностика: **308 exact / 35 mismatches**. Шаг использует `continue-on-error: true`, не влияет на зелёный статус CI и не является production token-ID parity.
+- Записанное решение: TUI adapter, web, Electron и будущий Android в целевой архитектуре должны использовать ограниченный Client API. Текущая CLI/TUI интеграция пока остаётся in-process и не переведена на Client API. Сервер API, адаптеры и все перечисленные новые поверхности не реализованы.
+- Client API по проектному решению ограничен пользовательским вводом/выводом, просмотром pending proposals, явным approve/reject через тот же approval gate, policy-approved notifications и несекретным status/config. Прямой доступ к памяти, исполнению actions, permissions, gate internals, secrets и provider credentials запрещён.
+- Первая целевая транспортная модель — HTTP только на loopback. Remote/multi-user доступ отложен до OS-level authentication, secret vault, TLS и rate limiting; loopback сам по себе не является аутентификацией. Actor остаётся структурной меткой, не аутентификацией.
+- Статусы этапов не переопределялись: Stage 4 hardening остаётся ограниченным ранее согласованным объёмом, а будущие требования безопасности отложены; статус Stage 5 остаётся в ранее согласованном начальном scope, in-flight cancellation отложена; Stage 7 остаётся открытым; Stage 10 не завершён. Реальные STT/TTS и runtime integration не реализованы.
+- Конфигурационные гарантии не менялись: `config/llm.json` остаётся `enabled: false`; approval policy и audio template остаются выключенными.
+- **COMMIT 2 (эта запись):** изменены только парные RU/EN checkpoint manifests для фиксации COMMIT 1 и его точного CI результата.
+- DCO trailer добавляется через GitHub API — веб-операция, не локальная команда `git commit -s`.
+
 ## 2026-12-25 — Stage 13: итоговый статус F-01–F-06 (COMMIT 3)
 
 - **COMMIT 1:** `ff02bb0eb8f508e9f823f44e1c8083d5db794d5d` — ровно 15 согласованных документационных файлов. GitHub Actions **Tests #904**, Run ID **`51729893894`**, проверил точный HEAD — **успешно**.

@@ -1,3 +1,18 @@
+## 2026-12-25 — Client API / host-boundary ADR: COMMIT 1 and exact CI checkpoint (COMMIT 2 manifest)
+
+- **COMMIT 1:** `763829697a2e99b0949126a46bf3088e11a78ad4`, published directly to `main`. Exactly seven documentation files changed: the paired Client API / host-boundary ADR, `PROJECT_ROADMAP.md`, the paired entry-point inventory, and paired changelogs. Production code, tests, configuration, scripts, and workflows were not changed.
+- GitHub Actions **Tests #907**, real Run ID **`51732700069`**, [result](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51732700069), verified the exact COMMIT 1 HEAD — **success**.
+- Windows / Node.js 22: **767/767 tests, 0 failures, 0 skipped**; Lab token-ID parity — **343/343**, 0 mismatches; Windows storage replacement check passed.
+- Ubuntu / Node.js 22: **767/767 tests, 0 failures, 0 skipped**; Lab token-ID parity — **343/343**, 0 mismatches; the Windows-only storage replacement check was skipped as not applicable to Ubuntu.
+- Informational C++ `std::regex` diagnostic: **308 exact / 35 mismatches**. The step uses `continue-on-error: true`, does not affect the green CI result, and is not production token-ID parity.
+- Recorded decision: the TUI adapter, web, Electron, and future Android must use the bounded Client API in the target architecture. The current CLI/TUI integration remains in-process and has not migrated to the Client API. The API server, adapters, and all listed new surfaces are not implemented.
+- The designed Client API is limited to user input/output, pending-proposal review, explicit approve/reject through the same approval gate, policy-approved notifications, and non-secret status/configuration. Direct memory access, action execution, permission management, gate internals, secrets, and provider credentials are prohibited.
+- The first target transport is HTTP on loopback only. Remote/multi-user access is deferred until OS-level authentication, a secret vault, TLS, and rate limiting; loopback itself is not authentication. Actor remains a structural label, not authentication.
+- Stage statuses were not redefined: Stage 4 hardening remains limited to its previously agreed scope, with future security requirements deferred; Stage 5 remains at its previously agreed initial scope, with in-flight cancellation deferred; Stage 7 remains open; Stage 10 is not complete. Real STT/TTS and runtime integration are not implemented.
+- Configuration guarantees are unchanged: `config/llm.json` remains `enabled: false`; approval policy and the audio template remain disabled.
+- **COMMIT 2 (this entry):** only the paired RU/EN checkpoint manifests are changed to record COMMIT 1 and its exact CI result.
+- The DCO trailer is added through the GitHub API — a web operation, not a local `git commit -s` command.
+
 ## 2026-12-25 — Stage 13: final F-01–F-06 disposition (COMMIT 3)
 
 - **COMMIT 1:** `ff02bb0eb8f508e9f823f44e1c8083d5db794d5d` — exactly 15 agreed documentation files. GitHub Actions **Tests #904**, Run ID **`51729893894`**, checked that exact HEAD — **success**.
