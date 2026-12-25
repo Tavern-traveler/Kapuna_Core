@@ -1,3 +1,11 @@
+## 2026-12-25 — accepted commit-process deviation and CI #988
+
+- The substantive work recording DEC-01/DEC-02 for local-only v1 and expanding the plan through LIF-21—LIF-25 was correct; CI #988 successfully checked the series' original final HEAD `843f197e92d7ba1ab5abcb584aed949a7715aacb`.
+- A two-commit sequence was planned, but the series actually produced 35 commits, 23 of them per-file commits created through GitHub's Contents API. The two-commit requirement was not met.
+- This deviation is accepted and documented without rewriting history: existing commits are preserved and no force-push was used. This does not change DEC-01/DEC-02, the LIF scenarios, or implementation status.
+- Going forward, an atomic multi-file commit must use the Git Data API (blobs → tree → commit) or GraphQL `createCommitOnBranch`. Contents API per-file commits are allowed only when a separate single-file commit is intentional.
+- CI #988 / Run ID `51822989775` applies specifically to the original HEAD `843f197e92d7ba1ab5abcb584aed949a7715aacb`, not to the new commit recording this entry. Results: Windows — 776 passed, 0 failed, 0 skipped; Ubuntu — 776 passed, 0 failed, 0 skipped; Lab token-ID parity — 343/343 on both platforms. LIF-21—LIF-25 remain planned verification scenarios and are not considered executed.
+
 ## 2026-12-25 — DEC-01/02 approval and LIF plan expansion
 
 - DEC-01/02 approved for local-only loopback v1: session 30-minute idle / 12-hour absolute; conversation 60-minute idle / 24-hour absolute.

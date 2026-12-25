@@ -1,3 +1,11 @@
+## 2026-12-25 — provenance контрольной точки и принятое отклонение процесса
+
+- Исходный итоговый HEAD серии: `843f197e92d7ba1ab5abcb584aed949a7715aacb` (ветка `main`). Именно этот коммит проверен GitHub Actions Tests #988, Run ID `51822989775`, run number **988**, итог **success**.
+- Зафиксированные CI #988 результаты: Windows Node.js 22 — **776 passed / 0 failed / 0 skipped**; Ubuntu Node.js 22 — **776 passed / 0 failed / 0 skipped**; Lab token-ID parity — **343/343** на обеих платформах.
+- Манифест фиксирует provenance исходной контрольной точки. Последующий коммит с этой записью является отдельным документационным обновлением и не входит в проверенный CI #988 HEAD.
+- Процессное отклонение принято: вместо запланированной последовательности из двух коммитов серия содержала **35 коммитов**, включая **23 пофайловых коммита через GitHub Contents API**. История сохранена без переписывания и force-push. На будущее атомарные многофайловые коммиты выполняются через Git Data API (blobs → tree → commit) или GraphQL `createCommitOnBranch`; Contents API допустим только для намеренного отдельного однофайлового коммита.
+- DEC-01/DEC-02 остаются утверждёнными требованиями local-only v1; LIF-21—LIF-25 остаются **NOT TESTED**. Session/conversation lifetime не объявляется реализованным. Implementation Gate остаётся **NOT PASSED**; никакие Stage 4/5/7/10 не объявляются завершёнными.
+
 ## 2026-12-25 — утверждение DEC-01/02 и расширение LIF-плана
 
 - DEC-01/02 утверждены для local-only loopback v1: session 30 мин idle / 12 ч absolute; conversation 60 мин idle / 24 ч absolute.

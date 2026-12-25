@@ -1,3 +1,9 @@
+### Atomic multi-file commits
+
+- When one logical documentation change must land as a single commit, create it atomically with the Git Data API: blobs → tree (based on the current HEAD tree) → commit; alternatively use GraphQL `createCommitOnBranch` with an expected-HEAD check.
+- Do not use the GitHub Contents API once per file for this operation: that method creates a separate commit for each file.
+- The Contents API is allowed only when a separate single-file commit is the intentional outcome. Before publishing, verify the exact changed-path list and parent HEAD.
+
 # Documentation Standard
 
 ### Purpose

@@ -1,3 +1,11 @@
+## 2026-12-25 — checkpoint provenance and accepted process deviation
+
+- Original final series HEAD: `843f197e92d7ba1ab5abcb584aed949a7715aacb` on `main`. This exact commit was checked by GitHub Actions Tests #988, Run ID `51822989775`, run number **988**, conclusion **success**.
+- Recorded CI #988 results: Windows Node.js 22 — **776 passed / 0 failed / 0 skipped**; Ubuntu Node.js 22 — **776 passed / 0 failed / 0 skipped**; Lab token-ID parity — **343/343** on both platforms.
+- This manifest records the provenance of the original checkpoint. The subsequent commit containing this record is a separate documentation-only update and is not part of the HEAD verified by CI #988.
+- The process deviation is accepted: instead of the planned two-commit sequence, the series contained **35 commits**, including **23 per-file commits through GitHub's Contents API**. History is preserved without rewriting or force-push. Going forward, atomic multi-file commits must use the Git Data API (blobs → tree → commit) or GraphQL `createCommitOnBranch`; the Contents API is allowed only for an intentional separate single-file commit.
+- DEC-01/DEC-02 remain approved local-only v1 requirements; LIF-21—LIF-25 remain **NOT TESTED**. Session/conversation lifetime is not claimed to be implemented. The Implementation Gate remains **NOT PASSED**; no Stage 4/5/7/10 is claimed complete.
+
 ## 2026-12-25 — DEC-01/02 approval and LIF plan expansion
 
 - DEC-01/02 approved for local-only loopback v1: session 30-minute idle / 12-hour absolute; conversation 60-minute idle / 24-hour absolute.
