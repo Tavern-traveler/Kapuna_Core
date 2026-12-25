@@ -89,7 +89,7 @@ CI #330 проверяет снимок кода/тестов на HEAD того
 После получения финального документационного коммита в GitPublish checkout следует выполнить локально:
 
 ```powershell
-$repo = "E:/Mukku_AI/Kapuna_Core_GitPublish"
+$repo = "E:/Project_AI/Kapuna_Core_GitPublish"
 git -C $repo fetch origin
 git -C $repo pull --ff-only origin main
 git -C $repo status --short --branch
