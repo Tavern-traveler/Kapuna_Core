@@ -1,5 +1,10 @@
 # ADR: раздельные модули распознавания и синтеза речи (STT/TTS)
 
+## 2026-12-25 — уточнение границ voice approval
+
+Условный раздел ниже о возможном голосовом подтверждении описывает только требования для отдельного будущего решения и не разрешает реализацию. По общему [Client Surface Interaction Contract](../Architecture/Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md), voice front-end не входит в v1, а голосовая фраза не является подтверждением consequential action. STT может передавать только обычный недоверенный пользовательский ввод, TTS — только явно запрошенный текстовый ответ. Любое рассмотрение voice approval после v1 требует отдельного ADR и threat/security/accessibility review; до этого голосовое подтверждение не реализуется.
+
+
 [English version](../../../En/Technical/Audio/En_AUDIO_STT_TTS_DESIGN.md)
 
 ## Статус и область решения

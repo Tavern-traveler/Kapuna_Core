@@ -1,5 +1,10 @@
 # Инвентаризация точек входа и проверок безопасности
 
+## 2026-12-25 — уточнение статуса voice/tactile в v1
+
+Согласно [Client Surface Interaction Contract](../Architecture/Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md), Voice и tactile surfaces остаются future / not in v1. Голосовое подтверждение consequential actions не разрешено: STT-транскрипт — только обычный недоверенный пользовательский ввод, а голосовая фраза не является approval. Тактильная поверхность также не имеет отдельного механизма подтверждения. Упоминания будущих голосовых и тактильных возможностей ниже не означают их реализации или готовности; любой будущий approval-дизайн требует отдельного ADR и security review.
+
+
 ## 2026-12-25 — уточнение статуса Client API v1
 
 Спецификация wire-протокола теперь записана в [Client API v1 protocol specification](../Architecture/Ru_CLIENT_API_PROTOCOL_SPEC.md): определены целевые HTTP/JSON endpoints, состояния conversation/request/proposal, события SSE, формат ошибок, idempotency и семантика отмены. Поэтому прежнее описание «wire-контракт отсутствует» в таблице ниже следует читать как историческое состояние до появления этой спецификации.

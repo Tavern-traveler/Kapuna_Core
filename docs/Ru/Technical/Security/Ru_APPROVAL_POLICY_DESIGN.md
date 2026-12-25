@@ -1,5 +1,12 @@
 # ADR: политика подтверждения для ограниченного auto-approve read-only действий
 
+## 2026-12-25 — уточнение границ v1 для voice и tactile
+
+Общий [Client Surface Interaction Contract](../Architecture/Ru_CLIENT_SURFACE_INTERACTION_CONTRACT.md) определяет границы v1: текущая CLI/TUI и будущие Web/Electron поверхности. Voice и tactile остаются вне v1. Упоминание будущих voice/tactile поверхностей в этом ADR не является разрешением на их реализацию или на подтверждение ими действий.
+
+STT в будущем может передавать только обычный недоверенный пользовательский текст; TTS — озвучивать только явно выбранный пользователем текст ответа. Голосовая фраза не является подтверждением consequential action в v1; этот ADR не разрешает voice approval. Тактильная поверхность также не получает самостоятельного approval-механизма. Любой будущий дизайн voice/tactile confirmation требует отдельного ADR и отдельной threat, security и accessibility review. Policy-approved read-only действие остаётся решением доверенной host policy, а не голосовым или тактильным подтверждением человека.
+
+
 [English version](../../../En/Technical/Security/En_APPROVAL_POLICY_DESIGN.md)
 
 ## Статус и область решения

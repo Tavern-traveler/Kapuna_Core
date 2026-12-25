@@ -1,5 +1,10 @@
 # Entry-point and security-check inventory
 
+## 2026-12-25 — v1 status clarification for voice/tactile
+
+Under the [Client Surface Interaction Contract](../Architecture/En_CLIENT_SURFACE_INTERACTION_CONTRACT.md), Voice and tactile surfaces remain future / not in v1. Voice confirmation for consequential actions is not authorized: an STT transcript is only ordinary untrusted user input, and a spoken phrase is not approval. A tactile surface also has no separate approval mechanism. References to future voice and tactile capabilities below do not imply implementation or readiness; any future approval design requires a separate ADR and security review.
+
+
 ## 2026-12-25 — Client API v1 status clarification
 
 The wire protocol is now documented in the [Client API v1 protocol specification](../Architecture/En_CLIENT_API_PROTOCOL_SPEC.md): target HTTP/JSON endpoints, conversation/request/proposal states, SSE events, error format, idempotency, and cancellation semantics are specified. The older “wire contract is absent” wording in the table below should therefore be read as the historical state before this specification was added.

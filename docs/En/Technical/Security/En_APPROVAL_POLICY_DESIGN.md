@@ -1,5 +1,12 @@
 # ADR: approval policy for bounded read-only auto-approval
 
+## 2026-12-25 — v1 boundary clarification for voice and tactile surfaces
+
+The shared [Client Surface Interaction Contract](../Architecture/En_CLIENT_SURFACE_INTERACTION_CONTRACT.md) defines the v1 boundary: current CLI/TUI and future Web/Electron surfaces. Voice and tactile surfaces remain outside v1. References to future voice/tactile surfaces in this ADR do not authorize their implementation or their use to approve actions.
+
+Future STT may provide only ordinary untrusted user-input text; TTS may speak only response text explicitly selected by the user. A spoken phrase is not approval for a consequential action in v1; this ADR does not authorize voice approval. A tactile surface also receives no independent approval mechanism. Any future voice/tactile confirmation design requires a separate ADR and separate threat, security, and accessibility review. A policy-approved read-only action remains a trusted host-policy decision, not human voice or tactile confirmation.
+
+
 [Русская версия](../../../Ru/Technical/Security/Ru_APPROVAL_POLICY_DESIGN.md)
 
 ## Status and scope

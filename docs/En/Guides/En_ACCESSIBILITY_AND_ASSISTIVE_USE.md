@@ -1,5 +1,10 @@
 # Accessibility and Assistive Use
 
+## 2026-12-25 — voice and tactile confirmation clarification
+
+The heading and references to voice/tactile confirmation below describe possible future directions only, not v1 features or implementation authorization. Under the [Client Surface Interaction Contract](../Technical/Architecture/En_CLIENT_SURFACE_INTERACTION_CONTRACT.md), Voice and tactile surfaces are outside v1; a spoken phrase does not approve a consequential action. Voice input and TTS may be considered later only as optional input/output capabilities after Stage 10 and a separate review. Any future voice/tactile approval mechanism requires a separate ADR and security, privacy, and accessibility review.
+
+
 See [Assistant Behaviour Guidelines](../Policies/En_ASSISTANT_BEHAVIOUR_GUIDELINES.md) for the intended interaction style.
 
 ### Vision, not a current feature claim

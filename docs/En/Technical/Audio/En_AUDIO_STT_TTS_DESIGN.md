@@ -1,5 +1,10 @@
 # ADR: separate speech recognition and synthesis modules (STT/TTS)
 
+## 2026-12-25 — voice-approval boundary clarification
+
+The conditional section below about possible voice confirmation records requirements for a separate future decision only; it does not authorize implementation. Under the shared [Client Surface Interaction Contract](../Architecture/En_CLIENT_SURFACE_INTERACTION_CONTRACT.md), a voice front-end is outside v1, and a spoken phrase is not approval for a consequential action. STT may provide only ordinary untrusted user input; TTS may speak only explicitly requested response text. Any consideration of voice approval after v1 requires a separate ADR and threat/security/accessibility review; voice approval must not be implemented before then.
+
+
 [Русская версия](../../../Ru/Technical/Audio/Ru_AUDIO_STT_TTS_DESIGN.md)
 
 ## Status and scope
