@@ -1,3 +1,11 @@
+## 2026-12-26 — повторный source review Client API и CI #1023
+
+- Проверен точный source HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1`; Client API path и CLI `диалог` path документально разграничены.
+- В просмотренной цепочке не найдена программная подстановка проблемной фразы; raw Ollama response не захвачен, происхождение не установлено.
+- Зафиксирован неподтверждённый candidate: continuation после approve/reject может вернуть новые proposals, не добавляемые в коллекцию proposals сессии. Тестового покрытия нет; нужны regression test и controlled probe.
+- CI #1023 / Run ID `51914654538` для точного HEAD `0571dec...`: Windows и Ubuntu success; тесты и Tekken 343-case прошли; Windows storage replacement прошла.
+- Implementation Gate остаётся **NOT PASSED**. Изменялись только документы; предыдущие записи сохранены.
+
 ## 2026-12-26 — CI точного документационного checkpoint #1014
 
 - GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914258111), Run ID `51914258111`, проверил точный HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698` и завершился success.
