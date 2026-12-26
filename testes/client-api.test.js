@@ -39,11 +39,11 @@ test('LLM-disabled path fails closed without invoking the orchestrator/provider'
 test('message receives bounded prior history and returns text without direct action execution', async () => {
     let received;
     const { service } = fixture({ orchestrator: {
-        requestUserMessage: async (text, options) => { received = { text, options }; return { success: true, result: { content: 'Ответ', proposals: [] } }; }
+        requestUserMessage: async (text, options) => { received = { text, history: structuredClone(options.history) }; return { success: true, result: { content: 'Ответ', proposals: [] } }; }
     } });
     const s = boot(service);
     const r = await service.message(s.sessionId, s.sessionToken, { text: 'Привет' });
-    assert.equal(r.data.content, 'Ответ'); assert.equal(received.text, 'Привет'); assert.deepEqual(received.options.history, []);
+    assert.equal(r.data.content, 'Ответ'); assert.equal(received.text, 'Привет'); assert.deepEqual(received.history, []);
 });
 
 test('proposal DTOs expose only the approved projection and approve/reject dispatch through the gate facade', async () => {
@@ -137,7 +137,10 @@ test('DEC-05 character, UTF-8 byte, and message-count bounds fail closed without
     assert.equal((await bytes.service.message(bs.sessionId, bs.sessionToken, { text: 'bytes' })).error, 'CONVERSATION_HISTORY_LIMIT');
 
     const messages = fixture(); const ms = boot(messages.service);
-    for (let i = 0; i < 20; i++) assert.equal((await messages.service.message(ms.sessionId, ms.sessionToken, { text: 'm' })).status, 200);
+    for (let i = 0; i < 20; i++) {
+        if (i > 0) messages.clock.advance(60_001);
+        assert.equal((await messages.service.message(ms.sessionId, ms.sessionToken, { text: 'm' })).status, 200);
+    }
     assert.equal((await messages.service.message(ms.sessionId, ms.sessionToken, { text: '41st' })).error, 'CONVERSATION_HISTORY_LIMIT');
 });
 

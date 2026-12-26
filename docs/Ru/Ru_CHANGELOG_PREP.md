@@ -1,3 +1,10 @@
+## 2026-12-26 — исправление двух тестов Client API после CI #990
+
+- Исправлен тест передачи bounded history: mock orchestrator теперь сохраняет `structuredClone()` истории в момент вызова. Ранее тест удерживал ссылку на принадлежащий Conversation Service массив и проверял её после добавления текущих user/assistant turns; это была ошибка тестового наблюдения, не мутация caller-owned массива сервисом.
+- Исправлен DEC-05 message-count test: тестовые часы продвигаются на 60 001 мс между сообщениями, чтобы проверять лимит 40 сообщений истории независимо от rate limit 10 сообщений/минуту. Существующая отдельная проверка `429` для превышения rate limit сохранена. Продвижение времени остаётся в пределах session/conversation TTL.
+- Windows и Ubuntu в CI #990 показали одинаковые два сбоя. Исправления ограничены тестами; реализация не менялась. DEC-01—DEC-05, лимиты, маршруты и token behavior не менялись.
+- Локальные `npm ci` и `npm test` недоступны; CI на точном SHA остаётся verification gate.
+
 ## 2026-12-25 — начальная реализация Client API (loopback only)
 
 - Добавлен Host-owned Client API server, привязанный только к `127.0.0.1`, и ограниченный набор `/session/...`: bootstrap, message, proposals, approve/reject, status, close.

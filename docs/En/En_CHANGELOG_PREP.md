@@ -1,3 +1,10 @@
+## 2026-12-26 — fix two Client API tests after CI #990
+
+- Fixed the bounded-history test: the mock orchestrator now captures `structuredClone()` of history at call time. Previously the test retained a reference to the Conversation Service-owned array and inspected it after the current user/assistant turns had been appended. This was a test-observation bug, not mutation of a caller-owned array by the service.
+- Fixed the DEC-05 message-count test: the injected test clock advances by 60,001 ms between messages so the 40-message history bound is tested independently of the 10-messages/minute rate limit. The existing separate `429` rate-limit assertion is retained. Time advancement remains within session/conversation TTLs.
+- Windows and Ubuntu in CI #990 reported the same two failures. Changes are limited to tests; implementation is unchanged. DEC-01—DEC-05, limits, routes, and token behavior are unchanged.
+- Local `npm ci` and `npm test` are unavailable; CI on the exact SHA remains the verification gate.
+
 ## 2026-12-25 — Client API initial implementation (loopback only)
 
 - Added a Host-owned Client API server bound only to `127.0.0.1` and the bounded `/session/...` subset: bootstrap, message, proposals, approve/reject, status, close.
