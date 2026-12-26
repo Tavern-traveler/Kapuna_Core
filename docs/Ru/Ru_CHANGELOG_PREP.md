@@ -1,3 +1,11 @@
+## 2026-12-26 — полный локальный тест и Client API
+
+- Локальный npm test: **791/791 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo**, 60.966 s; отдельный Client API suite — **15/15 PASS**.
+- CI #1005, Run ID 51911803708, exact HEAD 39f3c776a205787db1790c8137b04005ba0768c6: Windows и Ubuntu по 791/791; Lab token-ID 343/343 на обеих платформах. CI предшествует этому документационному обновлению.
+- Дополнены ручные результаты: реальный Ministral message/proposal/approve/reject; межсессионная изоляция; HTTP Host/Origin, body, Content-Type, JSON и query-token checks; read-rate, session-capacity, user-text limits; TTL deadlines.
+- Live message rate 10/min, header/URL/JSON-depth/response-byte limits и реальное ожидание TTL не проверялись. Полный Client API v1 и Implementation Gate — **NOT PASSED**.
+- Обновлены только парные RU/EN отчёты, Gate, changelog, manifests и roadmap. Source/tests/config/permissions/workflows/secrets/Ollama settings не менялись.
+
 ## 2026-12-26 — реальный Ministral через Client API и проверка approval
 
 - Временный профиль `D:\Kapuna_Smoke\llm.client-api.json` вне репозитория включал Ollama и `ministral-3:3b`; read-only auto-approval был выключен. Постоянный `config/llm.json` не менялся.
