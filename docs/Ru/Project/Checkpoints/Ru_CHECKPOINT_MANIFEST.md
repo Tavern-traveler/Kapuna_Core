@@ -1,3 +1,11 @@
+## 2026-12-26 — live Client API / Ministral verification (documentation checkpoint)
+
+- Пользователь вручную проверил реальный Client API message path с временным внешним профилем Ollama `ministral-3:3b`; JSON передавался явными UTF-8 bytes.
+- Модель сформировала read-only `memory.recall` proposal (`memory.read`); HTTP approve через Gate вернул `success: true`. Последующий ответ модели сообщил, что записей не найдено; raw tool payload не сохранён, поэтому точное содержимое результата не считается независимо проверенным.
+- Один предыдущий Client API запрос дал HTTP 502 `REQUEST_FAILED`; причина остаётся неизвестной. Позднейшие корректно закодированные message и approval проверки прошли.
+- Обновлены парные RU/EN smoke reports, Implementation Gate и changelogs. Постоянный `config/llm.json`, source, tests, workflows, permissions и Ollama settings не менялись; временный профиль находится вне репозитория.
+- Это ручное интеграционное свидетельство, не CI. Полный Client API v1 и Implementation Gate остаются NOT PASSED. Raw memory result, LIF/CAP/LCK, Host recovery и прочие открытые сценарии не объявляются проверенными.
+
 ## 2026-12-26 — local Client API loopback smoke test; documentation commit and CI #995
 
 - **Documentation Commit 1:** `eff381b2b041557f3d184fcda1ce958ae46881e9` — records the user's manual local verification of the initial Client API subset and updates the paired protocol specs, Implementation Gate, changelogs, repository file indexes, and bilingual project roadmap. Two new paired reports were added: `docs/Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md` and `docs/En/Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md`.
