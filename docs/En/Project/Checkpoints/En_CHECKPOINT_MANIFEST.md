@@ -1,3 +1,13 @@
+## 2026-12-26 — minimal loopback Web UI and CI #1040
+
+- **Web UI Commit 1:** `2b6bf2e8dd031c9f0cd2a0feefee5f23d170d0bb` added a minimal static Web UI over the existing Client API `/session/...`: bootstrap with the session ID/token held only in page memory, Bearer-token submission, message log, proposal display, approve/reject through the existing Gate, status, and close. Static assets are served loopback-only; no dependencies were added.
+- Initial CI #1039 found one syntax error caused by over-escaped template literals in `src/client-api/server.js` and `testes/client-api.test.js`. Six test files failed to load because of that single shared SyntaxError; these were not six independent defects.
+- **Corrective Commit 1:** `f59f1b90d79f1a12931aa4428450f8dc48eaa5c0` fixed only template-literal escaping for Host/Origin and the loopback test origin, and added dated RU/EN changelog notes. Exactly four files changed: the two JS files and the two changelogs. Behavior, endpoints, token model, CSRF, limits, and DEC-01..DEC-05 were unchanged.
+- GitHub Actions [Tests #1040](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51924657913), Run ID `51924657913`, run number **1040**, verified the exact corrective HEAD `f59f1b90d79f1a12931aa4428450f8dc48eaa5c0` — **success**. Windows / Node.js 22: **793 passed / 0 failed / 0 skipped**; Ubuntu / Node.js 22: **793 passed / 0 failed / 0 skipped**. Both jobs and the full workflow succeeded. Original Tekken token-ID parity diagnostic: **343/343** on Windows and **343/343** on Ubuntu. The Windows memory-storage replacement check passed; the corresponding Windows-only step was skipped on Ubuntu.
+- COMMIT 2 — this manifest entry — changes only this RU manifest and its paired EN manifest. It is based directly on the corrective HEAD above; CI #1040 does not verify this manifest-only COMMIT 2.
+- The implementation scope remains strictly limited: loopback-only, the existing Client API subset, and the existing approval Gate. No real LLM was enabled; committed `config/llm.json` remains disabled. OS authentication, vault, TLS, remote/multi-user access, Electron, Android, voice, and the full `/api/v1/conversations/...` protocol are not claimed.
+- The Runtime Host / Client API Implementation Gate remains **NOT PASSED**. This work does not declare Stage 4/5/7/10 complete.
+
 ## 2026-12-26 — Client API source review and CI #1023
 
 

@@ -1,3 +1,13 @@
+## 2026-12-26 — минимальный loopback Web UI и CI #1040
+
+- **Web UI Commit 1:** `2b6bf2e8dd031c9f0cd2a0feefee5f23d170d0bb` добавил минимальный статический Web UI поверх существующего Client API `/session/...`: bootstrap с хранением session ID/token только в памяти страницы, отправка Bearer token, журнал сообщений, просмотр proposals, approve/reject через существующий Gate, status и close. Статические файлы обслуживаются loopback-only; новые зависимости не добавлялись.
+- Первоначальный CI #1039 выявил одну синтаксическую ошибку из-за лишнего экранирования template literals в `src/client-api/server.js` и `testes/client-api.test.js`. Шесть test files не загрузились из-за этой общей SyntaxError; это не шесть независимых дефектов.
+- **Corrective Commit 1:** `f59f1b90d79f1a12931aa4428450f8dc48eaa5c0` исправил только template literal escaping в Host/Origin и loopback test origin, плюс добавил датированные RU/EN changelog notes. Изменены ровно четыре файла: два указанных JS-файла и два changelog. Поведение, endpoints, token model, CSRF, limits и DEC-01..DEC-05 не менялись.
+- GitHub Actions [Tests #1040](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51924657913), Run ID `51924657913`, run number **1040**, проверил точный corrective HEAD `f59f1b90d79f1a12931aa4428450f8dc48eaa5c0` — **success**. Windows / Node.js 22: **793 passed / 0 failed / 0 skipped**; Ubuntu / Node.js 22: **793 passed / 0 failed / 0 skipped**. Оба job и весь workflow завершились успешно. Оригинальная Tekken token-ID parity diagnostic: **343/343** на Windows и **343/343** на Ubuntu. Windows memory-storage replacement check прошёл; соответствующий Windows-only шаг был skipped на Ubuntu.
+- COMMIT 2 — текущая запись манифеста — изменяет только этот RU manifest и парный EN manifest. Он основан непосредственно на corrective HEAD выше; CI #1040 не проверяет сам manifest-only COMMIT 2.
+- Область реализации остаётся строго ограниченной: loopback-only, существующий Client API subset и существующий approval Gate. Реальный LLM не включался; committed `config/llm.json` остаётся disabled. Не заявляются OS authentication, vault, TLS, remote/multi-user access, Electron, Android, voice или полный `/api/v1/conversations/...` protocol.
+- Runtime Host / Client API Implementation Gate остаётся **NOT PASSED**. Stage 4/5/7/10 не объявляются завершёнными этой работой.
+
 ## 2026-12-26 — Client API source review и CI #1023
 
 
