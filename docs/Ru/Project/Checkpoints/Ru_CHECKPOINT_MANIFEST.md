@@ -1,3 +1,9 @@
+## 2026-12-26 — CI #1014 exact-head confirmation
+
+- GitHub Actions #1014 / Run ID `51914258111` verified exact preceding HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698`; overall workflow success.
+- Windows and Ubuntu Node.js 22 jobs and test steps succeeded; Tekken token-ID diagnostic 343-case passed on both platforms. Windows memory-storage replacement check passed; its Windows-only step was skipped on Ubuntu.
+- This is repository CI evidence, not full Client API acceptance. Implementation Gate remains **NOT PASSED**.
+
 ## 2026-12-26 — npm test и Client API checkpoint
 
 - Локальный npm test summary от пользователя: **791 tests, 791 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo**, 60965.8629 ms; Client API subset — **15/15 PASS**.
