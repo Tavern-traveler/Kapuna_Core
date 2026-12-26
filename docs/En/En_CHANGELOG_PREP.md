@@ -1,3 +1,12 @@
+## 2026-12-26 — live Ministral through Client API and approval probe
+
+- A temporary profile outside the repository, `D:\Kapuna_Smoke\llm.client-api.json`, enabled Ollama and `ministral-3:3b`; read-only auto-approval was disabled. The committed `config/llm.json` was not changed.
+- The direct Ollama request and Client API message path passed after explicitly sending JSON as UTF-8 bytes. Client API returned a meaningful Russian response.
+- The model created a `memory.recall` proposal with permission `memory.read`; HTTP approval through the existing Gate returned `success: true`.
+- The subsequent model response stated that no records were found. The raw tool payload was not separately captured; the exact tool result is not claimed as independently verified. No write action was requested.
+- One earlier Client API request returned HTTP 502 `REQUEST_FAILED`; the cause remains undetermined. Later correctly encoded scenarios passed.
+- The Implementation Gate remains NOT PASSED; full Client API v1 and LIF/CAP/LCK are not established. Source code, tests, and committed configuration were unchanged. Details: [EN](Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md) / [RU](../Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md).
+
 ## 2026-12-26 — manual local Client API verification (loopback subset)
 
 - The application was started from Windows PowerShell with `npm start`; bootstrap confirmed Client API availability on `127.0.0.1:3210`.
