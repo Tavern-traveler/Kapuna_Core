@@ -1,5 +1,14 @@
 ## 2026-12-26 — повторный source review Client API и CI #1023
 
+
+## 2026-12-26 — локальная проверка Client API с реальной LLM и HTTP boundary
+
+- Подтверждён реальный message path через начальный loopback Client API и Ollama ministral-3:3b; модель вернула proposal memory.recall, решение approve прошло через существующий approval gate, последующий ответ модели был получен. Отдельно проверен reject без исполнения.
+- Проверены session isolation и владение proposal; Host/Origin rejection (403), body limit (413), Content-Type (415), malformed JSON (400), query-token rejection (401), отсутствие прямого memory-write route (404), read rate limit (61-й запрос из 61 получил 429), session cap (9-я сессия получила 429) и user text limit (16 385 байт получил 413).
+- Локально: npm test — 791/791; Client API suite — 15/15. GitHub Actions #1023 прошёл на source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1 на Windows и Ubuntu; это не полное acceptance Client API.
+- Stage 7 закрыт только в согласованном local Ollama/application-adapter scope. Runtime Host / Client API Implementation Gate остаётся NOT PASSED. Полный protocol, SSE/reconnect, idempotency, standalone Host, Web и Electron не реализованы; 10/min message rate и ряд HTTP limits не проверены; один HTTP 502 остаётся необъяснённым.
+- Закоммиченный config/llm.json не менялся и остаётся выключенным. Исторические записи не удалялись и не переписывались.
+
 - Проверен точный source HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1`; Client API path и CLI `диалог` path документально разграничены.
 - В просмотренной цепочке не найдена программная подстановка проблемной фразы; raw Ollama response не захвачен, происхождение не установлено.
 - Зафиксирован неподтверждённый candidate: continuation после approve/reject может вернуть новые proposals, не добавляемые в коллекцию proposals сессии. Тестового покрытия нет; нужны regression test и controlled probe.

@@ -1,5 +1,14 @@
 ## 2026-12-26 — local verification of the initial Client API subset
 
+
+## 2026-12-26 — index synchronized with current tree and Client API status
+
+The current main tree contains 194 Markdown files: 93 Russian and 93 English documents under docs/Ru and docs/En; all 93 pairs match by relative path. There are 8 Markdown files at repository root.
+
+The initial Client API /session/... subset is implemented inside the existing application process and locally verified with Ollama ministral-3:3b. The full /api/v1/conversations/..., SSE, idempotency, standalone Runtime Host, Web UI, and Electron remain unimplemented. Stage 7 is closed only within the agreed local Ollama/application-adapter scope; the Runtime Host / Client API Implementation Gate remains NOT PASSED.
+
+Current evidence is recorded in Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md, Technical/LLM/En_STAGE7_SMOKE_TEST_RESULTS.md, and the dated additions to En_PROJECT_STATUS.md and En_LLM_READINESS_REPORT.md. Historical entries and earlier counts below remain snapshots of their respective dates.
+
 Added documents:
 - docs/Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md — manual loopback checks for bootstrap, proposals/status, close, post-close revocation, and fail-closed HTTP 503; explicitly records the untested real LLM message path and remaining blockers.
 - docs/En/Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md — English counterpart.

@@ -1,5 +1,14 @@
 # Entry-point and security-check inventory
 
+
+## 2026-12-26 — Client API coverage clarification
+
+The initial Client API /session/... subset is now an existing entry point, not a future/gap: the Host-owned HTTP server runs inside the current application process and listens only on 127.0.0.1. It provides bootstrap, message, proposal list/approve/reject, status, and close. Authorization uses a capability token in a header; this is not OS authentication and does not prove user identity. Proposal decisions are forwarded through the CLI approval bridge to the single approval gate.
+
+Verified coverage includes Host/Origin rejection, body/content-type/JSON validation, query-token rejection, read rate limiting, session capacity, cross-session isolation, and proposal ownership. The full /api/v1 protocol, SSE, idempotency, cancel/request resources, history pagination, standalone Runtime Host, browser CSRF/session controls, Web/Electron/Android, and remote/multi-user remain gaps. The committed LLM configuration remains disabled; the real model was enabled only through a temporary profile outside the repository.
+
+Existing table rows below that mark the Client API server as future/not implemented describe the pre-implementation state and should be read as historical inventory; the current status is given in this addendum. The full Implementation Gate remains NOT PASSED.
+
 ## 2026-12-25 — Client API initial implementation
 
 **Implemented:** a Host-owned Client API server bound to IPv4 loopback `127.0.0.1` only, with the initial `/session/...` subset (bootstrap, message, proposal list/approve/reject, status, close). The service exposes bounded DTOs and capability-token authorization; approval is forwarded through the existing CLI bridge to the existing approval gate. The LLM-disabled path fails closed.

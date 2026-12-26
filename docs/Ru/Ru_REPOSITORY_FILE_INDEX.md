@@ -1,5 +1,14 @@
 ## 2026-12-26 — локальная проверка начального Client API subset
 
+
+## 2026-12-26 — синхронизация индекса с текущим деревом и Client API
+
+Текущее дерево main содержит 194 Markdown-файла: 93 русских и 93 английских документа в docs/Ru и docs/En; все 93 пары совпадают по относительному пути. В корне находится 8 Markdown-файлов.
+
+Начальный Client API /session/... subset реализован в существующем процессе приложения и локально проверен с Ollama ministral-3:3b. Полный /api/v1/conversations/..., SSE, idempotency, standalone Runtime Host, Web UI и Electron остаются не реализованы. Stage 7 закрыт только в согласованном локальном Ollama/application-adapter scope; Runtime Host / Client API Implementation Gate остаётся NOT PASSED.
+
+Актуальные доказательства: Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md, Technical/LLM/Ru_STAGE7_SMOKE_TEST_RESULTS.md и датированные дополнения в Ru_PROJECT_STATUS.md и Ru_LLM_READINESS_REPORT.md. Исторические записи и прежние подсчёты ниже сохранены как снимки своих дат.
+
 Добавлены документы:
 - docs/Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md — ручные loopback проверки bootstrap, proposals/status, close, revoke после close и fail-closed HTTP 503; отдельно указаны непроверенный реальный LLM message path и оставшиеся блокеры.
 - docs/En/Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md — английская версия.

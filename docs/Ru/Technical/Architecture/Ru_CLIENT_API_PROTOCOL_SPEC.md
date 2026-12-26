@@ -1,5 +1,16 @@
 ## Дополнение от 2026-12-26 — ручная локальная проверка initial subset
 
+
+## Дополнение от 2026-12-26 — расширенная live-проверка начального subset
+
+На source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1 пользователь проверил начальный /session/... subset на Windows PowerShell с временным внешним профилем Ollama ministral-3:3b. Реальный POST message вернул ответ модели; в отдельном сценарии модель создала memory.recall proposal, HTTP approve вернул success, а продолжение модели сообщило, что подходящих записей в памяти не найдено. HTTP reject также вернул success, список proposals после решения был пуст. Raw tool payload отдельно не сохранён.
+
+Проверены Host/Origin 403, body 70 000 bytes → 413, неверный Content-Type → 415, malformed JSON → 400, token в query string → 401, прямой POST /memory/write → 404, read rate 61-й запрос → 429, лимит 8 sessions (9-я → 429), user text 16 385 bytes → 413, cross-session token isolation и ownership proposal. GET status не продлил idle TTL при повторном чтении; message обновил session idle TTL, absolute TTL не изменился. Conversation idle TTL в этом сравнении не измерялся.
+
+Остаются непроверенными: 10 message submissions/minute, header/URL/JSON-depth/response-byte limits, точное истечение TTL по времени, полный LIF/CAP/LCK acceptance, полный /api/v1/conversations/... protocol, history/pagination, request cancellation, SSE/reconnect и idempotency. Один HTTP 502 REQUEST_FAILED остаётся необъяснённым. Continuation, возвращающий новые proposals, остаётся неподтверждённым source-review candidate и требует отдельного теста/воспроизведения.
+
+Эта запись исправляет более раннее дополнение от 2026-12-26, в котором реальный LLM message path ещё не был проверен. Оно сохраняется как историческая запись начального subset. Полный Runtime Host / Client API Implementation Gate остаётся NOT PASSED.
+
 Ручная проверка на Windows PowerShell подтвердила bootstrap, чтение пустого списка proposals, чтение session status, close и отказ в авторизации после закрытия (HTTP 401). При выключенной постоянной LLM-конфигурации `POST /message` вернул HTTP 503; исходный код связывает эту ветку с `LLM_DISABLED`. Модель проекта — `ministral-3:3b`, но реальный запрос к ней через Client API в этом запуске не выполнялся. Полный отчёт: [результаты локальной проверки Client API](./Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md).
 
 Это подтверждает только перечисленные ручные сценарии начального loopback subset. HTTP approve/reject с реальными proposals, LLM message path, LIF/CAP/LCK матрицы и полный целевой `/api/v1/conversations/...` protocol остаются непроверенными/нереализованными в соответствующем объёме. Implementation Gate остаётся NOT PASSED.

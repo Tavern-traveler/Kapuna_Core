@@ -1,5 +1,14 @@
 # Инвентаризация точек входа и проверок безопасности
 
+
+## 2026-12-26 — уточнение фактического покрытия Client API
+
+Начальный Client API /session/... subset теперь является существующей точкой входа, а не future/gap: Host-owned HTTP server работает внутри текущего процесса приложения и слушает только 127.0.0.1. Он предоставляет bootstrap, message, proposals list/approve/reject, status и close. Авторизация — capability token в header; это не OS authentication и не доказательство личности пользователя. Решения по proposal передаются через CLI approval bridge к единому approval gate.
+
+Фактически проверены Host/Origin rejection, body/content-type/JSON validation, query-token rejection, read rate limit, session capacity, cross-session isolation и ownership proposal. Полный /api/v1 protocol, SSE, idempotency, cancel/request resources, history pagination, standalone Runtime Host, browser CSRF/session controls, Web/Electron/Android и remote/multi-user остаются gap. Закоммиченная LLM-конфигурация выключена; реальная модель включалась только временным профилем вне репозитория.
+
+Существующие строки таблицы ниже, помечающие Client API server как future/not implemented, относятся к состоянию до начальной реализации и должны читаться как историческая инвентаризация; текущий статус указан в этом дополнении. Полный Implementation Gate остаётся NOT PASSED.
+
 ## 2026-12-25 — Client API initial implementation
 
 **Implemented:** Host-owned Client API server on IPv4 loopback `127.0.0.1` only, with the initial `/session/...` subset (bootstrap, message, proposal list/approve/reject, status, close). The service exposes bounded DTOs and capability-token authorization; approval is forwarded through the existing CLI bridge to the existing approval gate. The LLM-disabled path fails closed.

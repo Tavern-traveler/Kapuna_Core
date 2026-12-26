@@ -1,5 +1,16 @@
 ## Addendum dated 2026-12-26 — manual local verification of the initial subset
 
+
+## Addendum dated 2026-12-26 — expanded live verification of the initial subset
+
+On source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1, the user tested the initial /session/... subset from Windows PowerShell with a temporary external Ollama ministral-3:3b profile. A real POST message returned a model response; in a separate scenario, the model created a memory.recall proposal, HTTP approve returned success, and the model continuation reported no matching memory records. HTTP reject also returned success, and the proposals list was empty after the decision. The raw tool payload was not separately captured.
+
+Verified: Host/Origin 403, 70,000-byte body → 413, incorrect Content-Type → 415, malformed JSON → 400, token in query string → 401, direct POST /memory/write → 404, read rate limit (61st request → 429), 8-session cap (9th session → 429), 16,385-byte user text → 413, cross-session token isolation, and proposal ownership. Repeated GET status did not renew idle TTL; a message renewed session idle TTL while absolute TTL remained unchanged. Conversation idle TTL was not compared in that test.
+
+Still untested: 10 message submissions/minute, header/URL/JSON-depth/response-byte limits, real-time TTL expiry, full LIF/CAP/LCK acceptance, full /api/v1/conversations/... protocol, history/pagination, request cancellation, SSE/reconnect, and idempotency. One HTTP 502 REQUEST_FAILED remains unexplained. Continuation returning new proposals remains an unconfirmed source-review candidate requiring a dedicated test/reproduction.
+
+This entry corrects the earlier 2026-12-26 addendum, which recorded that the real LLM message path had not yet been tested. That entry remains as a historical initial-subset checkpoint. The full Runtime Host / Client API Implementation Gate remains NOT PASSED.
+
 Manual verification from Windows PowerShell confirmed bootstrap, reading an empty proposal list, reading session status, closing a session, and rejection of authorization after close (HTTP 401). With the committed LLM configuration disabled, `POST /message` returned HTTP 503; source inspection identifies this branch as `LLM_DISABLED`. The project model is `ministral-3:3b`, but no real request to it was made through Client API in this run. Full report: [Client API local verification results](./En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md).
 
 This establishes only the listed manual scenarios for the initial loopback subset. HTTP approve/reject with real proposals, the LLM message path, LIF/CAP/LCK matrices, and the full target `/api/v1/conversations/...` protocol remain untested/unimplemented to the relevant extent. The Implementation Gate remains NOT PASSED.

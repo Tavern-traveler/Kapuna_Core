@@ -1,5 +1,14 @@
 ## 2026-12-26 — Client API source review and CI #1023
 
+
+## 2026-12-26 — local Client API verification with a real LLM and HTTP boundary checks
+
+- A real message path was confirmed through the initial loopback Client API and Ollama ministral-3:3b; the model returned a memory.recall proposal, approval passed through the existing approval gate, and a subsequent model response was received. Rejection without execution was also checked.
+- Verified session isolation and proposal ownership; Host/Origin rejection (403), body limit (413), Content-Type (415), malformed JSON (400), query-token rejection (401), absence of a direct memory-write route (404), read rate limit (the 61st of 61 requests returned 429), session cap (the 9th session returned 429), and user-text limit (16,385 bytes returned 413).
+- Local results: npm test — 791/791; Client API suite — 15/15. GitHub Actions #1023 passed on source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1 on Windows and Ubuntu; this is not full Client API acceptance.
+- Stage 7 is closed only within the agreed local Ollama/application-adapter scope. The Runtime Host / Client API Implementation Gate remains NOT PASSED. The full protocol, SSE/reconnect, idempotency, standalone Host, Web, and Electron remain unimplemented; the 10/min message rate and several HTTP limits remain untested; one HTTP 502 remains unexplained.
+- The committed config/llm.json was not changed and remains disabled. Historical entries were not deleted or rewritten.
+
 - Reviewed exact source HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1`; documented the distinction between Client API and CLI `диалог` paths.
 - No programmatic substitution of the problematic phrase was found in the reviewed path; the raw Ollama response was not captured, so its origin remains undetermined.
 - Recorded an unconfirmed candidate: continuation after approve/reject may return new proposals that are not added to the session proposal collection. No test covers this; a regression test and controlled probe are needed.
