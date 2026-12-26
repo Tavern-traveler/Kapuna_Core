@@ -3,6 +3,18 @@
 
 Checkpoint / Контрольная точка: 2026-12-26
 
+## 2026-12-26 — full local test and extended Client API verification
+
+Local Windows PowerShell npm test: **791/791 PASS, 0 failed, 0 cancelled, 0 skipped, 0 todo** (60.966 s); separate Client API suite: **15/15 PASS**. GitHub Actions #1005 verified the preceding exact HEAD 39f3c776a205787db1790c8137b04005ba0768c6: 791/791 on Windows and Ubuntu; Lab token-ID diagnostic 343/343 on both platforms. That CI does not include this documentation update.
+
+Manual checks with temporary ministral-3:3b profile covered message/proposal/approve/reject, two-session isolation, Host/Origin and HTTP 400/401/403/413/415 handling, read-rate/session-capacity/user-text limits, and TTL deadlines. Full protocol and Implementation Gate remain **NOT PASSED**. Live message-rate, header/URL/JSON-depth/response-byte limits, real-time TTL expiry, Host recovery, SSE/idempotency, and Web/Electron remain open. See paired [RU](docs/Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md) / [EN](docs/En/Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md) reports.
+
+## 2026-12-26 — полный локальный тестовый прогон и расширенная Client API проверка
+
+Локальный Windows PowerShell npm test: **791/791 PASS, 0 failed, 0 cancelled, 0 skipped, 0 todo** (60.966 s); отдельный Client API suite: **15/15 PASS**. GitHub Actions #1005 проверил предшествующий HEAD 39f3c776a205787db1790c8137b04005ba0768c6: 791/791 на Windows и Ubuntu; Lab token-ID 343/343 на обеих платформах. Этот CI не включает данное обновление документации.
+
+Ручные проверки с временным профилем ministral-3:3b охватили message/proposal/approve/reject, изоляцию двух сессий, Host/Origin и HTTP 400/401/403/413/415, read-rate/session-capacity/user-text limits и TTL deadlines. Полный протокол и Implementation Gate остаются **NOT PASSED**. Live message-rate, header/URL/JSON-depth/response-byte limits, реальное истечение TTL, Host recovery, SSE/idempotency и Web/Electron остаются открытыми. Подробности — в парных RU/EN отчётах.
+
 ## 2026-12-26 — local Client API loopback smoke test
 
 The initial Host-owned `/session/...` subset was manually exercised from Windows PowerShell against the local Host on `127.0.0.1:3210`. Bootstrap, proposal/status reads, close, and rejection of a closed session (HTTP 401) passed. With the committed safe LLM configuration disabled, `POST /message` returned HTTP 503 (`LLM_DISABLED` according to the source branch). The selected project model is `ministral-3:3b`, but no real model request was made through Client API in this run. A separate temporary Ollama profile via `--llm-config` remains the next validation step. The full target protocol and Implementation Gate remain incomplete; see the paired [RU](docs/Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md) / [EN](docs/En/Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md) report.
