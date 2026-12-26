@@ -1,5 +1,13 @@
 # ADR: локальная web-поверхность через loopback как первая общая UI
 
+## Дополнение от 2026-12-26 — завершение базового Web UI на initial /session subset
+
+Реализованы ручное повторное подключение и обновление статуса, счётчик UTF-8 и блокировка отправки сверх лимита 16 KiB, блокировка повторных кликов approve/reject во время операции, более точная обработка 401/403/409/429/503 и доступные состояния интерфейса. Запросы выполняются относительно текущего same-origin; bearer capability и CSRF token остаются только в памяти вкладки. Добавлены адаптивные touch-target размеры.
+
+Этап ограничен браузерной поверхностью над существующим loopback `/session/...` subset. Новые API endpoints, SSE, idempotency, history pagination, request resources/cancellation и event-cursor reconnect не добавляются: это следующий этап Client API. Нет автоматического replay mutation, persistent browser storage, remote/LAN, Electron или Android local host. Полный Runtime Host / Client API Implementation Gate остаётся NOT PASSED.
+
+CI точного коммита и smoke-проверка в реальном браузере должны быть зафиксированы отдельно; это дополнение не объявляет их пройденными.
+
 [English version](../../../En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md)
 
 

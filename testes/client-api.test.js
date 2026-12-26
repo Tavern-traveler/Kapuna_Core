@@ -214,6 +214,9 @@ test('loopback Web UI serves static assets and protects browser mutations with a
         assert.match(page.headers.get('content-security-policy'), /default-src 'none'/);
         assert.equal(page.headers.get('access-control-allow-origin'), null);
         const html = await page.text();
+        assert.match(html, /id="retry-connection"/);
+        assert.match(html, /id="refresh-status"/);
+        assert.match(html, /id="message-counter"/);
         assert.match(html, /src="\/app\.js"/);
         assert.match(html, /href="\/styles\.css"/);
         const script = await fetch(origin + '/app.js', { headers: { Origin: origin } });
@@ -222,6 +225,11 @@ test('loopback Web UI serves static assets and protects browser mutations with a
         assert.match(js, /Authorization/);
         assert.match(js, /X-CSRF-Token/);
         assert.doesNotMatch(js, /localStorage|sessionStorage/);
+        assert.match(js, /MAX_TEXT_BYTES = 16384/);
+        assert.match(js, /retry-connection/);
+        assert.match(js, /refresh-status/);
+        assert.match(js, /proposalButtons/);
+        assert.doesNotMatch(js, /API_ORIGIN/);
         const styles = await fetch(origin + '/styles.css', { headers: { Origin: origin } });
         assert.equal(styles.status, 200);
         assert.match(styles.headers.get('content-type'), /text\/css/);

@@ -1,5 +1,9 @@
 ## 2026-12-26 — corrective fix: template literal over-escaping
 
+## 2026-12-26 — Web UI base-scope completion
+
+Расширен loopback Web UI над существующим `/session/...` subset: retry подключения, ручное обновление статуса, UTF-8 лимит 16 KiB, защита от повторных proposal decisions, уточнённая обработка безопасных HTTP-ошибок и same-origin запросы. Добавлены проверки UI assets в Node tests. Полный Client API не расширялся. CI точного коммита и ручная браузерная smoke-проверка ожидаются.
+
 - Исправлено лишнее экранирование template literals в `src/client-api/server.js` (Host и Origin) и `testes/client-api.test.js` (loopback test origin). Обратные слеши перед backtick и `${...}` удалены; значения и поведение сохранены.
 - `src/client-api/web/app.js` не содержит template literals; `src/client-api/web/index.html` не содержит inline JavaScript. В других изменённых JS/HTML файлах аналогичного over-escaping не обнаружено.
 - Поведение Web UI, endpoints, token model, CSRF, лимиты и DEC-01..DEC-05 не менялись. CI #1039 упал на SyntaxError при загрузке `server.js`; шесть упавших тестовых файлов были следствием одной синтаксической ошибки, а не шестью независимыми дефектами.

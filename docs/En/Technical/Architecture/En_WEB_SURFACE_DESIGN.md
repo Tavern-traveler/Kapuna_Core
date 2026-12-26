@@ -1,5 +1,13 @@
 # ADR: local loopback web surface as the first shared UI
 
+## Addendum dated 2026-12-26 — base Web UI completion on the initial /session subset
+
+Added manual reconnect and status refresh, a UTF-8 counter and 16 KiB send guard, protection against duplicate approve/reject clicks while an operation is active, more precise 401/403/409/429/503 handling, and accessible status controls. Requests are same-origin relative; bearer capability and CSRF token remain in tab memory only. Responsive touch-target sizing is included.
+
+This stage is limited to the browser surface over the existing loopback `/session/...` subset. It adds no API endpoints, SSE, idempotency, history pagination, request resources/cancellation, or event-cursor reconnect; those belong to the subsequent Client API stage. There is no automatic mutation replay, persistent browser storage, remote/LAN access, Electron, or Android local host. The full Runtime Host / Client API Implementation Gate remains NOT PASSED.
+
+Exact-head CI and a real-browser smoke check must be recorded separately; this addendum does not claim either has passed.
+
 [Русская версия](../../../Ru/Technical/Architecture/Ru_WEB_SURFACE_DESIGN.md)
 
 
