@@ -1,3 +1,25 @@
+## Addendum dated 2026-12-26 — local Client API verification results (Windows)
+
+**Verification scope:** local Host at `127.0.0.1:3210`, Windows/PowerShell, Node.js `v22.23.4`, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`, Ollama with `ministral-3:3b`. Verification was performed against code HEAD `1bae638278daf99bebb9eaf652ee11223bbe6e4f`; committed `config/llm.json` was not changed. Tokens remained in PowerShell variables and are not included in this documentation.
+
+### Confirmed results
+
+| ID | Actual check | Result |
+|---|---|---|
+| LIF-21a | Bootstrap; GET status and GET proposals; repeat status reads after read-only and unauthenticated requests. Idle deadlines were compared exactly. | **PASS for the tested read-only subset.** GET status, GET proposals, and unauthenticated attempts did not move session/conversation idle deadlines; values matched to the millisecond. This does not prove every possible heartbeat/polling variant or a full TTL wait. |
+| LIF-21b | Successful POST message with a neutral request, followed by GET status. | **PARTIAL PASS.** Session idle moved from `11:15:47.981Z` to `11:17:46.714Z`; conversation idle moved from `11:45:47.981Z` to `11:47:46.714Z`; absolute deadlines remained unchanged. Approve/reject were not tested. |
+| LIF-21c | Empty message returned HTTP `400 INVALID_INPUT`; missing Bearer and a fake query token returned HTTP `401 SESSION_REQUIRED`. Deadlines for session B were compared with their initial values after each rejection. | **PASS for the tested cases.** Session idle `11:24:40.865Z` and conversation idle `11:54:40.865Z` remained unchanged; absolute deadlines also remained unchanged. |
+| CAP-01 | Valid Bearer provided access; a request with a fake `?token=` and no Authorization returned `401 SESSION_REQUIRED`. | **PASS for the header-vs-query check.** The real token was never placed in the URL. |
+| CAP-02 | POST close for A returned `200`, `closed:true`; the old token A received `401` after close. Bootstrap B returned `201`; token A received `401` when used against B; B's own token received `200` on GET status. | **PASS for the tested close/reissue/isolation scenarios.** |
+
+### Evidence limitations
+
+The check was local and performed on Windows. It does not close cross-platform criteria, the full Client API protocol, or the Implementation Gate. In particular, approve/reject and their TTL effects, time-based expiry, LIF-22/23/24/25, CAP-03/04/05, remaining LCK scenarios, GUI/browser acceptance, and Ubuntu remain untested or subject to previously recorded limitations. For LIF-21a, the specific read-only requests and deadline comparisons are confirmed, but a full 30-minute observation interval was not performed.
+
+**Outcome:** the results above are point PASS/PARTIAL PASS findings only within the stated scope. All other checklist rows retain their prior status; the **Runtime Host / Client API Implementation Gate remains NOT PASSED**. No routes, code, tests, DEC-01..DEC-05, limits, or configuration were changed by this addendum.
+
+---
+
 ## Addendum dated 2026-12-26 — known v1 API limitations (/session/... initial subset)
 
 **Verification status: NOT TESTED. The Implementation Gate remains NOT PASSED.** The items below are limitations of what can be verified through the current initial API subset, not asserted implementation defects. They must not be marked PASS based only on source review or CI.

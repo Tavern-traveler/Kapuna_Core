@@ -1,3 +1,9 @@
+## 2026-12-26 — результаты локальной проверки Client API (Windows)
+
+В Implementation Gate RU/EN добавлено фактическое свидетельство локального прогона на HEAD `1bae638278daf99bebb9eaf652ee11223bbe6e4f`: Node.js `v22.23.4`, временный профиль Ollama вне репозитория, модель `ministral-3:3b`, Host на loopback. Зафиксированы PASS для проверенных частей LIF-21a, LIF-21c, CAP-01 и CAP-02, а также PARTIAL PASS для LIF-21b (успешный message продлил session/conversation idle TTL; approve/reject не проверялись). Read-only status/proposals и отклонённые запросы не продлевали idle deadlines; query token не заменил Bearer; close отозвал token A; новый token B работал только со своей сессией. Точные значения и ограничения приведены в RU/EN Implementation Gate.
+
+Проверка только Windows и локальная; полный Client API, полный TTL expiry, approve/reject, оставшиеся LIF/CAP/LCK критерии и cross-platform сценарии не закрыты. **Implementation Gate остаётся NOT PASSED.** Токены в документацию не включались; production code, tests, routes, DEC-01..DEC-05 и committed configuration не менялись.
+
 ## 2026-12-26 — зафиксированы известные ограничения API v1 и уточнён LIF-25a
 
 В RU/EN Implementation Gate добавлен раздел Known v1 API limitations для LIF-25b, LCK-04, LCK-05 и LIF-23: независимый lifecycle conversation и cap 64 conversations недоступны для полной проверки через текущий `/session/...` subset; 33-proposal cap требует контролируемого provider result с 33 tool calls; audit event отброшенного in-flight результата нельзя подтвердить только через API без доступа к локальному audit sink. Все пункты остаются **NOT TESTED**, Implementation Gate — **NOT PASSED**.

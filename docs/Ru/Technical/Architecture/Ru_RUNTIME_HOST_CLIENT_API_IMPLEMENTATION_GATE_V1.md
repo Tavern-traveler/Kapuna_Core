@@ -1,3 +1,25 @@
+## Дополнение от 2026-12-26 — результаты локальной проверки Client API (Windows)
+
+**Область проверки:** локальный Host на `127.0.0.1:3210`, Windows/PowerShell, Node.js `v22.23.4`, временный профиль `D:\Kapuna_Smoke\llm.client-api.json`, Ollama с `ministral-3:3b`. Проверка выполнялась на кодовом HEAD `1bae638278daf99bebb9eaf652ee11223bbe6e4f`; закоммиченный `config/llm.json` не менялся. Токены оставались в переменных PowerShell; в документацию не включены.
+
+### Подтверждённые результаты
+
+| ID | Фактическая проверка | Результат |
+|---|---|---|
+| LIF-21a | Bootstrap; GET status и GET proposals; повторные чтения status после read-only и неавторизованных запросов. Значения idle deadlines сравнивались точно. | **PASS для проверенного read-only subset.** GET status, GET proposals и неавторизованные попытки не сдвинули session/conversation idle deadlines; значения совпали до миллисекунды. Это не доказывает все возможные heartbeat/polling варианты или длительное ожидание TTL. |
+| LIF-21b | Успешный POST message с нейтральным запросом; затем GET status. | **PARTIAL PASS.** Session idle deadline сдвинулся с `11:15:47.981Z` на `11:17:46.714Z`, conversation idle — с `11:45:47.981Z` на `11:47:46.714Z`; absolute deadlines остались прежними. Approve/reject не проверялись. |
+| LIF-21c | Пустое сообщение вернуло HTTP `400 INVALID_INPUT`; отсутствие Bearer и фиктивный query token вернули HTTP `401 SESSION_REQUIRED`. После каждого отказа сроки B были сверены с исходными. | **PASS для проверенных случаев.** Session idle `11:24:40.865Z` и conversation idle `11:54:40.865Z` не изменились; absolute deadlines также не изменились. |
+| CAP-01 | Валидный Bearer давал доступ; запрос с фиктивным `?token=` без Authorization вернул `401 SESSION_REQUIRED`. | **PASS для header-vs-query проверки.** Реальный token в URL не помещался. |
+| CAP-02 | POST close для A вернул `200`, `closed:true`; старый token A после закрытия получил `401`. Bootstrap B вернул `201`; token A при обращении к B получил `401`; собственный token B получил `200` на GET status. | **PASS для проверенных close/reissue/isolation сценариев.** |
+
+### Ограничения доказательной базы
+
+Проверка была локальной и выполнена на Windows. Это не закрывает кроссплатформенные критерии, полный Client API protocol или Implementation Gate. В частности, approve/reject и их влияние на TTL, expiry по времени, LIF-22/23/24/25, CAP-03/04/05, остальные LCK-сценарии, GUI/browser acceptance и Ubuntu остаются непроверенными либо имеют ранее зафиксированные ограничения. Для LIF-21a подтверждены конкретные read-only запросы и сравнение deadlines, но не полный 30-минутный интервал наблюдения.
+
+**Итог:** результаты выше являются точечными PASS/PARTIAL PASS только в указанном объёме. Все прочие строки чек-листа сохраняют прежний статус; **Runtime Host / Client API Implementation Gate остаётся NOT PASSED**. Никакие маршруты, код, тесты, DEC-01..DEC-05, лимиты или конфигурация этим дополнением не менялись.
+
+---
+
 ## Дополнение от 2026-12-26 — известные ограничения API v1 (/session/... initial subset)
 
 **Статус проверки: NOT TESTED. Implementation Gate остаётся NOT PASSED.** Перечисленные ниже пункты — ограничения проверяемости текущего начального API subset, а не заявленные дефекты реализации. Их нельзя отмечать PASS по одному лишь source review или CI.
