@@ -1,3 +1,17 @@
+## Addendum dated 2026-12-26 — Client API source review and CI #1023
+
+The exact source HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1` on `main` was reviewed. The temporary external profile was locally verified: Ollama enabled, model `ministral-3:3b`, base URL `http://127.0.0.1:11434`, timeout 120000 ms, 6000-character input/output limits, and 512 max output tokens. The committed `config/llm.json` was unchanged.
+
+Client API uses `ClientApiConversationService → LLMToolRequestOrchestrator → LLMClient → Ollama provider`; CLI `диалог` uses a separate conversation-session path. `runtime-context.js` supplies provider/model metadata and tool-calling capability. `context-manager.js` validates limits without rewriting messages. No programmatic substitution of “Недоступно данные для ответа” was found in the reviewed path: the orchestrator passes through `response.result.content`, and the Ollama provider passes through `body.message.content`. The raw Ollama response for the problematic request was not saved, so the phrase's origin remains undetermined.
+
+An unconfirmed source-review candidate was found in continuation flow: after approve/reject, continuation may return new `result.proposals` that the reviewed path does not add to the session proposal collection. Current `testes/client-api.test.js` does not test continuation returning new proposals. This is not a reproduced runtime failure; a dedicated regression test and controlled live probe are required. No fix was made.
+
+GitHub Actions [Tests #1023](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914654538), Run ID `51914654538`, verified exact HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1`: Windows and Ubuntu Node.js 22 jobs succeeded; Run tests and the 343-case Tekken token-ID diagnostic passed on both platforms; Windows memory-storage replacement passed and its Windows-only step was skipped on Ubuntu. This is CI for the exact source HEAD, not full Client API acceptance or CI for the new documentation commit.
+
+Open items include raw response capture, continuation regression, live 10/min message rate, header/URL/JSON-depth/response-byte limits, the full `/api/v1/conversations/...` protocol, SSE/reconnect, idempotency, complete Host lock/recovery, LIF/CAP/LCK acceptance, and Web/Electron. One HTTP 502 `REQUEST_FAILED` remains unexplained. **The Implementation Gate remains NOT PASSED.**
+
+This addendum records the source re-review and does not replace earlier manual results. Previously passed message/proposal/approve/reject scenarios, cross-session isolation, and HTTP boundary/TTL/limit checks retain only the evidence scope stated in their earlier entries. Source, tests, config, workflows, permissions, secrets, and Ollama settings were unchanged; historical entries are preserved.
+
 ## Addendum dated 2026-12-26 — exact documentation-head CI checkpoint
 
 GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914258111), Run ID 51914258111, verified the exact HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698` (the preceding documentation checkpoint): the overall workflow concluded **success**. Node.js 22 jobs on Windows and Ubuntu succeeded; the Run tests step and the original 343-case Tekken token-ID diagnostic succeeded on both platforms. The Windows memory-storage replacement check also passed; the corresponding Windows-only check was skipped on Ubuntu. This is hosted CI for the exact preceding HEAD, not a new local run or separate Client API acceptance.
