@@ -1,3 +1,7 @@
+## 2026-12-26 — additional LIF-21b / approve-reject TTL evidence
+
+Approve and reject were locally exercised on real `memory.recall` proposals with `memory.read` permission; both decisions returned `success:true`. For reject, session idle moved from `11:49:15.187Z` to `11:49:15.194Z` (+7 ms), conversation idle did not change, and absolute deadlines did not change. Approve succeeded, but its TTL effect was not isolated with a status snapshot immediately before approve. LIF-21b remains **PARTIAL PASS** and the full Implementation Gate remains **NOT PASSED**. An attempt to approve a proposal that had already disappeared/expired returned `NOT_FOUND`; no API defect is inferred from that observation. Details and limitations are in the RU/EN Implementation Gate.
+
 ## 2026-12-26 — local Client API verification results (Windows)
 
 The RU/EN Implementation Gate now records local verification evidence against HEAD `1bae638278daf99bebb9eaf652ee11223bbe6e4f`: Node.js `v22.23.4`, a temporary Ollama profile outside the repository, model `ministral-3:3b`, and the loopback Host. PASS is recorded for the tested portions of LIF-21a, LIF-21c, CAP-01, and CAP-02; LIF-21b is recorded as PARTIAL PASS (a successful message extended session/conversation idle TTL; approve/reject were not tested). Read-only status/proposals and rejected requests did not extend idle deadlines; a query token did not replace Bearer; close revoked token A; new token B worked only with its own session. Exact values and limitations are documented in the RU/EN Implementation Gate.
