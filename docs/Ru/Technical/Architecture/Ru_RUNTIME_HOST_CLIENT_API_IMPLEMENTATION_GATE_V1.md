@@ -1,3 +1,7 @@
+## Дополнение от 2026-12-26 — CI точного документационного HEAD
+
+GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914258111) проверил точный предыдущий HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698`: workflow success; Node.js 22 jobs Windows и Ubuntu, шаги Run tests и Tekken token-ID diagnostic 343-case — success на обеих платформах. Windows memory-storage replacement verification прошла; Windows-only шаг пропущен на Ubuntu. Это подтверждает CI для предыдущего документационного checkpoint, но не закрывает Client API acceptance criteria. **Implementation Gate остаётся NOT PASSED.**
+
 ## Дополнение от 2026-12-26 — новый тестовый результат
 
 Полный локальный npm test: **791/791 PASS, 0 failed, 0 cancelled, 0 skipped, 0 todo** (60.966 s); отдельный Client API suite — **15/15 PASS**. CI #1005 проверил предшествующий HEAD 39f3c776a205787db1790c8137b04005ba0768c6: Windows и Ubuntu по 791/791, Lab token-ID diagnostic 343/343 на обеих платформах.
