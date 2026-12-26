@@ -1,3 +1,12 @@
+## 2026-12-26 — full local npm test and extended Client API verification
+
+- User-provided local Windows PowerShell npm test: **791 tests / 791 pass / 0 fail / 0 cancelled / 0 skipped / 0 todo**, 60.966 s; complete final summary captured.
+- Separate Client API suite: node --test testes/client-api.test.js — **15/15 PASS**.
+- GitHub Actions [Tests #1005](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51911803708), Run ID 51911803708, exact HEAD 39f3c776a205787db1790c8137b04005ba0768c6: **791/791** on Windows and Ubuntu, 0 failed; Lab token-ID diagnostic **343/343** on both platforms. This CI applies to the HEAD before this documentation update.
+- Added manual evidence: real Ministral message/proposal/approve/reject; cross-session isolation; Host/Origin, body, Content-Type, malformed JSON, query-token checks; read-rate, session-capacity, user-text limits; TTL deadlines.
+- Live message rate 10/min, header/URL/JSON-depth/response-byte limits, and real-time TTL expiry were not tested. Full Client API v1 and the Implementation Gate remain **NOT PASSED**.
+- Only paired RU/EN reports, Gate, changelogs, manifests, and roadmap were updated; source, tests, config, permissions, workflows, secrets, and Ollama settings were untouched.
+
 ## 2026-12-26 — live Ministral through Client API and approval probe
 
 - A temporary profile outside the repository, `D:\Kapuna_Smoke\llm.client-api.json`, enabled Ollama and `ministral-3:3b`; read-only auto-approval was disabled. The committed `config/llm.json` was not changed.
