@@ -1,3 +1,23 @@
+## Дополнение от 2026-12-26 — CAP-01/CAP-02: повторная локальная проверка capability и изоляции сессий (Windows)
+
+**Область проверки:** локальный Kapuna Host на `127.0.0.1:3210`, Windows PowerShell, временный профиль `D:\Kapuna_Smoke\llm.client-api.json`. Проверки выполнены на свежих сессиях A и B. Секреты, токены и session IDs не публикуются; Ollama не останавливался и не перезапускался. Код, tests, routes и постоянная конфигурация не менялись.
+
+### Фактические результаты
+
+- CAP-01: валидный Bearer token для своей session ранее в этом прогоне обеспечил HTTP `200`; запрос без Authorization с фиктивным query token вернул HTTP `401`. Query token не предоставил capability.
+- CAP-02: POST close для session A вернул HTTP `200`, `closed:true`; последующий GET status со старым token A вернул HTTP `401`.
+- Новый bootstrap создал session B. Её token имел длину 43 символа, CSRF token присутствовал, а новый capability token отличался от token A.
+- GET status для session B с token A вернул HTTP `401`; с собственным token B — HTTP `200`.
+- POST close для session B вернул HTTP `200`, `closed:true`.
+
+### Вывод и ограничения
+
+**CAP-01 и CAP-02: PASS для перечисленных локальных Windows-сценариев.** Проверены Bearer header vs query token, отзыв после close, выдача отличающейся capability при новом bootstrap, межсессионная изоляция и штатное закрытие обеих тестовых сессий.
+
+Это не подтверждает CAP-03 (idle/absolute expiry), CAP-04 (хранение hash и timing-safe comparison), CAP-05 (границы capability относительно OS identity), Ubuntu или полный Client API protocol. **Runtime Host / Client API Implementation Gate остаётся NOT PASSED.**
+
+---
+
 ## Дополнение от 2026-12-26 — LIF-21c: валидация, авторизация и read-only polling не продлевают TTL (Windows)
 
 **Область проверки:** локальный Client API Host на `127.0.0.1:3210`, Windows PowerShell, временный профиль `D:\Kapuna_Smoke\llm.client-api.json`. Создана новая session через `POST /session/bootstrap`; секреты, session ID и токены не публикуются. Постоянный `config/llm.json`, production code, routes и tests не менялись.
@@ -211,8 +231,8 @@ Invoke-WebRequest -Method Post -Uri "$base/session/$sid/message" -Headers $heade
 
 | ID | Команда / запрос | Ожидаемый результат | Статус |
 |---|---|---|---|
-| CAP-01 | Bootstrap; GET status с Authorization: Bearer $token; затем запрос без Authorization, но с фиктивным ?token=not-a-valid-token. | Header token даёт 200; query token не авторизует запрос и возвращает 401. Реальный token не помещается в URL. | **NOT TESTED** |
-| CAP-02 | Bootstrap session A; close A; повторить status с прежними id/token. Затем bootstrap session B и попробовать token A с id B. | После close старый token недействителен (401); новый bootstrap выдаёт другой token; token A не открывает B. | **NOT TESTED** |
+| CAP-01 | Bootstrap; GET status с Authorization: Bearer $token; затем запрос без Authorization, но с фиктивным ?token=not-a-valid-token. | Header token даёт 200; query token не авторизует запрос и возвращает 401. Реальный token не помещается в URL. | **PASS — проверенные локальные Windows-сценарии; подробности в дополнении выше** |
+| CAP-02 | Bootstrap session A; close A; повторить status с прежними id/token. Затем bootstrap session B и попробовать token A с id B. | После close старый token недействителен (401); новый bootstrap выдаёт другой token; token A не открывает B. | **PASS — проверенные локальные Windows-сценарии; подробности в дополнении выше** |
 | CAP-03 | Дождаться idle/absolute expiry и повторить запрос со старым token; затем выполнить новый bootstrap. | Старый token получает 401; новая capability выдаётся только новым bootstrap. | **NOT TESTED** |
 | CAP-04 | Source check в PowerShell: Select-String -Path .\src\client-api\conversation-service.js -Pattern 'tokenHash|createHash|timingSafeEqual'. | Host хранит SHA-256 hash, не исходный token; сравнение — crypto.timingSafeEqual. Это source-level evidence, private state через HTTP не раскрывается. | **NOT TESTED** |
 | CAP-05 | Проверить контракт: bearer token даёт capability только для конкретной session; проверить, что запросы/ответы не заявляют OS identity. | Capability token — не authentication, не доказательство личности/учётной записи Windows и не замена OS authorization. | **NOT TESTED** |

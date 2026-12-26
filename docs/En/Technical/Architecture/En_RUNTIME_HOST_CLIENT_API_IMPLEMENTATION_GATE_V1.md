@@ -1,3 +1,23 @@
+## Addendum dated 2026-12-26 — CAP-01/CAP-02: repeated local capability and session-isolation checks (Windows)
+
+**Verification scope:** local Kapuna Host at `127.0.0.1:3210`, Windows PowerShell, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`. Checks used fresh sessions A and B. Secrets, tokens, and session IDs are omitted; Ollama was neither stopped nor restarted. No code, tests, routes, or committed configuration were changed.
+
+### Actual results
+
+- CAP-01: a valid Bearer token for its own session returned HTTP `200` earlier in this run; a request without Authorization and with a fake query token returned HTTP `401`. The query token did not provide capability.
+- CAP-02: POST close for session A returned HTTP `200`, `closed:true`; a subsequent GET status with the old token A returned HTTP `401`.
+- A new bootstrap created session B. Its token was 43 characters long, a CSRF token was present, and the new capability token differed from token A.
+- GET status for session B with token A returned HTTP `401`; with B's own token it returned HTTP `200`.
+- POST close for session B returned HTTP `200`, `closed:true`.
+
+### Outcome and limitations
+
+**CAP-01 and CAP-02: PASS for the listed local Windows scenarios.** The checks covered Bearer-header versus query-token authorization, revocation after close, issuance of a distinct capability on a new bootstrap, cross-session isolation, and clean closure of both test sessions.
+
+This does not verify CAP-03 (idle/absolute expiry), CAP-04 (hash storage and timing-safe comparison), CAP-05 (capability boundaries versus OS identity), Ubuntu, or the full Client API protocol. The **Runtime Host / Client API Implementation Gate remains NOT PASSED**.
+
+---
+
 ## Addendum dated 2026-12-26 — LIF-21c: validation, authorization, and read-only polling do not renew TTL (Windows)
 
 **Verification scope:** local Client API Host at `127.0.0.1:3210`, Windows PowerShell, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`. A fresh session was created through `POST /session/bootstrap`; secrets, session IDs, and tokens are omitted. The committed `config/llm.json`, production code, routes, and tests were not changed.
@@ -211,8 +231,8 @@ For expected HTTP 4xx/5xx responses PowerShell may throw; record the actual stat
 
 | ID | Command / request | Expected result | Status |
 |---|---|---|---|
-| CAP-01 | Bootstrap; GET status with Authorization: Bearer $token; then request without Authorization but with dummy ?token=not-a-valid-token. | Header token returns 200; query token does not authorize the request and returns 401. The real token is never put in a URL. | **NOT TESTED** |
-| CAP-02 | Bootstrap session A; close A; retry status with old id/token. Then bootstrap session B and try token A with id B. | After close, the old token is invalid (401); new bootstrap issues a different token; token A cannot access B. | **NOT TESTED** |
+| CAP-01 | Bootstrap; GET status with Authorization: Bearer $token; then request without Authorization but with dummy ?token=not-a-valid-token. | Header token returns 200; query token does not authorize the request and returns 401. The real token is never put in a URL. | **PASS — tested local Windows scenarios; see addendum above** |
+| CAP-02 | Bootstrap session A; close A; retry status with old id/token. Then bootstrap session B and try token A with id B. | After close, the old token is invalid (401); new bootstrap issues a different token; token A cannot access B. | **PASS — tested local Windows scenarios; see addendum above** |
 | CAP-03 | Wait for idle/absolute expiry and retry with the old token; then bootstrap again. | The old token returns 401; a new capability is issued only by a new bootstrap. | **NOT TESTED** |
 | CAP-04 | PowerShell source check: Select-String -Path .\src\client-api\conversation-service.js -Pattern 'tokenHash|createHash|timingSafeEqual'. | The Host stores a SHA-256 hash, not the original token; comparison uses crypto.timingSafeEqual. This is source-level evidence; private state is not exposed over HTTP. | **NOT TESTED** |
 | CAP-05 | Check the contract: bearer token grants capability only for one session; verify no request/response claims OS identity. | A capability token is not authentication, is not proof of Windows account/user identity, and does not replace OS authorization. | **NOT TESTED** |
