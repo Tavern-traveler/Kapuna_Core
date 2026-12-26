@@ -1,3 +1,11 @@
+## 2026-12-26 — Client API source review and CI #1023
+
+- Source review covered exact HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1`; the temporary Ollama/`ministral-3:3b` profile was locally verified, and committed `config/llm.json` was unchanged.
+- No programmatic substitution of the problematic phrase was found in the reviewed path; the raw response was not saved, so its origin remains undetermined.
+- Recorded an unconfirmed continuation candidate: new proposals may not enter the Client API session collection; a regression test and controlled reproduction are required.
+- CI #1023, Run ID `51914654538`, exact HEAD `0571dec...`: Windows/Ubuntu succeeded; Run tests and the 343-case Tekken diagnostic passed; Windows storage replacement passed.
+- The Implementation Gate remains **NOT PASSED**. Only documentation changed; previous checkpoint entries are preserved.
+
 ## 2026-12-26 — CI #1014 exact-head confirmation
 
 - GitHub Actions #1014 / Run ID `51914258111` verified exact preceding HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698`; overall workflow success.
