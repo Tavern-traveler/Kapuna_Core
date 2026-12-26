@@ -1,3 +1,7 @@
+## Дополнение от 2026-12-26 — точный CI checkpoint документации
+
+GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914258111), Run ID 51914258111, проверил точный HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698` (предыдущий документационный checkpoint): общий workflow завершился **success**. Jobs Node.js 22 на Windows и Ubuntu завершились успешно; шаги Run tests и оригинальная диагностика Tekken token-ID 343-case завершились успешно на обеих платформах. Windows memory-storage replacement verification также прошла; соответствующая Windows-only проверка была пропущена на Ubuntu. Это hosted CI для точного предыдущего HEAD, а не новый локальный запуск и не отдельная приёмка Client API.
+
 ## Дополнение от 2026-12-26 — полный локальный тестовый прогон и расширенная проверка Client API
 
 **Полный локальный npm test: PASS — 791/791, 0 failed, 0 cancelled, 0 skipped, 0 todo; 60.966 s.** Результат предоставлен пользователем из Windows PowerShell; полный итоговый summary получен. Отдельный Client API suite node --test testes/client-api.test.js — 15/15 PASS.
