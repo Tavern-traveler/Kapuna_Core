@@ -2,6 +2,15 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md)
 
+## Addendum dated 2026-12-26 — proposal-TTL evidence (LIF-24, Windows)
+
+A local Windows run through the current `/session/...` API created one `memory.search` / `memory.read` proposal with `expiresAt=2026-12-26T13:01:39.568Z`. At the status snapshot, all parent deadlines were later: session idle `13:30:39.570Z`, session absolute `2026-12-27T00:59:00.130Z`, conversation idle `14:00:39.570Z`, and conversation absolute `2026-12-27T12:59:00.130Z`. After waiting 21 seconds beyond the proposal deadline, GET proposals returned an empty array, `proposalsPending=false`, and all parent deadlines remained unchanged; POST approve returned HTTP `404`. The proposal was not approved and no memory search was executed.
+
+**LIF-24: PARTIAL PASS.** Only the branch where the proposal's own TTL is the earliest deadline was verified. Session/conversation expiry before proposal TTL, a parent absolute expiry as the earliest deadline, and a concurrent race at the deadline boundary remain untested. HTTP 404 does not independently prove an internal `expired` state transition rather than removal/cleanup. Windows evidence does not establish Ubuntu behaviour. The overall Implementation Gate remains **NOT PASSED**.
+
+This addendum narrows earlier blanket statements that LIF-24 had not been run: one limited expiry branch has now been exercised, but the full scenario remains open.
+
+
 
 ## Addendum dated 2026-12-26 — partial live observations; LIF acceptance remains open
 

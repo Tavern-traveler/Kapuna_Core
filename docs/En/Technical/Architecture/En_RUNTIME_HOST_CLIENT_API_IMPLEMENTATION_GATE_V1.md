@@ -1,3 +1,34 @@
+## Addendum dated 2026-12-26 — local proposal-TTL expiry check (LIF-24, Windows)
+
+**Scope:** local Client API Host at `127.0.0.1:3210`, Windows PowerShell, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`, Ollama `ministral-3:3b`. The temporary profile was switched from IPv4 `127.0.0.1:11434` to the reachable IPv6 loopback `[::1]:11434`: IPv4 HTTP requests timed out while IPv6 returned HTTP 200. After restarting only the Kapuna Host, direct Ollama generation succeeded; both Ollama processes were left running. The committed `config/llm.json` was not changed.
+
+### Observed result
+
+Exactly one proposal was obtained through `POST /session/{id}/message`:
+- action: `memory.search`;
+- permission: `memory.read`;
+- arguments: `query=Kapuna_Core`, `type=fact`;
+- proposal `expiresAt`: `2026-12-26T13:01:39.568Z`.
+
+Status snapshot while the proposal was pending:
+| Field | Value |
+|---|---|
+| Session idleExpiresAt | `2026-12-26T13:30:39.570Z` |
+| Session absoluteExpiresAt | `2026-12-27T00:59:00.130Z` |
+| Conversation idleExpiresAt | `2026-12-26T14:00:39.570Z` |
+| Conversation absoluteExpiresAt | `2026-12-27T12:59:00.130Z` |
+| `proposalsPending` | `true` |
+
+In this run, the proposal's own deadline was earlier than both parent idle deadlines and both absolute deadlines. After waiting 21 seconds beyond `expiresAt`, GET status showed `proposalsPending=false`; GET proposals returned an empty array. All four session/conversation deadlines remained unchanged. A subsequent POST approve for that proposal returned HTTP `404 Not Found`. The proposal was not approved; no memory search was executed.
+
+### Outcome and limitations
+
+**PARTIAL PASS — the branch where the proposal's own TTL expires before both parent TTLs is confirmed: the proposal disappeared from the list and was unavailable for approve (HTTP 404).** This observation does not separately prove an internal `expired` state transition rather than removal/cleanup. The branches where session or conversation idle/absolute expiry occurs before proposal TTL were not tested, nor was a concurrent race at the deadline boundary. Full LIF-24 therefore remains open, and the Runtime Host / Client API Implementation Gate remains **NOT PASSED**.
+
+This is local Windows-only evidence for the current `/session/...` subset. Proposal ID, session ID, and Bearer token are omitted. No code, tests, routes, or committed configuration changed; no Ollama process was stopped.
+
+---
+
 ## Addendum dated 2026-12-26 — session revocation blocks approve (LIF-22, Windows)
 
 **Verification scope:** local Host at `127.0.0.1:3210`, Windows/PowerShell, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`, and Ollama with `ministral-3:3b`. No code, routes, or committed configuration were changed. Tokens, session IDs, and proposal IDs are omitted.
@@ -52,7 +83,7 @@ This is local Windows evidence for the tested scenario, not closure of every LIF
 |---|---|---|
 | LIF-21b — approve | Exactly one `memory.recall` proposal with permission `memory.read` was obtained; POST approve returned `ok:true`, `decision:approve`, `success:true`. After approve, session idle was `11:48:44.051Z` and conversation idle was `12:18:44.011Z`; neither absolute deadline changed. No status snapshot was taken immediately before approve, so an extension caused specifically by approve cannot be separated from the preceding message renewal. | **PASS — approve execution; TTL effect PARTIAL / not isolated.** |
 | LIF-21b — reject | A single `memory.recall` / `memory.read` proposal was obtained on a separate fresh session. Before reject: session idle `11:49:15.187Z`, conversation idle `12:19:15.187Z`. POST reject returned `ok:true`, `decision:reject`, `success:true`. After reject: session idle `11:49:15.194Z` (+7 ms); conversation idle remained `12:19:15.187Z`; neither absolute deadline changed. `proposalsPending` became `false`. | **PASS for the tested reject operation and TTL effect.** |
-| LIF-24 / proposal expiry | In an earlier attempt, a proposal with `expiresAt=11:16:33.359Z` was no longer present in GET proposals; approve returned `NOT_FOUND`, and deadlines did not change. This is consistent with the proposal expiring before approve, but does not test every expiry branch. | **PARTIAL — an expired/disappeared proposal was observed; full LIF-24 remains open.** |
+| LIF-24 / proposal expiry | In a new local Windows run, a `memory.search` / `memory.read` proposal had `expiresAt=13:01:39.568Z`, earlier than session idle `13:30:39.570Z` and conversation idle `14:00:39.570Z`; absolute deadlines were also later. After waiting 21 seconds, GET proposals returned an empty array, `proposalsPending=false`, all deadlines remained unchanged, and POST approve returned HTTP `404`. The proposal was not executed. | **PARTIAL PASS — only proposal-own-TTL-first expiry is confirmed; parent-expiry and boundary-race branches remain untested.** |
 
 **LIF-21b outcome:** overall status remains **PARTIAL PASS**. Successful message and reject showed the expected session idle renewal; message also renews conversation idle. Approve executed successfully, but a separate PASS for its TTL effect requires a status snapshot immediately before and after approve. Absolute deadlines did not change in the successful approve/reject cycles; reject did not renew conversation idle.
 

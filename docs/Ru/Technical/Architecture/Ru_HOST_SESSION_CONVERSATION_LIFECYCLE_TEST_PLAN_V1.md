@@ -10,6 +10,15 @@
 
 [English version](../../../En/Technical/Architecture/En_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md)
 
+## Дополнение от 2026-12-26 — свидетельство по proposal TTL (LIF-24, Windows)
+
+В локальном Windows-прогоне через текущий `/session/...` API создано одно предложение `memory.search` / `memory.read` с `expiresAt=2026-12-26T13:01:39.568Z`. На момент снимка status родительские сроки были позже: session idle `13:30:39.570Z`, session absolute `2026-12-27T00:59:00.130Z`, conversation idle `14:00:39.570Z`, conversation absolute `2026-12-27T12:59:00.130Z`. После ожидания 21 секунды сверх срока GET proposals вернул пустой массив, `proposalsPending=false`, все родительские deadlines не изменились; POST approve вернул HTTP `404`. Proposal не подтверждался, memory search не выполнялся.
+
+**LIF-24: PARTIAL PASS.** Подтверждена только ветка, где собственный proposal TTL наступает первым. Не проверены истечение session/conversation до proposal TTL, absolute-expiry родителя как первый срок и конкурентная гонка на границе. Наблюдение HTTP 404 не доказывает внутренний state transition `expired` отдельно от удаления/очистки. Результат Windows нельзя переносить на Ubuntu. Общий Implementation Gate остаётся **NOT PASSED**.
+
+Это дополнение уточняет более ранние общие формулировки о том, что LIF-24 ещё не запускался: теперь выполнена одна ограниченная expiry-ветка, но полный сценарий остаётся открытым.
+
+
 ## Дополнение от 2026-12-25 — утверждённые TTL и расширение LIF-плана
 
 **Статус: APPROVED POLICY / TEST PLAN ONLY.** DEC-01/02 утверждены как проектные требования v1 только для локального loopback 127.0.0.1. Remote/multi-user исключены; пересмотр — после OS authentication + vault (Stage 4 deferred). Реализация не разрешена, runtime и закоммиченная конфигурация не меняются. Техническая проверка остаётся NOT TESTED.
