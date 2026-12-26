@@ -1,3 +1,25 @@
+## Addendum dated 2026-12-26 — full local test run and extended Client API verification
+
+**Full local npm test: PASS — 791/791, 0 failed, 0 cancelled, 0 skipped, 0 todo; 60.966 s.** The complete summary was supplied by the user from Windows PowerShell. Separate Client API suite node --test testes/client-api.test.js — 15/15 PASS.
+
+GitHub Actions [Tests #1005](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51911803708), Run ID 51911803708, verified the preceding exact HEAD 39f3c776a205787db1790c8137b04005ba0768c6: 791/791, 0 failed on Windows and Ubuntu; Lab Tekken token-ID diagnostic 343/343 on both platforms. This CI predates this documentation commit.
+
+### Manual Client API checks
+
+Local Host: 127.0.0.1:3210; temporary external Ollama profile used ministral-3:3b. The committed config/llm.json was not changed.
+
+- Real message path, read-only memory.recall proposal, HTTP approve and reject through the Gate — PASS.
+- Two sessions: cross-session token access returned HTTP 401; a foreign token could not read or approve the proposal; the proposal remained in its owning session. Both sessions were closed.
+- Untrusted Origin — 403; spoofed Host — 403; 70,000-character body — 413; incorrect Content-Type — 415; malformed JSON — 400; query-string token — 401; POST /memory/write — 404.
+- 60 status reads succeeded, the 61st returned 429; 8 sessions were created, the 9th returned 429; a 16,385 UTF-8-byte message returned 413.
+- Status returned TTL deadlines: session idle 30 min, absolute 12 h; conversation idle 1 h, absolute 24 h. Status reads do not renew TTL; absolute TTL is not extended. Real-time expiry waiting was not performed.
+
+### Limitations
+
+The live 10/min message-rate limit, header-size, URL-length, JSON-depth, and response-byte limits were not tested. One earlier HTTP 502 REQUEST_FAILED remains unexplained. The raw memory.recall payload was not separately captured in one approval run. The full /api/v1/conversations/... protocol, SSE/reconnect, idempotency, complete Host lock/recovery, LIF/CAP/LCK acceptance, Web/Electron, and remote access are not confirmed.
+
+**Result:** local npm test — PASS (791/791); listed manual scenarios — PASS within their limited scope; full Client API v1 and the Implementation Gate — **NOT PASSED**. The committed config/llm.json, source, tests, permissions, workflows, and Ollama settings were unchanged. Historical entries are preserved.
+
 ## Addendum dated 2026-12-26 — live Ministral through Client API and approval probe
 
 **Temporary profile:** the application was restarted with `--llm-config D:\Kapuna_Smoke\llm.client-api.json`; the profile is outside the repository. It explicitly enabled the Ollama provider and selected `ministral-3:3b` (context window 4096). Read-only auto-approval was disabled and its action list was empty. The committed `config/llm.json` was not changed.
