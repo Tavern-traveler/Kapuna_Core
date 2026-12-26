@@ -1,6 +1,6 @@
 ## Addendum dated 2026-12-26 — session revocation blocks approve (LIF-22, Windows)
 
-**Verification scope:** local Host at `127.0.0.1:3210`, Windows/PowerShell, temporary profile `D:\\Kapuna_Smoke\\llm.client-api.json`, and Ollama with `ministral-3:3b`. No code, routes, or committed configuration were changed. Tokens, session IDs, and proposal IDs are omitted.
+**Verification scope:** local Host at `127.0.0.1:3210`, Windows/PowerShell, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`, and Ollama with `ministral-3:3b`. No code, routes, or committed configuration were changed. Tokens, session IDs, and proposal IDs are omitted.
 
 ### Actual result
 

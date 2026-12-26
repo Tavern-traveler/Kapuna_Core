@@ -1,6 +1,6 @@
 ## Дополнение от 2026-12-26 — отзыв сессии и блокировка approve (LIF-22, Windows)
 
-**Область проверки:** локальный Host на `127.0.0.1:3210`, Windows/PowerShell, временный профиль `D:\\Kapuna_Smoke\\llm.client-api.json`, Ollama с `ministral-3:3b`. Код, маршруты и committed configuration не менялись. Токены, session IDs и proposal IDs в документацию не включены.
+**Область проверки:** локальный Host на `127.0.0.1:3210`, Windows/PowerShell, временный профиль `D:\Kapuna_Smoke\llm.client-api.json`, Ollama с `ministral-3:3b`. Код, маршруты и committed configuration не менялись. Токены, session IDs и proposal IDs в документацию не включены.
 
 ### Фактический результат
 
