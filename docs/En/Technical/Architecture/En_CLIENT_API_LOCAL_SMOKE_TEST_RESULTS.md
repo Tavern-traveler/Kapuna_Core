@@ -1,3 +1,37 @@
+## Addendum dated 2026-12-26 — live Ministral through Client API and approval probe
+
+**Temporary profile:** the application was restarted with `--llm-config D:\Kapuna_Smoke\llm.client-api.json`; the profile is outside the repository. It explicitly enabled the Ollama provider and selected `ministral-3:3b` (context window 4096). Read-only auto-approval was disabled and its action list was empty. The committed `config/llm.json` was not changed.
+
+### Observed results
+
+| Scenario | Observation | Result |
+|---|---|---|
+| Direct Ollama `POST /api/chat` using a PowerShell JSON string | The model returned an irrelevant answer and incorrectly classified the input as Arabic | Semantic check failed |
+| Direct request repeated with explicit UTF-8 bytes | `ministral-3:3b` answered in Russian: “Connection with you has been established successfully!” | PASS |
+| `POST /session/bootstrap` with the temporary profile | A new Client API session was created | PASS |
+| `POST /session/{id}/message` with an explicit UTF-8 body | The model returned a meaningful Russian response; `awaitingApproval: false`, `proposals: []` | PASS |
+| Read-only `memory.recall` request | A `memory.recall` proposal was created with permission `memory.read` and a query about the LLM model in Kapuna_Core; `awaitingApproval: true` | PASS |
+| `POST /session/{id}/proposals/{proposalId}/approve` | API returned `decision: approve` and `success: true` | PASS |
+| Follow-up message asking for the search result | The model stated that no matching records were found in available memory | Response received; raw tool payload was not separately captured |
+
+The proposal was read-only (`memory.read`); no write action was requested. The follow-up response must not be interpreted as evidence that a matching record exists: the model reported no data found. Since the raw tool response was not captured separately, the exact `memory.recall` result was not independently inspected.
+
+### Encoding and the earlier HTTP 502
+
+The direct Ollama test and Client API test succeeded after serializing JSON and sending the body as a UTF-8 byte array with `Content-Type: application/json; charset=utf-8`. The initial direct request using a string body produced an irrelevant response. This demonstrates the importance of correct UTF-8 transmission by the PowerShell test client, but does not prove that encoding alone caused every earlier failure.
+
+One earlier Client API message request in this test series returned HTTP 502 `REQUEST_FAILED`. The application log contained no actionable request-level diagnostic identifying the root cause. Subsequent correctly encoded message and proposal/approval scenarios passed; the cause of that 502 remains undetermined.
+
+### Evidence boundaries
+
+- Real LLM message path through Client API to `ministral-3:3b` — **PASS** with a temporary external profile.
+- Read-only proposal generation and HTTP/Gate approval — **PASS**.
+- Raw `memory.recall` tool-result contents — **NOT INDEPENDENTLY CAPTURED**; the subsequent model response reported no matching records.
+- This does not establish full Client API v1 completion or pass all approval/rejection/expiry branches, HTTP boundary security, LIF/CAP/LCK scenarios, Host recovery, or Web/Electron.
+- The Implementation Gate remains **NOT PASSED**.
+- The committed `config/llm.json` and source code were not changed. The temporary profile is outside the repository. No write actions were requested in this test.
+- Previously observed memory SHA-256 values matched the earlier recorded Stage 7 control values, but a fresh before/after hash pair was not captured immediately around this Client API run. Therefore, strict memory immutability for this run is not claimed.
+
 # Client API — local verification results for the initial loopback subset
 
 **Date:** 2026-12-26  
