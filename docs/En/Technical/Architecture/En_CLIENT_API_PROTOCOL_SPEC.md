@@ -266,4 +266,4 @@ Before implementation, the following must be ready:
 
 ## Explicitly not implemented
 
-All listed endpoints, SSE, Conversation Service, session registry, host adapter, and UI contract remain design only. Current CLI commands continue to use the existing composition and have not migrated to the Client API.
+The full target /api/v1 endpoint set, SSE, standalone Runtime Host, Web/Electron adapters, and complete UI contract remain design targets. The initial /session/... subset (bootstrap, message, proposals, approve/reject, status, close) is implemented inside the existing application. Current CLI commands continue to use the existing composition and have not migrated to the Client API.

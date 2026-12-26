@@ -165,7 +165,7 @@ Desktop UI должен предусматривать регулируемый 
 - Electron desktop app и его packaging/update lifecycle;
 - renderer, preload и IPC contract/implementation;
 - Runtime Host, launcher и безопасный Host discovery/bootstrap;
-- Client API server/host adapter и подключение Electron к runtime;
+- standalone Runtime Host integration и подключение Electron к runtime через Client API;
 - Conversation Service/session registry и общий lifecycle диалога для нескольких поверхностей;
 - окно чата, proposal review UI и policy-approved notices;
 - voice UI, controls for microphone/audio playback, getUserMedia integration;

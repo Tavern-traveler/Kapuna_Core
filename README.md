@@ -25,14 +25,14 @@ The committed config/llm.json remains disabled; the working Ollama profile was t
 
 ## Текущий статус
 
-**Обновление 2026-12-25 — CI #925:** текущая проверенная вершина `main` — `f1fb6c81541ab4f434e1086483dd232606a56572`; GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171) завершился успешно на точном HEAD. Windows и Ubuntu jobs успешны; агрегированное количество тест-кейсов не заявляется. Новые парные спецификации Runtime Host lifecycle и Client API v1 опубликованы как design-only; сервер, Host, Web UI и Electron app не реализованы. Более ранняя ссылка на #924 ниже сохранена как историческая контрольная точка.
+**Обновление 2026-12-25 — CI #925:** текущая проверенная вершина `main` — `f1fb6c81541ab4f434e1086483dd232606a56572`; GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171) завершился успешно на точном HEAD. Windows и Ubuntu jobs успешны; агрегированное количество тест-кейсов не заявляется. Новые парные спецификации Runtime Host lifecycle и Client API v1 опубликованы как design-only; standalone Host, Web UI и Electron app не реализованы; initial /session API subset реализован внутри существующего приложения. Более ранняя ссылка на #924 ниже сохранена как историческая контрольная точка.
 
 
 
-**Проверенная основа:** ядро, CLI, память, знания, LLM boundary и последовательный planner развиваются в рамках зафиксированных этапов. Stage 4 закрыт только в согласованном объёме hardening; Stage 5 завершён в согласованном начальном объёме. Stage 7 остаётся открытым, Stage 10 не завершён, подготовка Stage 13 продолжается.
+**Проверенная основа:** ядро, CLI, память, знания, LLM boundary и последовательный planner развиваются в рамках зафиксированных этапов. Stage 4 закрыт только в согласованном объёме hardening; Stage 5 завершён в согласованном начальном объёме. Stage 7 закрыт только в согласованном local Ollama/application-adapter scope, Stage 10 не завершён, подготовка Stage 13 продолжается.
 
 **Архитектура интерфейсов — пока проектирование, не реализация:**
-- Записаны парные ADR для UI-agnostic runtime и ограниченного Client API. Сам Client API server и клиентские адаптеры ещё не реализованы.
+- Записаны парные ADR для UI-agnostic runtime и ограниченного Client API. Начальный Client API /session/... subset реализован; полный /api/v1 protocol, standalone Runtime Host и клиентские adapters ещё не реализованы.
 - Первая общая browser-поверхность запланирована как локальная web UI для PC и Android browser; доступ предполагается только с того же устройства через loopback. Web server/UI и Android local host не реализованы.
 - Для desktop выбран Electron вместо Tauri. Electron — будущий клиент runtime через Client API, а не второй runtime. Electron app, renderer, preload и IPC не реализованы.
 - Все будущие поверхности используют один runtime и тот же approval gate. Actor остаётся структурной меткой аудита/маршрутизации, а не аутентификацией.

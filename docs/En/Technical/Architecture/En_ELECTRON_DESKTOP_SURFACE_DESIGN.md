@@ -164,7 +164,7 @@ Voice-confirmation requirements are governed by the audio and accessibility ADRs
 
 - the Electron desktop app and its packaging/update lifecycle;
 - renderer, preload, and IPC contract/implementation;
-- Client API server/host adapter and Electron-to-runtime connection;
+- standalone Runtime Host integration and the Electron-to-runtime connection through the Client API;
 - chat window, proposal-review UI, and policy-approved notices;
 - voice UI, microphone/audio controls, and getUserMedia integration;
 - real STT/TTS services, audio capture, audio processing, speech synthesis, and runtime integration;

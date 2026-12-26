@@ -7,7 +7,7 @@
 
 Фактически проверены Host/Origin rejection, body/content-type/JSON validation, query-token rejection, read rate limit, session capacity, cross-session isolation и ownership proposal. Полный /api/v1 protocol, SSE, idempotency, cancel/request resources, history pagination, standalone Runtime Host, browser CSRF/session controls, Web/Electron/Android и remote/multi-user остаются gap. Закоммиченная LLM-конфигурация выключена; реальная модель включалась только временным профилем вне репозитория.
 
-Существующие строки таблицы ниже, помечающие Client API server как future/not implemented, относятся к состоянию до начальной реализации и должны читаться как историческая инвентаризация; текущий статус указан в этом дополнении. Полный Implementation Gate остаётся NOT PASSED.
+Строка Client API в таблице ниже обновлена для начального реализованного subset; остальные будущие поверхности и расширения API остаются gaps. Полный Implementation Gate остаётся NOT PASSED.
 
 ## 2026-12-25 — Client API initial implementation
 
@@ -15,7 +15,7 @@
 
 **Not implemented:** full `/api/v1/conversations/...` protocol, history GET/pagination, request resources/cancel, SSE, Web, Electron, Android, OS authentication, vault, TLS, remote/multi-user, browser Origin/CSRF controls, and policy UI. The token is a capability, not authentication. No direct MemoryStore, ActionRegistry, PermissionManager, or approval-gate internals are exposed.
 
-Stage 4/5/7/10 statuses are unchanged. This inventory entry describes the initial loopback subset only.
+Stage 4/5/10 statuses are unchanged; Stage 7 is closed only within the agreed local Ollama/application-adapter scope. This inventory entry describes the initial loopback subset only.
 
 ## 2026-12-25 — уточнение статуса voice/tactile в v1
 
@@ -54,7 +54,7 @@ Stage 4/5/7/10 statuses are unchanged. This inventory entry describes the initia
 
 | Будущая точка входа | Граница и проверка | Тесты | Статус |
 |---|---|---|---|
-| Ограниченный Client API — локальный HTTP loopback | Целевая host-owned граница для передачи пользовательского ввода/ответов, просмотра proposals и передачи явного approve/reject в тот же approval gate. Не раскрывает внутренние stores, registries, PermissionManager, gate internals, secrets или credentials. Валидация схем, размеров и частоты запросов обязательна; только loopback bind. | Нет — сервер и API не реализованы. | future / gap — ADR записан; сервер, wire-контракт и тесты отсутствуют. Remote/multi-user отложен до OS-level authentication, secret vault, TLS и rate limiting. |
+| Client API — локальный HTTP loopback | Начальный /session/... subset реализован внутри приложения на 127.0.0.1: bootstrap, message, proposals, approve/reject, status, close. Capability-token auth в header; решения проходят через CLI bridge к approval gate. | testes/client-api.test.js; локальные HTTP проверки зафиксированы в Client API local verification report. | implemented — только initial subset; full /api/v1, SSE, idempotency, cancel, history pagination, browser CSRF/session controls и standalone Host остаются gap. |
 | Будущие Client API-клиенты: TUI adapter, web, Electron, Android | В целевой архитектуре используют только ограниченный Client API; не вызывают внутренние объекты и не назначают actor. Web — первая общая browser UI для PC/Android, только same-device loopback; PC loopback не открывает доступ отдельному Android-устройству. Browser origin/CSRF/session controls обязательны до реализации. | Нет — адаптеры и поверхности не реализованы. | future / gap — CLI/TUI ещё не переведён на Client API; web server/UI и Android local host не реализованы. Remote/LAN запрещён; OS auth, vault и TLS отсутствуют. |
 
 ## Будущие голосовые и тактильные точки входа

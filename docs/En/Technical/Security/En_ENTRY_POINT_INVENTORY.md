@@ -7,7 +7,7 @@ The initial Client API /session/... subset is now an existing entry point, not a
 
 Verified coverage includes Host/Origin rejection, body/content-type/JSON validation, query-token rejection, read rate limiting, session capacity, cross-session isolation, and proposal ownership. The full /api/v1 protocol, SSE, idempotency, cancel/request resources, history pagination, standalone Runtime Host, browser CSRF/session controls, Web/Electron/Android, and remote/multi-user remain gaps. The committed LLM configuration remains disabled; the real model was enabled only through a temporary profile outside the repository.
 
-Existing table rows below that mark the Client API server as future/not implemented describe the pre-implementation state and should be read as historical inventory; the current status is given in this addendum. The full Implementation Gate remains NOT PASSED.
+The Client API row in the table below is updated for the implemented initial subset; other future surfaces and API extensions remain gaps. The full Implementation Gate remains NOT PASSED.
 
 ## 2026-12-25 — Client API initial implementation
 
@@ -15,7 +15,7 @@ Existing table rows below that mark the Client API server as future/not implemen
 
 **Not implemented:** the full `/api/v1/conversations/...` protocol, history GET/pagination, request resources/cancel, SSE, Web, Electron, Android, OS authentication, vault, TLS, remote/multi-user, browser Origin/CSRF controls, and policy UI. The token is a capability, not authentication. No direct MemoryStore, ActionRegistry, PermissionManager, or approval-gate internals are exposed.
 
-Stage 4/5/7/10 statuses are unchanged. This inventory entry describes only the initial loopback subset.
+Stage 4/5/10 statuses are unchanged; Stage 7 is closed only within the agreed local Ollama/application-adapter scope. This inventory entry describes only the initial loopback subset.
 
 ## 2026-12-25 — v1 status clarification for voice/tactile
 
@@ -54,7 +54,7 @@ This document records current entry points, permission-check locations, and actu
 
 | Future entry point | Boundary and checks | Tests | Status |
 |---|---|---|---|
-| Bounded Client API — local HTTP loopback | Target host-owned boundary for user input/output, proposal review, and forwarding explicit approve/reject to the same approval gate. It exposes no internal stores, registries, PermissionManager, gate internals, secrets, or credentials. Schema, size, and request-rate validation are required; loopback bind only. | None — the server and API are not implemented. | future / gap — ADR recorded; server, wire contract, and tests are absent. Remote/multi-user use is deferred until OS-level authentication, a secret vault, TLS, and rate limiting. |
+| Client API — local HTTP loopback | Initial /session/... subset is implemented inside the application on 127.0.0.1: bootstrap, message, proposals, approve/reject, status, close. Capability-token auth in header; decisions pass through the CLI bridge to the approval gate. | testes/client-api.test.js; local HTTP checks are recorded in the Client API local verification report. | implemented — initial subset only; full /api/v1, SSE, idempotency, cancel, history pagination, browser CSRF/session controls, and standalone Host remain gaps. |
 | Future Client API clients: TUI adapter, web, Electron, Android | In the target architecture, use only the bounded Client API; do not call internal objects or assign an actor. Web is the first shared browser UI for PC/Android, same-device loopback only; PC loopback does not expose the service to a separate Android device. Browser origin/CSRF/session controls are required before implementation. | None — adapters and surfaces are not implemented. | future / gap — CLI/TUI has not migrated to the Client API; web server/UI and Android local host are not implemented. Remote/LAN is prohibited; OS auth, vault, and TLS are absent. |
 
 ## Future voice and tactile entry points

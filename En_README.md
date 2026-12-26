@@ -25,14 +25,14 @@ The core must remain functional independently of the selected language model. A 
 
 ## Current status
 
-**Update 2026-12-25 — CI #925:** the current verified `main` head is `f1fb6c81541ab4f434e1086483dd232606a56572`; GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171) completed successfully on the exact HEAD. Windows and Ubuntu jobs succeeded; no aggregate test-case count is claimed. The paired Runtime Host lifecycle and Client API v1 specifications are now recorded as design-only; the Host, API server, Web UI, and Electron app are not implemented. The earlier #924 link below is retained as a historical checkpoint.
+**Historical checkpoint 2026-12-25 — CI #925:** the verified `main` head is `f1fb6c81541ab4f434e1086483dd232606a56572`; GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171) completed successfully on the exact HEAD. Windows and Ubuntu jobs succeeded; no aggregate test-case count is claimed. The paired Runtime Host lifecycle and Client API v1 specifications are now recorded as design-only; the standalone Host, Web UI, and Electron app are not implemented; the initial /session API subset exists inside the current application. The earlier #924 link below is retained as a historical checkpoint.
 
 
 
-**Verified foundation:** the core, CLI, memory, knowledge layer, LLM boundary, and sequential planner have progressed within their recorded stages. Stage 4 is closed only for its agreed hardening scope; Stage 5 is complete within its agreed initial scope. Stage 7 remains open, Stage 10 is incomplete, and Stage 13 preparation continues.
+**Verified foundation:** the core, CLI, memory, knowledge layer, LLM boundary, and sequential planner have progressed within their recorded stages. Stage 4 is closed only for its agreed hardening scope; Stage 5 is complete within its agreed initial scope. Stage 7 is closed only within the agreed local Ollama/application-adapter scope, Stage 10 is incomplete, and Stage 13 preparation continues.
 
 **Surface architecture — design only, not implementation:**
-- Paired ADRs define the UI-agnostic runtime and bounded Client API. The Client API server and client adapters are not implemented.
+- Paired ADRs define the UI-agnostic runtime and bounded Client API. The initial /session/... Client API subset is implemented; the full /api/v1 protocol, standalone Runtime Host, and client adapters are not implemented.
 - The first shared browser surface is planned as a local web UI for PC and Android browsers; access is same-device loopback only. The web server/UI and Android local host are not implemented.
 - Electron has been selected over Tauri for the desktop target. Electron is a future Client API client, not a second runtime. The Electron app, renderer, preload, and IPC are not implemented.
 - Future surfaces share one runtime and the same approval gate. Actor remains a structural audit/routing label, not authentication.
