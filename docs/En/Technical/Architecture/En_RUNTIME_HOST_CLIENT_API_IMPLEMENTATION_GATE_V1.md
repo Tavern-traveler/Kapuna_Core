@@ -1,3 +1,7 @@
+## Addendum dated 2026-12-26 — CI for the exact documentation HEAD
+
+GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914258111) verified the exact preceding HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698`: workflow success; Node.js 22 Windows and Ubuntu jobs, Run tests, and the 343-case Tekken token-ID diagnostic succeeded on both platforms. Windows memory-storage replacement verification passed; the Windows-only step was skipped on Ubuntu. This confirms CI for the preceding documentation checkpoint, but does not close Client API acceptance criteria. **The Implementation Gate remains NOT PASSED.**
+
 ## Addendum dated 2026-12-26 — new verification results
 
 Full local npm test: **791/791 PASS, 0 failed, 0 cancelled, 0 skipped, 0 todo** (60.966 s); separate Client API suite — **15/15 PASS**. CI #1005 verified the preceding HEAD 39f3c776a205787db1790c8137b04005ba0768c6: 791/791 on Windows and Ubuntu, Lab token-ID diagnostic 343/343 on both platforms.
