@@ -1,3 +1,30 @@
+## Addendum dated 2026-12-26 — LIF-21c: validation, authorization, and read-only polling do not renew TTL (Windows)
+
+**Verification scope:** local Client API Host at `127.0.0.1:3210`, Windows PowerShell, temporary profile `D:\\Kapuna_Smoke\\llm.client-api.json`. A fresh session was created through `POST /session/bootstrap`; secrets, session IDs, and tokens are omitted. The committed `config/llm.json`, production code, routes, and tests were not changed.
+
+### Actual result
+
+The initial GET status snapshot recorded:
+- session idle: `2026-12-26T13:42:10.174Z`;
+- session absolute: `2026-12-27T01:12:10.174Z`;
+- conversation idle: `2026-12-26T14:12:10.174Z`;
+- conversation absolute: `2026-12-27T13:12:10.174Z`.
+
+Three checks then ran:
+1. An authenticated repeat GET status succeeded. All four deadlines exactly matched the initial snapshot.
+2. GET status without `Authorization` returned HTTP `401`.
+3. POST message with valid Bearer and CSRF headers but an empty `text` returned HTTP `400`. Inspection of `conversation-service.js` confirms that empty text is rejected by the `INVALID_INPUT` validation before the orchestrator call; renewal occurs only in the successful message-processing branch.
+
+A final authenticated GET status followed these requests. Session idle, session absolute, conversation idle, and conversation absolute deadlines all remained equal to their initial values.
+
+### Outcome and limitations
+
+**LIF-21c: PASS for the three tested cases on Windows.** Read-only status polling, a request without the capability token, and an empty/invalid message did not renew either session idle or conversation idle TTL; neither absolute deadline changed. The conclusion that the empty message did not invoke the model is based on source-code validation order (validation precedes the orchestrator), not on a separate model instrumentation/trace.
+
+This is local evidence for the current `/session/...` subset on Windows. Ubuntu, a full TTL wait, the remaining LIF/CAP/LCK scenarios, and the full Client API protocol remain open. **The overall Runtime Host / Client API Implementation Gate remains NOT PASSED.** No code, tests, routes, DEC-01..DEC-05, or committed configuration changed.
+
+---
+
 ## Addendum dated 2026-12-26 — local proposal-TTL expiry check (LIF-24, Windows)
 
 **Scope:** local Client API Host at `127.0.0.1:3210`, Windows PowerShell, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`, Ollama `ministral-3:3b`. The temporary profile was switched from IPv4 `127.0.0.1:11434` to the reachable IPv6 loopback `[::1]:11434`: IPv4 HTTP requests timed out while IPv6 returned HTTP 200. After restarting only the Kapuna Host, direct Ollama generation succeeded; both Ollama processes were left running. The committed `config/llm.json` was not changed.

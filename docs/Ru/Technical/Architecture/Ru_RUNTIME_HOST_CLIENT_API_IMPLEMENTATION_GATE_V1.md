@@ -1,3 +1,30 @@
+## Дополнение от 2026-12-26 — LIF-21c: валидация, авторизация и read-only polling не продлевают TTL (Windows)
+
+**Область проверки:** локальный Client API Host на `127.0.0.1:3210`, Windows PowerShell, временный профиль `D:\\Kapuna_Smoke\\llm.client-api.json`. Создана новая session через `POST /session/bootstrap`; секреты, session ID и токены не публикуются. Постоянный `config/llm.json`, production code, routes и tests не менялись.
+
+### Фактический результат
+
+Исходный GET status зафиксировал:
+- session idle: `2026-12-26T13:42:10.174Z`;
+- session absolute: `2026-12-27T01:12:10.174Z`;
+- conversation idle: `2026-12-26T14:12:10.174Z`;
+- conversation absolute: `2026-12-27T13:12:10.174Z`.
+
+Затем выполнены три проверки:
+1. Повторный авторизованный GET status прошёл успешно. Все четыре deadline совпали с исходными.
+2. GET status без `Authorization` вернул HTTP `401`.
+3. POST message с валидными Bearer и CSRF headers, но пустым `text`, вернул HTTP `400`. По проверенному `conversation-service.js` пустой текст отклоняется проверкой `INVALID_INPUT` до вызова orchestrator; renewal находится только в успешной ветке обработки сообщения.
+
+После этих запросов выполнен ещё один авторизованный GET status. Session idle, session absolute, conversation idle и conversation absolute deadlines все четыре остались равны исходным значениям.
+
+### Вывод и ограничения
+
+**LIF-21c: PASS для трёх проверенных случаев на Windows.** Подтверждено, что read-only status polling, запрос без capability token и пустое/невалидное сообщение не продлили ни session idle, ни conversation idle; absolute deadlines также не изменились. Для пустого сообщения вывод о невызове модели основан на порядке валидации в исходном коде (проверка до orchestrator), а не на отдельной instrumentation/trace модели.
+
+Это локальное свидетельство для текущего `/session/...` subset и Windows. Ubuntu, длительное ожидание полного TTL, остальные LIF/CAP/LCK сценарии и полный Client API protocol не закрыты. **Общий Runtime Host / Client API Implementation Gate остаётся NOT PASSED.** Код, tests, routes, DEC-01..DEC-05 и committed configuration не менялись.
+
+---
+
 ## Дополнение от 2026-12-26 — локальная проверка истечения proposal TTL (LIF-24, Windows)
 
 **Область проверки:** локальный Client API Host на `127.0.0.1:3210`, Windows PowerShell, временный профиль `D:\Kapuna_Smoke\llm.client-api.json`, Ollama `ministral-3:3b`. Временный профиль был переключён с IPv4 `127.0.0.1:11434` на доступный IPv6 loopback `[::1]:11434`: IPv4 HTTP-запросы завершались timeout, IPv6 возвращал HTTP 200. После перезапуска только Kapuna Host прямая генерация через Ollama прошла; оба процесса Ollama оставались запущенными. Постоянный `config/llm.json` не менялся.

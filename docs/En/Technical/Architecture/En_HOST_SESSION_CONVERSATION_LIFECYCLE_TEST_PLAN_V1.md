@@ -1,5 +1,11 @@
 # Host Session and Conversation Lifecycle Test Plan v1
 
+## Addendum dated 2026-12-26 — LIF-21c result (Windows)
+
+LIF-21c was exercised on a fresh local session through the current `/session/...` API. An authenticated repeat GET status did not change any of the four deadlines: session idle `2026-12-26T13:42:10.174Z`, session absolute `2026-12-27T01:12:10.174Z`, conversation idle `2026-12-26T14:12:10.174Z`, and conversation absolute `2026-12-27T13:12:10.174Z`. GET status without Authorization returned HTTP `401`. POST message with valid Bearer/CSRF headers and an empty `text` returned HTTP `400`; after it, all four deadlines still matched the initial values. Source inspection confirms that empty text is rejected before the orchestrator call and TTL renewal occurs only after successful message processing.
+
+**LIF-21c: PASS for these three cases on Windows.** This does not close Ubuntu, a full 30-minute observation interval, the remaining LIF scenarios, or the overall Implementation Gate. **The Implementation Gate remains NOT PASSED.** No code, tests, routes, or committed configuration changed.
+
 [Русская версия](../../../Ru/Technical/Architecture/Ru_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md)
 
 ## Addendum dated 2026-12-26 — proposal-TTL evidence (LIF-24, Windows)

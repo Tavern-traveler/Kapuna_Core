@@ -1,5 +1,11 @@
 # План испытаний жизненного цикла сессий и разговоров Host v1
 
+## Дополнение от 2026-12-26 — результат LIF-21c (Windows)
+
+LIF-21c проверен на свежей локальной session через текущий `/session/...` API. Авторизованный повторный GET status не изменил ни один из четырёх сроков: session idle `2026-12-26T13:42:10.174Z`, session absolute `2026-12-27T01:12:10.174Z`, conversation idle `2026-12-26T14:12:10.174Z`, conversation absolute `2026-12-27T13:12:10.174Z`. GET status без Authorization вернул HTTP `401`. POST message с валидными Bearer/CSRF headers и пустым `text` вернул HTTP `400`; после него все четыре срока снова совпали с исходными. Проверенный исходный код отклоняет пустой текст до вызова orchestrator, а TTL renewal выполняется только после успешной обработки сообщения.
+
+**LIF-21c: PASS для этих трёх случаев на Windows.** Это не закрывает Ubuntu, полный 30-минутный интервал, остальные LIF-сценарии или общий Implementation Gate. **Implementation Gate остаётся NOT PASSED.** Код, тесты, маршруты и committed configuration не менялись.
+
 
 ## 2026-12-26 — частичные live-наблюдения; LIF acceptance не закрыт
 
