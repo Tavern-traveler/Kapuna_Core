@@ -1,3 +1,11 @@
+## 2026-12-26 — Stage 7 closure in the agreed local scope
+
+- Stage 7 is closed only for the local loopback Ollama integration through the CLI/application adapter and the documented automated regression checks.
+- Closed scenarios: local startup and dialogue; read-only `memory.recall` proposal with explicit approval and rejection; memory-file integrity across the recall interval; timeout/recovery; clean shutdown; automated Ctrl+C cancellation through AbortSignal; HTTP provider abort handling; and the `memory.add` / `working-memory.add` write-proposal lifecycle using controlled providers (no write before approval, exactly one write after approval, no write after rejection).
+- CI #921 passed on Windows and Ubuntu; #988/#989 reported 776/776 tests on both platforms and Lab token-ID diagnostics 343/343. Lab 343/343 is not production token-ID parity.
+- Caveats: production token-ID parity is not proven; counts 29/25/204/113 apply only to four fixtures; universal prompt parity is not claimed; remote provider and GUI confirmation were not tested; secret vault, OS authentication, and plugin/service authentication are not implemented; actor is not authentication; server-side provider-computation termination after abort is not proven. The real Ollama model did not produce a write proposal; write lifecycle was tested with controlled providers.
+- Committed `config/llm.json` remains `enabled: false`; approval policy and audio template remain disabled. No production code/configuration/tests/workflows changed. Stage 4/5/10 statuses are unchanged.
+
 ## 2026-12-26 — fix two Client API tests after CI #990
 
 - Fixed the bounded-history test: the mock orchestrator now captures `structuredClone()` of history at call time. Previously the test retained a reference to the Conversation Service-owned array and inspected it after the current user/assistant turns had been appended. This was a test-observation bug, not mutation of a caller-owned array by the service.

@@ -1,7 +1,7 @@
 # Stage 7 — controlled Ollama adapter smoke test plan
 
 **Date:** 2026-12-24  
-**Status:** plan prepared; the local smoke test has not been run.  
+**Status:** procedure executed for the local smoke test on 2026-12-24; subsequent automated checks and acceptance boundaries were added on 2026-12-26.  
 **Branch:** `main`.
 
 ## 1. Purpose and boundaries
@@ -239,7 +239,7 @@ Retain:
 - SHA-256 of main and working-memory files before/after;
 - confirmation that `config/llm.json` remained disabled and temporary profiles were removed.
 
-Actual results will be recorded in a separate documentation-only commit after the transcript is provided. This plan does not state or imply that the smoke test was run or passed.
+This historical wording reflects the plan's preparation state on 2026-12-24. Actual local results and subsequent automated checks are recorded in [Stage 7 results](En_STAGE7_SMOKE_TEST_RESULTS.md) and the addendum below.
 
 ## 9. Explicit non-goals
 
@@ -252,3 +252,20 @@ Actual results will be recorded in a separate documentation-only commit after th
 - Production code, tokenizer, permissions, memory schema, `num_ctx`, or Ollama settings changes.
 
 CLI approval validates only the existing explicit CLI path. It does not prove OS-level identity/authentication and does not close the remaining Stage 4 security tasks.
+
+
+## Addendum dated 2026-12-26 — actual scenario status
+
+The procedure above was executed for the local smoke test on 2026-12-24; actual results are recorded in [Stage 7 results](En_STAGE7_SMOKE_TEST_RESULTS.md). This addendum updates the subsequent automated-test status without attributing those tests to the local Ollama run.
+
+| Scenario | Status | Evidence boundary |
+|---|---|---|
+| Local Ollama startup, dialogue, read-only proposal/approval/rejection, memory-hash interval, timeout/recovery, shutdown | **PASS — local smoke test** | User-run local test on 2026-12-24 |
+| Active CLI request: Ctrl+C → AbortSignal → session → provider | **PASS — automated tests** | CI #921, Windows + Ubuntu; not a separate local Ollama retest |
+| HTTP provider cancellation / AbortSignal handling | **PASS — automated tests** | CI #921; does not prove server-side computation termination |
+| `memory.add` and `working-memory.add` proposal lifecycle | **PASS — automated tests** | Controlled test providers: staged without write, one write after approval, no write after rejection; CI #921 explicitly includes `working-memory.add` |
+| Remote provider | **NOT TESTED / DEFERRED** | No remote integration |
+| GUI confirmation | **NOT TESTED / DEFERRED** | No GUI approval surface |
+
+Production token-ID parity remains **NOT PROVEN**; production counts **29, 25, 204, 113** apply only to four fixtures. Lab 343/343 is separate evidence. Universal prompt parity is not claimed. Secret vault, OS authentication, and plugin/service authentication are not implemented. Actor is not authentication.
+

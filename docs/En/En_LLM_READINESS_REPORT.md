@@ -1,4 +1,17 @@
 # Kapuna_Core LLM Readiness Report
+
+## 2026-12-26 — Stage 7 closure in the agreed local loopback scope
+
+**Status: Stage 7 CLOSED within the agreed scope.** The controlled local Ollama integration through the CLI/application adapter and its associated automated cancellation and approval-lifecycle checks are accepted within the evidence recorded here. This is not a benchmark and does not establish remote-provider or GUI readiness.
+
+The closed scope includes the 2026-12-24 local Ollama smoke test: startup, plain dialogue, staging/explicit approval/rejection of read-only `memory.recall`, memory-file integrity across the recall interval, timeout/recovery, and clean shutdown. Automated tests additionally cover Ctrl+C cancellation through CLI → AbortSignal → session → provider, HTTP provider abort handling (CI #921), and the write lifecycle for `memory.add` and `working-memory.add` (staged without a write, exactly one write after approval, no write after rejection; controlled test providers).
+
+Caveats remain explicit: production token-ID parity is not proven; counts **29/25/204/113** match only four fixtures; Lab parity **343/343** is separate laboratory evidence. Universal prompt parity is not claimed. A remote provider and GUI confirmation were not tested. Secret vault, OS authentication, and plugin/service authentication are not implemented. Actor is an audit/routing label, not authentication. The real model did not produce a write proposal; write-lifecycle coverage uses controlled providers. HTTP abort does not prove termination of server-side computation.
+
+Repository CI #988/#989 passed on Windows and Ubuntu: **776/776**, 0 failed, 0 skipped; Lab token-ID diagnostics **343/343**. These figures do not prove production token-ID parity. Committed `config/llm.json` remains `enabled: false`; approval policy remains disabled; audio template remains disabled. Stage 4/5/10 statuses are unchanged. See the [Stage 7 results](Technical/LLM/En_STAGE7_SMOKE_TEST_RESULTS.md) for details and evidence boundaries.
+
+Deferred: decide whether production token-ID parity is a separate mandatory gate; universal prompt parity; remote provider and security/privacy/licence/cost review; GUI confirmation; secret vault; OS-level authentication; plugin/service authentication. Stage 7 closure does not authorize enabling the real LLM in committed configuration.
+
 ## 2026-12-25 — current CI and architecture checkpoint
 
 **Latest verified CI checkpoint:** `f1fb6c81541ab4f434e1086483dd232606a56572` on `main`; GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171), Run ID `51779551171`, completed successfully on the exact HEAD. The Node.js 22 jobs on Windows and Ubuntu succeeded; tests and the 343-case Lab token-ID parity step passed on both platforms. The Windows storage replacement check passed; Ubuntu skipped the Windows-only check. No aggregate individual test-case count is claimed. This is GitHub-hosted CI, not a local PowerShell/Ollama run.

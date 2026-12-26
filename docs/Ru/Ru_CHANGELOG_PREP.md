@@ -1,3 +1,11 @@
+## 2026-12-26 — закрытие Stage 7 в согласованном локальном scope
+
+- Stage 7 закрыт только для локальной loopback-интеграции Ollama через CLI/application adapter и описанного набора автоматизированных проверок.
+- Закрытые сценарии: локальный startup и диалог; read-only `memory.recall` proposal с явным подтверждением и отклонением; неизменность файлов памяти в интервале recall; timeout/recovery; штатное завершение; автоматизированная Ctrl+C cancellation через AbortSignal; HTTP provider abort handling; lifecycle предложения записи `memory.add` и `working-memory.add` с контролируемыми providers (без записи до approval, ровно одна запись после approval, без записи после rejection).
+- CI #921 прошёл на Windows и Ubuntu; #988/#989 — 776/776 тестов на обеих платформах и Lab token-ID diagnostics 343/343. Lab 343/343 не является production token-ID parity.
+- Оговорки: production token-ID parity не доказана; counts 29/25/204/113 относятся только к четырём fixtures; universal prompt parity не заявляется; remote provider и GUI confirmation не тестировались; secret vault, OS authentication и plugin/service authentication не реализованы; actor не является authentication; server-side прекращение provider вычислений после abort не доказано. Реальная Ollama-модель не сформировала write proposal; write lifecycle проверен контролируемыми providers.
+- Закоммиченный `config/llm.json` остаётся `enabled: false`; approval policy и audio template выключены. Изменений production code/configuration/tests/workflows нет. Статусы Stage 4/5/10 не менялись.
+
 ## 2026-12-26 — исправление двух тестов Client API после CI #990
 
 - Исправлен тест передачи bounded history: mock orchestrator теперь сохраняет `structuredClone()` истории в момент вызова. Ранее тест удерживал ссылку на принадлежащий Conversation Service массив и проверял её после добавления текущих user/assistant turns; это была ошибка тестового наблюдения, не мутация caller-owned массива сервисом.

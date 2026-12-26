@@ -111,3 +111,28 @@ CI #921 — hosted CI, а не локальный запуск PowerShell/Ollama
 Это контролируемый smoke test реального локального Ollama provider **через application adapter и CLI**, а не benchmark и не прямой тест Ollama API. Он подтверждает только сценарии, выполненные 24.12.2026 на указанной локальной среде и HEAD. После этого CLI cancellation была реализована и покрыта автоматическими тестами, но новое интерактивное поведение ещё требует локальной Ollama-проверки. Автоматические HTTP-тесты подтверждают клиентскую передачу/обработку abort, но не прекращение вычислений на сервере. Этот набор проверок не доказывает universal prompt parity, production token-ID parity, remote-provider readiness или GUI approval.
 
 Production code, tests, tokenizer assets, permissions, memory schema, workflows и Ollama settings в рамках локального smoke test не менялись. В закоммиченном состоянии `config/llm.json` остаётся выключенным (`enabled: false`).
+
+
+## 2026-12-26 — acceptance review: local loopback scope closed
+
+**Acceptance status: PASS — Stage 7 closed only within the agreed local loopback scope.** This addendum supplements the original 2026-12-24 local Ollama transcript; it does not replace or broaden the recorded observations.
+
+### Closed evidence
+
+- Local Ollama 0.32.6 / `ministral-3:3b` application-adapter smoke test: startup, plain dialogue, staged read-only `memory.recall`, explicit one-time approval, rejection without execution, unchanged memory hashes across the recall interval, 1 ms timeout/recovery, and clean shutdown — PASS.
+- Active CLI Ctrl+C cancellation: automated tests cover CLI → AbortSignal → session → provider, returning control to the CLI without shutting it down; idle Ctrl+C remains the shutdown path. HTTP provider cancellation tests cover AbortSignal propagation and abort handling in the adapters. CI #921 passed on Windows and Ubuntu. This is automated regression evidence, not a claim that a second local Ollama interactive cancellation run was performed.
+- Write-proposal lifecycle: automated tests for both `memory.add` and `working-memory.add` cover staging without a write, exactly one write after explicit approval, and rejection without a write. These use controlled test providers. CI #921 explicitly includes the `working-memory.add` lifecycle test. The real Ollama model did not produce a write proposal during the local smoke test.
+- CI #988/#989: Windows and Ubuntu repository checks each passed **776/776**, 0 failed, 0 skipped; Lab token-ID diagnostics **343/343**. These are repository/Lab checks, not production token-ID parity.
+
+### Deferred and untested
+
+- Production token-ID parity is **NOT PROVEN**. Production counts match four fixtures only: **29, 25, 204, 113**. Lab **343/343** is separate and must not be presented as production parity. Whether production token-ID parity is mandatory remains a separate gate decision.
+- Universal prompt parity is **NOT CLAIMED**.
+- Remote provider integration and its security/privacy/licence/cost review: **NOT TESTED / DEFERRED**.
+- GUI confirmation: **NOT TESTED / DEFERRED**.
+- Secret vault, OS-level authentication, and plugin/service authentication: **NOT IMPLEMENTED / DEFERRED**.
+- Actor is an audit/routing label, **not authentication**.
+- A real-provider write proposal was not observed; lifecycle tests use controlled providers.
+- HTTP abort does not prove server-side Ollama/provider computation is terminated.
+
+The committed `config/llm.json` remains `enabled: false`, with `defaultProvider: "mock"` and Ollama disabled. Approval policy remains disabled with an empty allowlist; the audio template remains disabled. No production code, tests, configuration, or workflow changes are part of this documentation closure.
