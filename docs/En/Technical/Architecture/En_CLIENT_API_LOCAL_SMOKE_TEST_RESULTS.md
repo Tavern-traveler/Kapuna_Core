@@ -1,3 +1,7 @@
+## Addendum dated 2026-12-26 — exact documentation-head CI checkpoint
+
+GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914258111), Run ID 51914258111, verified the exact HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698` (the preceding documentation checkpoint): the overall workflow concluded **success**. Node.js 22 jobs on Windows and Ubuntu succeeded; the Run tests step and the original 343-case Tekken token-ID diagnostic succeeded on both platforms. The Windows memory-storage replacement check also passed; the corresponding Windows-only check was skipped on Ubuntu. This is hosted CI for the exact preceding HEAD, not a new local run or separate Client API acceptance.
+
 ## Addendum dated 2026-12-26 — full local test run and extended Client API verification
 
 **Full local npm test: PASS — 791/791, 0 failed, 0 cancelled, 0 skipped, 0 todo; 60.966 s.** The complete summary was supplied by the user from Windows PowerShell. Separate Client API suite node --test testes/client-api.test.js — 15/15 PASS.
