@@ -1,3 +1,11 @@
+## Дополнение от 2026-12-26 — новый тестовый результат
+
+Полный локальный npm test: **791/791 PASS, 0 failed, 0 cancelled, 0 skipped, 0 todo** (60.966 s); отдельный Client API suite — **15/15 PASS**. CI #1005 проверил предшествующий HEAD 39f3c776a205787db1790c8137b04005ba0768c6: Windows и Ubuntu по 791/791, Lab token-ID diagnostic 343/343 на обеих платформах.
+
+Ручные HTTP-проверки подтвердили Origin/Host 403, body 413, Content-Type 415, malformed JSON 400, query-token 401, отсутствие прямого memory-write route 404, read-rate 60/61 (429), capacity 8/9 sessions (429), user-text 16,385 bytes (413), межсессионную изоляцию и ownership proposal. Временный профиль Ollama + ministral-3:3b прошёл message/proposal/approve/reject сценарии.
+
+Live message-rate 10/min, header/URL/JSON-depth/response-byte limits и реальное ожидание TTL не проверялись. Один HTTP 502 остаётся без установленной причины. Полный протокол, SSE, idempotency, Host lock/recovery и Web/Electron не подтверждены. **Implementation Gate остаётся NOT PASSED.** Исходный код и постоянная конфигурация не менялись; исторические записи сохранены.
+
 ## Дополнение от 2026-12-26 — live Client API / Ministral approval probe
 
 После предыдущей локальной проверки выполнен тест с временным профилем вне репозитория `D:\Kapuna_Smoke\llm.client-api.json`: Ollama + `ministral-3:3b`, контекст 4096; постоянный `config/llm.json` не менялся. PowerShell отправлял JSON как UTF-8 byte array.
