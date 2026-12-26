@@ -1,6 +1,6 @@
 ## Addendum dated 2026-12-26 — LIF-21c: validation, authorization, and read-only polling do not renew TTL (Windows)
 
-**Verification scope:** local Client API Host at `127.0.0.1:3210`, Windows PowerShell, temporary profile `D:\\Kapuna_Smoke\\llm.client-api.json`. A fresh session was created through `POST /session/bootstrap`; secrets, session IDs, and tokens are omitted. The committed `config/llm.json`, production code, routes, and tests were not changed.
+**Verification scope:** local Client API Host at `127.0.0.1:3210`, Windows PowerShell, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`. A fresh session was created through `POST /session/bootstrap`; secrets, session IDs, and tokens are omitted. The committed `config/llm.json`, production code, routes, and tests were not changed.
 
 ### Actual result
 

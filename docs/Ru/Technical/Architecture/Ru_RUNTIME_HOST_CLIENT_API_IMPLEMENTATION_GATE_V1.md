@@ -1,6 +1,6 @@
 ## Дополнение от 2026-12-26 — LIF-21c: валидация, авторизация и read-only polling не продлевают TTL (Windows)
 
-**Область проверки:** локальный Client API Host на `127.0.0.1:3210`, Windows PowerShell, временный профиль `D:\\Kapuna_Smoke\\llm.client-api.json`. Создана новая session через `POST /session/bootstrap`; секреты, session ID и токены не публикуются. Постоянный `config/llm.json`, production code, routes и tests не менялись.
+**Область проверки:** локальный Client API Host на `127.0.0.1:3210`, Windows PowerShell, временный профиль `D:\Kapuna_Smoke\llm.client-api.json`. Создана новая session через `POST /session/bootstrap`; секреты, session ID и токены не публикуются. Постоянный `config/llm.json`, production code, routes и tests не менялись.
 
 ### Фактический результат
 
