@@ -1,3 +1,11 @@
+## 2026-12-26 — Client API source review and CI #1023
+
+- Reviewed exact source HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1`; documented the distinction between Client API and CLI `диалог` paths.
+- No programmatic substitution of the problematic phrase was found in the reviewed path; the raw Ollama response was not captured, so its origin remains undetermined.
+- Recorded an unconfirmed candidate: continuation after approve/reject may return new proposals that are not added to the session proposal collection. No test covers this; a regression test and controlled probe are needed.
+- CI #1023 / Run ID `51914654538` for the exact HEAD: Windows and Ubuntu succeeded; tests and the 343-case Tekken check passed; Windows storage replacement passed.
+- The Implementation Gate remains **NOT PASSED**. Only documentation changed; previous entries are preserved.
+
 ## 2026-12-26 — exact documentation checkpoint CI #1014
 
 - GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914258111), Run ID `51914258111`, verified exact HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698` and concluded success.
