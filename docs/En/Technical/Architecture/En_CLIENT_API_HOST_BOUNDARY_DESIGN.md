@@ -1,5 +1,17 @@
 # ADR: Client API and host boundary for client surfaces
 
+## Addendum dated 2026-12-26 — known verification limitations of the v1 initial subset
+
+The current `/session/...` API is an initial subset, not the full conversation protocol. The following Implementation Gate items remain **NOT TESTED** because of the limited API surface and observability:
+
+- **LIF-25b:** one bootstrap creates one conversation; there is no separate conversation creation/management route. Independent conversation idle/absolute lifecycle cannot be verified through the current subset.
+- **LCK-04:** the Host cap of 64 conversations cannot be verified through the API because no route creates separate conversations. This is a verification limitation, not a claim that the limit is absent.
+- **LCK-05:** verifying 32 pending proposals requires a controlled provider result containing 33 tool calls/proposals. A free-form Ollama prompt does not deterministically guarantee that response shape.
+- **LIF-23:** the current API provides no read-only access to the Host audit sink, so the discarded in-flight result audit event cannot be confirmed through the API alone. Separate local access to the log/audit sink is required; this addendum does not introduce an audit endpoint.
+
+These are known evidence limitations of the current v1 API, not asserted implementation bugs. Their statuses remain **NOT TESTED**; the Runtime Host / Client API Implementation Gate remains **NOT PASSED**. No code, routes, DEC-01..DEC-05, limits, or token behavior are changed. The full conversation protocol and additional audit/provider test surfaces remain separate future work and are not implied by this ADR.
+
+
 [Русская версия](../../../Ru/Technical/Architecture/Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
 
 

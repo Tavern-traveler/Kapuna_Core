@@ -1,3 +1,22 @@
+## Addendum dated 2026-12-26 — known v1 API limitations (/session/... initial subset)
+
+**Verification status: NOT TESTED. The Implementation Gate remains NOT PASSED.** The items below are limitations of what can be verified through the current initial API subset, not asserted implementation defects. They must not be marked PASS based only on source review or CI.
+
+| ID | Known limitation of the current v1 subset | Status and verification condition |
+|---|---|---|
+| LIF-25b | One conversation is created per bootstrap; there is no separate conversation creation/management route. Independent conversation idle/absolute lifecycle therefore cannot be isolated and verified through `/session/...`. | **NOT TESTED — known v1 limitation.** Revisit when the full conversation protocol or a separate conversation-management surface exists. |
+| LCK-04 | The Host capacity limit of 64 conversations is specified in the DEC and implementation, but the current `/session/...` subset has no route to create separate conversations; the 65th conversation cannot be created through this API. | **NOT TESTED — known v1 limitation.** Do not treat the 64-conversation cap as API-verified until a suitable route/protocol exists. |
+| LCK-05 | Verifying the limit of 32 pending proposals requires one controlled provider result containing 33 tool calls/proposals. A normal Ollama model and free-form prompt do not guarantee that response shape. | **NOT TESTED.** A deterministic controlled/mock provider capable of returning exactly 33 tool calls is required; without it, the scenario is not reliably reproducible. |
+| LIF-23 | The API exposes no read-only endpoint for inspecting the Host audit sink. The recording of `client_api.inflight_result_discarded_after_expiry` therefore cannot be confirmed using only HTTP requests to the current API. | **NOT TESTED — known v1 observability limitation.** Verification requires access to the local Host log/audit sink outside the API, or a separate decision on a read-only audit surface; no endpoint is added in this task. |
+
+These items remain open limitations of the evidence available for the current v1 subset. They do not authorize API expansion as part of local verification and do not change DEC-01..DEC-05 requirements/values. No route or code is added. Full Implementation Gate acceptance is not claimed.
+
+### LIF-25a scenario clarification
+
+The session idle-TTL extension must be performed **before the current 30-minute idle period expires**—for example, at approximately minute 25. Do not wait a full 30 minutes and only then attempt the extending action: by that point the session should already have expired. After the successful permitted action, begin a new idle interval and let that full interval expire without further permitted activity.
+
+---
+
 ## Addendum dated 2026-12-26 — local Implementation Gate verification plan (LIF/CAP/LCK)
 
 **Status: NOT TESTED. The Implementation Gate remains NOT PASSED.** This is a checklist for a future local run by the project owner on Windows with a temporary Ollama profile. None of these scenarios has been executed as part of this plan. Source review, CI, and earlier partial smoke tests do not justify marking these items PASS.
@@ -38,7 +57,7 @@ For expected HTTP 4xx/5xx responses PowerShell may throw; record the actual stat
 | LIF-22 | Obtain a pending proposal; wait for session/conversation expiry or close the session via POST close; then retry approve/reject using the exact proposalId. | The proposal immediately becomes non-executable when either parent expires/is revoked; approve/reject cannot execute it. The old token returns 401 after revoke/expiry. | **NOT TESTED** |
 | LIF-23 | Start a long-running message request through Ollama; while it is in flight, wait for parent TTL expiry, then inspect the response and available Host audit log. | The request is not represented as cancelled; its result is not delivered after expiry; the minimal event client_api.inflight_result_discarded_after_expiry is recorded. New actions are rejected. | **NOT TESTED** |
 | LIF-24 | Obtain a proposal; compare expiresAt (60 seconds) with session/conversation deadlines; attempt approve before and after the earliest deadline. | Execution is allowed only before the earliest of the three deadlines; after any expiry, approve cannot execute the action. | **NOT TESTED** |
-| LIF-25a | Session cycle: bootstrap → 30 minutes idle → permitted extension by successful message/approve/reject → another 30 minutes without permitted activity → status/message → new bootstrap. | After expiry, the old token no longer works; a new bootstrap issues a new sessionId/token. The 12-hour absolute TTL does not move. | **NOT TESTED** |
+| LIF-25a | Session cycle: bootstrap → at approximately minute 25, before idle expiry, perform a permitted successful message/approve/reject → then 30 minutes without further permitted activity → status/message → new bootstrap. | The extending action must occur before the 30-minute idle TTL expires. After the subsequent idle expiry the old token no longer works; a new bootstrap issues a new sessionId/token. The 12-hour absolute TTL does not move. | **NOT TESTED** |
 | LIF-25b | Separate conversation cycle: bootstrap → 60 minutes idle / check 24-hour absolute TTL → message → re-bootstrap. | The conversation expires independently of the session; new messages are rejected and history/temporary data are cleaned according to policy. | **NOT TESTED — BLOCKED by current subset model** |
 | LIF-25c | Repeat applicable LIF-21..25 scenarios on Windows and separately on Ubuntu. | Evidence is recorded separately for each OS; Windows evidence is not carried over to Ubuntu. | **NOT TESTED** |
 

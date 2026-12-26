@@ -1,3 +1,9 @@
+## 2026-12-26 — зафиксированы известные ограничения API v1 и уточнён LIF-25a
+
+В RU/EN Implementation Gate добавлен раздел Known v1 API limitations для LIF-25b, LCK-04, LCK-05 и LIF-23: независимый lifecycle conversation и cap 64 conversations недоступны для полной проверки через текущий `/session/...` subset; 33-proposal cap требует контролируемого provider result с 33 tool calls; audit event отброшенного in-flight результата нельзя подтвердить только через API без доступа к локальному audit sink. Все пункты остаются **NOT TESTED**, Implementation Gate — **NOT PASSED**.
+
+Уточнён LIF-25a: разрешённое продлевающее действие выполняется до истечения 30-минутного idle TTL (например, примерно на 25-й минуте), а не после ожидания полных 30 минут. Согласованные ограничения также отражены в Client API Host Boundary ADR RU/EN. Изменения документационные: production code, routes, DEC-01..DEC-05, limits, token behavior и configuration не менялись.
+
 ## 2026-12-26 — добавлен локальный чек-лист Implementation Gate (LIF/CAP/LCK)
 
 В RU/EN Implementation Gate добавлен план локальной проверки жизненного цикла (LIF), capability token (CAP), блокировок и лимитов (LCK): команды/HTTP-запросы, ожидаемые результаты и отдельный статус каждого пункта. План предназначен для ручного выполнения владельцем проекта на Windows с временным профилем Ollama; результаты будут внесены после фактического прогона.

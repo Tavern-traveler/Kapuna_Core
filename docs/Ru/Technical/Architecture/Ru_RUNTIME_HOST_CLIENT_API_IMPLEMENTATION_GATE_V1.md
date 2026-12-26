@@ -1,3 +1,22 @@
+## Дополнение от 2026-12-26 — известные ограничения API v1 (/session/... initial subset)
+
+**Статус проверки: NOT TESTED. Implementation Gate остаётся NOT PASSED.** Перечисленные ниже пункты — ограничения проверяемости текущего начального API subset, а не заявленные дефекты реализации. Их нельзя отмечать PASS по одному лишь source review или CI.
+
+| ID | Известное ограничение текущего v1 subset | Статус и условие проверки |
+|---|---|---|
+| LIF-25b | На один bootstrap создаётся одна conversation; отдельного маршрута создания/управления conversations нет. Поэтому независимый conversation idle/absolute lifecycle нельзя изолированно проверить через `/session/...`. | **NOT TESTED — известное ограничение v1.** Повторная проверка возможна после появления полного conversation protocol или отдельной conversation-management surface. |
+| LCK-04 | Лимит Host capacity в 64 conversations описан в DEC и реализации, но текущий `/session/...` subset не предоставляет маршрут создания отдельных conversations; 65-ю conversation через этот API создать нельзя. | **NOT TESTED — известное ограничение v1.** Не считать cap 64 API-проверенным до появления подходящего маршрута/протокола. |
+| LCK-05 | Для проверки лимита 32 pending proposals нужен один контролируемый результат провайдера, содержащий 33 tool calls/proposals. Обычная Ollama-модель и свободный prompt не гарантируют такую форму ответа. | **NOT TESTED.** Требуется детерминированный controlled/mock provider, способный вернуть ровно 33 tool calls; без него сценарий не воспроизводим надёжно. |
+| LIF-23 | API не предоставляет read-only endpoint для просмотра Host audit sink. Поэтому факт записи `client_api.inflight_result_discarded_after_expiry` нельзя подтвердить только HTTP-запросами текущего API. | **NOT TESTED — известное ограничение наблюдаемости v1.** Нужен доступ к локальному Host log/audit sink вне API либо отдельное решение о read-only audit surface; endpoint в рамках этой задачи не добавляется. |
+
+Эти пункты остаются открытыми как ограничения доказательной базы текущего v1 subset. Это не разрешение расширять API ради закрытия пунктов и не изменение требований/значений DEC-01..DEC-05. Никакой новый маршрут или код не добавляется. Полная приёмка Implementation Gate не заявляется.
+
+### Уточнение сценария LIF-25a
+
+Продление session idle TTL должно быть выполнено **до истечения** текущих 30 минут бездействия — например, примерно на 25-й минуте. Нельзя ждать полные 30 минут и только затем пытаться выполнить продлевающее действие: к этому моменту session уже должна считаться истёкшей. После успешного разрешённого действия начать новый интервал бездействия и дождаться его полного истечения без дальнейшей разрешённой активности.
+
+---
+
 ## Дополнение от 2026-12-26 — локальный план проверки Implementation Gate (LIF/CAP/LCK)
 
 **Статус: NOT TESTED. Implementation Gate остаётся NOT PASSED.** Это чек-лист для будущего локального прогона владельцем проекта на Windows с временным профилем Ollama. Ни один сценарий ниже ещё не выполнен в рамках этого плана. Чтение кода, CI и предыдущие частичные smoke tests не дают права отмечать эти пункты PASS.
@@ -38,7 +57,7 @@ Invoke-WebRequest -Method Post -Uri "$base/session/$sid/message" -Headers $heade
 | LIF-22 | Получить pending proposal; дождаться expiry session/conversation либо закрыть session через POST close; затем повторить approve/reject по точному proposalId. | Proposal сразу становится невыполнимым при expiry/revoke любого родителя; approve/reject не исполняет действие. Старый token после revoke/expiry получает 401. | **NOT TESTED** |
 | LIF-23 | Запустить длительный message request через Ollama; во время выполнения дождаться parent TTL expiry, затем проверить ответ и доступный Host audit log. | Запрос не объявляется cancelled; результат не доставляется после expiry; записано минимальное событие client_api.inflight_result_discarded_after_expiry. Новые действия запрещены. | **NOT TESTED** |
 | LIF-24 | Получить proposal; сравнить его expiresAt (60 секунд) с session/conversation deadlines; попробовать approve до и после самого раннего срока. | Исполнение возможно только до самого раннего из трёх сроков; после любого expiry approve не исполняет действие. | **NOT TESTED** |
-| LIF-25a | Session cycle: bootstrap → 30 минут idle → permitted extension успешным message/approve/reject → ещё 30 минут без разрешённой активности → status/message → новый bootstrap. | После expiry старый token не работает; нужен новый bootstrap с новым sessionId/token. Absolute TTL 12 часов не сдвигается. | **NOT TESTED** |
+| LIF-25a | Session cycle: bootstrap → примерно на 25-й минуте, до idle expiry, выполнить разрешённое успешное message/approve/reject → затем 30 минут без дальнейшей разрешённой активности → status/message → новый bootstrap. | Продлевающее действие должно произойти до истечения 30-минутного idle TTL. После нового idle expiry старый token не работает; нужен новый bootstrap с новым sessionId/token. Absolute TTL 12 часов не сдвигается. | **NOT TESTED** |
 | LIF-25b | Отдельный conversation cycle: bootstrap → 60 минут idle / проверка absolute 24 часа → message → re-bootstrap. | Conversation истекает независимо от session; новые сообщения запрещены, история/временные данные очищаются по policy. | **NOT TESTED — BLOCKED текущей моделью subset** |
 | LIF-25c | Повторить применимые LIF-21..25 на Windows и отдельно на Ubuntu. | Результаты фиксируются отдельно для каждой ОС; Windows evidence не переносится на Ubuntu. | **NOT TESTED** |
 

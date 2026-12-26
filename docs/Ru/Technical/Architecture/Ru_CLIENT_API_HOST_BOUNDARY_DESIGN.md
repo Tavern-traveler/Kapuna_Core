@@ -1,5 +1,17 @@
 # ADR: Client API и граница host для пользовательских поверхностей
 
+## Дополнение от 2026-12-26 — известные ограничения проверяемости initial subset v1
+
+Текущий `/session/...` — начальный subset, а не полный conversation protocol. Следующие пункты Implementation Gate остаются **NOT TESTED** по причинам ограниченной API-поверхности и наблюдаемости:
+
+- **LIF-25b:** один bootstrap создаёт одну conversation; отдельного маршрута создания/управления conversations нет. Независимый conversation idle/absolute lifecycle нельзя проверить через текущий subset.
+- **LCK-04:** Host cap в 64 conversations не может быть проверен через API, поскольку нет маршрута создания отдельных conversations. Это ограничение проверяемости, а не утверждение, что лимит отсутствует.
+- **LCK-05:** проверка 32 pending proposals требует контролируемого provider result с 33 tool calls/proposals. Свободный prompt для Ollama не даёт детерминированной гарантии такой формы ответа.
+- **LIF-23:** текущий API не предоставляет read-only доступ к Host audit sink, поэтому наличие audit event об отброшенном in-flight результате нельзя подтвердить только через API. Нужен отдельный локальный доступ к log/audit sink; audit endpoint этим дополнением не вводится.
+
+Указанные пункты — известные ограничения доказательной базы текущего v1 API, а не заявленные баги реализации. Их статусы остаются **NOT TESTED**; Runtime Host / Client API Implementation Gate остаётся **NOT PASSED**. Не меняются код, маршруты, DEC-01..DEC-05, лимиты и token behavior. Полный conversation protocol и дополнительные audit/provider test surfaces остаются отдельной будущей работой и не подразумеваются этим ADR.
+
+
 [English version](../../../En/Technical/Architecture/En_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
 
 

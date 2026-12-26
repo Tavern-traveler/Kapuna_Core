@@ -1,3 +1,9 @@
+## 2026-12-26 — known v1 API limitations recorded and LIF-25a clarified
+
+The RU/EN Implementation Gate documents now include Known v1 API limitations for LIF-25b, LCK-04, LCK-05, and LIF-23: independent conversation lifecycle and the 64-conversation cap cannot be fully verified through the current `/session/...` subset; the 33-proposal cap requires a controlled provider result with 33 tool calls; and the discarded in-flight audit event cannot be verified through the API alone without access to the local audit sink. All items remain **NOT TESTED** and the Implementation Gate remains **NOT PASSED**.
+
+LIF-25a now clarifies that the permitted extending action must occur before the 30-minute idle TTL expires (for example, at approximately minute 25), not after waiting a full 30 minutes. The aligned limitations are also recorded in the RU/EN Client API Host Boundary ADR. Documentation-only change: no production code, routes, DEC-01..DEC-05, limits, token behavior, or configuration were changed.
+
 ## 2026-12-26 — local Implementation Gate checklist added (LIF/CAP/LCK)
 
 The RU/EN Implementation Gate documents now include a local verification plan for lifetime (LIF), capability token (CAP), and locks/limits (LCK), with commands/HTTP requests, expected results, and an individual status for each item. The plan is intended for manual execution by the project owner on Windows with a temporary Ollama profile; results will be recorded after the scenarios are actually run.
