@@ -1,3 +1,11 @@
+## Addendum dated 2026-12-26 — initial Client API implementation and local verification
+
+The 2026-12-25 entry below records the state at the time the Gate was approved. After that checkpoint, the initial loopback-only Client API implementation was added: `/session/bootstrap`, `/session/{id}/message`, proposals, approve/reject, status, and close. The test-correction commit `594cc263855b66846cf4af21981b35c8da01de5c` was verified by CI #991 (Run ID `51896331518`): Windows and Ubuntu each reported 791/791, 0 failed, 0 skipped; Tekken token-ID diagnostics were 343/343.
+
+Manual local verification on 2026-12-26 confirmed bootstrap, proposal/status reads, close, and HTTP 401 after close. With LLM disabled in the committed configuration, the message path returned HTTP 503 (the source branch identifies this as `LLM_DISABLED`). A real request through Client API to the selected model `ministral-3:3b` has not yet been made. Details: [local verification report](./En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md).
+
+This subsequent progress does not pass this Implementation Gate. The full protocol, HTTP approval lifecycle with real proposals, security/boundary tests, LIF/CAP/LCK evidence, Host lifecycle/recovery, Web/Electron, and remote access remain open. **The Implementation Gate remains NOT PASSED.** Earlier entries are preserved as historical snapshots.
+
 # Runtime Host and Client API v1 Implementation Gate
 
 

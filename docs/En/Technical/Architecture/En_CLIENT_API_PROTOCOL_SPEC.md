@@ -1,3 +1,9 @@
+## Addendum dated 2026-12-26 — manual local verification of the initial subset
+
+Manual verification from Windows PowerShell confirmed bootstrap, reading an empty proposal list, reading session status, closing a session, and rejection of authorization after close (HTTP 401). With the committed LLM configuration disabled, `POST /message` returned HTTP 503; source inspection identifies this branch as `LLM_DISABLED`. The project model is `ministral-3:3b`, but no real request to it was made through Client API in this run. Full report: [Client API local verification results](./En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md).
+
+This establishes only the listed manual scenarios for the initial loopback subset. HTTP approve/reject with real proposals, the LLM message path, LIF/CAP/LCK matrices, and the full target `/api/v1/conversations/...` protocol remain untested/unimplemented to the relevant extent. The Implementation Gate remains NOT PASSED.
+
 # Client API v1 Specification — Local Surface Protocol
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_CLIENT_API_PROTOCOL_SPEC.md)

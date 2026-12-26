@@ -1,0 +1,56 @@
+# Client API — local verification results for the initial loopback subset
+
+**Date:** 2026-12-26  
+**Repository and tested revision:** `Tavern-traveler/Kapuna_Core`, branch `main`, HEAD `5faddc8ed38d3cba1dc9121e8014582c833b7cd8`  
+**Environment:** Windows PowerShell; local Runtime Host; HTTP loopback `127.0.0.1:3210`.  
+**Project model:** `ministral-3:3b` (Ministral 3:3B).
+
+## 1. Scope
+
+The test covered the already implemented initial Host-owned Client API subset, not the full target `/api/v1/conversations/...` protocol. The application was launched with the normal `npm start` command. Startup output confirmed core initialization, MemoryStore and WorkingMemoryStore initialization, registration of 23 system actions, and successful startup. A successful bootstrap confirmed that the HTTP API was reachable on loopback.
+
+The Ollama daemon was running separately from Karina. However, this test used the repository's committed safe configuration: `enabled: false`, `defaultProvider: "mock"`, and `providers.ollama.enabled: false`. Therefore, a running Ollama process did not mean that Client API was using the model. `ministral-3:3b` is the project's selected model and was used in the earlier Stage 7 smoke test; **no real Ministral request was made through Client API during this test**.
+
+## 2. Manual HTTP scenario results
+
+| Scenario | Observation | Result |
+|---|---|---|
+| `POST /session/bootstrap` | Session created; session ID and token returned; token length was 43 characters | PASS |
+| `GET /session/{id}/proposals` | Successful JSON envelope; proposal list empty | PASS |
+| `GET /session/{id}/status` | Successful JSON envelope containing session, conversation, and notifications | PASS |
+| `POST /session/{id}/close` | Successful JSON envelope with `closed: true` | PASS |
+| `GET /session/{id}/status` after close | HTTP 401; closed session was no longer authorized | PASS |
+| Second `POST /session/bootstrap` | A new session was created | PASS |
+| `POST /session/{id}/message` with LLM disabled | HTTP 503 | PASS — fail-closed |
+
+Protected requests used `Authorization: Bearer ...`, together with the expected `Host: 127.0.0.1:3210` and `Origin: http://127.0.0.1:3210`. The positive path with valid headers was tested; negative Host/Origin cases were not tested in this session.
+
+### HTTP 503 interpretation
+
+The source code in `ClientApiConversationService.message()` returns `503 LLM_DISABLED` when the Host receives `llmEnabled: false`. `src/index.js` derives this value from `llmConfig.enabled === true`. The observed HTTP 503 matches this fail-closed branch. PowerShell confirmed the status, but the error body could not be reliably extracted from `Invoke-WebRequest`; therefore, `LLM_DISABLED` is confirmed here from source inspection, not from a separately captured HTTP response body.
+
+## 3. What this test establishes
+
+- The Host started with the committed safe configuration and served bootstrap.
+- Session creation, proposal-list and status reads, session close, and rejection of subsequent authorization worked in the tested manual scenarios.
+- With LLM disabled, message submission returned HTTP 503 rather than proceeding through normal request processing.
+- The positive path using a Bearer token and expected Host/Origin headers passed.
+
+## 4. Not tested / still open
+
+- **A real request through Client API to `ministral-3:3b` was not made.** That requires a separate temporary profile outside the repository with explicit LLM enablement and Ollama selection; the committed `config/llm.json` must remain unchanged.
+- The `--llm-config <path>` startup option exists in `src/index.js` and allows a separate profile to be supplied. The temporary profile was not created and the application was not launched with it during this session.
+- A real model response, model-generated proposal through Client API, HTTP approve/reject, continuation after a decision, resource/rate limits, clock-based expiry, concurrency, body limits, rejected Host/Origin cases, Host restart, and other LIF/CAP/LCK scenarios were not tested.
+- Local `npm test` and the full automated Client API suite were not run as part of this manual session.
+- This test does not pass the Implementation Gate or establish full Client API v1 completion.
+
+## 5. Related CI evidence
+
+- CI #991 / Run ID `51896331518` verified corrective implementation HEAD `594cc263855b66846cf4af21981b35c8da01de5c`: Windows and Ubuntu each reported **791 passed / 0 failed / 0 skipped**, with Tekken token-ID diagnostics **343/343**. This is automated repository verification, not a manual Client API run with the real model.
+- CI #994 / Run ID `51899435287` verified the baseline HEAD for this local session, `5faddc8ed38d3cba1dc9121e8014582c833b7cd8`; the workflow completed successfully on Windows and Ubuntu. This run predates the documentation commit containing this report and is not CI verification of the report itself.
+
+## 6. Status
+
+**Manual verification of the basic loopback/session-lifecycle subset — PASS within the listed scope. Real LLM message path through Client API — NOT TESTED. Full Client API v1 and Implementation Gate — NOT PASSED.**
+
+The committed `config/llm.json` was not changed. No source code, tests, configuration, permissions, workflows, secrets, or Ollama settings were changed during this manual verification. The next step is a separate launch with a temporary external Ollama profile for `ministral-3:3b`, followed by a real-response check through Client API.

@@ -1,3 +1,9 @@
+## Дополнение от 2026-12-26 — ручная локальная проверка initial subset
+
+Ручная проверка на Windows PowerShell подтвердила bootstrap, чтение пустого списка proposals, чтение session status, close и отказ в авторизации после закрытия (HTTP 401). При выключенной постоянной LLM-конфигурации `POST /message` вернул HTTP 503; исходный код связывает эту ветку с `LLM_DISABLED`. Модель проекта — `ministral-3:3b`, но реальный запрос к ней через Client API в этом запуске не выполнялся. Полный отчёт: [результаты локальной проверки Client API](./Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md).
+
+Это подтверждает только перечисленные ручные сценарии начального loopback subset. HTTP approve/reject с реальными proposals, LLM message path, LIF/CAP/LCK матрицы и полный целевой `/api/v1/conversations/...` protocol остаются непроверенными/нереализованными в соответствующем объёме. Implementation Gate остаётся NOT PASSED.
+
 # Спецификация Client API v1 — локальный протокол поверхностей
 
 [English version](../../../En/Technical/Architecture/En_CLIENT_API_PROTOCOL_SPEC.md)

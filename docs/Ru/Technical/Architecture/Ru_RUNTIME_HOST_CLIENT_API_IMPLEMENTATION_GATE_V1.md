@@ -1,3 +1,11 @@
+## Дополнение от 2026-12-26 — начальная реализация и локальная проверка Client API
+
+Запись от 2026-12-25 ниже фиксирует состояние на момент утверждения Gate. После этой контрольной точки в проект была внесена начальная loopback-only реализация Client API: `/session/bootstrap`, `/session/{id}/message`, proposals, approve/reject, status и close. Корректирующий коммит тестов `594cc263855b66846cf4af21981b35c8da01de5c` проверен CI #991 (Run ID `51896331518`): Windows и Ubuntu — по 791/791, 0 failed, 0 skipped; Tekken token-ID diagnostic 343/343.
+
+Локальная ручная проверка 2026-12-26 подтвердила bootstrap, чтение proposals/status, close и HTTP 401 после закрытия. При выключенной LLM-конфигурации message path вернул HTTP 503 (`LLM_DISABLED` по исходной ветке кода). Реальный запрос к выбранной модели `ministral-3:3b` через Client API ещё не выполнялся. Подробности: [отчёт локальной проверки](./Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md).
+
+Это последующее продвижение не означает прохождение данного Implementation Gate. Полный протокол, HTTP approval lifecycle с реальными proposals, security/boundary tests, LIF/CAP/LCK evidence, Host lifecycle/recovery, Web/Electron и удалённый доступ остаются открытыми. **Implementation Gate остаётся NOT PASSED.** Предыдущие записи сохранены как исторические срезы.
+
 # Контрольный шлюз реализации Runtime Host и Client API v1
 
 

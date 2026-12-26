@@ -1,7 +1,15 @@
 # Karina Hitori / Kapuna_Core — Development Roadmap
 # План развития Карины Хитори / Kapuna_Core
 
-Checkpoint / Контрольная точка: 2026-12-25
+Checkpoint / Контрольная точка: 2026-12-26
+
+## 2026-12-26 — local Client API loopback smoke test
+
+The initial Host-owned `/session/...` subset was manually exercised from Windows PowerShell against the local Host on `127.0.0.1:3210`. Bootstrap, proposal/status reads, close, and rejection of a closed session (HTTP 401) passed. With the committed safe LLM configuration disabled, `POST /message` returned HTTP 503 (`LLM_DISABLED` according to the source branch). The selected project model is `ministral-3:3b`, but no real model request was made through Client API in this run. A separate temporary Ollama profile via `--llm-config` remains the next validation step. The full target protocol and Implementation Gate remain incomplete; see the paired [RU](docs/Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md) / [EN](docs/En/Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md) report.
+
+## 2026-12-26 — локальная проверка Client API в loopback scope
+
+Начальный Host-owned subset `/session/...` вручную проверен из Windows PowerShell против локального Host на `127.0.0.1:3210`. Bootstrap, чтение proposals/status, close и отказ в доступе к закрытой сессии (HTTP 401) прошли. При выключенной постоянной LLM-конфигурации `POST /message` вернул HTTP 503 (ветка исходного кода — `LLM_DISABLED`). Выбранная модель проекта — `ministral-3:3b`, но реальный запрос к модели через Client API в этом запуске не выполнялся. Следующий шаг — отдельный временный профиль Ollama через `--llm-config`. Полный целевой протокол и Implementation Gate остаются незавершёнными; подробности — в парном [RU](docs/Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md) / [EN](docs/En/Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md) отчёте.
 
 ## 2026-12-25 — Client API initial implementation (loopback subset)
 

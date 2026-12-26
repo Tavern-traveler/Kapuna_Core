@@ -1,3 +1,15 @@
+## 2026-12-26 — local verification of the initial Client API subset
+
+Added documents:
+- docs/Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md — manual loopback checks for bootstrap, proposals/status, close, post-close revocation, and fail-closed HTTP 503; explicitly records the untested real LLM message path and remaining blockers.
+- docs/En/Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md — English counterpart.
+
+Updated:
+- RU/EN Client API v1 Protocol Specs — added links to the manual verification results.
+- RU/EN Runtime Host / Client API Implementation Gates — added a dated record of the subsequent initial implementation and local verification; NOT PASSED is retained.
+- RU/EN changelogs and PROJECT_ROADMAP.md — recorded results without changing Stage statuses.
+- RU/EN checkpoint manifests — provenance and CI for the documentation commit will be recorded in a separate checkpoint entry after CI.
+
 ## 2026-12-25 — DEC-01/02 approval and LIF plan expansion
 
 Updated:

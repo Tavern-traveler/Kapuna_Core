@@ -1,3 +1,12 @@
+## 2026-12-26 — manual local Client API verification (loopback subset)
+
+- The application was started from Windows PowerShell with `npm start`; bootstrap confirmed Client API availability on `127.0.0.1:3210`.
+- PASS: session creation; GET proposals and status; close; HTTP 401 when accessing a closed session; second bootstrap.
+- With the committed configuration `enabled: false`, `defaultProvider: "mock"`, and `providers.ollama.enabled: false`, message submission returned HTTP 503. This is the expected fail-closed `LLM_DISABLED` path; the response body was not separately captured in PowerShell.
+- The project's selected model is `ministral-3:3b`. The Ollama daemon was running, but no real model request was made through Client API during this test. A temporary profile via `--llm-config` has not yet been created or launched.
+- The manual test covers only the basic loopback/session subset. HTTP approve/reject with real proposals, the LLM message path, LIF/CAP/LCK, negative Host/Origin cases, and the full target protocol remain untested. The Implementation Gate remains NOT PASSED.
+- The committed config, source, tests, permissions, workflows, and Ollama settings were not changed. Details: [EN](Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md) / [RU](../Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md).
+
 ## 2026-12-26 — Stage 7 closure in the agreed local scope
 
 - Stage 7 is closed only for the local loopback Ollama integration through the CLI/application adapter and the documented automated regression checks.

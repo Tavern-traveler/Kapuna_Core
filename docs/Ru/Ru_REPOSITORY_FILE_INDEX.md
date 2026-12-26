@@ -1,3 +1,15 @@
+## 2026-12-26 — локальная проверка начального Client API subset
+
+Добавлены документы:
+- docs/Ru/Technical/Architecture/Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md — ручные loopback проверки bootstrap, proposals/status, close, revoke после close и fail-closed HTTP 503; отдельно указаны непроверенный реальный LLM message path и оставшиеся блокеры.
+- docs/En/Technical/Architecture/En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md — английская версия.
+
+Обновлены:
+- RU/EN Client API v1 Protocol Spec — добавлена ссылка на результаты ручной проверки.
+- RU/EN Runtime Host / Client API Implementation Gate — добавлена датированная запись о последующей начальной реализации и локальной проверке; NOT PASSED сохранён.
+- RU/EN changelogs и PROJECT_ROADMAP.md — отражены результаты без изменения статусов Stage.
+- RU/EN checkpoint manifests — provenance и CI для документационного коммита фиксируются отдельной контрольной записью после CI.
+
 ## 2026-12-25 — утверждение DEC-01/02 и расширение LIF-плана
 
 Обновлены:
