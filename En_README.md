@@ -8,51 +8,23 @@ The goal is to provide a modular personal-assistant foundation with controlled a
 
 The core must remain functional independently of the selected language model. A provider does not receive direct access to memory, permissions, or internal actions.
 
-## Current status
+## Latest changes
 
-## 2026-12-26 — minimal local Web UI
+### 2026-12-26 — minimal local Web UI
 
-A minimal static browser UI is now available on top of the initial Client API. Start the application with `npm start`, then open [http://127.0.0.1:3210/](http://127.0.0.1:3210/) on the same computer. The server serves the UI and the `/session/...` API on one loopback origin. Session and CSRF tokens remain only in tab memory; proposal decisions use the existing approval gate. With the committed configuration, `LLM_DISABLED` is returned without calling a provider. See the [Web Surface ADR](docs/En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md) for details and manual checks. The full API protocol and Implementation Gate remain incomplete.
+A static browser interface has been added on top of the initial Client API. Start it with `npm start` and open [http://127.0.0.1:3210/](http://127.0.0.1:3210/) on the same computer. The UI and the `/session/...` API are served from one loopback origin. Session and CSRF tokens stay in tab memory; proposal decisions use the existing approval gate.
 
+The local browser smoke test passed: page load and session bootstrap, status refresh, UTF-8 counter and the 16 KiB send guard, sending while the LLM is disabled, session close and reconnect, and refreshing the empty proposal list. No real LLM was called during this check.
 
+CI [#1045](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51932412437) verified exact HEAD `e90e4ef00118111a1d0b22eef79ce80f6291420f`: Windows and Ubuntu each passed 793/793 tests with 0 failures; Lab token-ID parity was 343/343 on both platforms.
 
+### Current boundaries
 
-## 2026-12-26 — current implementation and verification checkpoint
+Only the initial Client API `/session/...` subset and the minimal local Web UI are implemented. The full `/api/v1/conversations/...` protocol, SSE, idempotency, and standalone Runtime Host are not implemented. The Runtime Host / Client API Implementation Gate remains **NOT PASSED**.
 
-Stage 7 is closed only within the agreed local Ollama/application-adapter scope. This does not establish remote-provider readiness, GUI readiness, production token-ID parity, or universal prompt parity.
+The committed `config/llm.json` remains disabled (`enabled: false`). The Web UI does not enable remote or multi-user access. See the [Web Surface ADR](docs/En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md) and [project status](docs/En/En_PROJECT_STATUS.md) for detailed architecture decisions, limitations, and verification records.
 
-The initial Client API /session/... subset is implemented inside the existing application process and bound to IPv4 loopback 127.0.0.1. The user locally verified real message handling through Ollama ministral-3:3b, a memory.recall proposal, approval through the existing gate, session isolation, and selected HTTP boundary checks. The full /api/v1/conversations/... protocol, SSE, idempotency, standalone Runtime Host, Web UI, and Electron client remain unimplemented. The Runtime Host / Client API Implementation Gate remains NOT PASSED.
-
-On source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1, local npm test passed 791/791 and the Client API suite passed 15/15. GitHub Actions #1023 passed the Windows and Ubuntu jobs on that exact source HEAD, including test and 343-case Lab token-ID diagnostic steps. CI #1032 for the later documentation HEAD 4c6c34ebbbd669065d457703072af0f70b708387 was pending when this addendum was prepared.
-
-The committed config/llm.json remains disabled; the working Ollama profile was temporary and stored outside the repository. See the paired Client API local verification report and Stage 7 results for evidence and limitations.
-
-**Kapuna_Core** is the independent experimental core of the personal AI assistant **Karina Hitori**.
-
-The project is developed separately from [Mukku_Core](https://github.com/Tavern-traveler/Mukku_Core). The two projects keep their code, configuration, memory, documentation, and change history separate.
-
-
-
-**Historical checkpoint 2026-12-25 — CI #925:** the verified `main` head is `f1fb6c81541ab4f434e1086483dd232606a56572`; GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171) completed successfully on the exact HEAD. Windows and Ubuntu jobs succeeded; no aggregate test-case count is claimed. The paired Runtime Host lifecycle and Client API v1 specifications are now recorded as design-only; the standalone Host, Web UI, and Electron app are not implemented; the initial /session API subset exists inside the current application. The earlier #924 link below is retained as a historical checkpoint.
-
-
-
-**Verified foundation:** the core, CLI, memory, knowledge layer, LLM boundary, and sequential planner have progressed within their recorded stages. Stage 4 is closed only for its agreed hardening scope; Stage 5 is complete within its agreed initial scope. Stage 7 is closed only within the agreed local Ollama/application-adapter scope, Stage 10 is incomplete, and Stage 13 preparation continues.
-
-**Surface implementation status:**
-- Paired ADRs define the UI-agnostic runtime and bounded Client API. The initial /session/... Client API subset is implemented; the full /api/v1 protocol, standalone Runtime Host, and client adapters are not implemented.
-- The minimal static Web UI for PC browsers is implemented and served by the Client API on the same loopback origin; the Android local host remains future work.
-- Electron has been selected over Tauri for the desktop target. Electron is a future Client API client, not a second runtime. The Electron app, renderer, preload, and IPC are not implemented.
-- Future surfaces share one runtime and the same approval gate. Actor remains a structural audit/routing label, not authentication.
-- STT/TTS remain separate future local services under Stage 10. Real speech services, microphone capture, voice UI, and voice confirmation are not implemented; always-on microphone access is not planned.
-
-**Safe defaults:** `config/llm.json` remains `enabled: false`; `approvalPolicy.readOnlyAutoApprove` remains `enabled: false`, `actions: []`; the audio template and STT/TTS remain disabled. Remote and multi-user access remain deferred until OS-level authentication, a secret vault, TLS, and rate limiting are separately implemented and reviewed.
-
-**Latest verified CI checkpoint:** `ac4becf23d2e7d762839fc7e4f7fec61a4336c39`, GitHub Actions [Tests #924](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51778977749), Run ID `51778977749` — success on the exact HEAD. The Node.js 22 jobs on Windows and Ubuntu both succeeded. The available summary does not support a claim about the aggregate number of individual test cases. This is GitHub-hosted CI, not a local PowerShell run.
-
-### Stage 13 — public-release preparation audit
-
-The read-only F-01–F-06 audit is documented as closed with accepted risks; this is not release approval. Explicit limitations remain: historical absolute paths in Git history; no tags existed at scan time (rescan if tags are created); pattern scanning cannot prove the absence of unknown secret formats; and the top-30 blob review was a sample, not a byte-for-byte audit of all history. Exact scope and caveats are recorded in the checkpoint manifest and changelog.
+Kapuna_Core is developed separately from [Mukku_Core](https://github.com/Tavern-traveler/Mukku_Core); the projects keep their code, configuration, memory, documentation, and change histories separate.
 
 ## Free software and licence
 
@@ -76,9 +48,7 @@ See the [beginner setup guide](docs/En/Guides/En_GETTING_STARTED.md) for require
 - [Contributor process and DCO](docs/En/En_CONTRIBUTOR_DCO.md)
 - [Young contributors policy](docs/En/En_MINOR_CONTRIBUTORS_POLICY.md)
 
-The project is still experimental and **is not intended for independent use by children**. This limitation concerns use of the assistant itself, not the value of young contributors: participation by minors in development is covered by the separate [Young Contributors Policy](docs/En/En_MINOR_CONTRIBUTORS_POLICY.md) and the platform's rules.
-
-The project is experimental and **not intended for independent use by children**. No child mode is implemented or separately safety-evaluated. Participation by minors in development is governed by a separate policy. Older adults and veterans are intended audiences for future accessible modes, but dedicated interfaces have not been implemented or evaluated with users. The assistant is not a substitute for medical, legal, financial, emergency, or other professional support.
+The project is still experimental and **is not intended for independent use by children**. No child mode is implemented or separately safety-evaluated. This limitation concerns use of the assistant itself, not the value of young contributors: participation by minors in development is covered by the separate [Young Contributors Policy](docs/En/En_MINOR_CONTRIBUTORS_POLICY.md) and the platform's rules. Older adults and veterans are intended audiences for future accessible modes, but dedicated interfaces have not been implemented or evaluated with users. The assistant is not a substitute for medical, legal, financial, emergency, or other professional support.
 
 ## Documentation
 
