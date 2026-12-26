@@ -1,3 +1,31 @@
+## Addendum dated 2026-12-26 — isolated TTL verification after approve (Windows)
+
+**Verification scope:** the same local Host at `127.0.0.1:3210`, Windows/PowerShell, Node.js `v22.23.4`, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`, and Ollama with `ministral-3:3b`. No code or committed configuration was changed. Session IDs, proposal IDs, and tokens are omitted from this documentation.
+
+### Actual result
+
+One `memory.search` proposal was obtained on the active session with `memory.read` permission (its arguments contained only a search query and the `fact` type). A first, separate approve request for the previous proposal returned `NOT_FOUND`; its status snapshot showed that idle and absolute deadlines did not change and `proposalsPending` became `false`. That failed request is not counted as a successful approve and is not used as TTL PASS evidence.
+
+For the new proposal, a status snapshot was taken immediately before approve; POST approve and an immediate GET status were then executed in one PowerShell block:
+
+| Field | Before approve | After approve |
+|---|---|---|
+| Session idleExpiresAt | `2026-12-26T11:59:51.490Z` | `2026-12-26T12:00:08.226Z` |
+| Session absoluteExpiresAt | `2026-12-26T23:27:50.089Z` | Unchanged |
+| Conversation idleExpiresAt | `2026-12-26T12:29:51.490Z` | Unchanged |
+| Conversation absoluteExpiresAt | `2026-12-27T11:27:50.089Z` | Unchanged |
+| `proposalsPending` | `true` | `false` |
+
+POST approve returned `decision:approve`, `success:true`. The session idle deadline moved by **16 minutes 42.736 seconds**; after execution it represented a new 30-minute window from the approve time, accounting for request execution time. Conversation idle and both absolute deadlines remained unchanged.
+
+### Conclusion and status
+
+**PASS — the TTL effect for the tested approve operation is isolated and confirmed.** Together with the previously recorded successful message and reject operations, this confirms the expected behavior for the tested LIF-21b operations: approve/reject renew session idle; only message renews conversation idle; absolute deadlines are not extended. The actual action label in this run was `memory.search`, not `memory.recall`; permission was `memory.read`.
+
+This is local Windows evidence for the tested scenario, not closure of every LIF-21b variant or the full Client API. **LIF-21b overall remains PARTIAL PASS; the Runtime Host / Client API Implementation Gate remains NOT PASSED.** The full protocol, remaining LIF/CAP/LCK criteria, expiry branches, and cross-platform acceptance remain open. No code, tests, routes, DEC-01..DEC-05, or committed configuration were changed.
+
+---
+
 ## Addendum dated 2026-12-26 — local approve/reject and TTL verification (Windows)
 
 **Verification scope:** local Host at `127.0.0.1:3210`, Windows/PowerShell, Node.js `v22.23.4`, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`, Ollama with `ministral-3:3b`. Checks were performed after syncing documentation HEAD `17dab28fb4540e78f0594d946523670836d892ce`; production code was unchanged from `1bae638278daf99bebb9eaf652ee11223bbe6e4f`. Tokens and session IDs are not included in this documentation.
@@ -94,7 +122,7 @@ For expected HTTP 4xx/5xx responses PowerShell may throw; record the actual stat
 | ID | Command / request | Expected result under DEC-01/02 | Status |
 |---|---|---|---|
 | LIF-21a | Bootstrap; record session idleExpiresAt and absoluteExpiresAt via GET status; repeat only GET status/proposals and wait through a controlled interval. | Reads, polling, and heartbeat do not move the session idle deadline. | **NOT TESTED** |
-| LIF-21b | On a fresh session, send a successful POST message. Separately obtain a real proposal and approve it; use another fresh proposal cycle for reject. Read status after each action. | Successful message/approve/reject renew session idle to min(now+30m, absolute). Only an accepted message renews conversation idle to min(now+60m, absolute). Absolute deadlines do not move. | **PARTIAL PASS** — message and reject tested; approve executed, but its TTL effect was not isolated with a pre-approve snapshot. |
+| LIF-21b | On a fresh session, send a successful POST message. Separately obtain a real proposal and approve it; use another fresh proposal cycle for reject. Read status after each action. | Successful message/approve/reject renew session idle to min(now+30m, absolute). Only an accepted message renews conversation idle to min(now+60m, absolute). Absolute deadlines do not move. | **PARTIAL PASS** — message, reject, and approve TTL tested; approve TTL confirmed by separate before/after snapshots. Remaining criterion limits and cross-platform verification are still open. |
 | LIF-21c | Send an invalid message (empty text), a request without a token, and read-only status polls; compare deadlines. | Validation/auth failures and read-only requests renew neither idle TTL. | **NOT TESTED** |
 | LIF-22 | Obtain a pending proposal; wait for session/conversation expiry or close the session via POST close; then retry approve/reject using the exact proposalId. | The proposal immediately becomes non-executable when either parent expires/is revoked; approve/reject cannot execute it. The old token returns 401 after revoke/expiry. | **NOT TESTED** |
 | LIF-23 | Start a long-running message request through Ollama; while it is in flight, wait for parent TTL expiry, then inspect the response and available Host audit log. | The request is not represented as cancelled; its result is not delivered after expiry; the minimal event client_api.inflight_result_discarded_after_expiry is recorded. New actions are rejected. | **NOT TESTED** |
