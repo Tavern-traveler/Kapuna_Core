@@ -1,3 +1,9 @@
+## 2026-12-26 — CI точного документационного checkpoint #1014
+
+- GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914258111), Run ID `51914258111`, проверил точный HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698` и завершился success.
+- Node.js 22 jobs Windows и Ubuntu, шаг Run tests и Tekken token-ID diagnostic 343-case прошли на обеих платформах; Windows memory-storage replacement verification прошла, Windows-only шаг пропущен на Ubuntu.
+- CI подтверждает репозиторные проверки этого документационного checkpoint; он не является отдельной приёмкой Client API и не меняет статус Implementation Gate (**NOT PASSED**).
+
 ## 2026-12-26 — полный локальный тест и Client API
 
 - Локальный npm test: **791/791 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo**, 60.966 s; отдельный Client API suite — **15/15 PASS**.
