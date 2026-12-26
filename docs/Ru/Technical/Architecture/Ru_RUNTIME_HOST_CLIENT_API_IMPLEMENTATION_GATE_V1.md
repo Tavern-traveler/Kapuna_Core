@@ -1,3 +1,28 @@
+## Дополнение от 2026-12-26 — source review LIF-25b: истечение conversation инвалидирует session
+
+**Область анализа:** read-only review точного исходного HEAD `7271cfff4ac08a9bb99b4c268023f71e6833ad45`; просмотрены `src/client-api/conversation-service.js`, `testes/client-api.test.js` и утверждённые правила в Lifecycle Test Plan. Runtime expiry в этом анализе не запускался.
+
+### Наблюдаемое поведение исходного кода
+
+- `#expire()` удаляет просроченные proposals, затем проверяет одним условием session idle, session absolute, conversation idle и conversation absolute deadlines.
+- При достижении любого из четырёх сроков выполняются `#invalidate(s, 'expired')` и удаление session из `#sessions`.
+- `#invalidate()` закрывает session, отменяет и очищает pending proposals, обнуляет token hash и записывает `client_api.session_invalidated`.
+- Следовательно, истечение только conversation deadline в текущей реализации также закрывает всю session. Раздельного состояния «conversation истекла, session ещё действует» этот код не сохраняет.
+
+### Сопоставление с контрактом и тестами
+
+Утверждённая политика разделяет session и conversation lifecycle: истечение conversation должно запрещать новые сообщения и запускать контролируемую очистку разговора; истечение session отдельно отзывает доступ ко всей session. Текущий `/session/...` subset создаёт одну conversation на bootstrap и не предоставляет отдельного маршрута управления conversations.
+
+В `testes/client-api.test.js` есть проверка session idle expiry после продвижения часов на 31 минуту и проверка отбрасывания in-flight результата после такого же интервала. Тест отдельно не продвигает часы до conversation idle/absolute deadline при ещё действующей session. Absolute TTL тест проверяет только рассчитанные значения 12/24 часа, а не независимое истечение.
+
+### Статус и ограничения
+
+**Source-review finding; LIF-25b: BLOCKED / NOT TESTED.** Обнаружено расхождение между утверждённой независимостью жизненных циклов и текущим поведением `#expire()`. Это статическое чтение исходников, а не runtime FAIL/PASS и не проверка фактического ожидания 60 минут или 24 часов. Независимое conversation expiry нельзя принять через текущую модель «одна conversation на session» и существующий набор маршрутов.
+
+Требуется отдельное решение/реализация независимого conversation lifecycle и соответствующие тесты; этот документальный фикс не разрешает source changes. **Runtime Host / Client API Implementation Gate остаётся NOT PASSED.** Код, тесты, маршруты и committed configuration не менялись.
+
+---
+
 ## Дополнение от 2026-12-26 — CAP-01/CAP-02: повторная локальная проверка capability и изоляции сессий (Windows)
 
 **Область проверки:** локальный Kapuna Host на `127.0.0.1:3210`, Windows PowerShell, временный профиль `D:\Kapuna_Smoke\llm.client-api.json`. Проверки выполнены на свежих сессиях A и B. Секреты, токены и session IDs не публикуются; Ollama не останавливался и не перезапускался. Код, tests, routes и постоянная конфигурация не менялись.

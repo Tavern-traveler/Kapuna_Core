@@ -1,3 +1,28 @@
+## Addendum dated 2026-12-26 — LIF-25b source review: conversation expiry invalidates the session
+
+**Review scope:** read-only review of exact source HEAD `7271cfff4ac08a9bb99b4c268023f71e6833ad45`; inspected `src/client-api/conversation-service.js`, `testes/client-api.test.js`, and the approved rules in the Lifecycle Test Plan. No runtime expiry scenario was executed during this review.
+
+### Observed source behaviour
+
+- `#expire()` removes expired proposals, then checks session idle, session absolute, conversation idle, and conversation absolute deadlines in one condition.
+- When any of the four deadlines is reached, it calls `#invalidate(s, 'expired')` and deletes the session from `#sessions`.
+- `#invalidate()` closes the session, cancels and clears pending proposals, nulls the token hash, and records `client_api.session_invalidated`.
+- Therefore, expiry of only the conversation deadline also closes the entire session in the current implementation. The code does not preserve a separate state in which the conversation has expired while its parent session remains active.
+
+### Contract and test comparison
+
+The approved policy separates session and conversation lifecycles: conversation expiry must reject new messages and start controlled conversation cleanup; session expiry separately revokes access to the whole session. The current `/session/...` subset creates one conversation per bootstrap and has no separate conversation-management route.
+
+`testes/client-api.test.js` includes a session-idle expiry check after advancing the clock by 31 minutes and a check that discards an in-flight result after the same interval. It does not advance time to the conversation idle/absolute deadline while the session is still valid. The absolute-TTL test checks only the reported 12/24-hour values, not independent expiry.
+
+### Status and limitations
+
+**Source-review finding; LIF-25b: BLOCKED / NOT TESTED.** The review found a mismatch between the approved lifecycle independence and the current behaviour of `#expire()`. This is static source inspection, not a runtime PASS/FAIL and not a real 60-minute or 24-hour expiry test. Independent conversation expiry cannot be accepted with the current one-conversation-per-session model and route set.
+
+A separate decision/implementation for independent conversation lifecycle and corresponding tests are required; this documentation fix does not authorize source changes. The **Runtime Host / Client API Implementation Gate remains NOT PASSED**. No code, tests, routes, or committed configuration changed.
+
+---
+
 ## Addendum dated 2026-12-26 — CAP-01/CAP-02: repeated local capability and session-isolation checks (Windows)
 
 **Verification scope:** local Kapuna Host at `127.0.0.1:3210`, Windows PowerShell, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`. Checks used fresh sessions A and B. Secrets, tokens, and session IDs are omitted; Ollama was neither stopped nor restarted. No code, tests, routes, or committed configuration were changed.
