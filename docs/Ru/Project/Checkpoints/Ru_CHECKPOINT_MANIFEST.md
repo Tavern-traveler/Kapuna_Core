@@ -1,3 +1,11 @@
+## 2026-12-26 — Client API source review и CI #1023
+
+- Source review выполнен для точного HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1`; временный профиль Ollama/`ministral-3:3b` локально подтверждён, постоянный `config/llm.json` не менялся.
+- В просмотренной цепочке нет найденной программной подстановки проблемной фразы; raw response не сохранён, источник не установлен.
+- Зафиксирован неподтверждённый continuation candidate: новые proposals могут не попасть в коллекцию Client API session; нужен regression test и контролируемое воспроизведение.
+- CI #1023, Run ID `51914654538`, exact HEAD `0571dec...`: Windows/Ubuntu success; Run tests и Tekken 343-case прошли; Windows storage replacement прошла.
+- Implementation Gate — **NOT PASSED**. Изменялись только документы; прежние checkpoint-записи сохранены.
+
 ## 2026-12-26 — CI #1014 exact-head confirmation
 
 - GitHub Actions #1014 / Run ID `51914258111` verified exact preceding HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698`; overall workflow success.
