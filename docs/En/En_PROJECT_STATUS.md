@@ -1,9 +1,20 @@
 # Project Status
 
 
+## 2026-12-26 — checkpoint after the remaining documentation audit
+
+Exact documentation CI checkpoint: HEAD f66f3a572897a4b0a0f6b682f6a1f9656fb5584d, GitHub Actions Tests #1037 (Run ID 51919767822) — success. Windows and Ubuntu jobs completed successfully; test steps and the 343-case Lab token-ID diagnostic passed on both platforms. The Windows memory-storage replacement check passed; Ubuntu skipped the Windows-only step. No aggregate individual test-case count is claimed.
+
+Verified runtime source baseline for the live Client API checks: 0571dec20b6d7ae96f14f09a3e9facadaee67de1; GitHub Actions #1023 on that baseline also passed on Windows and Ubuntu. Locally on the source HEAD, the user confirmed 791/791 npm tests and 15/15 Client API tests.
+
+Stage 7 is closed only within the agreed local Ollama/application-adapter scope. The initial Client API /session/... subset is implemented inside the existing application process and was tested with real Ollama ministral-3:3b; the full /api/v1, SSE, idempotency, standalone Runtime Host, Web, and Electron remain unimplemented. The full Runtime Host / Client API Implementation Gate remains NOT PASSED.
+
+The current tree contains 194 Markdown files: 93 RU and 93 EN, all 93 pairs match by relative path, plus 8 root files. This sync changes documentation only; source, tests, config, and workflows were not changed.
+
+
 ## 2026-12-26 — current checkpoint after local Client API verification
 
-Current main HEAD: 4c6c34ebbbd669065d457703072af0f70b708387. This tree contains 194 Markdown files: 93 under docs/Ru, 93 under docs/En (all 93 pairs match by relative path), and 8 at repository root.
+Source baseline for the local runtime checks: 0571dec20b6d7ae96f14f09a3e9facadaee67de1; subsequent changes in this sync are documentation-only. The tree contains 194 Markdown files: 93 under docs/Ru, 93 under docs/En (all 93 pairs match by relative path), and 8 at repository root.
 
 Exact source verification: source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1; GitHub Actions Tests #1023, Run ID 51914654538, completed successfully: Windows and Ubuntu jobs, test steps, and the 343-case Lab token-ID diagnostic passed. This is CI for the source HEAD, not full Client API acceptance. Locally on this source HEAD, the user confirmed npm test 791/791 and testes/client-api.test.js 15/15.
 

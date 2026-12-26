@@ -199,7 +199,7 @@ Remote/multi-user режим **не входит в текущий дизайн 
 - OS-level authentication, secret vault, TLS и rate limiting для remote/multi-user;
 - browser origin/CSRF/session controls.
 
-Существующая CLI/TUI-поверхность не считается доказательством реализации универсального API. Этот ADR не меняет статус Stage 5 (включая отложенную in-flight cancellation), Stage 7 (остаётся открытым) или Stage 10 (реальные STT/TTS и runtime integration не реализованы).
+Существующая CLI/TUI-поверхность не считается доказательством реализации универсального API. Этот ADR не меняет статус Stage 5 (включая отложенную in-flight cancellation), Stage 7 (закрыт только в согласованном local Ollama/application-adapter scope) или Stage 10 (реальные STT/TTS и runtime integration не реализованы).
 
 ## Последствия решения
 

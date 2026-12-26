@@ -198,7 +198,7 @@ This ADR does not implement these measures. Loopback-only is not an interim perm
 - OS-level authentication, a secret vault, TLS, and rate limiting for remote/multi-user use;
 - browser origin/CSRF/session controls.
 
-The existing CLI/TUI surface is not evidence that a universal API has been implemented. This ADR does not change Stage 5 status (including deferred in-flight cancellation), Stage 7 (which remains open), or Stage 10 (real STT/TTS and runtime integration are not implemented).
+The existing CLI/TUI surface is not evidence that a universal API has been implemented. This ADR does not change Stage 5 status (including deferred in-flight cancellation), Stage 7 (closed only within the agreed local Ollama/application-adapter scope), or Stage 10 (real STT/TTS and runtime integration are not implemented).
 
 ## Consequences
 

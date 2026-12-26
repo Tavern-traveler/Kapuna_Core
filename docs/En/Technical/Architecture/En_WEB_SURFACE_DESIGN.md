@@ -141,7 +141,7 @@ Voice input and spoken responses remain future optional directions, are not part
 
 **Not implemented:** standalone Runtime Host, launcher/discovery, and single-instance manager; the full /api/v1 protocol, SSE, and target request/session resources; web server/UI; Android browser integration and local Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS and remote/multi-user access.
 
-This ADR does not claim that a web surface or Android integration exists. Stage 4 is closed only within its previously agreed scope; OS authentication, the vault, and TLS are not implemented. Stage 5 is not expanded and in-flight cancellation remains deferred. Stage 7 remains open. Stage 10 is not complete; real STT/TTS and runtime integration are not implemented.
+This ADR does not claim that a web surface or Android integration exists. Stage 4 is closed only within its previously agreed scope; OS authentication, the vault, and TLS are not implemented. Stage 5 is not expanded and in-flight cancellation remains deferred. Stage 7 is closed only within the agreed local Ollama/application-adapter scope. Stage 10 is not complete; real STT/TTS and runtime integration are not implemented.
 
 ## Consequences and next specification
 

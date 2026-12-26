@@ -1,9 +1,20 @@
 # Статус проекта
 
 
+## 2026-12-26 — контрольная точка после аудита остальной документации
+
+Точная CI-контрольная точка документации: HEAD f66f3a572897a4b0a0f6b682f6a1f9656fb5584d, GitHub Actions Tests #1037 (Run ID 51919767822) — success. Windows и Ubuntu jobs завершились успешно; тестовые шаги и Lab token-ID diagnostic 343-case прошли на обеих платформах. Windows memory-storage replacement check прошёл; Ubuntu пропустила Windows-only шаг. Агрегированное количество отдельных тест-кейсов не заявляется.
+
+Проверенная исходная база runtime для live Client API: 0571dec20b6d7ae96f14f09a3e9facadaee67de1; GitHub Actions #1023 на этой базе также прошёл на Windows и Ubuntu. Локально на source HEAD пользователь подтвердил 791/791 npm tests и 15/15 Client API tests.
+
+Stage 7 закрыт только в согласованном local Ollama/application-adapter scope. Начальный Client API /session/... subset реализован внутри существующего процесса приложения и проверен на реальном Ollama ministral-3:3b; полный /api/v1, SSE, idempotency, standalone Runtime Host, Web и Electron остаются не реализованы. Полный Runtime Host / Client API Implementation Gate остаётся NOT PASSED.
+
+Текущее дерево содержит 194 Markdown-файла: 93 RU и 93 EN, все 93 пары совпадают по относительному пути, плюс 8 корневых файлов. Изменения этого sync — документационные; source, tests, config и workflows не менялись.
+
+
 ## 2026-12-26 — актуальная контрольная точка после локальной проверки Client API
 
-Текущий HEAD main: 4c6c34ebbbd669065d457703072af0f70b708387. Дерево содержит 194 Markdown-файла: 93 в docs/Ru, 93 в docs/En (все 93 пары совпадают по относительному пути) и 8 в корне репозитория.
+Source baseline для локальных runtime-проверок: 0571dec20b6d7ae96f14f09a3e9facadaee67de1; последующие изменения в этой синхронизации документационные. Дерево содержит 194 Markdown-файла: 93 в docs/Ru, 93 в docs/En (все 93 пары совпадают по относительному пути) и 8 в корне репозитория.
 
 Точная проверка исходников: source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1; GitHub Actions Tests #1023, Run ID 51914654538, завершился успешно: Windows и Ubuntu jobs, тестовые шаги и Lab token-ID diagnostic 343-case прошли. Это CI исходного HEAD, а не полного Client API acceptance. Локально на этом source HEAD пользователь подтвердил npm test 791/791 и testes/client-api.test.js 15/15.
 

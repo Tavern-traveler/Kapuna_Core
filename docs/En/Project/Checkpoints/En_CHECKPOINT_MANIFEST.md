@@ -1,5 +1,16 @@
 ## 2026-12-26 — Client API source review and CI #1023
 
+
+## 2026-12-26 — remaining documentation audit and CI #1037
+
+A documentation reconciliation covered the READMEs, Project Status, Roadmap, LLM Readiness, Repository File Index, changelogs, Client API protocol, entry-point inventory, Web/Electron ADRs, Runtime Host ADRs, decision register, threat model, and LIF/CAP plans. Dated RU/EN addenda were added; historical checkpoints were preserved.
+
+GitHub Actions Tests #1037, Run ID 51919767822, verified exact documentation HEAD f66f3a572897a4b0a0f6b682f6a1f9656fb5584d — success. Windows and Ubuntu jobs succeeded; test steps and the 343-case Lab token-ID diagnostic passed on both platforms. The Windows memory-storage replacement check passed; Ubuntu skipped the Windows-only step. The available summary does not support a claim about the aggregate individual test-case count.
+
+Between the preceding documentation HEAD 4c6c34ebbbd669065d457703072af0f70b708387 and HEAD f66f3a572897a4b0a0f6b682f6a1f9656fb5584d, only documentation changed: 31 Markdown files; source, tests, configuration, scripts, and workflows were not changed. Git tree: 194 Markdown files — 93 RU + 93 EN (all pairs match), plus 8 root files.
+
+Stage 7 is closed only within the agreed local Ollama/application-adapter scope. The initial Client API /session/... subset is implemented and verified; the full API, standalone Runtime Host, SSE, idempotency, Web, and Electron remain open. The Runtime Host / Client API Implementation Gate remains NOT PASSED. The committed config/llm.json remains disabled.
+
 - Source review covered exact HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1`; the temporary Ollama/`ministral-3:3b` profile was locally verified, and committed `config/llm.json` was unchanged.
 - No programmatic substitution of the problematic phrase was found in the reviewed path; the raw response was not saved, so its origin remains undetermined.
 - Recorded an unconfirmed continuation candidate: new proposals may not enter the Client API session collection; a regression test and controlled reproduction are required.

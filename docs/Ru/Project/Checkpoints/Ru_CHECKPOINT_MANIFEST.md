@@ -1,5 +1,16 @@
 ## 2026-12-26 — Client API source review и CI #1023
 
+
+## 2026-12-26 — аудит остальной документации и CI #1037
+
+Выполнена документационная сверка README, Project Status, Roadmap, LLM Readiness, Repository File Index, changelog, Client API protocol, entry-point inventory, Web/Electron ADR, Runtime Host ADR, decision register, threat model и планов LIF/CAP. Добавлены датированные RU/EN дополнения; исторические контрольные точки сохранены.
+
+GitHub Actions Tests #1037, Run ID 51919767822, проверил точный документационный HEAD f66f3a572897a4b0a0f6b682f6a1f9656fb5584d — success. Windows и Ubuntu jobs успешны; тестовые шаги и Lab token-ID diagnostic 343-case прошли на обеих платформах. Windows memory-storage replacement check прошёл; Ubuntu пропустила Windows-only шаг. Число отдельных тест-кейсов по доступной сводке не заявляется.
+
+Между предыдущей документационной вершиной 4c6c34ebbbd669065d457703072af0f70b708387 и HEAD f66f3a572897a4b0a0f6b682f6a1f9656fb5584d изменена только документация: 31 Markdown-файл; исходники, тесты, конфигурация, scripts и workflows не менялись. Git tree: 194 Markdown-файла — 93 RU + 93 EN (все пары совпадают) и 8 корневых файлов.
+
+Stage 7 закрыт только в согласованном local Ollama/application-adapter scope. Начальный Client API /session/... subset реализован и проверен; полный API, standalone Runtime Host, SSE, idempotency, Web и Electron остаются открытыми. Runtime Host / Client API Implementation Gate остаётся NOT PASSED. Закоммиченный config/llm.json остаётся disabled.
+
 - Source review выполнен для точного HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1`; временный профиль Ollama/`ministral-3:3b` локально подтверждён, постоянный `config/llm.json` не менялся.
 - В просмотренной цепочке нет найденной программной подстановки проблемной фразы; raw response не сохранён, источник не установлен.
 - Зафиксирован неподтверждённый continuation candidate: новые proposals могут не попасть в коллекцию Client API session; нужен regression test и контролируемое воспроизведение.

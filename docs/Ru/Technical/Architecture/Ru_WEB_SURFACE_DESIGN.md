@@ -141,7 +141,7 @@ Loopback-only — ограничение сетевого интерфейса, 
 
 **Не реализовано:** standalone Runtime Host, launcher/discovery и single-instance manager; полный /api/v1 protocol, SSE и request/session resources целевого протокола; web server/UI; Android browser integration и локальный Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS и remote/multi-user доступ.
 
-ADR не утверждает, что web surface или Android integration существуют. Stage 4 закрыт только в ранее согласованном объёме; OS authentication, vault и TLS не реализованы. Stage 5 не расширяется, in-flight cancellation отложена. Stage 7 остаётся открытым. Stage 10 не завершён; реальные STT/TTS и runtime integration не реализованы.
+ADR не утверждает, что web surface или Android integration существуют. Stage 4 закрыт только в ранее согласованном объёме; OS authentication, vault и TLS не реализованы. Stage 5 не расширяется, in-flight cancellation отложена. Stage 7 закрыт только в согласованном local Ollama/application-adapter scope. Stage 10 не завершён; реальные STT/TTS и runtime integration не реализованы.
 
 ## Последствия и дальнейшая спецификация
 
