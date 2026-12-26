@@ -1,3 +1,19 @@
+## Addendum dated 2026-12-26 — session revocation blocks approve (LIF-22, Windows)
+
+**Verification scope:** local Host at `127.0.0.1:3210`, Windows/PowerShell, temporary profile `D:\\Kapuna_Smoke\\llm.client-api.json`, and Ollama with `ministral-3:3b`. No code, routes, or committed configuration were changed. Tokens, session IDs, and proposal IDs are omitted.
+
+### Actual result
+
+On a fresh session, POST message returned HTTP `200` and produced two pending `memory.search` proposals with `memory.read` permission. Before their TTL expired, POST `/session/{id}/close` returned `ok:true`. A subsequent POST `approve` for one exact proposalId using the previous Bearer token returned HTTP `401`. PowerShell exposed an empty response body. The second proposal was not used.
+
+### Conclusion and limitations
+
+**PARTIAL PASS — closing a session blocks a subsequent approve request using the old token.** This confirms that the old token cannot reach a successful approve after session closure; no approve/action execution succeeded. The empty `401` body does not reveal a specific `error.code`. This check does not independently prove the proposal's internal state transition: the request may have been rejected during authentication before proposal lookup. The post-close `reject` branch and session/conversation expiry were not tested in this run.
+
+LIF-22 remains **PARTIAL PASS**, not full PASS. The overall Runtime Host / Client API Implementation Gate remains **NOT PASSED**. This is local Windows evidence; cross-platform verification and the remaining LIF/CAP/LCK criteria remain open. The earlier test session was closed; its token, which had appeared in terminal output, was revoked and is not reused. The new test session was also closed. No code, tests, routes, or committed configuration were changed.
+
+---
+
 ## Addendum dated 2026-12-26 — isolated TTL verification after approve (Windows)
 
 **Verification scope:** the same local Host at `127.0.0.1:3210`, Windows/PowerShell, Node.js `v22.23.4`, temporary profile `D:\Kapuna_Smoke\llm.client-api.json`, and Ollama with `ministral-3:3b`. No code or committed configuration was changed. Session IDs, proposal IDs, and tokens are omitted from this documentation.
@@ -124,7 +140,7 @@ For expected HTTP 4xx/5xx responses PowerShell may throw; record the actual stat
 | LIF-21a | Bootstrap; record session idleExpiresAt and absoluteExpiresAt via GET status; repeat only GET status/proposals and wait through a controlled interval. | Reads, polling, and heartbeat do not move the session idle deadline. | **NOT TESTED** |
 | LIF-21b | On a fresh session, send a successful POST message. Separately obtain a real proposal and approve it; use another fresh proposal cycle for reject. Read status after each action. | Successful message/approve/reject renew session idle to min(now+30m, absolute). Only an accepted message renews conversation idle to min(now+60m, absolute). Absolute deadlines do not move. | **PARTIAL PASS** — message, reject, and approve TTL tested; approve TTL confirmed by separate before/after snapshots. Remaining criterion limits and cross-platform verification are still open. |
 | LIF-21c | Send an invalid message (empty text), a request without a token, and read-only status polls; compare deadlines. | Validation/auth failures and read-only requests renew neither idle TTL. | **NOT TESTED** |
-| LIF-22 | Obtain a pending proposal; wait for session/conversation expiry or close the session via POST close; then retry approve/reject using the exact proposalId. | The proposal immediately becomes non-executable when either parent expires/is revoked; approve/reject cannot execute it. The old token returns 401 after revoke/expiry. | **NOT TESTED** |
+| LIF-22 | Obtain a pending proposal; wait for session/conversation expiry or close the session via POST close; then retry approve/reject using the exact proposalId. | The proposal immediately becomes non-executable when either parent expires/is revoked; approve/reject cannot execute it. The old token returns 401 after revoke/expiry. | **PARTIAL PASS** — POST close returned `ok:true`; subsequent approve with the old token returned HTTP `401`. Response body was empty; specific error.code and post-close reject were not tested. |
 | LIF-23 | Start a long-running message request through Ollama; while it is in flight, wait for parent TTL expiry, then inspect the response and available Host audit log. | The request is not represented as cancelled; its result is not delivered after expiry; the minimal event client_api.inflight_result_discarded_after_expiry is recorded. New actions are rejected. | **NOT TESTED** |
 | LIF-24 | Obtain a proposal; compare expiresAt (60 seconds) with session/conversation deadlines; attempt approve before and after the earliest deadline. | Execution is allowed only before the earliest of the three deadlines; after any expiry, approve cannot execute the action. | **NOT TESTED** |
 | LIF-25a | Session cycle: bootstrap → at approximately minute 25, before idle expiry, perform a permitted successful message/approve/reject → then 30 minutes without further permitted activity → status/message → new bootstrap. | The extending action must occur before the 30-minute idle TTL expires. After the subsequent idle expiry the old token no longer works; a new bootstrap issues a new sessionId/token. The 12-hour absolute TTL does not move. | **NOT TESTED** |
