@@ -1,6 +1,6 @@
-## 2026-12-26 — LIF-22 partial pass: session close blocks approve (Windows)
+## 2026-12-26 — LIF-22: частичный PASS, закрытие session блокирует approve (Windows)
 
-A fresh session produced two pending `memory.search` proposals with `memory.read` permission (POST message HTTP 200). POST session close returned `ok:true`; subsequent approve using the old Bearer token returned HTTP 401 with an empty response body. This confirms rejection of approve after session close, but not the proposal's internal state transition or a specific error.code; reject-after-close and expiry branches remain untested. LIF-22 is **PARTIAL PASS**; the overall Client API Implementation Gate remains **NOT PASSED**. Both test sessions were closed; the previously exposed token was revoked and not reused. No code, tests, routes, or committed configuration changed. See paired RU/EN Implementation Gate addenda.
+Новая session сформировала два ожидающих предложения `memory.search` с разрешением `memory.read` (POST message HTTP 200). POST закрытия session вернул `ok:true`; последующий approve со старым Bearer token вернул HTTP 401 с пустым телом ответа. Это подтверждает отказ approve после закрытия session, но не отдельный переход внутреннего состояния proposal и не конкретный `error.code`; ветви reject после закрытия и expiry остаются непроверенными. LIF-22 имеет статус **PARTIAL PASS**; общий Client API Implementation Gate остаётся **NOT PASSED**. Обе тестовые session закрыты; ранее попавший в вывод токен отозван и повторно не использовался. Код, тесты, маршруты и committed configuration не менялись. Подробности — в парных дополнениях RU/EN Implementation Gate.
 
 ## 2026-12-26 — изолированный PASS для approve TTL (LIF-21b)
 
