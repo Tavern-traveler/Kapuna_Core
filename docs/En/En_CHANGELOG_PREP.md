@@ -1,3 +1,13 @@
+## 2026-12-26 — minimal Web UI on top of Client API
+
+- Added a static Web UI without a framework or new dependencies; HTML/JS/CSS are served by the existing Client API server on `127.0.0.1:3210`.
+- The UI uses the initial `/session/...` subset: bootstrap, message, proposals, status, approve/reject, and close. Proposal decisions use the existing approval gate.
+- The session bearer capability and a separate CSRF token stay only in tab memory and are sent in headers; CORS and external origins are not enabled. CSP and browser Origin/CSRF checks are included.
+- Added built-in Node tests for static serving, security headers, foreign-Origin rejection, CSRF, and loopback bind. No dependencies were added.
+- Local `npm ci` / `npm test` are unavailable in the publication environment; verification awaits CI on exact COMMIT 1. Manual steps are documented in the Web ADR and README.
+- No real LLM is enabled; committed `config/llm.json` remains `enabled: false`, and approval policy and audio template remain disabled. On `LLM_DISABLED`, the UI shows a clear message without a provider call.
+- No OS auth, vault, TLS, remote/multi-user, Electron, Android, voice, policy UI, or full `/api/v1/conversations/...` protocol is claimed. Stage 4/5/7/10 statuses are unchanged; the Implementation Gate remains **NOT PASSED**.
+
 ## 2026-12-26 — Client API source review and CI #1023
 
 

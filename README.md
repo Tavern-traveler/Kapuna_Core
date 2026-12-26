@@ -2,6 +2,12 @@
 
 [🇷🇺 Русский](README.md) | [🇬🇧 English](En_README.md)
 
+## 2026-12-26 — минимальная локальная Web UI
+
+Добавлен минимальный статический браузерный интерфейс поверх начального Client API. После запуска приложения командой `npm start` откройте на том же компьютере [http://127.0.0.1:3210/](http://127.0.0.1:3210/). Сервер обслуживает UI и `/session/...` API на одном loopback origin. Session token и CSRF token хранятся только в памяти вкладки; решения по предложениям проходят через существующий approval gate. При закоммиченной конфигурации `LLM_DISABLED` сообщение не вызывает provider. Подробности и ручные проверки — в [Web Surface ADR](docs/Ru/Technical/Architecture/Ru_WEB_SURFACE_DESIGN.md). Полный API protocol и Implementation Gate остаются незавершёнными.
+
+
+
 
 ## 2026-12-26 — current implementation and verification checkpoint
 
@@ -31,9 +37,9 @@ The committed config/llm.json remains disabled; the working Ollama profile was t
 
 **Проверенная основа:** ядро, CLI, память, знания, LLM boundary и последовательный planner развиваются в рамках зафиксированных этапов. Stage 4 закрыт только в согласованном объёме hardening; Stage 5 завершён в согласованном начальном объёме. Stage 7 закрыт только в согласованном local Ollama/application-adapter scope, Stage 10 не завершён, подготовка Stage 13 продолжается.
 
-**Архитектура интерфейсов — пока проектирование, не реализация:**
+**Реализация интерфейсов:**
 - Записаны парные ADR для UI-agnostic runtime и ограниченного Client API. Начальный Client API /session/... subset реализован; полный /api/v1 protocol, standalone Runtime Host и клиентские adapters ещё не реализованы.
-- Первая общая browser-поверхность запланирована как локальная web UI для PC и Android browser; доступ предполагается только с того же устройства через loopback. Web server/UI и Android local host не реализованы.
+- Минимальная статическая Web UI для PC browser реализована и обслуживается Client API на том же loopback origin; Android local host остаётся будущей работой.
 - Для desktop выбран Electron вместо Tauri. Electron — будущий клиент runtime через Client API, а не второй runtime. Electron app, renderer, preload и IPC не реализованы.
 - Все будущие поверхности используют один runtime и тот же approval gate. Actor остаётся структурной меткой аудита/маршрутизации, а не аутентификацией.
 - STT/TTS остаются отдельными будущими локальными сервисами Stage 10. Реальные речевые сервисы, захват микрофона, voice UI и голосовое подтверждение не реализованы; always-on microphone не предусматривается.

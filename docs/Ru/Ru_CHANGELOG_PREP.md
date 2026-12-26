@@ -1,3 +1,13 @@
+## 2026-12-26 — минимальная Web UI поверх Client API
+
+- Добавлена статическая Web UI без framework и новых зависимостей; HTML/JS/CSS обслуживаются существующим Client API server на `127.0.0.1:3210`.
+- Интерфейс использует начальный `/session/...` subset: bootstrap, message, proposals, status, approve/reject и close. Решения по предложениям идут через существующий approval gate.
+- Session bearer capability и отдельный CSRF token хранятся только в памяти вкладки; токены передаются заголовками, CORS и внешние origins не включены. Добавлены CSP и browser Origin/CSRF checks.
+- Добавлены встроенные Node tests для static serving, security headers, foreign-Origin rejection, CSRF и loopback bind. Новых зависимостей нет.
+- Локальные `npm ci` / `npm test` недоступны в среде публикации; проверка ожидает CI точного COMMIT 1. Ручные шаги описаны в Web ADR и README.
+- Реальная LLM не включается; закоммиченная `config/llm.json` остаётся `enabled: false`, approval policy и audio template остаются выключенными. При `LLM_DISABLED` UI показывает ясное сообщение без provider call.
+- Не заявляются OS auth, vault, TLS, remote/multi-user, Electron, Android, voice, policy UI или полный `/api/v1/conversations/...` protocol. Stage 4/5/7/10 не меняются; Implementation Gate остаётся **NOT PASSED**.
+
 ## 2026-12-26 — повторный source review Client API и CI #1023
 
 

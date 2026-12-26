@@ -2,6 +2,12 @@
 
 [🇷🇺 Русский](README.md) | [🇬🇧 English](En_README.md)
 
+## 2026-12-26 — minimal local Web UI
+
+A minimal static browser UI is now available on top of the initial Client API. Start the application with `npm start`, then open [http://127.0.0.1:3210/](http://127.0.0.1:3210/) on the same computer. The server serves the UI and the `/session/...` API on one loopback origin. Session and CSRF tokens remain only in tab memory; proposal decisions use the existing approval gate. With the committed configuration, `LLM_DISABLED` is returned without calling a provider. See the [Web Surface ADR](docs/En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md) for details and manual checks. The full API protocol and Implementation Gate remain incomplete.
+
+
+
 
 ## 2026-12-26 — current implementation and verification checkpoint
 
@@ -31,9 +37,9 @@ The core must remain functional independently of the selected language model. A 
 
 **Verified foundation:** the core, CLI, memory, knowledge layer, LLM boundary, and sequential planner have progressed within their recorded stages. Stage 4 is closed only for its agreed hardening scope; Stage 5 is complete within its agreed initial scope. Stage 7 is closed only within the agreed local Ollama/application-adapter scope, Stage 10 is incomplete, and Stage 13 preparation continues.
 
-**Surface architecture — design only, not implementation:**
+**Surface implementation status:**
 - Paired ADRs define the UI-agnostic runtime and bounded Client API. The initial /session/... Client API subset is implemented; the full /api/v1 protocol, standalone Runtime Host, and client adapters are not implemented.
-- The first shared browser surface is planned as a local web UI for PC and Android browsers; access is same-device loopback only. The web server/UI and Android local host are not implemented.
+- The minimal static Web UI for PC browsers is implemented and served by the Client API on the same loopback origin; the Android local host remains future work.
 - Electron has been selected over Tauri for the desktop target. Electron is a future Client API client, not a second runtime. The Electron app, renderer, preload, and IPC are not implemented.
 - Future surfaces share one runtime and the same approval gate. Actor remains a structural audit/routing label, not authentication.
 - STT/TTS remain separate future local services under Stage 10. Real speech services, microphone capture, voice UI, and voice confirmation are not implemented; always-on microphone access is not planned.

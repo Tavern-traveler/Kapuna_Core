@@ -5,9 +5,9 @@
 
 ## Addendum dated 2026-12-26 — existing API and Web status clarification
 
-The initial Client API /session/... subset is now implemented inside the existing application process and is available only on 127.0.0.1. This is not a Web surface and not a standalone Runtime Host. The Web server/UI, browser client, proposal-review UI, reconnect flow, and Android local host remain unimplemented.
+At the time of this earlier addendum, the minimal Web UI had not yet been added; its subsequent implementation in the same loopback server is recorded in the addendum above. This is still not a standalone Runtime Host.
 
-References to Client API gaps below mean the full /api/v1/conversations/... protocol, SSE/reconnect, idempotency, cancel/request resources, and history pagination. A standalone Runtime Host, launcher, single-instance lock/discovery, and process supervision are also unimplemented. Browser CSRF/session controls, cookie model, and OS-level authentication remain separate blockers; the initial HTTP Host/Origin checks do not replace them.
+References to Client API gaps below mean the full /api/v1/conversations/... protocol, SSE/reconnect, idempotency, cancel/request resources, and history pagination. A standalone Runtime Host, launcher, single-instance lock/discovery, and process supervision are also unimplemented. The minimal UI now has Origin/Host and browser CSRF checks; a full cookie-based session model, broader browser security tests, and OS-level authentication remain outside this initial scope.
 
 Stage 7 is closed only within the agreed local Ollama/application-adapter scope. The Runtime Host / Client API Implementation Gate remains NOT PASSED; successful checks of the initial subset do not authorize Web/Electron implementation or remote/LAN access.
 
@@ -70,9 +70,9 @@ Related specifications: [Runtime Host](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md), [
 
 ## Decision status and scope
 
-**Architectural decision recorded; design only, no implementation.** A local web surface is the first shared browser-UI target for PC and Android browsers. It must use the bounded Client API and operate locally through loopback only.
+**Architectural decision recorded; a minimal static Web UI is implemented within the loopback scope.** The local web surface remains the shared browser-UI target for PC; it uses the bounded Client API and operates through loopback only.
 
-This ADR refines the [Client API / host-boundary ADR](./En_CLIENT_API_HOST_BOUNDARY_DESIGN.md). The application contract for routes, JSON, request lifecycle, and SSE is described in the [Client API v1 specification](./En_CLIENT_API_PROTOCOL_SPEC.md); process lifecycle is described in the [Runtime Host ADR](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md). These remain design-only: no server, UI, endpoints, or Android integration are implemented. It does not redefine Stages 4, 5, 7, or 10.
+This ADR refines the [Client API / host-boundary ADR](./En_CLIENT_API_HOST_BOUNDARY_DESIGN.md). The application contract for routes, JSON, request lifecycle, and SSE is described in the [Client API v1 specification](./En_CLIENT_API_PROTOCOL_SPEC.md); process lifecycle is described in the [Runtime Host ADR](./En_RUNTIME_HOST_LIFECYCLE_DESIGN.md). The minimal static assets and their serving are implemented; the full protocol, standalone Host, reconnect flow, and Android integration remain design-only. It does not redefine Stages 4, 5, 7, or 10.
 
 ## Purpose and deployment model
 

@@ -1,5 +1,13 @@
 # Entry-point and security-check inventory
 
+## 2026-12-26 — minimal Web UI added
+
+A minimal static Web UI is implemented in `src/client-api/web/` and served by the same Client API HTTP server on `127.0.0.1:3210`. It is a browser entry point, not a new runtime. The UI calls only the initial `/session/...` subset; the bearer capability and separate CSRF token stay in tab memory and are sent in headers. CORS is not enabled, foreign Origins are rejected, and the bind remains loopback-only. Static-serving and browser-CSRF checks were added to `testes/client-api.test.js`; results await CI for the exact commit.
+
+Electron and the Android local host remain future surfaces. OS auth, vault, TLS, remote/multi-user, voice, policy UI, and the full `/api/v1/conversations/...` protocol are not implemented. Actor is not authentication; the Runtime Host / Client API Implementation Gate remains **NOT PASSED**.
+
+
+
 
 ## 2026-12-26 — Client API coverage clarification
 
@@ -48,13 +56,14 @@ This document records current entry points, permission-check locations, and actu
 | Future GUI confirmation | Not implemented. Per the decision, it will use the same model as the CLI: a structural actor label + explicit confirmation through the approval gate; no stronger identity verification is claimed. | None — the GUI is not implemented. | future / gap — the trust model is decided, but implementation and tests are absent; actor is not authentication. |
 | Future plugin/service entry points | Not implemented. The baseline model is a structural actor label + explicit confirmation through the approval gate; OS-level authentication is deferred to remote/multi-user scenarios and must be separately reviewed before those boundaries are used. | None — the entry points are not implemented. | future / gap — no implementation or test coverage; a separate review is required before adding an entry point or expanding access. |
 
-| Future surfaces: Electron, web, Discord, and voice (STT/TTS) | Not implemented. A future voice surface will be a client of the same runtime: STT forwards recognized text as ordinary user input, and TTS receives response text for explicitly requested speech output. Local STT/TTS services exchange text with the runtime only and receive no access to stores/registries, PermissionManager, or approval-gate internals. All decisions use the shared approval path; the surface does not assign an actor. Remote/multi-user boundaries require a separate authentication/authorization review. | None — clients and audio services are not implemented. | future / gap — no implementation or test coverage; no universal client-facing API is claimed. |
+| Future surfaces: Electron, Android, Discord, and voice (STT/TTS) | Not implemented. A future voice surface will be a client of the same runtime: STT forwards recognized text as ordinary user input, and TTS receives response text for explicitly requested speech output. Local STT/TTS services exchange text with the runtime only and receive no access to stores/registries, PermissionManager, or approval-gate internals. All decisions use the shared approval path; the surface does not assign an actor. Remote/multi-user boundaries require a separate authentication/authorization review. | None — clients and audio services are not implemented. | future / gap — no implementation or test coverage; no universal client-facing API is claimed. |
 
 ## Future Client API and clients
 
 | Future entry point | Boundary and checks | Tests | Status |
 |---|---|---|---|
 | Client API — local HTTP loopback | Initial /session/... subset is implemented inside the application on 127.0.0.1: bootstrap, message, proposals, approve/reject, status, close. Capability-token auth in header; decisions pass through the CLI bridge to the approval gate. | testes/client-api.test.js; local HTTP checks are recorded in the Client API local verification report. | implemented — initial subset only; full /api/v1, SSE, idempotency, cancel, history pagination, browser CSRF/session controls, and standalone Host remain gaps. |
+| Web UI — static local client | HTML/JS/CSS are served by the same loopback server; uses /session/... and the same approval gate; bearer and CSRF exist only in tab memory/headers. | testes/client-api.test.js: static assets, CSP, Origin/CSRF, loopback bind. | implemented — minimal loopback UI; full protocol and Implementation Gate remain open. |
 | Future Client API clients: TUI adapter, web, Electron, Android | In the target architecture, use only the bounded Client API; do not call internal objects or assign an actor. Web is the first shared browser UI for PC/Android, same-device loopback only; PC loopback does not expose the service to a separate Android device. Browser origin/CSRF/session controls are required before implementation. | None — adapters and surfaces are not implemented. | future / gap — CLI/TUI has not migrated to the Client API; web server/UI and Android local host are not implemented. Remote/LAN is prohibited; OS auth, vault, and TLS are absent. |
 
 ## Future voice and tactile entry points
@@ -63,11 +72,11 @@ Voice and tactile surfaces remain future entry points with no implementation or 
 
 ## Future surfaces
 
-The first target shared browser surface is a local web UI for PC and Android browsers. It uses only the Client API and loopback on the same device as the runtime; Android access to a PC loopback service is not intended. The web server/UI, Android local host, and browser security controls are not implemented. See the [web-surface ADR](../Architecture/En_WEB_SURFACE_DESIGN.md).
+The first shared browser surface now has a minimal static implementation for PC browsers: the UI is served by the Client API server on the same loopback origin and uses the initial /session/... subset. Android access to a PC loopback service is not intended; the Android local host remains future work. See the [web-surface ADR](../Architecture/En_WEB_SURFACE_DESIGN.md).
 
 **Desktop decision — Electron (future / gap):** Electron is selected over Tauri for the first desktop surface because its bundled Chromium provides a more consistent foundation for future `getUserMedia` and Web Speech API audio work. This is a platform decision only: the desktop app, renderer, preload, IPC, and Client API connection are not implemented. Electron must use only the bounded Client API; the renderer receives no internal runtime objects or secrets. A future implementation requires `contextIsolation`, a renderer sandbox, `nodeIntegration: false`, a narrow allowlisted preload/IPC bridge, sender/origin validation, and bounded payloads. Microphone access is explicit-action only; continuous listening is prohibited. STT/TTS remain separate local Stage 10 services, and Stage 10 is not complete. Voice confirmation is not implemented and must not bypass the shared approval gate. Actor remains a structural label, not authentication.
 
-The CLI/TUI remains the existing implemented terminal surface and currently uses the in-process command integration and CLI approval bridge; it has not yet been moved to the Client API. In the target architecture, a future TUI adapter, web, Electron, and Android communicate with the runtime only through the bounded Client API. Web, Electron, and Android are not implemented; neither are the Client API or its TUI adapter. Discord and voice remain separate future entry points. No surface receives direct access to MemoryStore, ActionRegistry, PermissionManager, or approval-gate internals. Remote/multi-user boundaries require a separate review and completion of the deferred security measures.
+The CLI/TUI remains the existing implemented terminal surface and currently uses the in-process command integration and CLI approval bridge; it has not yet been moved to the Client API. In the target architecture, a future TUI adapter, web, Electron, and Android communicate with the runtime only through the bounded Client API. The minimal Web UI is implemented; Electron, Android, and the Client API-backed TUI adapter remain future work. Discord and voice remain separate future entry points. No surface receives direct access to MemoryStore, ActionRegistry, PermissionManager, or approval-gate internals. Remote/multi-user boundaries require a separate review and completion of the deferred security measures.
 
 ## Coverage summary
 

@@ -5,9 +5,9 @@
 
 ## Дополнение от 2026-12-26 — уточнение существующего API и статуса Web
 
-Начальный Client API /session/... subset теперь реализован внутри существующего процесса приложения и доступен только на 127.0.0.1. Это не реализация Web-поверхности и не самостоятельный Runtime Host. Web server/UI, browser client, UI для proposals, reconnect flow и Android local host по-прежнему не реализованы.
+На момент этого раннего дополнения минимальная Web UI ещё не была добавлена; её последующая реализация в том же loopback server описана в дополнении «минимальная Web UI реализована» выше. Это по-прежнему не самостоятельный Runtime Host.
 
-В перечне gap под Client API следует понимать полный /api/v1/conversations/... protocol, SSE/reconnect, idempotency, cancel/request resources и history pagination. Standalone Runtime Host, launcher, single-instance lock/discovery и process supervision также не реализованы. Browser CSRF/session controls, cookie model и OS-level authentication остаются отдельными блокерами; Host/Origin checks начального HTTP subset не заменяют эти меры.
+В перечне gap под Client API следует понимать полный /api/v1/conversations/... protocol, SSE/reconnect, idempotency, cancel/request resources и history pagination. Standalone Runtime Host, launcher, single-instance lock/discovery и process supervision также не реализованы. Минимальный UI теперь имеет Origin/Host и browser CSRF checks; полноценная cookie-based session model, более широкие browser security tests и OS-level authentication остаются вне этого начального scope.
 
 Stage 7 закрыт только в согласованном local Ollama/application-adapter scope. Runtime Host / Client API Implementation Gate остаётся NOT PASSED; успешные проверки начального subset не являются разрешением на Web/Electron или remote/LAN доступ.
 
@@ -70,9 +70,9 @@ UI должен иметь явные, доступные текстом сос�
 
 ## Статус и область решения
 
-**Архитектурное решение записано; только дизайн, без реализации.** Локальная web-поверхность — первая общая браузерная UI-цель для PC и Android browser. Она должна использовать ограниченный Client API и работать только локально через loopback.
+**Архитектурное решение записано; минимальная статическая Web UI реализована в loopback scope.** Локальная web-поверхность остаётся общей браузерной UI-целью для PC; она использует ограниченный Client API и работает только через loopback.
 
-ADR конкретизирует [Client API / host boundary](./Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md). Прикладной контракт маршрутов, JSON, request lifecycle и SSE описан в [спецификации Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md); процессный lifecycle — в [ADR Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md). Это всё ещё design-only: сервер, UI, endpoints и Android-интеграция не реализованы. Статусы Stage 4/5/7/10 не переопределяются.
+ADR конкретизирует [Client API / host boundary](./Ru_CLIENT_API_HOST_BOUNDARY_DESIGN.md). Прикладной контракт маршрутов, JSON, request lifecycle и SSE описан в [спецификации Client API v1](./Ru_CLIENT_API_PROTOCOL_SPEC.md); процессный lifecycle — в [ADR Runtime Host](./Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md). Минимальные static assets и их serving реализованы; полный protocol, standalone Host, reconnect flow и Android-интеграция остаются design-only. Статусы Stage 4/5/7/10 не переопределяются.
 
 ## Цель и модель размещения
 

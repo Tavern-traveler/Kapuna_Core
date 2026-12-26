@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Карина Хитори — локальный Web UI</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="page-header">
+      <div><p class="eyebrow">Локальная поверхность · loopback</p><h1>Карина Хитори</h1><p class="muted">Минимальный интерфейс к локальному Client API</p></div>
+      <span id="connection-status" class="status-pill" role="status" aria-live="polite">Подключение…</span>
+    </header>
+    <section class="panel" aria-labelledby="conversation-title">
+      <div class="section-heading"><h2 id="conversation-title">Диалог</h2></div>
+      <ol id="messages" class="messages" aria-live="polite" aria-relevant="additions">
+        <li class="system-message">При запуске создаётся новая временная сессия. История не восстанавливается после перезапуска Host.</li>
+      </ol>
+      <form id="message-form" class="composer">
+        <label for="message-input">Сообщение</label>
+        <textarea id="message-input" rows="3" maxlength="16000" placeholder="Напишите сообщение…" required disabled></textarea>
+        <div class="composer-actions"><span class="muted">Отправка выполняется только по вашему нажатию.</span><button id="send-button" type="submit" disabled>Отправить</button></div>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="proposals-title">
+      <div class="section-heading"><h2 id="proposals-title">Ожидающие предложения</h2><button id="refresh-proposals" class="secondary" type="button" disabled>Обновить</button></div>
+      <div id="proposals" class="proposals" aria-live="polite"><p class="muted">Предложений пока нет.</p></div>
+    </section>
+    <section class="panel" aria-labelledby="lifetime-title">
+      <h2 id="lifetime-title">Сроки сессии</h2>
+      <dl id="lifetimes" class="lifetimes"><dt>Сессия</dt><dd>Ожидание подключения</dd><dt>Разговор</dt><dd>Ожидание подключения</dd></dl>
+      <div class="footer-actions"><span id="detail-status" class="muted" role="status" aria-live="polite">Ожидание локального Host.</span><button id="close-session" class="danger" type="button" disabled>Закрыть сессию</button></div>
+    </section>
+    <p class="footnote">Служба доступна только на этом компьютере через 127.0.0.1. Session token хранится только в памяти этой вкладки.</p>
+  </main>
+</body>
+</html>

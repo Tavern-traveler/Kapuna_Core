@@ -42,6 +42,19 @@ GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/acti
 
 Checkpoint / Контрольная точка: 2026-12-26
 
+## 2026-12-26 — minimal loopback Web UI implementation
+
+A minimal static Web UI is implemented in `src/client-api/web/` and served by the existing Client API server on `127.0.0.1:3210`. It uses only the initial `/session/...` subset and forwards proposal decisions through the existing approval gate. The bearer capability and separate CSRF token remain in tab memory; no CORS or remote origin is enabled. Built-in Node tests cover static assets, browser Origin/CSRF checks, and loopback bind refusal. Exact-commit CI is pending; local `npm ci` / `npm test` were not available in the publication environment.
+
+This does not complete the full Client API protocol or Runtime Host Implementation Gate. Electron, Android, OS authentication, vault, TLS, remote/multi-user, voice, policy UI, SSE/reconnect, idempotency, cancellation endpoints, and history pagination remain unimplemented. Stage 4, Stage 5, Stage 7, and Stage 10 statuses are unchanged; the Implementation Gate remains **NOT PASSED**.
+
+## 2026-12-26 — минимальная loopback Web UI
+
+Добавлен минимальный статический Web UI в `src/client-api/web/`; существующий Client API server обслуживает его на `127.0.0.1:3210`. Интерфейс использует только начальный subset `/session/...`, а решения по предложениям передаются через существующий approval gate. Bearer capability и отдельный CSRF token находятся только в памяти вкладки; CORS и внешние origins не включены. Встроенные Node tests проверяют статические файлы, browser Origin/CSRF и отказ от bind на не-loopback адрес. CI точного коммита ожидается; локальные `npm ci` / `npm test` в среде публикации недоступны.
+
+Это не завершает полный Client API protocol и Runtime Host Implementation Gate. Electron, Android, OS authentication, vault, TLS, remote/multi-user, voice, policy UI, SSE/reconnect, idempotency, cancel endpoints и history pagination не реализованы. Статусы Stage 4/5/7/10 не меняются; Implementation Gate остаётся **NOT PASSED**.
+
+
 ## 2026-12-26 — full local test and extended Client API verification
 
 Local Windows PowerShell npm test: **791/791 PASS, 0 failed, 0 cancelled, 0 skipped, 0 todo** (60.966 s); separate Client API suite: **15/15 PASS**. GitHub Actions #1005 verified the preceding exact HEAD 39f3c776a205787db1790c8137b04005ba0768c6: 791/791 on Windows and Ubuntu; Lab token-ID diagnostic 343/343 on both platforms. That CI does not include this documentation update.

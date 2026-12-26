@@ -1,5 +1,13 @@
 # Инвентаризация точек входа и проверок безопасности
 
+## 2026-12-26 — добавлена минимальная Web UI
+
+Минимальная статическая Web UI реализована в `src/client-api/web/` и обслуживается тем же Client API HTTP server на `127.0.0.1:3210`. Это браузерная точка входа, но не новый runtime. UI вызывает только начальный `/session/...` subset; bearer capability и отдельный CSRF token находятся только в памяти вкладки и передаются заголовками. Сервер не включает CORS и отклоняет чужой Origin; bind остаётся loopback-only. Проверки static serving и browser CSRF добавлены в `testes/client-api.test.js`; результат ожидает CI точного коммита.
+
+Electron и Android local host остаются будущими поверхностями. Не реализованы OS auth, vault, TLS, remote/multi-user, voice, policy UI и полный `/api/v1/conversations/...` protocol. Actor — не authentication; Runtime Host / Client API Implementation Gate остаётся **NOT PASSED**.
+
+
+
 
 ## 2026-12-26 — уточнение фактического покрытия Client API
 
@@ -55,6 +63,7 @@ Stage 4/5/10 statuses are unchanged; Stage 7 is closed only within the agreed lo
 | Будущая точка входа | Граница и проверка | Тесты | Статус |
 |---|---|---|---|
 | Client API — локальный HTTP loopback | Начальный /session/... subset реализован внутри приложения на 127.0.0.1: bootstrap, message, proposals, approve/reject, status, close. Capability-token auth в header; решения проходят через CLI bridge к approval gate. | testes/client-api.test.js; локальные HTTP проверки зафиксированы в Client API local verification report. | implemented — только initial subset; full /api/v1, SSE, idempotency, cancel, history pagination, browser CSRF/session controls и standalone Host остаются gap. |
+| Web UI — локальный статический клиент | HTML/JS/CSS обслуживаются тем же loopback server; использует /session/... и тот же approval gate; bearer и CSRF только в памяти/headers. | testes/client-api.test.js: static assets, CSP, Origin/CSRF, loopback bind. | implemented — минимальная loopback UI; полный protocol и Implementation Gate не закрыты. |
 | Будущие Client API-клиенты: TUI adapter, web, Electron, Android | В целевой архитектуре используют только ограниченный Client API; не вызывают внутренние объекты и не назначают actor. Web — первая общая browser UI для PC/Android, только same-device loopback; PC loopback не открывает доступ отдельному Android-устройству. Browser origin/CSRF/session controls обязательны до реализации. | Нет — адаптеры и поверхности не реализованы. | future / gap — CLI/TUI ещё не переведён на Client API; web server/UI и Android local host не реализованы. Remote/LAN запрещён; OS auth, vault и TLS отсутствуют. |
 
 ## Будущие голосовые и тактильные точки входа
@@ -63,11 +72,11 @@ Stage 4/5/10 statuses are unchanged; Stage 7 is closed only within the agreed lo
 
 ## Будущие поверхности
 
-Первая целевая общая browser-поверхность — локальный web UI для PC и Android browser. Она использует только Client API и loopback на том же устройстве, где запущен runtime; доступ с Android к PC loopback-службе не предполагается. Web server/UI, Android local host и browser security controls не реализованы. См. [ADR web-поверхности](../Architecture/Ru_WEB_SURFACE_DESIGN.md).
+Первая общая browser-поверхность теперь имеет минимальную статическую реализацию для PC browser: UI обслуживается Client API server на том же loopback origin и использует начальный /session/... subset. Доступ с Android к PC loopback-службе не предполагается; Android local host остаётся будущей работой. См. [ADR web-поверхности](../Architecture/Ru_WEB_SURFACE_DESIGN.md).
 
 **Desktop decision — Electron (future / gap):** Electron выбран вместо Tauri для первой настольной поверхности из-за более однородной Chromium/Web-аудиоосновы для будущих `getUserMedia` и Web Speech API. Это только решение о платформе: desktop app, renderer, preload, IPC и подключение к Client API не реализованы. Electron должен использовать только ограниченный Client API; renderer не получает внутренние runtime-объекты или секреты. Будущая реализация требует `contextIsolation`, renderer sandbox, `nodeIntegration: false`, узкого allowlisted preload/IPC, проверки sender/origin и ограничений payload. Микрофон — только по явному действию; постоянное прослушивание не допускается. STT/TTS остаются отдельными локальными сервисами Stage 10, который не завершён. Голосовое подтверждение не реализовано и не должно обходить общий approval gate. Actor остаётся структурной меткой, не аутентификацией.
 
-CLI/TUI остаётся существующей реализованной terminal surface и пока работает через текущую in-process интеграцию команд и CLI approval bridge; она ещё не использует Client API. В целевой архитектуре будущий TUI adapter, web, Electron и Android взаимодействуют с runtime только через ограниченный Client API. Web, Electron и Android не реализованы; Client API и его TUI adapter также не реализованы. Discord и voice остаются отдельными будущими entry points. Ни одна поверхность не получает прямого доступа к MemoryStore, ActionRegistry, PermissionManager или approval gate internals. Для remote/multi-user границ требуется отдельный review и выполнение отложенных мер безопасности.
+CLI/TUI остаётся существующей реализованной terminal surface и пока работает через текущую in-process интеграцию команд и CLI approval bridge; она ещё не использует Client API. В целевой архитектуре будущий TUI adapter, web, Electron и Android взаимодействуют с runtime только через ограниченный Client API. Минимальная Web UI реализована; Electron, Android и Client API-backed TUI adapter остаются будущей работой. Discord и voice остаются отдельными будущими entry points. Ни одна поверхность не получает прямого доступа к MemoryStore, ActionRegistry, PermissionManager или approval gate internals. Для remote/multi-user границ требуется отдельный review и выполнение отложенных мер безопасности.
 
 ## Итоги покрытия
 

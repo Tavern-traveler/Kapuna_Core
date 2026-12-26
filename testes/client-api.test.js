@@ -200,3 +200,59 @@ test('absolute lifetime caps the reported deadlines at 12h and 24h', () => {
     assert.equal(Date.parse(status.session.absoluteExpiresAt) - Date.parse(status.session.created), 12 * 60 * 60 * 1000);
     assert.equal(Date.parse(status.conversation.absoluteExpiresAt) - Date.parse(status.conversation.created), 24 * 60 * 60 * 1000);
 });
+
+
+test('loopback Web UI serves static assets and protects browser mutations with an in-memory CSRF token', async () => {
+    const { service, calls } = fixture({ enabled: false });
+    const server = createClientApiServer({ service, host: '127.0.0.1', port: 0 });
+    const address = await server.listen();
+    const origin = \`http://127.0.0.1:\${address.port}\`;
+    try {
+        const page = await fetch(origin + '/', { headers: { Origin: origin } });
+        assert.equal(page.status, 200);
+        assert.match(page.headers.get('content-type'), /text\/html/);
+        assert.match(page.headers.get('content-security-policy'), /default-src 'none'/);
+        assert.equal(page.headers.get('access-control-allow-origin'), null);
+        const html = await page.text();
+        assert.match(html, /src="\/app\.js"/);
+        assert.match(html, /href="\/styles\.css"/);
+        const script = await fetch(origin + '/app.js', { headers: { Origin: origin } });
+        assert.equal(script.status, 200);
+        const js = await script.text();
+        assert.match(js, /Authorization/);
+        assert.match(js, /X-CSRF-Token/);
+        assert.doesNotMatch(js, /localStorage|sessionStorage/);
+        const styles = await fetch(origin + '/styles.css', { headers: { Origin: origin } });
+        assert.equal(styles.status, 200);
+        assert.match(styles.headers.get('content-type'), /text\/css/);
+        const foreign = await fetch(origin + '/app.js', { headers: { Origin: 'https://attacker.example' } });
+        assert.equal(foreign.status, 403);
+        const bootstrap = await fetch(origin + '/session/bootstrap', {
+            method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: '{}'
+        });
+        assert.equal(bootstrap.status, 201);
+        const session = (await bootstrap.json()).data;
+        assert.equal(typeof session.sessionToken, 'string');
+        assert.equal(typeof session.csrfToken, 'string');
+        const withoutCsrf = await fetch(origin + '/session/' + session.sessionId + '/close', {
+            method: 'POST',
+            headers: { Origin: origin, Authorization: 'Bearer ' + session.sessionToken, 'Content-Type': 'application/json' },
+            body: '{}'
+        });
+        assert.equal(withoutCsrf.status, 403);
+        assert.equal((await withoutCsrf.json()).error.code, 'CSRF_REJECTED');
+        const closed = await fetch(origin + '/session/' + session.sessionId + '/close', {
+            method: 'POST',
+            headers: { Origin: origin, Authorization: 'Bearer ' + session.sessionToken, 'X-CSRF-Token': session.csrfToken, 'Content-Type': 'application/json' },
+            body: '{}'
+        });
+        assert.equal(closed.status, 200);
+        assert.equal((await closed.json()).data.closed, true);
+        assert.equal(calls.invoked, 0);
+    } finally { await server.close(); }
+});
+
+test('Client API server refuses a non-loopback bind address', () => {
+    const { service } = fixture();
+    assert.throws(() => createClientApiServer({ service, host: '0.0.0.0', port: 3210 }), /127\.0\.0\.1/);
+});
