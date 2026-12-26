@@ -1,3 +1,37 @@
+## Дополнение от 2026-12-26 — реальный Ministral через Client API и approval probe
+
+**Временный профиль:** приложение было перезапущено с `--llm-config D:\Kapuna_Smoke\llm.client-api.json`; профиль находится вне репозитория. В нём явно включён Ollama provider и выбрана модель `ministral-3:3b` (context window 4096). Read-only auto-approval выключен, список auto-approved actions пуст. Постоянный `config/llm.json` не менялся.
+
+### Наблюдавшиеся результаты
+
+| Сценарий | Наблюдение | Результат |
+|---|---|---|
+| Прямой `POST /api/chat` в Ollama с PowerShell JSON-строкой | Модель вернула нерелевантный ответ, ошибочно определив ввод как арабский | Не прошёл по смыслу |
+| Повторный прямой запрос с явными UTF-8 bytes | `ministral-3:3b` ответила по-русски: «Соединение с вами установлено успешно!» | PASS |
+| `POST /session/bootstrap` с временным профилем | Новая Client API сессия создана | PASS |
+| `POST /session/{id}/message` с явным UTF-8 body | Модель вернула осмысленный ответ на русском; `awaitingApproval: false`, `proposals: []` | PASS |
+| Запрос read-only `memory.recall` | Сформировано предложение `memory.recall` с permission `memory.read`, query о модели LLM в Kapuna_Core; `awaitingApproval: true` | PASS |
+| `POST /session/{id}/proposals/{proposalId}/approve` | API вернул `decision: approve` и `success: true` | PASS |
+| Последующее сообщение о результате поиска | Модель сообщила, что совпадений в доступной памяти не найдено | Ответ получен; сырой payload инструмента отдельно не сохранён |
+
+Предложение было read-only (`memory.read`); write action не запрашивался. Результат последующего сообщения нельзя использовать как доказательство наличия записи: модель сообщила об отсутствии найденных данных. Поскольку сырой ответ инструмента не был отдельно захвачен, точное содержимое результата `memory.recall` независимо не проверено.
+
+### Кодировка и ранее наблюдавшийся HTTP 502
+
+Прямой Ollama тест и Client API тест с PowerShell прошли после сериализации JSON и передачи тела как UTF-8 byte array с `Content-Type: application/json; charset=utf-8`. Первоначальный прямой запрос со строковым телом дал нерелевантный ответ. Это подтверждает важность корректной UTF-8 передачи в тестовом клиенте, но не доказывает, что все предыдущие ошибки были вызваны только кодировкой.
+
+Ранее в этой серии один Client API message request завершился HTTP 502 `REQUEST_FAILED`. В application log не было доступной request-level диагностики, позволяющей установить первопричину. Последующие корректно закодированные message и proposal/approval сценарии прошли; причина того 502 остаётся неустановленной.
+
+### Границы доказательств
+
+- Реальный LLM message path через Client API к `ministral-3:3b` — **PASS** с временным внешним профилем.
+- Формирование read-only proposal и принятие approve через HTTP/Gate — **PASS**.
+- Фактическое содержимое raw tool result `memory.recall` — **NOT INDEPENDENTLY CAPTURED**; последующий ответ модели сообщает, что записи не найдены.
+- Это не подтверждает полноту Client API v1, все approval/rejection/expiry ветви, безопасность HTTP boundary, LIF/CAP/LCK, Host recovery или Web/Electron.
+- Implementation Gate остаётся **NOT PASSED**.
+- Постоянный `config/llm.json` и исходный код не менялись. Временный профиль расположен вне репозитория. Никаких write actions в этой проверке не запрашивали.
+- Ранее полученные SHA-256 памяти совпадали с ранее записанными Stage 7 контрольными значениями, но свежая пара hash непосредственно до/после текущего Client API прогона не снималась; поэтому строгая неизменность памяти именно в этом прогоне не заявляется.
+
 # Client API — результаты локальной проверки начального loopback subset
 
 **Дата:** 2026-12-26  
