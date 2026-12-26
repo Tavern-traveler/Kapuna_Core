@@ -1,8 +1,8 @@
-## 2026-12-26 — corrective fix: template-literal over-escaping
-
 ## 2026-12-26 — Web UI base-scope completion
 
 Expanded the loopback Web UI over the existing `/session/...` subset: connection retry, manual status refresh, a 16 KiB UTF-8 input guard, duplicate proposal-decision protection, safer HTTP error handling, and same-origin requests. Added Node test assertions for UI assets. The full Client API was not expanded. Exact-commit CI and a manual browser smoke check are pending.
+
+## 2026-12-26 — corrective fix: template-literal over-escaping
 
 - Removed unnecessary escaping from template literals in `src/client-api/server.js` (Host and Origin) and `testes/client-api.test.js` (loopback test origin). Backslashes before backticks and `${...}` were removed; resulting values and behavior are unchanged.
 - `src/client-api/web/app.js` contains no template literals; `src/client-api/web/index.html` contains no inline JavaScript. No matching over-escaping was found in the other changed JS/HTML files.
