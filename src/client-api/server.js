@@ -59,10 +59,10 @@ function createClientApiServer({ service, host = '127.0.0.1', port = 3210 } = {}
     const server = http.createServer(async (req, res) => {
         if (!['127.0.0.1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) return send(res, 403, { ok: false, error: { code: 'LOOPBACK_ONLY' } });
         const boundPort = server.address()?.port ?? port;
-        const expectedHost = \`127.0.0.1:\${boundPort}\`;
+        const expectedHost = `127.0.0.1:${boundPort}`;
         if (req.headers.host !== expectedHost) return send(res, 403, { ok: false, error: { code: 'HOST_REJECTED' } });
         const hasOrigin = typeof req.headers.origin === 'string';
-        if (hasOrigin && req.headers.origin !== \`http://\${expectedHost}\`) return send(res, 403, { ok: false, error: { code: 'ORIGIN_REJECTED' } });
+        if (hasOrigin && req.headers.origin !== `http://${expectedHost}`) return send(res, 403, { ok: false, error: { code: 'ORIGIN_REJECTED' } });
         const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
         for (const [id, record] of csrfSessions) if (Date.now() >= record.absoluteExpiresAt) csrfSessions.delete(id);
         if (sendStatic(req, res, pathname)) return;

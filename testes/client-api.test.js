@@ -206,7 +206,7 @@ test('loopback Web UI serves static assets and protects browser mutations with a
     const { service, calls } = fixture({ enabled: false });
     const server = createClientApiServer({ service, host: '127.0.0.1', port: 0 });
     const address = await server.listen();
-    const origin = \`http://127.0.0.1:\${address.port}\`;
+    const origin = `http://127.0.0.1:${address.port}`;
     try {
         const page = await fetch(origin + '/', { headers: { Origin: origin } });
         assert.equal(page.status, 200);

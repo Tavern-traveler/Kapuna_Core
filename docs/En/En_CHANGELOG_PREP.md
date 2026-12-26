@@ -1,3 +1,10 @@
+## 2026-12-26 — corrective fix: template-literal over-escaping
+
+- Removed unnecessary escaping from template literals in `src/client-api/server.js` (Host and Origin) and `testes/client-api.test.js` (loopback test origin). Backslashes before backticks and `${...}` were removed; resulting values and behavior are unchanged.
+- `src/client-api/web/app.js` contains no template literals; `src/client-api/web/index.html` contains no inline JavaScript. No matching over-escaping was found in the other changed JS/HTML files.
+- Web UI behavior, endpoints, token model, CSRF, limits, and DEC-01..DEC-05 were not changed. CI #1039 failed with a SyntaxError while loading `server.js`; the six failing test files were consequences of one syntax error, not six independent defects.
+- Local `npm ci` / `npm test` are unavailable in the publication environment; this correction awaits CI on the exact commit.
+
 ## 2026-12-26 — minimal Web UI on top of Client API
 
 - Added a static Web UI without a framework or new dependencies; HTML/JS/CSS are served by the existing Client API server on `127.0.0.1:3210`.
