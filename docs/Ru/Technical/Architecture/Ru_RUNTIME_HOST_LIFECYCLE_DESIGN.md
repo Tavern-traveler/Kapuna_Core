@@ -2,6 +2,15 @@
 
 [English version](../../../En/Technical/Architecture/En_RUNTIME_HOST_LIFECYCLE_DESIGN.md)
 
+
+## Дополнение от 2026-12-26 — различие между текущим API и Runtime Host
+
+Начальный Client API /session/... subset уже реализован как HTTP server и ClientApiConversationService внутри существующего процесса приложения. Он слушает только 127.0.0.1. Это не означает, что отдельный Runtime Host реализован: текущий процесс запускается существующим приложением, а не новым Host launcher/lifecycle manager.
+
+Поэтому в разделе «Явно не реализовано» под API server следует понимать самостоятельный Host-owned server в целевой архитектуре и полный /api/v1 protocol, а не существующий initial /session subset. По-прежнему отсутствуют standalone Host process, launcher/discovery, single-instance manager/lock, process supervision, согласованный graceful shutdown lifecycle, SSE, Web server/UI и Electron app.
+
+Частичные проверки session/status/close и HTTP boundary не заменяют LIF/CAP/LCK acceptance. Runtime Host lifecycle и Implementation Gate остаются NOT PASSED.
+
 ## Дополнение от 2026-12-25 — implementation gate v1
 
 **Статус:** проектное расширение ADR; реализация не разрешена этим дополнением. Рекомендации ниже являются базовой проектной позицией для следующего согласования. Значения, помеченные «кандидат», должны пройти проверку на Windows и Ubuntu до принятия как нормативные.
@@ -173,7 +182,7 @@ Host публикует ограниченные состояния:
 
 ## Явно не реализовано
 
-Runtime Host, launcher, single-instance manager, host process discovery, Client API server, session bootstrap, process supervision, Web server/UI и Electron app не реализованы. Этот ADR не меняет текущий runtime и не разрешает remote/LAN-доступ.
+Standalone Runtime Host, launcher, single-instance manager, host process discovery, Host process supervision, full /api/v1 protocol, SSE, Web server/UI и Electron app не реализованы. Начальный /session/... subset работает внутри существующего приложения и не является отдельным Runtime Host. Этот ADR не меняет текущий runtime и не разрешает remote/LAN-доступ.
 
 ## Последствия
 

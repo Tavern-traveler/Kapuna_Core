@@ -2,6 +2,15 @@
 
 [English version](../../../En/Technical/Architecture/En_CLIENT_API_HOST_BOUNDARY_DESIGN.md)
 
+
+## Дополнение от 2026-12-26 — live evidence начального Client API
+
+Дополнение от 2026-12-25 описывает реализованный initial subset. На 2026-12-26 его live-проверка расширена: реальный запрос через Ollama ministral-3:3b, proposal memory.recall, approve/reject через существующий gate, session isolation и выбранные HTTP boundary/rate/cap cases прошли. Точные статусы и непроверенные сценарии приведены в Client API local verification report и Protocol Spec.
+
+Граница реализации остаётся узкой: HTTP server и ClientApiConversationService работают внутри существующего процесса приложения. Это не самостоятельный Runtime Host, не универсальная API-поверхность и не Web/Electron adapter. Capability token — секрет доступа к конкретной session, но не OS authentication и не доказательство личности. Полный /api/v1, SSE, idempotency, request cancellation, history pagination, browser CSRF/session model, standalone Host lifecycle/lock/recovery и все UI surfaces остаются gap.
+
+Stage 7 закрыт только в согласованном local Ollama/application-adapter scope. Runtime Host / Client API Implementation Gate остаётся NOT PASSED.
+
 ## Дополнение от 2026-12-25 — начальная реализация Client API
 
 **Статус:** начальная реализация ограниченного Client API добавлена в кодовую базу; доступ только через `127.0.0.1`. Это не завершённый Runtime Host для удалённых клиентов и не полная реализация протокола.

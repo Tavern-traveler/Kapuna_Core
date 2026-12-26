@@ -2,6 +2,15 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_WEB_SURFACE_DESIGN.md)
 
+
+## Addendum dated 2026-12-26 — existing API and Web status clarification
+
+The initial Client API /session/... subset is now implemented inside the existing application process and is available only on 127.0.0.1. This is not a Web surface and not a standalone Runtime Host. The Web server/UI, browser client, proposal-review UI, reconnect flow, and Android local host remain unimplemented.
+
+References to Client API gaps below mean the full /api/v1/conversations/... protocol, SSE/reconnect, idempotency, cancel/request resources, and history pagination. A standalone Runtime Host, launcher, single-instance lock/discovery, and process supervision are also unimplemented. Browser CSRF/session controls, cookie model, and OS-level authentication remain separate blockers; the initial HTTP Host/Origin checks do not replace them.
+
+Stage 7 is closed only within the agreed local Ollama/application-adapter scope. The Runtime Host / Client API Implementation Gate remains NOT PASSED; successful checks of the initial subset do not authorize Web/Electron implementation or remote/LAN access.
+
 ## Addendum dated 2026-12-25 — v1 Web UI behaviour and client lifecycle
 
 **Status:** design expansion; documentation only. It creates no Web UI, server, endpoints, or runtime code. The Client API v1 document remains the normative wire contract; values marked as candidates there are not approved by this section.
@@ -130,7 +139,7 @@ Voice input and spoken responses remain future optional directions, are not part
 
 **Target:** a local web surface for PC and Android browsers using the Client API on the same device as the runtime, with the same approval gate and host policy.
 
-**Not implemented:** Runtime Host; Client API server/endpoints and SSE; Conversation Service/session registry; web server/UI; Android browser integration and local Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS and remote/multi-user access.
+**Not implemented:** standalone Runtime Host, launcher/discovery, and single-instance manager; the full /api/v1 protocol, SSE, and target request/session resources; web server/UI; Android browser integration and local Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS and remote/multi-user access.
 
 This ADR does not claim that a web surface or Android integration exists. Stage 4 is closed only within its previously agreed scope; OS authentication, the vault, and TLS are not implemented. Stage 5 is not expanded and in-flight cancellation remains deferred. Stage 7 remains open. Stage 10 is not complete; real STT/TTS and runtime integration are not implemented.
 

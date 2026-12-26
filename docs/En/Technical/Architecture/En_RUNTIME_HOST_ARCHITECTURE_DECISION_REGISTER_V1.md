@@ -1,5 +1,14 @@
 # Runtime Host / Client API v1 Architecture Decision Register
 
+
+## 2026-12-26 — partial technical validation of DEC-01 through DEC-04
+
+The initial Client API /session/... subset is implemented inside the existing application process. Live checks confirmed the 8-session cap (the 9th session was rejected with HTTP 429), read rate 60/minute (the 61st request was rejected with HTTP 429), body and user-text limits (413), Host/Origin checks (403), query-token rejection (401), cross-session isolation, and basic session lifecycle.
+
+DEC-01/02: repeated GET status did not renew idle TTL; a message renewed session idle TTL while absolute TTL remained unchanged. Real-time TTL expiry, all renewal paths, conversation idle TTL, restart/revocation matrix, and LIF acceptance remain untested. DEC-03/04: session cap and read rate are only partially verified; 10 message submissions/minute, Host-wide active-request cap, 64 conversations, 32 proposals/session, fairness/backpressure, and response-byte limits remain untested. DEC-05 history limits require separate verification.
+
+This is partial runtime evidence, not closure of the DEC validation matrix. The full /api/v1, SSE, idempotency, standalone Runtime Host, and UI surfaces remain unimplemented. Stage 7 is closed only within the agreed local Ollama/application-adapter scope; the Implementation Gate remains NOT PASSED.
+
 ## 2026-12-25 — Approval of DEC-03, DEC-04, and DEC-05; capability token; initial implementation authorization
 
 **Status: DEC-03/DEC-04/DEC-05 APPROVED AS PROJECT REQUIREMENTS v1.** The project owner authorized an initial Client API implementation on IPv4 loopback `127.0.0.1` only. This does not mean the overall Implementation Gate has passed and does not change Stage 4/5/7/10 status.

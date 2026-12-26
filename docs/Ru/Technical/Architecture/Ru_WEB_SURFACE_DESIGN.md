@@ -2,6 +2,15 @@
 
 [English version](../../../En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md)
 
+
+## Дополнение от 2026-12-26 — уточнение существующего API и статуса Web
+
+Начальный Client API /session/... subset теперь реализован внутри существующего процесса приложения и доступен только на 127.0.0.1. Это не реализация Web-поверхности и не самостоятельный Runtime Host. Web server/UI, browser client, UI для proposals, reconnect flow и Android local host по-прежнему не реализованы.
+
+В перечне gap под Client API следует понимать полный /api/v1/conversations/... protocol, SSE/reconnect, idempotency, cancel/request resources и history pagination. Standalone Runtime Host, launcher, single-instance lock/discovery и process supervision также не реализованы. Browser CSRF/session controls, cookie model и OS-level authentication остаются отдельными блокерами; Host/Origin checks начального HTTP subset не заменяют эти меры.
+
+Stage 7 закрыт только в согласованном local Ollama/application-adapter scope. Runtime Host / Client API Implementation Gate остаётся NOT PASSED; успешные проверки начального subset не являются разрешением на Web/Electron или remote/LAN доступ.
+
 ## Дополнение от 2026-12-25 — поведение Web UI v1 и lifecycle клиента
 
 **Статус:** проектное расширение; только документация. Не создаёт Web UI, сервер, endpoints или runtime-код. Нормативный wire-контракт остаётся в Client API v1; численные значения, отмеченные там как кандидаты, не становятся утверждёнными этим разделом.
@@ -130,7 +139,7 @@ Loopback-only — ограничение сетевого интерфейса, 
 
 **Цель:** локальная web-поверхность для PC и Android browser через Client API на том же устройстве, что и runtime, с тем же approval gate и host policy.
 
-**Не реализовано:** Runtime Host; Client API server/endpoints и SSE; Conversation Service/session registry; web server/UI; Android browser integration и локальный Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS и remote/multi-user доступ.
+**Не реализовано:** standalone Runtime Host, launcher/discovery и single-instance manager; полный /api/v1 protocol, SSE и request/session resources целевого протокола; web server/UI; Android browser integration и локальный Android host/runtime; browser session/CSRF/CORS/origin controls; OS-level authentication; secret vault; TLS и remote/multi-user доступ.
 
 ADR не утверждает, что web surface или Android integration существуют. Stage 4 закрыт только в ранее согласованном объёме; OS authentication, vault и TLS не реализованы. Stage 5 не расширяется, in-flight cancellation отложена. Stage 7 остаётся открытым. Stage 10 не завершён; реальные STT/TTS и runtime integration не реализованы.
 

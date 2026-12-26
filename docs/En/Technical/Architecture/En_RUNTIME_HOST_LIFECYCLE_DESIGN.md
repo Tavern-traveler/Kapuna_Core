@@ -2,6 +2,15 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_RUNTIME_HOST_LIFECYCLE_DESIGN.md)
 
+
+## Addendum dated 2026-12-26 — distinction between the current API and Runtime Host
+
+The initial Client API /session/... subset is now implemented as an HTTP server and ClientApiConversationService inside the existing application process. It listens only on 127.0.0.1. This does not mean that a separate Runtime Host exists: the current process is started by the existing application, not by a new Host launcher/lifecycle manager.
+
+Accordingly, references to an unimplemented API server in the Explicitly not implemented section mean the standalone Host-owned server in the target architecture and the full /api/v1 protocol, not the existing initial /session subset. A standalone Host process, launcher/discovery, single-instance manager/lock, process supervision, agreed graceful-shutdown lifecycle, SSE, Web server/UI, and Electron app remain absent.
+
+Partial session/status/close and HTTP boundary checks do not replace LIF/CAP/LCK acceptance. Runtime Host lifecycle and the Implementation Gate remain NOT PASSED.
+
 ## Addendum dated 2026-12-25 — implementation gate v1
 
 **Status:** design expansion of this ADR; this addendum does not authorize implementation. The recommendations below are the proposed baseline for the next review. Any item marked “candidate” must be validated on Windows and Ubuntu before it becomes normative.
@@ -173,7 +182,7 @@ Before code is written, specify:
 
 ## Explicitly not implemented
 
-The Runtime Host, launcher, single-instance manager, Host process discovery, Client API server, session bootstrap, process supervision, Web server/UI, and Electron app are not implemented. This ADR changes no current runtime behaviour and does not permit remote/LAN access.
+The standalone Runtime Host, launcher, single-instance manager, Host process discovery, Host process supervision, full /api/v1 protocol, SSE, Web server/UI, and Electron app are not implemented. The initial /session/... subset runs inside the existing application and is not a separate Runtime Host. This ADR changes no current runtime behaviour and does not permit remote/LAN access.
 
 ## Consequences
 

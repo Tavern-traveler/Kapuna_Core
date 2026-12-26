@@ -1,5 +1,14 @@
 # Реестр архитектурных решений Runtime Host / Client API v1
 
+
+## 2026-12-26 — частичная техническая валидация DEC-01—DEC-04
+
+Начальный Client API /session/... subset реализован в существующем процессе приложения. Live-проверки подтвердили лимит 8 sessions (9-я отклонена HTTP 429), read rate 60/min (61-й запрос отклонён HTTP 429), body limit и user-text limit (413), Host/Origin checks (403), query-token rejection (401), cross-session isolation и базовый session lifecycle.
+
+DEC-01/02: GET status не продлил idle TTL при повторном чтении; message обновил session idle TTL, absolute TTL не изменился. Полное истечение TTL по времени, все renewal paths, conversation idle TTL, restart/revocation matrix и LIF acceptance не проверены. DEC-03/04: session cap и read-rate проверены частично; 10 message submissions/minute, Host-wide active request cap, 64 conversations, 32 proposals/session, fairness/backpressure и response-byte limits остаются непроверенными. DEC-05 history limits требуют отдельной проверки.
+
+Эти результаты являются частичным runtime evidence, а не закрытием DEC validation matrix. Полный /api/v1, SSE, idempotency, standalone Runtime Host и UI surfaces не реализованы. Stage 7 закрыт только в согласованном local Ollama/application-adapter scope; Implementation Gate остаётся NOT PASSED.
+
 ## 2026-12-25 — Утверждение DEC-03, DEC-04 и DEC-05; capability token; разрешение начальной реализации
 
 **Статус: DEC-03/DEC-04/DEC-05 APPROVED AS PROJECT REQUIREMENTS v1.** Владелец проекта разрешил начальную реализацию Client API только на IPv4 loopback `127.0.0.1`. Это не означает прохождение Implementation Gate целиком и не меняет статусы Stage 4/5/7/10.
