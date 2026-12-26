@@ -1,3 +1,25 @@
+## Дополнение от 2026-12-26 — полный локальный тестовый прогон и расширенная проверка Client API
+
+**Полный локальный npm test: PASS — 791/791, 0 failed, 0 cancelled, 0 skipped, 0 todo; 60.966 s.** Результат предоставлен пользователем из Windows PowerShell; полный итоговый summary получен. Отдельный Client API suite node --test testes/client-api.test.js — 15/15 PASS.
+
+GitHub Actions [Tests #1005](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51911803708), Run ID 51911803708, проверил точный предшествующий HEAD 39f3c776a205787db1790c8137b04005ba0768c6: Windows и Ubuntu по 791/791, 0 failed; Lab Tekken token-ID diagnostic 343/343 на обеих платформах. Этот CI предшествует данному документационному коммиту.
+
+### Ручные проверки Client API
+
+Локальный Host: 127.0.0.1:3210; временный внешний профиль Ollama использовал ministral-3:3b. Постоянный config/llm.json не менялся.
+
+- Реальный message path, read-only memory.recall proposal, HTTP approve и reject через Gate — PASS.
+- Два сеанса: cross-session token access отклонён HTTP 401; чужой токен не мог прочитать или подтвердить proposal; proposal оставался в исходном сеансе. Оба сеанса закрыты.
+- Недоверенный Origin — 403; поддельный Host — 403; тело 70,000 символов — 413; неверный Content-Type — 415; некорректный JSON — 400; query-string token — 401; POST /memory/write — 404.
+- 60 status reads прошли, 61-й вернул 429; 8 сессий созданы, 9-я отклонена 429; сообщение 16,385 UTF-8 bytes отклонено 413.
+- Status вернул TTL deadlines: session idle 30 min, absolute 12 h; conversation idle 1 h, absolute 24 h. Status reads не продлевают TTL; absolute TTL не продлевается. Реальное ожидание истечения не проводилось.
+
+### Ограничения
+
+Live message-rate limit 10/min, header-size, URL-length, JSON-depth и response-byte limits не проверялись. Один предыдущий HTTP 502 REQUEST_FAILED остаётся без установленной причины. В одном approve-прогоне raw memory.recall payload не был сохранён отдельно. Полный /api/v1/conversations/... protocol, SSE/reconnect, idempotency, полный Host lock/recovery, LIF/CAP/LCK acceptance, Web/Electron и remote access не подтверждены.
+
+**Итог:** локальный npm test — PASS (791/791); перечисленные ручные сценарии — PASS в ограниченном объёме; полный Client API v1 и Implementation Gate — **NOT PASSED**. Постоянный config/llm.json, source, tests, permissions, workflows и Ollama settings не менялись. Исторические записи сохранены.
+
 ## Дополнение от 2026-12-26 — реальный Ministral через Client API и approval probe
 
 **Временный профиль:** приложение было перезапущено с `--llm-config D:\Kapuna_Smoke\llm.client-api.json`; профиль находится вне репозитория. В нём явно включён Ollama provider и выбрана модель `ministral-3:3b` (context window 4096). Read-only auto-approval выключен, список auto-approved actions пуст. Постоянный `config/llm.json` не менялся.
