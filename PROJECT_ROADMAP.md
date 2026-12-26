@@ -206,9 +206,10 @@ The production prompt-count fix was verified against four controlled fixtures: *
 
 Provider adapters must not gain direct access to core memory, permissions, or action internals. External requests must disclose the data being sent. A local provider path should remain possible where hardware and model licences permit.
 
-### Cross-cutting architecture track — Runtime Host and client surfaces (design specification recorded)
+### Cross-cutting architecture track — Runtime Host and client surfaces (initial loopback subset implemented; live LLM path manually verified)
 
-The paired Runtime Host lifecycle ADR and Client API v1 protocol specification are now recorded. The target order is: (1) implement the single-instance Runtime Host and secure local bootstrap; (2) implement the Conversation Service/session registry and bounded Client API adapter with contract/security tests; (3) build the minimal same-origin loopback Web UI; (4) build the Electron client over the same API. The initial Host-owned `/session/...` Client API subset is implemented on loopback `127.0.0.1`; it is not the full `/api/v1/conversations/...` protocol. Runtime Host lifecycle, full protocol resources, Web UI, and Electron client remain design-only. This track does not change Stage 4, Stage 5, Stage 7, or Stage 10 status.
+The paired Runtime Host lifecycle ADR and Client API v1 protocol specification are recorded. The initial Host-owned `/session/...` Client API subset is implemented on loopback `127.0.0.1`; it is not the full `/api/v1/conversations/...` protocol. On 2026-12-26, a manual integration check using a temporary external Ollama profile and `ministral-3:3b` confirmed a Russian-language Client API message response, generation of a read-only `memory.recall` proposal, and successful HTTP approval through the existing Gate. The subsequent model response reported no matching memory records; the raw tool payload was not separately captured. An earlier HTTP 502 in the same test series remains unexplained. The committed LLM configuration was not changed. Runtime Host lifecycle/recovery, full protocol resources, comprehensive security and LIF/CAP/LCK evidence, Web UI, and Electron client remain open. The Implementation Gate remains NOT PASSED; this track does not change Stage 4, Stage 5, Stage 7, or Stage 10 status.
+
 
 ### Stage 8 — Text creation and creative assistance (future optional module)
 
