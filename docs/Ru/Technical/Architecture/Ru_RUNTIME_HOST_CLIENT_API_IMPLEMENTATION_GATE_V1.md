@@ -1,3 +1,13 @@
+## Дополнение от 2026-12-26 — live Client API / Ministral approval probe
+
+После предыдущей локальной проверки выполнен тест с временным профилем вне репозитория `D:\Kapuna_Smoke\llm.client-api.json`: Ollama + `ministral-3:3b`, контекст 4096; постоянный `config/llm.json` не менялся. PowerShell отправлял JSON как UTF-8 byte array.
+
+Подтверждено: реальный русскоязычный message path через Client API; формирование моделью предложения `memory.recall` с permission `memory.read`; принятие HTTP approve через штатный Gate с `success: true`. Последующий ответ модели сообщил, что совпадающих записей в доступной памяти нет. Сырой tool payload не был отдельно сохранён, поэтому точный результат инструмента независимо не проверен. Write action не запрашивался.
+
+Первый прямой Ollama запрос со строковым JSON-телом дал нерелевантный ответ; повтор с явной UTF-8 передачей прошёл. Один предыдущий Client API запрос завершился HTTP 502 `REQUEST_FAILED`; его первопричина не установлена. Позднейшие UTF-8 message и proposal/approval сценарии прошли.
+
+Подробные результаты и ограничения: [отчёт локальной проверки](./Ru_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md). Это повышает доказательную базу для начального loopback subset, но не закрывает полный протокол, HTTP boundary/security, LIF/CAP/LCK, Host lifecycle/recovery или Web/Electron. **Implementation Gate остаётся NOT PASSED.** Предыдущие записи сохранены.
+
 ## Дополнение от 2026-12-26 — начальная реализация и локальная проверка Client API
 
 Запись от 2026-12-25 ниже фиксирует состояние на момент утверждения Gate. После этой контрольной точки в проект была внесена начальная loopback-only реализация Client API: `/session/bootstrap`, `/session/{id}/message`, proposals, approve/reject, status и close. Корректирующий коммит тестов `594cc263855b66846cf4af21981b35c8da01de5c` проверен CI #991 (Run ID `51896331518`): Windows и Ubuntu — по 791/791, 0 failed, 0 skipped; Tekken token-ID diagnostic 343/343.
