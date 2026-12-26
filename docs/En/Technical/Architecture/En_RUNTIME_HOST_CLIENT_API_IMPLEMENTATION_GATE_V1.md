@@ -1,3 +1,82 @@
+## Addendum dated 2026-12-26 — local Implementation Gate verification plan (LIF/CAP/LCK)
+
+**Status: NOT TESTED. The Implementation Gate remains NOT PASSED.** This is a checklist for a future local run by the project owner on Windows with a temporary Ollama profile. None of these scenarios has been executed as part of this plan. Source review, CI, and earlier partial smoke tests do not justify marking these items PASS.
+
+### Safe conditions
+
+- Use only the local Host at http://127.0.0.1:3210, with requests sent from the same Windows machine.
+- For message/proposal scenarios, use a temporary Ollama profile outside the repository (for example, D:\Kapuna_Smoke\) and ministral-3:3b. Do not change committed config/llm.json: enabled=false; policy and audio template remain disabled.
+- Start each independent scenario with POST /session/bootstrap. Keep sessionId and sessionToken only in variables in the current PowerShell process. Send the token only through Authorization: Bearer; never put it in a URL, file, screenshot, or report.
+- Routes in the current subset: POST /session/bootstrap, POST /session/{id}/message, GET /session/{id}/status, GET /session/{id}/proposals, POST /session/{id}/proposals/{proposalId}/approve|reject, and POST /session/{id}/close. PowerShell without a browser Origin does not require a CSRF header; do not add an artificial Origin.
+- Send JSON as UTF-8 bytes. Record HTTP status and the safe error.code; never record secrets or the full token.
+- This is loopback + local Ollama only. It is not a remote-provider test, GUI/browser acceptance, or verification of OS authentication, vault, or TLS. Those mechanisms are not claimed as implemented. A Windows-only result does not close cross-platform LIF criteria that require both Windows and Ubuntu.
+
+### PowerShell starter
+
+~~~powershell
+$base = 'http://127.0.0.1:3210'
+$boot = Invoke-RestMethod -Method Post -Uri "$base/session/bootstrap" -ContentType 'application/json' -Body '{}'
+$sid = $boot.data.sessionId
+$token = $boot.data.sessionToken
+$headers = @{ Authorization = "Bearer $token" }
+Invoke-RestMethod -Method Get -Uri "$base/session/$sid/status" -Headers $headers
+$text = 'A short neutral request that does not ask the model to call tools.'
+$json = ConvertTo-Json -Compress @{ text = $text }
+$bytes = [Text.Encoding]::UTF8.GetBytes($json)
+Invoke-WebRequest -Method Post -Uri "$base/session/$sid/message" -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $bytes
+~~~
+
+For expected HTTP 4xx/5xx responses PowerShell may throw; record the actual status code and JSON error body. The exception itself is not a test result.
+
+### LIF — lifetime
+
+| ID | Command / request | Expected result under DEC-01/02 | Status |
+|---|---|---|---|
+| LIF-21a | Bootstrap; record session idleExpiresAt and absoluteExpiresAt via GET status; repeat only GET status/proposals and wait through a controlled interval. | Reads, polling, and heartbeat do not move the session idle deadline. | **NOT TESTED** |
+| LIF-21b | On a fresh session, send a successful POST message. Separately obtain a real proposal and approve it; use another fresh proposal cycle for reject. Read status after each action. | Successful message/approve/reject renew session idle to min(now+30m, absolute). Only an accepted message renews conversation idle to min(now+60m, absolute). Absolute deadlines do not move. | **NOT TESTED** |
+| LIF-21c | Send an invalid message (empty text), a request without a token, and read-only status polls; compare deadlines. | Validation/auth failures and read-only requests renew neither idle TTL. | **NOT TESTED** |
+| LIF-22 | Obtain a pending proposal; wait for session/conversation expiry or close the session via POST close; then retry approve/reject using the exact proposalId. | The proposal immediately becomes non-executable when either parent expires/is revoked; approve/reject cannot execute it. The old token returns 401 after revoke/expiry. | **NOT TESTED** |
+| LIF-23 | Start a long-running message request through Ollama; while it is in flight, wait for parent TTL expiry, then inspect the response and available Host audit log. | The request is not represented as cancelled; its result is not delivered after expiry; the minimal event client_api.inflight_result_discarded_after_expiry is recorded. New actions are rejected. | **NOT TESTED** |
+| LIF-24 | Obtain a proposal; compare expiresAt (60 seconds) with session/conversation deadlines; attempt approve before and after the earliest deadline. | Execution is allowed only before the earliest of the three deadlines; after any expiry, approve cannot execute the action. | **NOT TESTED** |
+| LIF-25a | Session cycle: bootstrap → 30 minutes idle → permitted extension by successful message/approve/reject → another 30 minutes without permitted activity → status/message → new bootstrap. | After expiry, the old token no longer works; a new bootstrap issues a new sessionId/token. The 12-hour absolute TTL does not move. | **NOT TESTED** |
+| LIF-25b | Separate conversation cycle: bootstrap → 60 minutes idle / check 24-hour absolute TTL → message → re-bootstrap. | The conversation expires independently of the session; new messages are rejected and history/temporary data are cleaned according to policy. | **NOT TESTED — BLOCKED by current subset model** |
+| LIF-25c | Repeat applicable LIF-21..25 scenarios on Windows and separately on Ubuntu. | Evidence is recorded separately for each OS; Windows evidence is not carried over to Ubuntu. | **NOT TESTED** |
+
+**LIF limitation:** the current ClientApiConversationService stores one conversation per session, and #expire() invalidates the entire session if any session/conversation idle or absolute deadline expires. Therefore independent conversation expiry (including a 24h conversation absolute TTL when session absolute TTL is 12h) cannot be correctly verified through the current subset. LIF-25b is blocked until a separate conversation-management surface exists; DEC-01/02 are unchanged. LIF-23 requires a locally observable audit sink available to the test owner; without it, the result remains NOT TESTED.
+
+### CAP — capability token
+
+| ID | Command / request | Expected result | Status |
+|---|---|---|---|
+| CAP-01 | Bootstrap; GET status with Authorization: Bearer $token; then request without Authorization but with dummy ?token=not-a-valid-token. | Header token returns 200; query token does not authorize the request and returns 401. The real token is never put in a URL. | **NOT TESTED** |
+| CAP-02 | Bootstrap session A; close A; retry status with old id/token. Then bootstrap session B and try token A with id B. | After close, the old token is invalid (401); new bootstrap issues a different token; token A cannot access B. | **NOT TESTED** |
+| CAP-03 | Wait for idle/absolute expiry and retry with the old token; then bootstrap again. | The old token returns 401; a new capability is issued only by a new bootstrap. | **NOT TESTED** |
+| CAP-04 | PowerShell source check: Select-String -Path .\src\client-api\conversation-service.js -Pattern 'tokenHash|createHash|timingSafeEqual'. | The Host stores a SHA-256 hash, not the original token; comparison uses crypto.timingSafeEqual. This is source-level evidence; private state is not exposed over HTTP. | **NOT TESTED** |
+| CAP-05 | Check the contract: bearer token grants capability only for one session; verify no request/response claims OS identity. | A capability token is not authentication, is not proof of Windows account/user identity, and does not replace OS authorization. | **NOT TESTED** |
+
+### LCK — locks, capacity, and limits
+
+| ID | Command / request | Expected result | Status |
+|---|---|---|---|
+| LCK-01 | On one session, send 11 valid POST message requests within one rolling 60-second window; use neutral prompts that do not produce proposals. | First 10 submissions are admitted if no other limit blocks them; the 11th returns HTTP 429 RATE_LIMITED. | **NOT TESTED** |
+| LCK-02a | In a separate session, accumulate 40 history entries (role messages; a normal user+assistant exchange adds two entries), then send another message. | More than 40 entries is rejected fail-closed: HTTP 413 CONVERSATION_HISTORY_LIMIT; no silent trim. | **NOT TESTED** |
+| LCK-02b | In a fresh session, accumulate more than 80,000 Unicode code points in total history, respecting 16 KiB per user text; send the next message. | HTTP 413 CONVERSATION_HISTORY_LIMIT; no silent trim/rewrite. | **NOT TESTED** |
+| LCK-02c | In another fresh session, accumulate more than 256 KiB UTF-8 in history (user and assistant entries); send the next message. | HTTP 413 CONVERSATION_HISTORY_LIMIT; no silent trim/rewrite. | **NOT TESTED** |
+| LCK-03 | Create 8 sessions through bootstrap, then issue a 9th POST /session/bootstrap. | First 8 are created; the 9th returns HTTP 429 SESSION_LIMIT. | **NOT TESTED** |
+| LCK-04 | Attempt to create the 65th conversation through the target conversation-creation API. | The 65th conversation must return HTTP 429; Host cap is 64. | **NOT TESTED — BLOCKED: conversation-creation route is absent from the current /session subset** |
+| LCK-05 | Obtain 33 pending proposals in one message result; query GET proposals. | Host fails closed: HTTP 429 PENDING_PROPOSAL_LIMIT; proposals beyond the cap do not remain executable. | **NOT TESTED** |
+| LCK-06 | POST a JSON body of 65,537 bytes to the local API (for example, bootstrap with a large unknown field). | HTTP 413 BODY_TOO_LARGE before JSON/runtime dispatch; body limit is 65,536 bytes. | **NOT TESTED** |
+| LCK-07 | In a fresh session, send user text of 16,385 UTF-8 bytes; repeat at the 16,384-byte boundary in another session. | 16,385 bytes → HTTP 413 USER_TEXT_TOO_LARGE; 16,384 passes this boundary check (history/rate/model checks are separate). | **NOT TESTED** |
+| LCK-08 | Start 4 long-running message requests concurrently in 4 different sessions (PowerShell background jobs + a slow local Ollama prompt); while active, send a 5th request from a fifth session. | Four Host-wide active requests are admitted; the 5th returns HTTP 429 ACTIVE_REQUEST_LIMIT. Record overlapping request intervals; an Ollama queue alone does not prove the Host cap. | **NOT TESTED** |
+
+**Reproducibility limits:** the current subset has no route to create 64 conversations. The 32-proposal cap can be tested only if one controlled model result actually contains 33 proposals; a free-form prompt does not guarantee that output shape. The code counts history role entries, not HTTP message submissions. Use a fresh session for each independent limit and record exact UTF-8 sizes and HTTP status.
+
+### Result record
+
+For each ID, record separately: date/time; commit SHA; Windows build/PowerShell/Node.js versions; temporary Ollama profile and model tag; exact request/size/concurrency count; actual HTTP status and safe error code; expected vs actual result; redacted audit excerpt; PASS/FAIL/BLOCKED. Do not attach bearer/CSRF tokens, full headers, or private data.
+
+**Current outcome:** all items remain **NOT TESTED**. LIF-25b and LCK-04 are additionally blocked by the missing independent conversation surface; LCK-05 depends on a deterministic 33-proposal result. This plan does not claim LIF/CAP/LCK acceptance and does not change **Implementation Gate: NOT PASSED**.
+
 ## Addendum dated 2026-12-26 — source review and CI #1023
 
 The exact source HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1` on `main` was reviewed. The temporary external profile was locally verified: Ollama enabled, model `ministral-3:3b`, base URL `http://127.0.0.1:11434`, timeout 120000 ms, 6000-character input/output limits, and 512 max output tokens. The committed `config/llm.json` was unchanged.

@@ -1,3 +1,9 @@
+## 2026-12-26 — local Implementation Gate checklist added (LIF/CAP/LCK)
+
+The RU/EN Implementation Gate documents now include a local verification plan for lifetime (LIF), capability token (CAP), and locks/limits (LCK), with commands/HTTP requests, expected results, and an individual status for each item. The plan is intended for manual execution by the project owner on Windows with a temporary Ollama profile; results will be recorded after the scenarios are actually run.
+
+All items in the new checklist are **NOT TESTED**; the Implementation Gate remains **NOT PASSED**. The plan records current /session/... subset limitations: independent conversation lifecycle and the 64-conversation cap are not reachable through existing routes; the 33-proposal scenario requires a controlled model result. No production code, DEC-01..DEC-05 values, routes, limits, token behavior, or configuration were changed. Committed config/llm.json remains enabled: false; policy and audio template remain disabled. No OS auth, vault, TLS, remote/multi-user, or GUI acceptance is claimed.
+
 ## 2026-12-26 — Web UI manual browser smoke test completed
 
 The user completed a manual browser check from Windows/PowerShell against the local Host at `127.0.0.1:3210`, after fast-forwarding the checkout to HEAD `3fd8427f6ee784d51960fb8e9081f5fd2bf0bd88`.

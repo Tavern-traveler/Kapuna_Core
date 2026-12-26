@@ -1,3 +1,9 @@
+## 2026-12-26 — добавлен локальный чек-лист Implementation Gate (LIF/CAP/LCK)
+
+В RU/EN Implementation Gate добавлен план локальной проверки жизненного цикла (LIF), capability token (CAP), блокировок и лимитов (LCK): команды/HTTP-запросы, ожидаемые результаты и отдельный статус каждого пункта. План предназначен для ручного выполнения владельцем проекта на Windows с временным профилем Ollama; результаты будут внесены после фактического прогона.
+
+Все сценарии нового чек-листа имеют статус **NOT TESTED**; Implementation Gate остаётся **NOT PASSED**. Отмечены ограничения текущего /session/... subset: независимый conversation lifecycle и cap 64 conversations недоступны через существующие маршруты; 33-proposal сценарий требует контролируемого результата модели. Производственный код, DEC-01..DEC-05, routes, лимиты, token behavior и конфигурация не менялись. Закоммиченный config/llm.json остаётся enabled: false; policy и audio template остаются disabled. Никаких утверждений об OS auth, vault, TLS, remote/multi-user или GUI acceptance не добавлено.
+
 ## 2026-12-26 — Web UI manual browser smoke test completed
 
 Локальная ручная проверка выполнена пользователем в Windows/PowerShell и браузере против Host на `127.0.0.1:3210` после fast-forward sync до HEAD `3fd8427f6ee784d51960fb8e9081f5fd2bf0bd88`.
