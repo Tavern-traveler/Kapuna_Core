@@ -1,3 +1,13 @@
+## Addendum dated 2026-12-26 — live Client API / Ministral approval probe
+
+After the previous local check, a temporary profile outside the repository was used at `D:\Kapuna_Smoke\llm.client-api.json`: Ollama + `ministral-3:3b`, context window 4096; the committed `config/llm.json` was not changed. PowerShell sent JSON as a UTF-8 byte array.
+
+Confirmed: a real Russian-language message path through Client API; model-generated `memory.recall` proposal with permission `memory.read`; and HTTP approval through the existing Gate, returning `success: true`. The subsequent model response stated that no matching records were found in available memory. The raw tool payload was not separately captured, so the exact tool result was not independently inspected. No write action was requested.
+
+The first direct Ollama request using a string JSON body returned an irrelevant answer; the retry with explicit UTF-8 transmission succeeded. One earlier Client API request returned HTTP 502 `REQUEST_FAILED`; its root cause remains undetermined. Later UTF-8 message and proposal/approval scenarios passed.
+
+Detailed evidence and limits: [local verification report](./En_CLIENT_API_LOCAL_SMOKE_TEST_RESULTS.md). This adds evidence for the initial loopback subset but does not close the full protocol, HTTP boundary/security, LIF/CAP/LCK, Host lifecycle/recovery, or Web/Electron work. **The Implementation Gate remains NOT PASSED.** Earlier entries are preserved.
+
 ## Addendum dated 2026-12-26 — initial Client API implementation and local verification
 
 The 2026-12-25 entry below records the state at the time the Gate was approved. After that checkpoint, the initial loopback-only Client API implementation was added: `/session/bootstrap`, `/session/{id}/message`, proposals, approve/reject, status, and close. The test-correction commit `594cc263855b66846cf4af21981b35c8da01de5c` was verified by CI #991 (Run ID `51896331518`): Windows and Ubuntu each reported 791/791, 0 failed, 0 skipped; Tekken token-ID diagnostics were 343/343.
