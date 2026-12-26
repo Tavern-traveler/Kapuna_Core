@@ -2,6 +2,13 @@
 
 [English version](../../../En/Technical/Architecture/En_ARCHITECTURE_DECISION_REVIEW_HOST_CLIENT_V1.md)
 
+
+## 2026-12-26 — обновление после разрешённой начальной реализации
+
+После принятия DEC-03/04/05 и отдельного разрешения владельца проекта реализован начальный Client API /session/... subset внутри существующего процесса приложения на 127.0.0.1. Live-проверки покрыли реальный LLM message/proposal/approve/reject path, session isolation и выбранные HTTP boundary/cap/rate сценарии. Это частичный результат реализации, а не завершение архитектурного трека.
+
+Открыты standalone Runtime Host, launcher/single-instance lock/discovery/recovery, полный /api/v1 protocol, SSE/reconnect, idempotency, cancellation, history pagination, browser session/CSRF controls, Web/Electron, полный LIF/CAP/LCK acceptance и несколько HTTP limits. Один HTTP 502 остаётся необъяснённым; continuation returning new proposals — неподтверждённый source-review candidate. Implementation Gate остаётся NOT PASSED. Кандидатные значения, не утверждённые DEC, остаются предложениями; Stage 7 закрыт только в local Ollama/application-adapter scope.
+
 ## 2026-12-25 — Architecture Decision Review v1
 
 **Статус:** обзор решений и implementation gate; только документация. Обзор не принимает кандидатные значения как окончательные решения и не разрешает реализацию. Он сводит текущие ADR Runtime Host, Client API, Web, Electron и общий Client Surface contract.

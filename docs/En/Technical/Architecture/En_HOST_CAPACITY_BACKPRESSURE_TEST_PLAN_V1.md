@@ -2,6 +2,13 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_HOST_CAPACITY_BACKPRESSURE_TEST_PLAN_V1.md)
 
+
+## Addendum dated 2026-12-26 — partial capacity and rate-limit verification
+
+Live HTTP checks of the initial Client API confirmed: 8 concurrent sessions were accepted and the 9th was rejected with HTTP 429; the read rate limit allowed 60 requests in the window and the 61st returned HTTP 429; a 70,000-byte body was rejected with HTTP 413; 16,385 UTF-8 bytes of user text were rejected with HTTP 413. This confirms only these specific boundaries and is not a load test.
+
+Not tested: 10 message submissions/minute, 64 conversations, 4 Host-wide active requests, 32 proposals/session, response-byte caps, JSON-depth/header/URL limits, fairness, slow-client backpressure, memory pressure, recovery under load, and cross-platform load. CAP acceptance remains partial / NOT PASSED; proposal values must not be treated as fully validated.
+
 ## Addendum dated 2026-12-25 — test plan v1
 
 **Status: TEST PLAN / DESIGN ONLY.** This document defines a future verification matrix. It does not approve limits, change runtime/configuration, or authorize implementation or load testing on a user environment.

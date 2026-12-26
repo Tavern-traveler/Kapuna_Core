@@ -2,6 +2,13 @@
 
 [English version](../../../En/Technical/Architecture/En_HOST_CAPACITY_BACKPRESSURE_TEST_PLAN_V1.md)
 
+
+## 2026-12-26 — частичная проверка capacity и rate limits
+
+В live HTTP-проверке начального Client API подтверждены: 8 одновременных sessions принимаются, 9-я отклоняется HTTP 429; read rate limit допускает 60 запросов в окне, 61-й возвращает HTTP 429; тело 70 000 bytes отклоняется HTTP 413; user text 16 385 UTF-8 bytes отклоняется HTTP 413. Это подтверждает только эти конкретные границы и не является нагрузочным тестом.
+
+Не проверены: 10 message submissions/minute, 64 conversations, 4 Host-wide active requests, 32 proposals/session, response-byte caps, JSON nesting/header/URL limits, fairness, slow-client backpressure, memory pressure, recovery under load и cross-platform load. CAP acceptance остаётся частичным / NOT PASSED; значения из proposal не следует считать всецело валидированными.
+
 ## Дополнение от 2026-12-25 — test plan v1
 
 **Статус: TEST PLAN / DESIGN ONLY.** Документ задаёт будущую проверочную матрицу. Он не утверждает лимиты, не меняет runtime/config и не разрешает реализацию или нагрузочные испытания на пользовательской среде.

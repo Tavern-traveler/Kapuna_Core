@@ -2,6 +2,13 @@
 
 [English version](../../../En/Technical/Security/En_RUNTIME_HOST_CLIENT_API_THREAT_MODEL_V1.md)
 
+
+## 2026-12-26 — результаты начальных loopback boundary checks
+
+Начальный Client API subset локально проверен на 127.0.0.1. Host mismatch вернул 403 HOST_REJECTED; Origin mismatch — 403 ORIGIN_REJECTED; token из query string без auth header не принят (401); token одной session не даёт доступа к другой session (401). Тело сверх body limit вернуло 413, неверный Content-Type — 415, некорректный JSON — 400. Прямой POST /memory/write отсутствует (404). Read rate limit и session cap вернули 429 при превышении соответствующих лимитов.
+
+Это положительные проверки конкретных loopback HTTP boundary сценариев, но не полный threat-model acceptance. Не проверены header/URL/JSON-depth/response-byte limits, CSRF token/browser cookie model, DNS rebinding из реального browser origin, secrets в полном наборе логов/ошибок, SSE replay, idempotency/replay API, DoS/backpressure, Host lock/recovery, OS authentication, secret vault, TLS и remote/multi-user. Capability token не является OS authentication. Implementation Gate остаётся NOT PASSED.
+
 ## Дополнение от 2026-12-25 — модель угроз v1
 
 **Статус:** проектная оценка угроз и требований к проверке; реализация не добавляется. Документ объединяет существующие решения Runtime Host, Client API v1, локальной границы Web/Electron и approval gate. Он не утверждает невыбранные механизмы, не принимает кандидатные численные лимиты и не объявляет проверки выполненными.

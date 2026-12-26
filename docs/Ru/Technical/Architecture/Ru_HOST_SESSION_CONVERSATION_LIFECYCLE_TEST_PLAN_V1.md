@@ -1,6 +1,13 @@
 # План испытаний жизненного цикла сессий и разговоров Host v1
 
 
+## 2026-12-26 — частичные live-наблюдения; LIF acceptance не закрыт
+
+На начальном Client API /session/... subset проверены bootstrap, status, close, отказ в доступе после close (401), изоляция двух sessions и ownership proposals. Повторный GET status через короткий интервал не продлил session idle TTL. После принятого message session idle TTL обновился, absolute TTL остался прежним. Conversation idle TTL в этом сравнении не измерялся; реальное истечение idle/absolute TTL по времени не ожидалось и не проверялось.
+
+Проверки относятся к начальному API внутри существующего процесса приложения. Они не подтверждают restart invalidation, expiry во время in-flight request, все renewal paths, cleanup races, graceful shutdown, Host lock/recovery или поведение на Ubuntu. Все сценарии LIF остаются NOT TESTED, пока не выполнена полная матрица на Windows и Ubuntu с controlled clocks и безопасной временной средой.
+
+
 [English version](../../../En/Technical/Architecture/En_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md)
 
 ## Дополнение от 2026-12-25 — утверждённые TTL и расширение LIF-плана

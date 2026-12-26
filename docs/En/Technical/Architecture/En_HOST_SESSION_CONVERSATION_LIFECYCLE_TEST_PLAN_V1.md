@@ -2,6 +2,13 @@
 
 [Русская версия](../../../Ru/Technical/Architecture/Ru_HOST_SESSION_CONVERSATION_LIFECYCLE_TEST_PLAN_V1.md)
 
+
+## Addendum dated 2026-12-26 — partial live observations; LIF acceptance remains open
+
+The initial Client API /session/... subset was used to verify bootstrap, status, close, post-close access rejection (401), isolation between two sessions, and proposal ownership. Repeated GET status after a short interval did not renew session idle TTL. An accepted message renewed session idle TTL while absolute TTL remained unchanged. Conversation idle TTL was not measured in that comparison; real-time idle/absolute expiry was not awaited or tested.
+
+These checks apply to the initial API inside the existing application process. They do not establish restart invalidation, expiry during an in-flight request, all renewal paths, cleanup races, graceful shutdown, Host lock/recovery, or Ubuntu behaviour. All LIF scenarios remain NOT TESTED until the full matrix is run on Windows and Ubuntu with controlled clocks and a safe temporary environment.
+
 ## Addendum dated 2026-12-25 — approved TTL policy and expanded LIF plan
 
 **Status: APPROVED POLICY / TEST PLAN ONLY.** DEC-01/02 are approved as v1 project requirements for local loopback at 127.0.0.1 only. Remote/multi-user operation is excluded; reconsideration is deferred until OS authentication + vault (Stage 4 deferred). Implementation is not authorized; runtime and committed configuration remain unchanged. Technical validation is NOT TESTED.
