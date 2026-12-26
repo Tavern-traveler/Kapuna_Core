@@ -2,6 +2,14 @@
 
 [🇷🇺 Русский](README.md) | [🇬🇧 English](En_README.md)
 
+## About
+
+The goal is to provide a modular personal-assistant foundation with controlled action execution, verifiable memory, a knowledge system, and a provider-independent interface for future LLM integrations.
+
+The core must remain functional independently of the selected language model. A provider does not receive direct access to memory, permissions, or internal actions.
+
+## Current status
+
 ## 2026-12-26 — minimal local Web UI
 
 A minimal static browser UI is now available on top of the initial Client API. Start the application with `npm start`, then open [http://127.0.0.1:3210/](http://127.0.0.1:3210/) on the same computer. The server serves the UI and the `/session/...` API on one loopback origin. Session and CSRF tokens remain only in tab memory; proposal decisions use the existing approval gate. With the committed configuration, `LLM_DISABLED` is returned without calling a provider. See the [Web Surface ADR](docs/En/Technical/Architecture/En_WEB_SURFACE_DESIGN.md) for details and manual checks. The full API protocol and Implementation Gate remain incomplete.
@@ -23,13 +31,7 @@ The committed config/llm.json remains disabled; the working Ollama profile was t
 
 The project is developed separately from [Mukku_Core](https://github.com/Tavern-traveler/Mukku_Core). The two projects keep their code, configuration, memory, documentation, and change history separate.
 
-## About
 
-The goal is to provide a modular personal-assistant foundation with controlled action execution, verifiable memory, a knowledge system, and a provider-independent interface for future LLM integrations.
-
-The core must remain functional independently of the selected language model. A provider does not receive direct access to memory, permissions, or internal actions.
-
-## Current status
 
 **Historical checkpoint 2026-12-25 — CI #925:** the verified `main` head is `f1fb6c81541ab4f434e1086483dd232606a56572`; GitHub Actions [Tests #925](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51779551171) completed successfully on the exact HEAD. Windows and Ubuntu jobs succeeded; no aggregate test-case count is claimed. The paired Runtime Host lifecycle and Client API v1 specifications are now recorded as design-only; the standalone Host, Web UI, and Electron app are not implemented; the initial /session API subset exists inside the current application. The earlier #924 link below is retained as a historical checkpoint.
 
