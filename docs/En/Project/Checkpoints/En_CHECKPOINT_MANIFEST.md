@@ -1,3 +1,11 @@
+## 2026-12-26 — LIF-25b source-review Gate addendum; CI #1062
+
+- **Documentation commit:** `a965e9485990075f3e8c5136cfa5a466fb8a85bc` (parent `7271cfff4ac08a9bb99b4c268023f71e6833ad45`). Exactly four Markdown files changed: the paired RU/EN Runtime Host / Client API Implementation Gate and paired RU/EN changelogs. The addendum records a source-review finding: current `#expire()` invalidates the whole session when any session or conversation deadline expires, contrary to the approved independent-lifecycle policy. **LIF-25b remains BLOCKED / NOT TESTED**; this is not a runtime PASS/FAIL. The overall Implementation Gate remains **NOT PASSED**.
+- GitHub Actions [Tests #1062](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51955146283), Run ID `51955146283`, verified the exact documentation commit `a965e9485990075f3e8c5136cfa5a466fb8a85bc` — **workflow success**. Windows / Node.js 22: **793/793 passed, 0 failed, 0 skipped**. Ubuntu / Node.js 22: **793/793 passed, 0 failed, 0 skipped**.
+- The original Tekken token-ID parity diagnostic passed **343/343** on both platforms. Windows target-volume memory-storage replacement passed; the Windows-only check was skipped on Ubuntu as expected.
+- Informational native C++ `std::regex` differential: **308 exact / 35 mismatches of 343** on each platform. Its non-blocking diagnostic step returned exit code 1 under `continue-on-error`; this did not fail either job or the workflow and is not production tokenizer parity.
+- Only documentation changed in the Gate commit; source, tests, configuration, scripts, workflows, releases/tags, and settings were not changed. The manifest-only commit containing this entry follows the verified documentation commit and is not itself the HEAD tested by CI #1062.
+
 ## 2026-12-26 — Web UI manual browser smoke test completed
 
 The user completed a manual browser check from Windows/PowerShell against the local Host at `127.0.0.1:3210`, after fast-forwarding the checkout to HEAD `3fd8427f6ee784d51960fb8e9081f5fd2bf0bd88`.
