@@ -1,3 +1,11 @@
+## 2026-12-26 — CI exact-head confirmation #1014
+
+GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914258111) проверил точный предыдущий HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698`: workflow success; Node.js 22 jobs Windows/Ubuntu, Run tests и Tekken token-ID diagnostic 343-case прошли на обеих платформах. Windows memory-storage replacement verification прошла; Windows-only шаг пропущен на Ubuntu. Это CI подтверждение документационного checkpoint, а не отдельная приёмка Client API; Implementation Gate остаётся **NOT PASSED**.
+
+## 2026-12-26 — CI exact-head confirmation #1014
+
+GitHub Actions [Tests #1014](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51914258111) verified exact preceding HEAD `8e80d6f47ceadb41be9d92f99c46d220272cc698`: workflow success; Node.js 22 Windows/Ubuntu jobs, Run tests, and the 343-case Tekken token-ID diagnostic passed on both platforms. Windows memory-storage replacement verification passed; the Windows-only step was skipped on Ubuntu. This is CI confirmation of the documentation checkpoint, not separate Client API acceptance; the Implementation Gate remains **NOT PASSED**.
+
 # Karina Hitori / Kapuna_Core — Development Roadmap
 # План развития Карины Хитори / Kapuna_Core
 
