@@ -1,5 +1,9 @@
 # Инвентаризация точек входа и проверок безопасности
 
+## 2026-12-26 — Web UI base-scope CI verification
+
+Минимальная loopback Web UI расширена и проверена в CI #1043 на точном HEAD `0e9370d6cf7f3f10df1ea705df83a9c19c7de7be`: Windows 793/793, Ubuntu 793/793, ошибок и пропусков 0; token-ID parity 343/343 на обеих платформах. Windows Memory Storage replacement check прошёл; на Ubuntu Windows-only шаг пропущен ожидаемо. Реальная браузерная smoke-проверка ещё ожидается. Полный Client API и Implementation Gate не закрыты.
+
 ## 2026-12-26 — добавлена минимальная Web UI
 
 Минимальная статическая Web UI реализована в `src/client-api/web/` и обслуживается тем же Client API HTTP server на `127.0.0.1:3210`. Это браузерная точка входа, но не новый runtime. UI вызывает только начальный `/session/...` subset; bearer capability и отдельный CSRF token находятся только в памяти вкладки и передаются заголовками. Сервер не включает CORS и отклоняет чужой Origin; bind остаётся loopback-only. Проверки static serving и browser CSRF добавлены в `testes/client-api.test.js`; результат ожидает CI точного коммита.

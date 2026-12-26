@@ -1,5 +1,9 @@
 # Entry-point and security-check inventory
 
+## 2026-12-26 — Web UI base-scope CI verification
+
+The minimal loopback Web UI was expanded and verified by CI #1043 on exact HEAD `0e9370d6cf7f3f10df1ea705df83a9c19c7de7be`: Windows 793/793, Ubuntu 793/793, 0 failures and 0 skips; token-ID parity 343/343 on both platforms. Windows memory-storage replacement passed; the Windows-only step was skipped on Ubuntu as expected. A real-browser smoke check remains pending. The full Client API and Implementation Gate are not complete.
+
 ## 2026-12-26 — minimal Web UI added
 
 A minimal static Web UI is implemented in `src/client-api/web/` and served by the same Client API HTTP server on `127.0.0.1:3210`. It is a browser entry point, not a new runtime. The UI calls only the initial `/session/...` subset; the bearer capability and separate CSRF token stay in tab memory and are sent in headers. CORS is not enabled, foreign Origins are rejected, and the bind remains loopback-only. Static-serving and browser-CSRF checks were added to `testes/client-api.test.js`; results await CI for the exact commit.

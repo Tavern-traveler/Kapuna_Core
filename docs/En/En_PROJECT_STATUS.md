@@ -1,5 +1,11 @@
 # Project Status
 
+## 2026-12-26 — Web UI base-scope CI checkpoint
+
+The base loopback Web UI improvements live in `src/client-api/web/` and remain limited to the existing `/session/...` subset. Exact HEAD `0e9370d6cf7f3f10df1ea705df83a9c19c7de7be` passed GitHub Actions [Tests #1043](https://github.com/Tavern-traveler/Kapuna_Core/actions/runs/51925737795), Run ID `51925737795`: Windows **793/793**, Ubuntu **793/793**, 0 failures and 0 skips on each platform; Lab token-ID parity **343/343** on both. The Windows memory-storage replacement check passed; the Windows-only step was skipped on Ubuntu as expected.
+
+The UI includes manual reconnect and status refresh, a 16 KiB UTF-8 input guard, duplicate proposal-decision click protection, same-origin requests, and safe error handling. A real-browser smoke check remains pending. The full `/api/v1/conversations/...`, SSE, idempotency, history pagination, request resources/cancellation, standalone Runtime Host, Electron, and Android remain outside this stage. Client API follows Web UI acceptance; the Implementation Gate remains NOT PASSED.
+
 
 ## 2026-12-26 — checkpoint after the remaining documentation audit
 

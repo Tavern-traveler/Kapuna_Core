@@ -1,5 +1,9 @@
 ## 2026-12-26 — minimal loopback Web UI and CI #1040
 
+## 2026-12-26 — Web UI base-scope verification
+
+Web UI follow-up: implementation commit `d747c6f0237e4e9a6f3cd4f01d512a1fa5de8101`, test/documentation commit `9594263fe87029866b4cc26842371724f221d37f`, and changelog correction `0e9370d6cf7f3f10df1ea705df83a9c19c7de7be`. Exact-head GitHub Actions Tests #1043, Run ID `51925737795`, passed on HEAD `0e9370d6cf7f3f10df1ea705df83a9c19c7de7be`: Windows 793/793 and Ubuntu 793/793, 0 failures, 0 skips; Lab token-ID parity 343/343 on both. Windows memory-storage replacement passed; Ubuntu skipped the Windows-only check as expected. The UI remains limited to the loopback `/session/...` subset. Real-browser smoke test pending; full Client API and Implementation Gate remain open.
+
 - **Web UI Commit 1:** `2b6bf2e8dd031c9f0cd2a0feefee5f23d170d0bb` added a minimal static Web UI over the existing Client API `/session/...`: bootstrap with the session ID/token held only in page memory, Bearer-token submission, message log, proposal display, approve/reject through the existing Gate, status, and close. Static assets are served loopback-only; no dependencies were added.
 - Initial CI #1039 found one syntax error caused by over-escaped template literals in `src/client-api/server.js` and `testes/client-api.test.js`. Six test files failed to load because of that single shared SyntaxError; these were not six independent defects.
 - **Corrective Commit 1:** `f59f1b90d79f1a12931aa4428450f8dc48eaa5c0` fixed only template-literal escaping for Host/Origin and the loopback test origin, and added dated RU/EN changelog notes. Exactly four files changed: the two JS files and the two changelogs. Behavior, endpoints, token model, CSRF, limits, and DEC-01..DEC-05 were unchanged.
