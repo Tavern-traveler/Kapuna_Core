@@ -1,3 +1,11 @@
+## 2026-12-26 — npm test и Client API checkpoint
+
+- Локальный npm test summary от пользователя: **791 tests, 791 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo**, 60965.8629 ms; Client API subset — **15/15 PASS**.
+- CI #1005 проверил точный предшествующий HEAD 39f3c776a205787db1790c8137b04005ba0768c6: Windows и Ubuntu по 791/791; Lab Tekken token-ID 343/343 на обеих платформах. Новый документационный коммит в этот CI не входит.
+- Ручные Client API проверки: Ministral message/proposal/approve/reject; изоляция двух сессий; Origin/Host 403; body 413; Content-Type 415; malformed JSON 400; query token 401; /memory/write 404; 60/61 reads; 8/9 sessions; user text 16,385 bytes 413; TTL deadlines.
+- Не проверены live message rate 10/min, header/URL/JSON-depth/response-byte limits, реальное истечение TTL, полный протокол, SSE, idempotency, Host recovery, Web/Electron. Один HTTP 502 остаётся необъяснённым.
+- Implementation Gate остаётся **NOT PASSED**. Source/config/tests/permissions/workflows/secrets/Ollama settings не менялись; временный профиль Ministral был вне репозитория.
+
 ## 2026-12-26 — live Client API / Ministral verification (documentation checkpoint)
 
 - Пользователь вручную проверил реальный Client API message path с временным внешним профилем Ollama `ministral-3:3b`; JSON передавался явными UTF-8 bytes.
