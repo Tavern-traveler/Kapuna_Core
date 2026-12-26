@@ -2,6 +2,17 @@
 
 [🇷🇺 Русский](README.md) | [🇬🇧 English](En_README.md)
 
+
+## 2026-12-26 — current implementation and verification checkpoint
+
+Stage 7 is closed only within the agreed local Ollama/application-adapter scope. This does not establish remote-provider readiness, GUI readiness, production token-ID parity, or universal prompt parity.
+
+The initial Client API /session/... subset is implemented inside the existing application process and bound to IPv4 loopback 127.0.0.1. The user locally verified real message handling through Ollama ministral-3:3b, a memory.recall proposal, approval through the existing gate, session isolation, and selected HTTP boundary checks. The full /api/v1/conversations/... protocol, SSE, idempotency, standalone Runtime Host, Web UI, and Electron client remain unimplemented. The Runtime Host / Client API Implementation Gate remains NOT PASSED.
+
+On source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1, local npm test passed 791/791 and the Client API suite passed 15/15. GitHub Actions #1023 passed the Windows and Ubuntu jobs on that exact source HEAD, including test and 343-case Lab token-ID diagnostic steps. CI #1032 for the later documentation HEAD 4c6c34ebbbd669065d457703072af0f70b708387 was pending when this addendum was prepared.
+
+The committed config/llm.json remains disabled; the working Ollama profile was temporary and stored outside the repository. See the paired Client API local verification report and Stage 7 results for evidence and limitations.
+
 **Kapuna_Core** is the independent experimental core of the personal AI assistant **Karina Hitori**.
 
 The project is developed separately from [Mukku_Core](https://github.com/Tavern-traveler/Mukku_Core). The two projects keep their code, configuration, memory, documentation, and change history separate.

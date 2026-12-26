@@ -1,5 +1,14 @@
 # Отчёт о готовности Kapuna_Core к подключению LLM
 
+
+## 2026-12-26 — уточнение Stage 7 и границы Client API
+
+Stage 7 закрыт только в согласованном локальном Ollama/application-adapter scope, как зафиксировано в результатах Stage 7. Закрытие не распространяется на remote provider, GUI confirmation, production token-ID parity или universal prompt parity.
+
+Отдельно реализован и проверен начальный Client API /session/... subset внутри существующего процесса приложения. Локально проверены реальный запрос через Ollama ministral-3:3b, proposal memory.recall, approve/reject через существующий approval gate, session isolation и выбранные HTTP security/limit cases. Полный /api/v1/conversations/..., SSE/reconnect, idempotency, полный LIF/CAP/LCK acceptance, самостоятельный Runtime Host, Web и Electron не закрыты. Runtime Host / Client API Implementation Gate остаётся NOT PASSED.
+
+На source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1 локально прошли 791/791 тестов и 15/15 Client API tests; GitHub Actions #1023 прошёл на Windows и Ubuntu. Закоммиченный config/llm.json остаётся выключенным. Исторические оценки Stage 7 ниже описывают свои контрольные точки и не отменяют эту датированную запись.
+
 ## 2026-12-26 — закрытие Stage 7 в согласованном локальном loopback scope
 
 **Статус: Stage 7 CLOSED в согласованном scope.** Контролируемая локальная интеграция Ollama через CLI/application adapter и связанные автоматизированные проверки отмены и approval lifecycle приняты в пределах описанных свидетельств. Это не benchmark и не подтверждение готовности удалённых провайдеров или GUI.

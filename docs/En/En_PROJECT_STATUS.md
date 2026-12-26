@@ -1,5 +1,20 @@
 # Project Status
 
+
+## 2026-12-26 — current checkpoint after local Client API verification
+
+Current main HEAD: 4c6c34ebbbd669065d457703072af0f70b708387. This tree contains 194 Markdown files: 93 under docs/Ru, 93 under docs/En (all 93 pairs match by relative path), and 8 at repository root.
+
+Exact source verification: source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1; GitHub Actions Tests #1023, Run ID 51914654538, completed successfully: Windows and Ubuntu jobs, test steps, and the 343-case Lab token-ID diagnostic passed. This is CI for the source HEAD, not full Client API acceptance. Locally on this source HEAD, the user confirmed npm test 791/791 and testes/client-api.test.js 15/15.
+
+Stage 7 is closed only within the agreed local Ollama/application-adapter scope. This does not establish remote-provider readiness, GUI readiness, production token-ID parity, or universal prompt parity.
+
+Client API: the initial loopback /session/... subset is implemented inside the existing application process. Verified scenarios include the real message path through Ollama ministral-3:3b, a memory.recall proposal, approval through the shared gate, rejection, session isolation, session close/revocation, Host/Origin checks, body/content-type/JSON validation, query-token rejection, read rate limiting, and session capacity. This evidence does not establish full protocol readiness.
+
+Open: 10/min message rate; header/URL/JSON-depth/response-byte limits; raw capture for the unexplained HTTP 502; continuation returning new proposals (currently only an unconfirmed source-review candidate); full /api/v1/conversations/..., SSE/reconnect, idempotency, full LIF/CAP/LCK acceptance, standalone Runtime Host, Web, and Electron. The Implementation Gate remains NOT PASSED.
+
+CI #1032 for the current documentation HEAD 4c6c34e... was pending when this entry was prepared. The committed config/llm.json was not changed and remains enabled:false; the working Ollama profile was outside the repository. Historical checkpoints below are preserved.
+
 ## 2026-12-25 — Markdown inventory count correction
 
 Count clarification: `docs/Ru` and `docs/En` contain 164 Markdown files — 82 RU and 82 EN; all 82 pairs match by relative path and filename after removing the language prefix. The repository root contains 7 Markdown files, so the inspected total is **171 Markdown files**, not 172. The preceding entry's count of 8 root files was an arithmetic error; historical checkpoints and CI results are unchanged.

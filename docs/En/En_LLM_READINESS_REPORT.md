@@ -1,5 +1,14 @@
 # Kapuna_Core LLM Readiness Report
 
+
+## 2026-12-26 — Stage 7 and Client API scope clarification
+
+Stage 7 is closed only within the agreed local Ollama/application-adapter scope, as recorded in the Stage 7 results. This closure does not cover a remote provider, GUI confirmation, production token-ID parity, or universal prompt parity.
+
+Separately, the initial Client API /session/... subset has been implemented and verified inside the existing application process. Local checks covered a real request through Ollama ministral-3:3b, a memory.recall proposal, approval/rejection through the existing approval gate, session isolation, and selected HTTP security/limit cases. The full /api/v1/conversations/..., SSE/reconnect, idempotency, full LIF/CAP/LCK acceptance, standalone Runtime Host, Web, and Electron remain open. The Runtime Host / Client API Implementation Gate remains NOT PASSED.
+
+On source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1, local tests passed 791/791 and Client API tests 15/15; GitHub Actions #1023 passed on Windows and Ubuntu. The committed config/llm.json remains disabled. Historical Stage 7 assessments below describe their own checkpoints and are not overwritten by this dated entry.
+
 ## 2026-12-26 — Stage 7 closure in the agreed local loopback scope
 
 **Status: Stage 7 CLOSED within the agreed scope.** The controlled local Ollama integration through the CLI/application adapter and its associated automated cancellation and approval-lifecycle checks are accepted within the evidence recorded here. This is not a benchmark and does not establish remote-provider or GUI readiness.

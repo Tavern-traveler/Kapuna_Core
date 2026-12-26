@@ -1,5 +1,12 @@
 ## 2026-12-26 — Client API source review and CI #1023
 
+
+## 2026-12-26 — Client API initial subset verified; full surface track remains open
+
+Stage 7 is closed only within the agreed local Ollama/application-adapter scope. The initial Host-owned Client API /session/... subset is implemented inside the existing application process and has passed local real-model message/proposal/approval/rejection and selected HTTP boundary checks. Source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1 passed GitHub Actions #1023 on Windows and Ubuntu; the local full suite passed 791/791 and the Client API suite 15/15.
+
+This does not close the Runtime Host / Client API Implementation Gate. The full /api/v1/conversations/... protocol, SSE/reconnect, idempotency, complete LIF/CAP/LCK acceptance, standalone Host lifecycle/lock/recovery, Web UI, and Electron remain open. The 10/min message rate and several HTTP boundary limits remain untested; an HTTP 502 remains unexplained; the continuation-with-new-proposals concern remains an unconfirmed source-review candidate. The committed LLM configuration remains disabled. Earlier roadmap records are retained.
+
 The exact source HEAD `0571dec20b6d7ae96f14f09a3e9facadaee67de1` on `main` was reviewed. The temporary external profile was locally verified: Ollama enabled, model `ministral-3:3b`, base URL `http://127.0.0.1:11434`, timeout 120000 ms, 6000-character input/output limits, and 512 max output tokens. The committed `config/llm.json` was unchanged.
 
 Client API uses `ClientApiConversationService → LLMToolRequestOrchestrator → LLMClient → Ollama provider`; CLI `диалог` uses a separate conversation-session path. `runtime-context.js` supplies provider/model metadata and tool-calling capability. `context-manager.js` validates limits without rewriting messages. No programmatic substitution of “Недоступно данные для ответа” was found in the reviewed path: the orchestrator passes through `response.result.content`, and the Ollama provider passes through `body.message.content`. The raw Ollama response for the problematic request was not saved, so the phrase's origin remains undetermined.

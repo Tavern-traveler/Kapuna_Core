@@ -1,5 +1,20 @@
 # Статус проекта
 
+
+## 2026-12-26 — актуальная контрольная точка после локальной проверки Client API
+
+Текущий HEAD main: 4c6c34ebbbd669065d457703072af0f70b708387. Дерево содержит 194 Markdown-файла: 93 в docs/Ru, 93 в docs/En (все 93 пары совпадают по относительному пути) и 8 в корне репозитория.
+
+Точная проверка исходников: source HEAD 0571dec20b6d7ae96f14f09a3e9facadaee67de1; GitHub Actions Tests #1023, Run ID 51914654538, завершился успешно: Windows и Ubuntu jobs, тестовые шаги и Lab token-ID diagnostic 343-case прошли. Это CI исходного HEAD, а не полного Client API acceptance. Локально на этом source HEAD пользователь подтвердил npm test 791/791 и testes/client-api.test.js 15/15.
+
+Stage 7 закрыт только в согласованном local Ollama/application-adapter scope. Это не означает remote-provider, GUI, production token-ID или universal prompt parity.
+
+Client API: начальный loopback /session/... subset реализован в существующем процессе приложения. Проверены реальный message path через Ollama ministral-3:3b, proposal memory.recall, approve через общий gate, reject, session isolation, закрытие/отзыв сессии, Host/Origin checks, body/content-type/JSON validation, query-token rejection, read rate limit и session capacity. Набор не доказывает готовность полного протокола.
+
+Открыты: message rate 10/min; header/URL/JSON-depth/response-byte limits; raw capture для необъяснённого HTTP 502; continuation, возвращающий новые proposals (пока только source-review candidate); полный /api/v1/conversations/..., SSE/reconnect, idempotency, полный LIF/CAP/LCK acceptance, самостоятельный Runtime Host, Web и Electron. Implementation Gate остаётся NOT PASSED.
+
+CI #1032 для текущего документационного HEAD 4c6c34e... был pending на момент этой записи. Закоммиченный config/llm.json не менялся и остаётся enabled:false; рабочий Ollama profile находился вне репозитория. Исторические контрольные точки ниже сохранены.
+
 ## 2026-12-25 — поправка инвентаризации Markdown
 
 Уточнение подсчёта: в `docs/Ru` и `docs/En` находится 164 Markdown-файла — 82 RU и 82 EN; все 82 пары совпадают по относительному пути и имени после снятия языкового префикса. В корне репозитория обнаружено 7 Markdown-файлов, поэтому общий проверенный объём — **171 Markdown-файл**, а не 172. Предыдущая запись с числом 8 корневых файлов содержала арифметическую ошибку; исторические контрольные точки и результаты CI не меняются.
